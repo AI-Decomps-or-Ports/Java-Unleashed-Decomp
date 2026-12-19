@@ -64,6 +64,7 @@ public final class Cli {
                 root.resolve("mappings/nonmatching.tsv"));
         r.writeJson(root.resolve("build/report.json"));
         r.writeMarkdown(root.resolve("build/report.md"));
+        r.writeBadgeJson(root.resolve("build/progress.json"));
         System.out.println(r.matched() + " of " + r.total() + " methods match (" + r.matchPercent() + "%); "
                 + r.unexplained().size() + " unexplained.");
         return args.length == 3 && !r.unexplained().isEmpty() ? 1 : 0;

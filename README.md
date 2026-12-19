@@ -1,10 +1,22 @@
 # Sonic Unleashed (Java Edition) Decompilation
 
+<!-- Badge: replace ORG/REPO once the repository exists. -->
+![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ORG/REPO/main/docs/progress.json)
+
 A work-in-progress decompilation of **Sonic Unleashed for J2ME mobile phones**
 (Gameloft, 2009): the 2D version of Sonic Unleashed.
 
 This repository contains **code only**. It contains no game assets: no sprites,
 sounds, levels, or game files. To use it, you need your own copy of the game.
+
+## Progress
+
+**Work in progress.** The code compiles and the rebuilt game boots, but most of it
+still has placeholder names and much of it does not yet match the original exactly.
+
+The badge shows how many of the game's methods are proven to match the original
+(see "How correctness is checked" below). The full per-class breakdown is in
+[docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## AI disclosure
 

@@ -46,4 +46,18 @@ class ReportTest {
         assertTrue(s.contains("\"total\": 2"), s);
         assertTrue(s.contains("\"percent\": 100.0"), s);
     }
+
+    @Test
+    void badgeJsonFollowsShieldsEndpointFormat() throws Exception {
+        Path jar = Fixtures.jar(tmp.resolve("game.jar"), Fixtures.compile(Map.of("a", "public class a { int f() { return 1; } int g() { return 2; } }"), false), "a");
+        Path dir = Files.createDirectories(tmp.resolve("rebuilt"));
+        for (var e : Fixtures.compile(Map.of("a", "public class a { int f() { return 1; } int g() { return 3; } }"), false).entrySet()) {
+            Files.write(dir.resolve(e.getKey() + ".class"), e.getValue());
+        }
+        Report r = Verifier.run(jar, dir, Mapping.empty(), null);
+        Path badge = tmp.resolve("progress.json");
+        r.writeBadgeJson(badge);
+        assertEquals("{\"schemaVersion\": 1, \"label\": \"methods matched\", \"message\": \"66.67%\", \"color\": \"yellow\"}\n",
+                Files.readString(badge));
+    }
 }

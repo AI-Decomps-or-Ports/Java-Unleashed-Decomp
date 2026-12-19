@@ -107,6 +107,15 @@ public final class Report {
         Files.writeString(file, sb.toString());
     }
 
+    /** A shields.io "endpoint" badge showing the match percentage. */
+    public void writeBadgeJson(Path file) throws IOException {
+        double p = matchPercent();
+        String color = p >= 100 ? "brightgreen" : p >= 75 ? "green" : p >= 50 ? "yellow" : p >= 25 ? "orange" : "red";
+        Files.createDirectories(file.toAbsolutePath().getParent());
+        Files.writeString(file, "{\"schemaVersion\": 1, \"label\": \"methods matched\", \"message\": \""
+                + p + "%\", \"color\": \"" + color + "\"}\n");
+    }
+
     private static String q(String s) {
         StringBuilder sb = new StringBuilder("\"");
         for (char c : s.toCharArray()) {
