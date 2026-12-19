@@ -13,6 +13,10 @@
 *.ott
 /game/
 
+# Emulator config and save data
+/config/
+/rms/
+
 # Build output
 tools/build/
 tools/.gradle/

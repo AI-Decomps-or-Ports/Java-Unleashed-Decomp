@@ -41,7 +41,9 @@ run() { # $1 jar, $2 display, $3 log, $4 screenshot
   Xvfb ":$2" -screen 0 640x640x24 >/dev/null 2>&1 &
   local xp=$!
   sleep 1
-  DISPLAY=":$2" java -jar "$FJ" "file://$1" "$WIDTH" "$HEIGHT" 1 > "$3" 2>&1 &
+  # Run inside the temp folder: FreeJ2ME writes its config and save data (rms/) to the current folder.
+  mkdir -p "$WORK/run$2"
+  (cd "$WORK/run$2" && DISPLAY=":$2" exec java -jar "$FJ" "file://$1" "$WIDTH" "$HEIGHT" 1) > "$3" 2>&1 &
   local jp=$!
   sleep "$SECONDS_TO_RUN"
   local alive=1
