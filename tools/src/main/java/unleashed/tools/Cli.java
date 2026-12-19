@@ -26,6 +26,15 @@ public final class Cli {
             case "remap" -> remap(rest, root);
             case "verify" -> verify(rest, root);
             case "progress" -> progress(rest, root);
+            case "mapping-doc" -> {
+                Docs.writeMappingDoc(loadMapping(root), root.resolve("MAPPING.md"));
+                yield 0;
+            }
+            case "platform-doc" -> {
+                if (rest.length != 1) yield usage();
+                Docs.writePlatformDoc(Path.of(rest[0]), root.resolve("docs/PLATFORM.md"));
+                yield 0;
+            }
             default -> usage();
         };
     }
@@ -89,7 +98,7 @@ public final class Cli {
     }
 
     private static int usage() {
-        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir>");
+        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir> | mapping-doc | platform-doc <rebuiltDir>");
         return 2;
     }
 

@@ -66,6 +66,27 @@ game. It does not use any leaked source code.
 This is an unofficial fan project. It is not affiliated with or endorsed by
 Gameloft or Sega. It is not for sale and never will be.
 
+## Target build
+
+This decompilation targets one exact retail build, **Sonic Unleashed 1.2.9 (English),
+176x220 screen**, for CLDC 1.0 / MIDP 2.0 phones. Its SHA-1 and details are in
+[docs/BUILD-TARGET.md](docs/BUILD-TARGET.md). Other builds (such as 240x320) differ and are
+not supported yet. Screen coordinates in the code are for 176x220.
+
+The code is rebuilt the way the original was: Java 1.1 class files compiled against
+CLDC 1.0 / MIDP 2.0 APIs.
+
+## Porting
+
+The code keeps Gameloft's original structure, so it can be verified against the retail
+game. Calls to the phone's APIs (`javax.microedition`) are not moved behind a new
+interface, because that would change the bytecode. Most of them are already grouped
+in a few classes, mainly `GameLib`, `Sprite`, and the sound code in `Entity`.
+
+- [docs/PLATFORM.md](docs/PLATFORM.md) lists every class and method that uses the phone APIs:
+  the parts a port must reimplement.
+- [MAPPING.md](MAPPING.md) maps every clean name back to the original obfuscated name.
+
 ## Using it
 
 You need your own copy of the game. The exact build this decompilation targets

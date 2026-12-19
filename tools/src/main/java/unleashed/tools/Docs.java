@@ -1,0 +1,127 @@
+package unleashed.tools;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+
+/** Generated contributor docs: MAPPING.md (name map) and docs/PLATFORM.md (J2ME API use). */
+public final class Docs {
+    private Docs() {}
+
+    public static void writeMappingDoc(Mapping m, Path out) throws IOException {
+        UnaryOperator<String> toReadable = m::mapClass;
+        StringBuilder sb = new StringBuilder("# Name mapping\n\n")
+                .append("Generated from `mappings/names.txt` by `unleashed-tools mapping-doc`. Do not edit by hand.\n\n")
+                .append("Original names are the obfuscated names in the retail game; use them to find the same code\n")
+                .append("in the original `.class` files.\n\n## Classes\n\n| Original | Clean name |\n| --- | --- |\n");
+        for (var c : m.classEntries()) {
+            sb.append("| `").append(c.original()).append("` | `").append(c.readable().replace('/', '.')).append("` |\n");
+        }
+        Map<String, List<String>> fieldRows = new TreeMap<>();
+        for (var f : m.fieldEntries()) {
+            fieldRows.computeIfAbsent(f.originalOwner(), k -> new ArrayList<>()).add("| `" + f.originalName() + "` | `"
+                    + f.readableName() + "` | `" + javaType(Type.getType(Mapping.mapFieldDesc(f.originalDesc(), toReadable)))
+                    + "` |");
+        }
+        Map<String, List<String>> methodRows = new TreeMap<>();
+        for (var e : m.methodEntries()) {
+            Type t = Type.getMethodType(Mapping.mapMethodDesc(e.originalDesc(), toReadable));
+            List<String> args = new ArrayList<>();
+            for (Type a : t.getArgumentTypes()) args.add(javaType(a));
+            methodRows.computeIfAbsent(e.originalOwner(), k -> new ArrayList<>()).add("| `" + e.originalName() + "` | `"
+                    + e.readableName() + "` | `(" + String.join(", ", args) + ") " + javaType(t.getReturnType()) + "` |");
+        }
+        Set<String> owners = new LinkedHashSet<>();
+        for (var c : m.classEntries()) owners.add(c.original());
+        owners.addAll(fieldRows.keySet());
+        owners.addAll(methodRows.keySet());
+        for (String o : owners) {
+            List<String> fs = fieldRows.getOrDefault(o, List.of()), ms = methodRows.getOrDefault(o, List.of());
+            if (fs.isEmpty() && ms.isEmpty()) continue;
+            sb.append("\n## `").append(m.mapClass(o).replace('/', '.')).append("` (original `").append(o).append("`)\n");
+            if (!fs.isEmpty()) {
+                sb.append("\n### Fields\n\n| Original | Clean name | Type |\n| --- | --- | --- |\n");
+                fs.forEach(r -> sb.append(r).append('\n'));
+            }
+            if (!ms.isEmpty()) {
+                sb.append("\n### Methods\n\n| Original | Clean name | Signature |\n| --- | --- | --- |\n");
+                ms.forEach(r -> sb.append(r).append('\n'));
+            }
+        }
+        Files.createDirectories(out.toAbsolutePath().getParent());
+        Files.writeString(out, sb.toString());
+    }
+
+    public static void writePlatformDoc(Path classesDir, Path out) throws IOException {
+        Map<String, Map<String, Set<String>>> byClass = new TreeMap<>();
+        Map<String, String> platformSuper = new TreeMap<>();
+        List<Path> files;
+        try (Stream<Path> s = Files.walk(classesDir)) {
+            files = s.filter(p -> p.toString().endsWith(".class")).sorted().toList();
+        }
+        for (Path p : files) {
+            ClassNode c = new ClassNode();
+            new ClassReader(Files.readAllBytes(p)).accept(c, ClassReader.SKIP_FRAMES);
+            String cls = c.name.replace('/', '.');
+            if (isPlatform(c.superName)) platformSuper.put(cls, shortName(c.superName));
+            for (MethodNode m : c.methods) {
+                Set<String> apis = new java.util.TreeSet<>();
+                for (AbstractInsnNode i : m.instructions) {
+                    if (i instanceof MethodInsnNode mi && isPlatform(mi.owner)) apis.add(shortName(mi.owner) + "." + mi.name);
+                    else if (i instanceof FieldInsnNode fi && isPlatform(fi.owner)) apis.add(shortName(fi.owner) + "." + fi.name);
+                    else if (i instanceof TypeInsnNode ti && isPlatform(ti.desc)) apis.add(shortName(ti.desc));
+                }
+                if (!apis.isEmpty()) byClass.computeIfAbsent(cls, k -> new TreeMap<>()).put(m.name, apis);
+            }
+        }
+        StringBuilder sb = new StringBuilder("# J2ME platform surface\n\n")
+                .append("Generated from the rebuilt classes by `unleashed-tools platform-doc`. Do not edit by hand.\n\n")
+                .append("This decompilation keeps the original structure so it can be verified against the retail\n")
+                .append("game, so J2ME (`javax.microedition`) calls stay where Gameloft put them. To port the game,\n")
+                .append("reimplement the calls listed here. Everything else is plain Java game logic.\n");
+        if (!platformSuper.isEmpty()) {
+            sb.append("\n## Classes that extend J2ME classes\n\n| Class | Extends |\n| --- | --- |\n");
+            platformSuper.forEach((k, v) -> sb.append("| `").append(k).append("` | `").append(v).append("` |\n"));
+        }
+        for (var e : byClass.entrySet()) {
+            int calls = e.getValue().values().stream().mapToInt(Set::size).sum();
+            sb.append("\n## `").append(e.getKey()).append("`\n\n").append(e.getValue().size()).append(" methods, ")
+                    .append(calls).append(" J2ME API uses.\n\n| Method | J2ME APIs used |\n| --- | --- |\n");
+            for (var m : e.getValue().entrySet()) {
+                List<String> apis = new ArrayList<>();
+                for (String a : m.getValue()) apis.add("`" + a + "`");
+                sb.append("| `").append(m.getKey()).append("` | ").append(String.join(", ", apis)).append(" |\n");
+            }
+        }
+        Files.createDirectories(out.toAbsolutePath().getParent());
+        Files.writeString(out, sb.toString());
+    }
+
+    private static boolean isPlatform(String internalName) {
+        return internalName != null && internalName.replaceFirst("^\\[*L?", "").startsWith("javax/microedition/");
+    }
+
+    private static String shortName(String internalName) {
+        return internalName.replaceFirst("^\\[*L?", "").replace(";", "").replace("javax/microedition/", "").replace('/', '.');
+    }
+
+    private static String javaType(Type t) {
+        return t.getSort() == Type.ARRAY ? javaType(t.getElementType()) + "[]".repeat(t.getDimensions()) : t.getClassName();
+    }
+}

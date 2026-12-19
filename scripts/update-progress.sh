@@ -7,4 +7,5 @@ source "$(dirname "$0")/common.sh"
 [ $# -eq 1 ] || { echo "usage: $0 <game.jar>" >&2; exit 2; }
 "$ROOT/scripts/rebuild.sh"
 (cd "$ROOT" && "$TOOLS" progress "$1" build/rebuilt)
-echo "Updated docs/PROGRESS.md, progress.json, progress-history.csv and progress.svg."
+(cd "$ROOT" && "$TOOLS" mapping-doc && "$TOOLS" platform-doc build/rebuilt)
+echo "Updated docs/PROGRESS.md, progress.json, progress-history.csv, progress.svg, PLATFORM.md and MAPPING.md."

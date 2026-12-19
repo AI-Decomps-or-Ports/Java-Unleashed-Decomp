@@ -67,34 +67,34 @@ ignoring only which local-variable slots hold each value.
 | `Sprite` | `a(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;IIIZ)V` | MISMATCH | instruction 0: original ALOAD, rebuild ILOAD | **unexplained** |
 | `Sprite` | `b(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;III)V` | MISMATCH | instruction 0: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
 | `Sprite` | `<clinit>()V` | MISMATCH | instruction 111: original ICONST_4, rebuild ICONST_5 | **unexplained** |
-| `GameLib` | `b()V` | MISMATCH | instruction 1: original IFLT, rebuild IFGE | **unexplained** |
+| `GameLib` | `startGameLoop()V` | MISMATCH | instruction 1: original IFLT, rebuild IFGE | **unexplained** |
 | `GameLib` | `run()V` | MISMATCH | instruction 31: original POP, rebuild ASTORE | **unexplained** |
 | `GameLib` | `paint(Ljavax/microedition/lcdui/Graphics;)V` | MISMATCH | instruction 0: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
 | `GameLib` | `keyPressed(I)V` | MISMATCH | instruction 6: original IFLE, rebuild IFGT | **unexplained** |
 | `GameLib` | `keyReleased(I)V` | MISMATCH | instruction 6: original IFLE, rebuild IFLE (operands differ) | **unexplained** |
-| `GameLib` | `a(ZII)V` | MISMATCH | instruction 8: original DUP, rebuild ASTORE | **unexplained** |
-| `GameLib` | `k(I)B` | MISMATCH | instruction 29: original IRETURN, rebuild GOTO | **unexplained** |
-| `GameLib` | `a(Ljava/lang/String;II)V` | MISMATCH | instruction 5: original PUTSTATIC, rebuild CHECKCAST | **unexplained** |
-| `GameLib` | `m(I)I` | MISMATCH | instruction 6: original IRETURN, rebuild GOTO | **unexplained** |
-| `GameLib` | `a(III)I` | MISMATCH | instruction 29: original IF_ICMPEQ, rebuild IF_ICMPEQ (operands differ) | **unexplained** |
-| `GameLib` | `a(II)I` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNONNULL (operands differ) | **unexplained** |
-| `GameLib` | `b(II)I` | MISMATCH | instruction 12: original DUP2, rebuild L2I | **unexplained** |
-| `GameLib` | `a(Ljava/lang/String;)V` | MISMATCH | instruction 1: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
-| `GameLib` | `d(Ljava/lang/String;)Ljava/io/InputStream;` | MISMATCH | instruction 0: original ALOAD, rebuild LDC | **unexplained** |
-| `GameLib` | `p()V` | MISMATCH | instruction 50: original INVOKESTATIC, rebuild IOR | **unexplained** |
-| `GameLib` | `g()V` | MISMATCH | instruction 5: original POP, rebuild ASTORE | **unexplained** |
-| `GameLib` | `n(I)I` | MISMATCH | instruction 88: original ILOAD, rebuild ILOAD (operands differ) | **unexplained** |
-| `GameLib` | `o(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
-| `GameLib` | `q()I` | MISMATCH | instruction 6: original POP, rebuild ASTORE | **unexplained** |
-| `GameLib` | `a([BII)I` | MISMATCH | instruction 24: original POP, rebuild ASTORE | **unexplained** |
-| `GameLib` | `b(Ljava/lang/String;)V` | MISMATCH | instruction 36: original POP, rebuild ASTORE | **unexplained** |
-| `GameLib` | `g(I)Ljava/lang/String;` | MISMATCH | instruction 14: original POP, rebuild ASTORE | **unexplained** |
-| `GameLib` | `a(Ljava/io/InputStream;)Ljava/lang/Object;` | MISMATCH | instruction 25: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
-| `GameLib` | `d(Ljava/io/InputStream;)I` | MISMATCH | instruction 17: original ALOAD, rebuild IOR | **unexplained** |
-| `GameLib` | `a(Ljava/io/InputStream;[BII)I` | MISMATCH | instruction 24: original POP, rebuild ASTORE | **unexplained** |
-| `GameLib` | `i(I)Ljava/lang/String;` | MISMATCH | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
-| `GameLib` | `e(Ljava/io/InputStream;)I` | MISMATCH | instruction 35: original POP, rebuild ASTORE | **unexplained** |
-| `GameLib` | `j(I)Ljava/lang/String;` | MISMATCH | instruction 13: original ARETURN, rebuild GOTO | **unexplained** |
+| `GameLib` | `setKeyMapping(ZII)V` | MISMATCH | instruction 8: original DUP, rebuild ASTORE | **unexplained** |
+| `GameLib` | `keyCodeToGameKey(I)B` | MISMATCH | instruction 29: original IRETURN, rebuild GOTO | **unexplained** |
+| `GameLib` | `loadMathTables(Ljava/lang/String;II)V` | MISMATCH | instruction 5: original PUTSTATIC, rebuild CHECKCAST | **unexplained** |
+| `GameLib` | `cot(I)I` | MISMATCH | instruction 6: original IRETURN, rebuild GOTO | **unexplained** |
+| `GameLib` | `searchAngleByCot(III)I` | MISMATCH | instruction 29: original IF_ICMPEQ, rebuild IF_ICMPEQ (operands differ) | **unexplained** |
+| `GameLib` | `atan2(II)I` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNONNULL (operands differ) | **unexplained** |
+| `GameLib` | `fixedMul(II)I` | MISMATCH | instruction 12: original DUP2, rebuild L2I | **unexplained** |
+| `GameLib` | `openPack(Ljava/lang/String;)V` | MISMATCH | instruction 1: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
+| `GameLib` | `openResource(Ljava/lang/String;)Ljava/io/InputStream;` | MISMATCH | instruction 0: original ALOAD, rebuild LDC | **unexplained** |
+| `GameLib` | `readPackOffsets()V` | MISMATCH | instruction 50: original INVOKESTATIC, rebuild IOR | **unexplained** |
+| `GameLib` | `closePack()V` | MISMATCH | instruction 5: original POP, rebuild ASTORE | **unexplained** |
+| `GameLib` | `seekPackEntry(I)I` | MISMATCH | instruction 88: original ILOAD, rebuild ILOAD (operands differ) | **unexplained** |
+| `GameLib` | `skipBytes(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
+| `GameLib` | `readByte()I` | MISMATCH | instruction 6: original POP, rebuild ASTORE | **unexplained** |
+| `GameLib` | `readBytes([BII)I` | MISMATCH | instruction 24: original POP, rebuild ASTORE | **unexplained** |
+| `GameLib` | `loadStringTable(Ljava/lang/String;)V` | MISMATCH | instruction 36: original POP, rebuild ASTORE | **unexplained** |
+| `GameLib` | `getString(I)Ljava/lang/String;` | MISMATCH | instruction 14: original POP, rebuild ASTORE | **unexplained** |
+| `GameLib` | `readArray(Ljava/io/InputStream;)Ljava/lang/Object;` | MISMATCH | instruction 25: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
+| `GameLib` | `readIntCounted(Ljava/io/InputStream;)I` | MISMATCH | instruction 17: original ALOAD, rebuild IOR | **unexplained** |
+| `GameLib` | `readBytesCounted(Ljava/io/InputStream;[BII)I` | MISMATCH | instruction 24: original POP, rebuild ASTORE | **unexplained** |
+| `GameLib` | `getLanguageCode(I)Ljava/lang/String;` | MISMATCH | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
+| `GameLib` | `readTextPack(Ljava/io/InputStream;)I` | MISMATCH | instruction 35: original POP, rebuild ASTORE | **unexplained** |
+| `GameLib` | `getText(I)Ljava/lang/String;` | MISMATCH | instruction 13: original ARETURN, rebuild GOTO | **unexplained** |
 | `Actor` | `i()V` | MISMATCH | instruction 70: original PUTFIELD, rebuild CHECKCAST | **unexplained** |
 | `Actor` | `l()V` | MISMATCH | instruction 11: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
 | `Actor` | `n(I)Z` | MISMATCH | instruction 4: original IRETURN, rebuild GOTO | **unexplained** |

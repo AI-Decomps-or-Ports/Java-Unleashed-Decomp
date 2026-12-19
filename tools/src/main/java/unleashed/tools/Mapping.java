@@ -67,6 +67,24 @@ public final class Mapping {
         return owner + "." + name + ":" + desc;
     }
 
+    List<ClassEntry> classEntries() {
+        return classes;
+    }
+
+    List<MemberEntry> fieldEntries() {
+        return fields;
+    }
+
+    List<MemberEntry> methodEntries() {
+        return methods;
+    }
+
+    /** Original class name -> readable name, for every mapped class. */
+    String readableClass(String original) {
+        for (ClassEntry c : classes) if (c.original().equals(original)) return c.readable();
+        return original;
+    }
+
     public static Mapping empty() {
         return new Mapping(List.of(), List.of(), List.of(), false);
     }
