@@ -3,7 +3,7 @@
 ![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
 
 > **🚧 Work in progress.** The code decompiles, compiles back to Java 1.1 bytecode, and the
-> rebuilt game boots in an emulator. **269 of 451 methods (59.65%) currently match the
+> rebuilt game boots in an emulator. **271 of 451 methods (60.09%) currently match the
 > original bytecode exactly**; the rest differ mainly because of how Gameloft's optimizer
 > rearranged the original. Matching the remaining methods, renaming variables and methods,
 > extracting constants, and writing Javadoc comments are actively underway. Live numbers are
@@ -16,7 +16,7 @@
 | ✅ | Decompile, then recompile to Java 1.1 bytecode | Done: all 8 classes compile |
 | ✅ | Emulator boot test (rebuild vs. original) | Done: same screen, pixel for pixel |
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
-| 🚧 | Bytecode matching | 269 of 451 methods (59.65%) |
+| 🚧 | Bytecode matching | 271 of 451 methods (60.09%) |
 | ✅ | Class names | 8 of 8 |
 | 🚧 | Field and method names | 386 of 927 (`GameLib`, `Sprite`, `Entity`, `GloftSOUN` done; `Actor`, `Game` started) |
 | ⬜ | Magic numbers to named constants, `switch` state labels | Not started |
@@ -25,6 +25,15 @@
 
 A decompilation of **Sonic Unleashed for J2ME mobile phones** (Gameloft, 2009): the 2D
 version of Sonic Unleashed.
+
+## What the game looks like
+
+This repository contains no game graphics, so no screenshots are included here. To see the
+original game:
+
+- [Sonic Unleashed (mobile) on Sonic Retro](https://info.sonicretro.org/Sonic_Unleashed_(mobile))
+- [All About Symbian review with screenshots](https://allaboutsymbian.com/n-gage-games/third-party/item/Sonic_Unleashed.php)
+  (a larger-screen version of the game)
 
 ## Clean-room policy
 

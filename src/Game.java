@@ -621,22 +621,13 @@ public final class Game extends GameLib implements Constants {
                   }
 
                   if (at == 0) {
-                     switch (au) {
-                        case 0:
-                        case 2:
-                        case 3:
-                        case 4:
-                        case 5:
-                        case 6:
-                        case 7:
-                        default:
-                           break;
-                        case 1:
-                           GameLib.openPack("/5");
-                           cb = a(1, 3, true, true);
-                           bZ = a(2, 1, false, false);
-                           GameLib.closePack();
-                     }
+                     switch(au) {
+                         case 1:
+                             GameLib.openPack("/5");
+                             cb = a(1, 3, true, true);
+                             bZ = a(2, 1, false, false);
+                             GameLib.closePack();
+                         }
                   } else if (at == 1) {
                      this.Q();
                   } else if (at == 2) {
@@ -2940,49 +2931,47 @@ public final class Game extends GameLib implements Constants {
                }
             }
 
-            switch (bT) {
-               case 0:
-                  if (bQ.o() == bQ.getAFrameCount() - 1) {
-                     bQ.setAnim(bU, 0);
-                     bT = 1;
-
-                     for (int var4 = 0; var4 < bS.length; var4++) {
-                        bV = 28 + var4 * 20;
-                        if (bS[var4] == bU) {
-                           break;
+            switch(bT) {
+                case 3:
+                    for (int var3 = 0; var3 < bR[B].length; var3++) {
+                        if ((bt >> (bR[B][var3] - 17 >> 1) & 1) == 0) {
+                            bT = 0;
+                            bQ.setAnim(bR[B][var3] + 1, 0);
+                            bU = bR[B][var3] + 1;
+                            return;
                         }
-                     }
-                  }
-                  break;
-               case 1:
-                  if (bQ.o() == bQ.getAFrameCount() - 1) {
-                     bt = bt | 1 << (bU - 1 - 17 >> 1);
-                     bT = 3;
-                  }
-                  break;
-               case 2:
-                  if (a(32768, false)) {
-                     bT = 4;
-                     b(-1, 43, false);
-                  }
-                  break;
-               case 3:
-                  for (int var3 = 0; var3 < bR[B].length; var3++) {
-                     if ((bt >> (bR[B][var3] - 17 >> 1) & 1) == 0) {
-                        bT = 0;
-                        bQ.setAnim(bR[B][var3] + 1, 0);
-                        bU = bR[B][var3] + 1;
-                        return;
-                     }
-                  }
-
-                  bT = 2;
-                  break;
-               case 4:
-                  if (a(32768, false)) {
-                     this.I();
-                  }
-            }
+                    }
+                    bT = 2;
+                    break;
+                case 0:
+                    if (bQ.o() == bQ.getAFrameCount() - 1) {
+                        bQ.setAnim(bU, 0);
+                        bT = 1;
+                        for (int var4 = 0; var4 < bS.length; var4++) {
+                            bV = 28 + var4 * 20;
+                            if (bS[var4] == bU) {
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                case 1:
+                    if (bQ.o() == bQ.getAFrameCount() - 1) {
+                        bt = bt | 1 << (bU - 1 - 17 >> 1);
+                        bT = 3;
+                    }
+                    break;
+                case 2:
+                    if (a(32768, false)) {
+                        bT = 4;
+                        b(-1, 43, false);
+                    }
+                    break;
+                case 4:
+                    if (a(32768, false)) {
+                        this.I();
+                    }
+                }
 
             bQ.q(GameLib.frameDeltaMs);
             b(true);
@@ -4632,94 +4621,94 @@ public final class Game extends GameLib implements Constants {
          var0 = -var0;
       }
 
-      switch (var0) {
-         case -7:
-         case 7:
-            return 65536;
-         case -6:
-         case 6:
-            return 32768;
-         case -5:
-         case 5:
-            return 16384;
-         case -4:
-         case 4:
-            return 8192;
-         case -3:
-         case 3:
-            return 4096;
-         case -2:
-         case 2:
-            return 2048;
-         case -1:
-         case 1:
-            return 1024;
-         case 0:
-         case 8:
-         case 9:
-         case 10:
-         case 11:
-         case 12:
-         case 13:
-         case 14:
-         case 15:
-         case 16:
-         case 17:
-         case 18:
-         case 19:
-         case 20:
-         case 21:
-         case 22:
-         case 23:
-         case 24:
-         case 25:
-         case 26:
-         case 27:
-         case 28:
-         case 29:
-         case 30:
-         case 31:
-         case 32:
-         case 33:
-         case 34:
-         case 36:
-         case 37:
-         case 38:
-         case 39:
-         case 40:
-         case 41:
-         case 43:
-         case 44:
-         case 45:
-         case 46:
-         case 47:
-         default:
-            return 0;
-         case 35:
-            return 524288;
-         case 42:
-            return 262144;
-         case 48:
-            return 1;
-         case 49:
-            return 2;
-         case 50:
-            return 4;
-         case 51:
-            return 8;
-         case 52:
-            return 16;
-         case 53:
-            return 32;
-         case 54:
-            return 64;
-         case 55:
-            return 128;
-         case 56:
-            return 256;
-         case 57:
-            return 512;
-      }
+      switch(var0) {
+          case 49:
+              return 2;
+          case 50:
+              return 4;
+          case 51:
+              return 8;
+          case 52:
+              return 16;
+          case 53:
+              return 32;
+          case 54:
+              return 64;
+          case 55:
+              return 128;
+          case 56:
+              return 256;
+          case 57:
+              return 512;
+          case 42:
+              return 262144;
+          case 48:
+              return 1;
+          case 35:
+              return 524288;
+          case -1:
+          case 1:
+              return 1024;
+          case -2:
+          case 2:
+              return 2048;
+          case -3:
+          case 3:
+              return 4096;
+          case -4:
+          case 4:
+              return 8192;
+          case -5:
+          case 5:
+              return 16384;
+          case -6:
+          case 6:
+              return 32768;
+          case -7:
+          case 7:
+              return 65536;
+          case 0:
+          case 8:
+          case 9:
+          case 10:
+          case 11:
+          case 12:
+          case 13:
+          case 14:
+          case 15:
+          case 16:
+          case 17:
+          case 18:
+          case 19:
+          case 20:
+          case 21:
+          case 22:
+          case 23:
+          case 24:
+          case 25:
+          case 26:
+          case 27:
+          case 28:
+          case 29:
+          case 30:
+          case 31:
+          case 32:
+          case 33:
+          case 34:
+          case 36:
+          case 37:
+          case 38:
+          case 39:
+          case 40:
+          case 41:
+          case 43:
+          case 44:
+          case 45:
+          case 46:
+          case 47:
+          default:
+              return 0;
+          }
    }
 
    public static boolean a(boolean var0) {

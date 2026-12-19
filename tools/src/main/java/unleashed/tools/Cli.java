@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /** Entry point: check-target | guard | remap | verify. */
 public final class Cli {
@@ -69,9 +70,33 @@ public final class Cli {
 
     // matchfix <srcDir> [--try-all-guards]: source rewrites that reproduce the original's layout
     private static int matchfix(String[] args, Path root) throws Exception {
-        if (args.length < 1 || args.length > 2) return usage();
+        if (args.length < 1) return usage();
+        boolean tryAll = false;
+        Path originalJar = null;
+        for (int i = 1; i < args.length; i++) {
+            if (args[i].equals("--try-all-guards")) tryAll = true;
+            else if (args[i].equals("--original") && i + 1 < args.length) originalJar = Path.of(args[++i]);
+            else return usage();
+        }
+        if (originalJar != null) {
+            int n = 0;
+            Map<String, org.objectweb.asm.tree.ClassNode> classes = Verifier.readJar(originalJar);
+            try (var files = Files.walk(Path.of(args[0]))) {
+                for (Path p : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                    String cls = Path.of(args[0]).relativize(p).toString().replace(".java", "");
+                    if (!classes.containsKey(cls)) continue;
+                    String before = Files.readString(p);
+                    String after = MatchFix.orderSwitchCases(before, classes.get(cls));
+                    if (!after.equals(before)) {
+                        Files.writeString(p, after);
+                        n++;
+                    }
+                }
+            }
+            System.out.println("matchfix: reordered switches in " + n + " files");
+        }
         java.util.Set<String> guarded = null;
-        if (args.length == 1) {
+        if (!tryAll) {
             Mapping m = loadMapping(root);
             guarded = new java.util.HashSet<>();
             for (String key : JarRemapper.readThrowsList(root.resolve("mappings/guard-clauses.txt"))) {

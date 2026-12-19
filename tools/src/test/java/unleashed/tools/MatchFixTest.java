@@ -87,4 +87,47 @@ class MatchFixTest {
         out = norm(MatchFix.guardClauses("class T { int v; void f(int a) { if (a > 0 && v != 2) { v = a; } } }"));
         assertTrue(out.contains("if (!(a > 0 && v != 2)) { return; } v = a;"), out);
     }
+
+    static java.util.Map<String, org.objectweb.asm.tree.ClassNode> classes(String src) {
+        java.util.Map<String, org.objectweb.asm.tree.ClassNode> out = new java.util.HashMap<>();
+        for (var e : Fixtures.compile(Map.of("T", src), false).entrySet()) out.put(e.getKey(), Fixtures.node(e.getValue()));
+        return out;
+    }
+
+    @Test
+    void switchCasesFollowTheOriginalLayout() {
+        String original = "class T { int f(int a) { switch (a) { case 0: return 10; case 2: return 12; case 1: return 11; default: return -1; } } }";
+        String sorted = "class T { int f(int a) { switch (a) { case 0: return 10; case 1: return 11; case 2: return 12; default: return -1; } } }";
+        String out = MatchFix.orderSwitchCases(sorted, classes(original).get("T"));
+        assertTrue(norm(out).contains("case 0: return 10; case 2: return 12; case 1: return 11; default: return -1;"), out);
+        assertEquals(MethodResult.Status.MATCH, compareF(original, out));
+    }
+
+    @Test
+    void fallThroughGroupsStayTogether() {
+        String original = "class T { int v; void f(int a) { switch (a) { case 3: v = 3; break; case 1: v = 1; case 2: v += 2; break; } } }";
+        String sorted = "class T { int v; void f(int a) { switch (a) { case 1: v = 1; case 2: v += 2; break; case 3: v = 3; break; } } }";
+        String out = MatchFix.orderSwitchCases(sorted, classes(original).get("T"));
+        assertTrue(norm(out).contains("case 3: v = 3; break; case 1: v = 1; case 2: v += 2; break;"), out);
+        assertEquals(MethodResult.Status.MATCH, compareF(original, out));
+    }
+
+    @Test
+    void sharedLabelsAndNegativeKeysAreHandled() {
+        String original = "class T { int f(int a) { switch (a) { case -5: case 7: return 1; case 100: return 2; case -1: return 3; } return 0; } }";
+        String sorted = "class T { int f(int a) { switch (a) { case -5: case 7: return 1; case -1: return 3; case 100: return 2; } return 0; } }";
+        String out = MatchFix.orderSwitchCases(sorted, classes(original).get("T"));
+        assertEquals(MethodResult.Status.MATCH, compareF(original, out), out);
+    }
+
+    @Test
+    void breakOnlyCasesAreDroppedAndIfElseReturnsCountAsFinished() {
+        String original = "class T { int v; void f(int a) { switch (a) { case 0: v = 1; return; "
+                + "case 1: if (v > 2) { v = 3; return; } else { v = 4; return; } case 3: v = 9; } } }";
+        String decompiled = "class T { int v; void f(int a) { switch (a) { case 0: v = 1; return; "
+                + "case 1: if (v > 2) { v = 3; return; } else { v = 4; return; } case 2: default: break; case 3: v = 9; } } }";
+        String out = MatchFix.orderSwitchCases(decompiled, classes(original).get("T"));
+        assertFalse(out.contains("default"), out);
+        assertEquals(MethodResult.Status.MATCH, compareF(original, out));
+    }
 }

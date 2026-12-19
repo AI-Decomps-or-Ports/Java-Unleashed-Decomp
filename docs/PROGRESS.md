@@ -1,6 +1,6 @@
 # Match report
 
-**269 of 451 methods match (59.65%).**
+**271 of 451 methods match (60.09%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -11,9 +11,9 @@ never read.
 | `Entity` | 29 | 43 |
 | `Sprite` | 25 | 44 |
 | `Constants` | 1 | 1 |
-| `GameLib` | 53 | 68 |
+| `GameLib` | 54 | 68 |
 | `Actor` | 65 | 127 |
-| `Game` | 63 | 112 |
+| `Game` | 64 | 112 |
 | `Player` | 28 | 51 |
 | `GloftSOUN` | 5 | 5 |
 
@@ -68,7 +68,6 @@ never read.
 | `GameLib` | `skipBytes(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
 | `GameLib` | `readArray(Ljava/io/InputStream;)Ljava/lang/Object;` | MISMATCH | instruction 25: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `GameLib` | `readIntCounted(Ljava/io/InputStream;)I` | MISMATCH | instruction 17: original ALOAD, rebuild IOR | **unexplained** |
-| `GameLib` | `getLanguageCode(I)Ljava/lang/String;` | MISMATCH | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `Actor` | `resetActor()V` | MISMATCH | instruction 70: original PUTFIELD, rebuild CHECKCAST | **unexplained** |
 | `Actor` | `updateVisibility()V` | MISMATCH | instruction 11: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
 | `Actor` | `rectsOverlap([I[I)Z` | MISMATCH | instruction 6: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
@@ -170,7 +169,6 @@ never read.
 | `Game` | `S()V` | MISMATCH | instruction 40: original IFLE, rebuild IFLE (operands differ) | **unexplained** |
 | `Game` | `c(Z)V` | MISMATCH | instruction 109: original SIPUSH, rebuild ICONST_1 | **unexplained** |
 | `Game` | `keyReleased(I)V` | MISMATCH | instruction 8: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
-| `Game` | `M(I)I` | MISMATCH | instruction 6: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `Game` | `T()V` | MISMATCH | instruction 47: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Game` | `U()V` | MISMATCH | instruction 55: original DUP, rebuild ASTORE | **unexplained** |
 | `Game` | `V()V` | MISMATCH | instruction 15: original PUTSTATIC, rebuild CHECKCAST | **unexplained** |

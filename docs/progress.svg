@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="608" viewBox="0 0 720 608" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="269 of 451 methods match the original (59.65%)">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="608" viewBox="0 0 720 608" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="271 of 451 methods match the original (60.09%)">
 <style>
 .t1{fill:#191919}.t2{fill:#666666}.grid{stroke:#e5e5e5}.track{fill:#efefef}.line{stroke:#257de0;fill:none;stroke-width:2}.bar{fill:#257de0}.point{fill:#257de0;stroke:#ffffff;stroke-width:2}
 @media (prefers-color-scheme: dark){.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#30363d}.track{fill:#383838}.line{stroke:#338ced}.bar{fill:#338ced}.point{fill:#338ced;stroke:#0d1117}}
 </style>
-<text class="t1" x="24" y="52" font-size="40" font-weight="700" text-anchor="start">59.65%</text>
-<text class="t2" x="24" y="78" font-size="15" font-weight="400" text-anchor="start">269 of 451 methods match the original</text>
+<text class="t1" x="24" y="52" font-size="40" font-weight="700" text-anchor="start">60.09%</text>
+<text class="t2" x="24" y="78" font-size="15" font-weight="400" text-anchor="start">271 of 451 methods match the original</text>
 <text class="t2" x="696" y="78" font-size="12" font-weight="400" text-anchor="end">Updated 2026-12-19</text>
 <text class="t1" x="24" y="104" font-size="13" font-weight="600" text-anchor="start">Methods matched over time</text>
 <line class="grid" x1="64" x2="696" y1="280" y2="280" stroke-width="1"/>
@@ -17,7 +17,7 @@
 <text class="t2" x="56" y="164" font-size="11" font-weight="400" text-anchor="end">75%</text>
 <line class="grid" x1="64" x2="696" y1="120" y2="120" stroke-width="1"/>
 <text class="t2" x="56" y="124" font-size="11" font-weight="400" text-anchor="end">100%</text>
-<circle class="point" cx="380" cy="185" r="4"><title>2026-12-19: 59.65% (269 of 451)</title></circle>
+<circle class="point" cx="380" cy="184" r="4"><title>2026-12-19: 60.09% (271 of 451)</title></circle>
 <text class="t2" x="380" y="298" font-size="11" font-weight="400" text-anchor="middle">2026-12-19</text>
 <text class="t1" x="24" y="344" font-size="13" font-weight="600" text-anchor="start">Methods matched by class</text>
 <text class="t1" x="128" y="377" font-size="12" font-weight="400" text-anchor="end">Entity</text>
@@ -34,16 +34,16 @@
 <text class="t2" x="592" y="433" font-size="12" font-weight="400" text-anchor="start">1 / 1</text>
 <text class="t1" x="128" y="461" font-size="12" font-weight="400" text-anchor="end">GameLib</text>
 <rect class="track" x="140" y="450" width="440" height="14" rx="4"/>
-<rect class="bar" x="140" y="450" width="343" height="14" rx="4"><title>GameLib: 53 of 68</title></rect>
-<text class="t2" x="592" y="461" font-size="12" font-weight="400" text-anchor="start">53 / 68</text>
+<rect class="bar" x="140" y="450" width="349" height="14" rx="4"><title>GameLib: 54 of 68</title></rect>
+<text class="t2" x="592" y="461" font-size="12" font-weight="400" text-anchor="start">54 / 68</text>
 <text class="t1" x="128" y="489" font-size="12" font-weight="400" text-anchor="end">Actor</text>
 <rect class="track" x="140" y="478" width="440" height="14" rx="4"/>
 <rect class="bar" x="140" y="478" width="225" height="14" rx="4"><title>Actor: 65 of 127</title></rect>
 <text class="t2" x="592" y="489" font-size="12" font-weight="400" text-anchor="start">65 / 127</text>
 <text class="t1" x="128" y="517" font-size="12" font-weight="400" text-anchor="end">Game</text>
 <rect class="track" x="140" y="506" width="440" height="14" rx="4"/>
-<rect class="bar" x="140" y="506" width="248" height="14" rx="4"><title>Game: 63 of 112</title></rect>
-<text class="t2" x="592" y="517" font-size="12" font-weight="400" text-anchor="start">63 / 112</text>
+<rect class="bar" x="140" y="506" width="251" height="14" rx="4"><title>Game: 64 of 112</title></rect>
+<text class="t2" x="592" y="517" font-size="12" font-weight="400" text-anchor="start">64 / 112</text>
 <text class="t1" x="128" y="545" font-size="12" font-weight="400" text-anchor="end">Player</text>
 <rect class="track" x="140" y="534" width="440" height="14" rx="4"/>
 <rect class="bar" x="140" y="534" width="242" height="14" rx="4"><title>Player: 28 of 51</title></rect>

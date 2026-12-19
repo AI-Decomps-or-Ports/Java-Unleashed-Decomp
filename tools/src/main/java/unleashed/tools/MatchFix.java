@@ -75,6 +75,124 @@ public final class MatchFix {
         return changed ? LexicalPreservingPrinter.print(cu) : source;
     }
 
+    /**
+     * Reorders switch cases so javac lays out their code in the same order as {@code original}.
+     * The decompiler sorts cases by value; the original's order is read from its jump tables.
+     * Cases that fall through into each other move together, and a group that falls out of the
+     * switch must stay last, so behaviour never changes.
+     */
+    public static String orderSwitchCases(String source, org.objectweb.asm.tree.ClassNode original) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+            if (m.getBody().isEmpty()) continue;
+            org.objectweb.asm.tree.MethodNode mn = null;
+            for (var cand : original.methods) if (sameMethod(m, cand.name, cand.desc)) mn = cand;
+            if (mn == null) continue;
+            LiveRanges.Code code = LiveRanges.code(mn);
+            List<java.util.Map<Integer, Integer>> tables = new java.util.ArrayList<>();
+            List<Integer> defaults = new java.util.ArrayList<>();
+            for (var insn : code.insns()) {
+                java.util.Map<Integer, Integer> t = new java.util.HashMap<>();
+                if (insn instanceof org.objectweb.asm.tree.TableSwitchInsnNode ts) {
+                    for (int k = 0; k < ts.labels.size(); k++) t.put(ts.min + k, code.labels().get(ts.labels.get(k)));
+                    tables.add(t);
+                    defaults.add(code.labels().get(ts.dflt));
+                } else if (insn instanceof org.objectweb.asm.tree.LookupSwitchInsnNode ls) {
+                    for (int k = 0; k < ls.keys.size(); k++) t.put(ls.keys.get(k), code.labels().get(ls.labels.get(k)));
+                    tables.add(t);
+                    defaults.add(code.labels().get(ls.dflt));
+                }
+            }
+            List<com.github.javaparser.ast.stmt.SwitchStmt> switches = m.findAll(com.github.javaparser.ast.stmt.SwitchStmt.class);
+            if (switches.size() != tables.size()) continue;
+            for (int i = 0; i < switches.size(); i++) changed |= reorder(switches.get(i), tables.get(i), defaults.get(i));
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
+    private static boolean reorder(com.github.javaparser.ast.stmt.SwitchStmt ss, java.util.Map<Integer, Integer> targets,
+            int defaultTarget) {
+        var entries = ss.getEntries();
+        List<List<com.github.javaparser.ast.stmt.SwitchEntry>> groups = new java.util.ArrayList<>();
+        List<Integer> position = new java.util.ArrayList<>();
+        List<Boolean> closed = new java.util.ArrayList<>();
+        List<com.github.javaparser.ast.stmt.SwitchEntry> current = new java.util.ArrayList<>();
+        int min = Integer.MAX_VALUE;
+        for (var e : entries) {
+            if (e.getLabels().isEmpty()) {
+                min = Math.min(min, defaultTarget);
+            } else {
+                for (Expression label : e.getLabels()) {
+                    Integer key = intValue(label);
+                    if (key == null || !targets.containsKey(key)) return false;
+                    min = Math.min(min, targets.get(key));
+                }
+            }
+            current.add(e);
+            boolean ends = !e.getStatements().isEmpty() && endsAbruptly(e.getStatements().getLast().get());
+            if (ends) {
+                groups.add(current);
+                position.add(min);
+                closed.add(true);
+                current = new java.util.ArrayList<>();
+                min = Integer.MAX_VALUE;
+            }
+        }
+        if (!current.isEmpty()) {
+            groups.add(current);
+            position.add(min);
+            closed.add(false);
+        }
+        List<Integer> kept = new java.util.ArrayList<>();
+        for (int i = 0; i < groups.size(); i++) if (!(closed.get(i) && onlyBreaks(groups.get(i)))) kept.add(i);
+        Integer[] order = kept.toArray(new Integer[0]);
+        java.util.Arrays.sort(order, java.util.Comparator.comparing(position::get));
+        boolean same = order.length == groups.size();
+        for (int i = 0; same && i < order.length; i++) same &= order[i] == i;
+        if (same) return false;
+        for (int i = 0; i < order.length - 1; i++) if (!closed.get(order[i])) return false;
+        NodeList<com.github.javaparser.ast.stmt.SwitchEntry> sorted = new NodeList<>();
+        for (Integer g : order) for (var e : groups.get(g)) sorted.add(e.clone());
+        // Replace the whole statement so it is printed fresh (and neatly) rather than patched.
+        com.github.javaparser.ast.stmt.SwitchStmt fresh = new com.github.javaparser.ast.stmt.SwitchStmt(
+                ss.getSelector().clone(), sorted);
+        String text = new com.github.javaparser.printer.DefaultPrettyPrinter().print(fresh);
+        ss.replace(new JavaParser(new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8))
+                .parseStatement(text).getResult().orElseThrow());
+        return true;
+    }
+
+    private static boolean endsAbruptly(Statement s) {
+        if (s instanceof BlockStmt b) return !b.getStatements().isEmpty() && endsAbruptly(b.getStatements().getLast().get());
+        if (s instanceof IfStmt i) {
+            return i.getElseStmt().isPresent() && endsAbruptly(i.getThenStmt()) && endsAbruptly(i.getElseStmt().get());
+        }
+        return s instanceof ReturnStmt || s instanceof ThrowStmt || s instanceof com.github.javaparser.ast.stmt.BreakStmt
+                || s instanceof com.github.javaparser.ast.stmt.ContinueStmt;
+    }
+
+    /** A group that only breaks out of the switch does nothing; the original has no code for it. */
+    private static boolean onlyBreaks(List<com.github.javaparser.ast.stmt.SwitchEntry> group) {
+        for (int i = 0; i < group.size() - 1; i++) if (!group.get(i).getStatements().isEmpty()) return false;
+        var last = group.get(group.size() - 1).getStatements();
+        return last.size() == 1 && last.get(0) instanceof com.github.javaparser.ast.stmt.BreakStmt b && b.getLabel().isEmpty();
+    }
+
+    private static Integer intValue(Expression e) {
+        e = unwrap(e);
+        if (e instanceof com.github.javaparser.ast.expr.IntegerLiteralExpr i) return i.asNumber().intValue();
+        if (e instanceof com.github.javaparser.ast.expr.CharLiteralExpr c) return (int) c.asChar();
+        if (e instanceof UnaryExpr u && u.getOperator() == UnaryExpr.Operator.MINUS) {
+            Integer v = intValue(u.getExpression());
+            return v == null ? null : -v;
+        }
+        return null;
+    }
+
     static boolean guardClause(MethodDeclaration m) {
         BlockStmt body = m.getBody().get();
         if (body.getStatements().isEmpty()) return false;

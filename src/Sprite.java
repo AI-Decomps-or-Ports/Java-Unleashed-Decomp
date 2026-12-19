@@ -772,48 +772,46 @@ public final class Sprite {
 
       if (this.moduleType[var2] != 0 && var1 != null) {
          var1.setColor(this.moduleColor[var2]);
-         switch (this.moduleType[var2]) {
-            case 1:
-               var1.drawRect(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2));
-               return;
-            case 2:
-               var1.fillRect(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2));
-               return;
-            case 3:
-            case 4:
-               int var6;
-               if ((var6 = this.findModuleShape(var2)) != -1) {
-                  short var7 = this.moduleShapeData[var6];
-                  short var8 = this.moduleShapeData[var6 + 1];
-                  if (this.moduleType[var2] == 3) {
-                     var1.drawArc(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2), var7, var8);
+         switch(this.moduleType[var2]) {
+             case 2:
+                 var1.fillRect(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2));
+                 return;
+             case 1:
+                 var1.drawRect(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2));
+                 return;
+             case 3:
+             case 4:
+                 int var6;
+                 if ((var6 = this.findModuleShape(var2)) != -1) {
+                     short var7 = this.moduleShapeData[var6];
+                     short var8 = this.moduleShapeData[var6 + 1];
+                     if (this.moduleType[var2] == 3) {
+                         var1.drawArc(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2), var7, var8);
+                         return;
+                     }
+                     var1.fillArc(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2), var7, var8);
                      return;
-                  }
-
-                  var1.fillArc(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2), var7, var8);
-                  return;
-               }
-            case 5:
-            default:
-               break;
-            case 6:
-            case 7:
-               int var9;
-               if ((var9 = this.findModuleShape(var2)) != -1) {
-                  short var10 = this.moduleShapeData[var9];
-                  short var11 = this.moduleShapeData[var9 + 1];
-                  short var12 = this.moduleShapeData[var9 + 2];
-                  short var13 = this.moduleShapeData[var9 + 3];
-                  if (this.moduleType[var2] == 6) {
-                     var1.drawLine(var3, var4, var3 + var10, var4 + var11);
-                     var1.drawLine(var3 + var10, var4 + var11, var3 + var12, var4 + var13);
-                     var1.drawLine(var3, var4, var3 + var12, var4 + var13);
-                     return;
-                  }
-
-                  var1.fillTriangle(var3, var4, var3 + var10, var4 + var11, var3 + var12, var4 + var13);
-               }
-         }
+                 }
+             case 5:
+             default:
+                 break;
+             case 6:
+             case 7:
+                 int var9;
+                 if ((var9 = this.findModuleShape(var2)) != -1) {
+                     short var10 = this.moduleShapeData[var9];
+                     short var11 = this.moduleShapeData[var9 + 1];
+                     short var12 = this.moduleShapeData[var9 + 2];
+                     short var13 = this.moduleShapeData[var9 + 3];
+                     if (this.moduleType[var2] == 6) {
+                         var1.drawLine(var3, var4, var3 + var10, var4 + var11);
+                         var1.drawLine(var3 + var10, var4 + var11, var3 + var12, var4 + var13);
+                         var1.drawLine(var3, var4, var3 + var12, var4 + var13);
+                         return;
+                     }
+                     var1.fillTriangle(var3, var4, var3 + var10, var4 + var11, var3 + var12, var4 + var13);
+                 }
+             }
          return;
       } else {
          int var14 = this.getModuleWidth(var2);

@@ -875,38 +875,38 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    static String getLanguageCode(int var0) {
-      switch (var0) {
-         case 0:
-            return LANG_EN;
-         case 1:
-            return LANG_DE;
-         case 2:
-            return LANG_FR;
-         case 3:
-            return LANG_IT;
-         case 4:
-            return LANG_ES;
-         case 5:
-            return LANG_BR;
-         case 6:
-            return LANG_PT;
-         case 7:
-            return LANG_JP;
-         case 8:
-            return LANG_CN;
-         case 9:
-            return LANG_KR;
-         case 10:
-            return LANG_RU;
-         case 11:
-            return LANG_TR;
-         case 12:
-            return LANG_PL;
-         case 13:
-            return LANG_CZ;
-         default:
-            return null;
-      }
+      switch(var0) {
+          case 0:
+              return LANG_EN;
+          case 1:
+              return LANG_DE;
+          case 2:
+              return LANG_FR;
+          case 3:
+              return LANG_IT;
+          case 4:
+              return LANG_ES;
+          case 5:
+              return LANG_BR;
+          case 6:
+              return LANG_PT;
+          case 7:
+              return LANG_JP;
+          case 8:
+              return LANG_CN;
+          case 9:
+              return LANG_KR;
+          case 10:
+              return LANG_RU;
+          case 12:
+              return LANG_PL;
+          case 11:
+              return LANG_TR;
+          case 13:
+              return LANG_CZ;
+          default:
+              return null;
+          }
    }
 
    private static int readTextPack(InputStream var0) {

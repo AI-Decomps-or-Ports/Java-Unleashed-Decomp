@@ -1037,135 +1037,121 @@ final class Player extends Actor {
          var4 = x(this.getAnim());
       }
 
-      switch (var4) {
-         case 0:
-         case 10:
-         case 11:
-            if (var1 == 0) {
-               if (!var2 && var3 != this.getAnim()) {
-                   return this.B(var1);
-               } else {
-                   return var2;
-               }
-            }
-
-            this.setAnim(2, 14);
-            break;
-         case 2:
-            if (var1 >= 1792) {
-               this.setAnim(3, 14);
-            } else {
-               var2 = true;
-            }
-
-            if (!var2 && var3 != this.getAnim()) {
-                return this.B(var1);
-            } else {
-                return var2;
-            }
-         case 3:
-            if (var1 >= 4928) {
-               this.setAnim(4, 14);
-               if (!var2 && var3 != this.getAnim()) {
-                   return this.B(var1);
-               } else {
-                   return var2;
-               }
-            } else {
-               if (var1 < 1792 && !var5) {
-                  this.setAnim(2, 14);
-               } else {
+      switch(var4) {
+          case 182:
+              return false;
+          case 0:
+          case 10:
+          case 11:
+              if (var1 == 0) {
+                  if (!var2 && var3 != this.getAnim()) {
+                      return this.B(var1);
+                  } else {
+                      return var2;
+                  }
+              }
+              this.setAnim(2, 14);
+              break;
+          case 2:
+              if (var1 >= 1792) {
+                  this.setAnim(3, 14);
+              } else {
                   var2 = true;
-               }
-
-               if (!var2 && var3 != this.getAnim()) {
-                   return this.B(var1);
-               } else {
-                   return var2;
-               }
-            }
-         case 4:
-            if (var1 < 4928 && !var5) {
-               this.setAnim(3, 14);
-            } else {
-               var2 = true;
-            }
-
-            if (!var2 && var3 != this.getAnim()) {
-                return this.B(var1);
-            } else {
-                return var2;
-            }
-         case 6:
-            if (var1 < 392 && !var5) {
-               this.setAnim(2, 14);
-            } else {
-               var2 = true;
-            }
-
-            if (!var2 && var3 != this.getAnim()) {
-                return this.B(var1);
-            } else {
-                return var2;
-            }
-         case 12:
-         case 13:
-         case 199:
-         case 200:
-         case 201:
-         case 202:
-         case 203:
-            break;
-         case 68:
-            var2 = true;
-            if (!var2 && var3 != this.getAnim()) {
-                return this.B(var1);
-            } else {
-                return var2;
-            }
-         case 69:
-            if (var1 >= this.aj) {
-               if (!var2 && var3 != this.getAnim()) {
-                   return this.B(var1);
-               } else {
-                   return var2;
-               }
-            }
-            break;
-         case 82:
-         case 95:
-         case 108:
-         case 121:
-         case 134:
-         case 147:
-            return false;
-         case 182:
-            return false;
-         case 239:
-            var2 = true;
-            if (!var2 && var3 != this.getAnim()) {
-                return this.B(var1);
-            } else {
-                return var2;
-            }
-         case 240:
-            if (var1 != 0) {
-               this.setAnim(239, 10);
-               break;
-            }
-
-            if (!var2 && var3 != this.getAnim()) {
-                return this.B(var1);
-            } else {
-                return var2;
-            }
-         default:
-            if (!var2 && var3 != this.getAnim()) {
-                return this.B(var1);
-            } else {
-                return var2;
-            }
-      }
+              }
+              if (!var2 && var3 != this.getAnim()) {
+                  return this.B(var1);
+              } else {
+                  return var2;
+              }
+          case 3:
+              if (var1 >= 4928) {
+                  this.setAnim(4, 14);
+                  if (!var2 && var3 != this.getAnim()) {
+                      return this.B(var1);
+                  } else {
+                      return var2;
+                  }
+              } else {
+                  if (var1 < 1792 && !var5) {
+                      this.setAnim(2, 14);
+                  } else {
+                      var2 = true;
+                  }
+                  if (!var2 && var3 != this.getAnim()) {
+                      return this.B(var1);
+                  } else {
+                      return var2;
+                  }
+              }
+          case 6:
+              if (var1 < 392 && !var5) {
+                  this.setAnim(2, 14);
+              } else {
+                  var2 = true;
+              }
+              if (!var2 && var3 != this.getAnim()) {
+                  return this.B(var1);
+              } else {
+                  return var2;
+              }
+          case 4:
+              if (var1 < 4928 && !var5) {
+                  this.setAnim(3, 14);
+              } else {
+                  var2 = true;
+              }
+              if (!var2 && var3 != this.getAnim()) {
+                  return this.B(var1);
+              } else {
+                  return var2;
+              }
+          case 68:
+              var2 = true;
+              if (!var2 && var3 != this.getAnim()) {
+                  return this.B(var1);
+              } else {
+                  return var2;
+              }
+          case 240:
+              if (var1 != 0) {
+                  this.setAnim(239, 10);
+                  break;
+              }
+              if (!var2 && var3 != this.getAnim()) {
+                  return this.B(var1);
+              } else {
+                  return var2;
+              }
+          case 239:
+              var2 = true;
+              if (!var2 && var3 != this.getAnim()) {
+                  return this.B(var1);
+              } else {
+                  return var2;
+              }
+          case 69:
+              if (var1 >= this.aj) {
+                  if (!var2 && var3 != this.getAnim()) {
+                      return this.B(var1);
+                  } else {
+                      return var2;
+                  }
+              }
+              break;
+          case 82:
+          case 95:
+          case 108:
+          case 121:
+          case 134:
+          case 147:
+              return false;
+          default:
+              if (!var2 && var3 != this.getAnim()) {
+                  return this.B(var1);
+              } else {
+                  return var2;
+              }
+          }
 
       var2 = true;
       if (!var2 && var3 != this.getAnim()) {
@@ -1326,26 +1312,24 @@ final class Player extends Actor {
          int var7 = Math.abs(Actor.N - Actor.O);
          int var8 = Actor.approxDistance(var6, var7);
          int var9 = var1 * (var7 >> 8) / (var8 >> 8);
-         switch (Actor.e(var5, var4)) {
-            case 1:
-            case 3:
-               if (Actor.L < Actor.M ^ var2) {
-                  var9 = -var9;
-               }
-
-               var10001 = var9;
-               break;
-            case 2:
-            case 4:
-               if (Actor.L > Actor.M ^ var2) {
-                  var9 = -var9;
-               }
-
-               var10001 = var9;
-               break;
-            default:
-               var10001 = var9;
-         }
+         switch(Actor.e(var5, var4)) {
+             case 2:
+             case 4:
+                 if (Actor.L > Actor.M ^ var2) {
+                     var9 = -var9;
+                 }
+                 var10001 = var9;
+                 break;
+             case 1:
+             case 3:
+                 if (Actor.L < Actor.M ^ var2) {
+                     var9 = -var9;
+                 }
+                 var10001 = var9;
+                 break;
+             default:
+                 var10001 = var9;
+             }
       }
 
       super.V = var10001;
