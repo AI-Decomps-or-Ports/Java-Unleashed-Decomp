@@ -25,6 +25,7 @@ public final class Cli {
             case "guard" -> guard();
             case "remap" -> remap(rest, root);
             case "verify" -> verify(rest, root);
+            case "progress" -> progress(rest, root);
             default -> usage();
         };
     }
@@ -54,6 +55,22 @@ public final class Cli {
         return 0;
     }
 
+    // progress <game.jar> <rebuiltClassesDir>: refresh the public progress page, badge, history and chart
+    private static int progress(String[] args, Path root) throws Exception {
+        if (args.length != 2) return usage();
+        if (!targetOk(Path.of(args[0]), root)) return 1;
+        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), loadMapping(root),
+                root.resolve("mappings/nonmatching.tsv"));
+        Path docs = root.resolve("docs");
+        r.writeMarkdown(docs.resolve("PROGRESS.md"));
+        r.writeBadgeJson(docs.resolve("progress.json"));
+        Path history = docs.resolve("progress-history.csv");
+        ProgressChart.record(history, java.time.LocalDate.now(java.time.ZoneOffset.UTC), r.matched(), r.total());
+        ProgressChart.writeSvg(docs.resolve("progress.svg"), ProgressChart.readHistory(history), r.perClass());
+        System.out.println(r.matched() + " of " + r.total() + " methods match (" + r.matchPercent() + "%).");
+        return 0;
+    }
+
     // verify <game.jar> <rebuiltClassesDir> [--require-explained]
     private static int verify(String[] args, Path root) throws Exception {
         if (args.length < 2 || args.length > 3 || (args.length == 3 && !args[2].equals("--require-explained"))) {
@@ -71,7 +88,7 @@ public final class Cli {
     }
 
     private static int usage() {
-        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained]");
+        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir>");
         return 2;
     }
 

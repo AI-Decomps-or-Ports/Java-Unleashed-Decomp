@@ -14,7 +14,9 @@ sounds, levels, or game files. To use it, you need your own copy of the game.
 **Work in progress.** The code compiles and the rebuilt game boots, but most of it
 still has placeholder names and much of it does not yet match the original exactly.
 
-The badge shows how many of the game's methods are proven to match the original
+![Progress: methods matched overall, over time, and by class](docs/progress.svg)
+
+The chart shows how many of the game's methods are proven to match the original
 (see "How correctness is checked" below). The full per-class breakdown is in
 [docs/PROGRESS.md](docs/PROGRESS.md).
 

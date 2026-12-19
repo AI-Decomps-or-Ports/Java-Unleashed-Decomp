@@ -46,7 +46,8 @@ public final class Report {
         return entries.stream().filter(e -> e.status() != MethodResult.Status.MATCH).toList();
     }
 
-    private Map<String, int[]> perClass() {
+    /** Matched and total original methods per class, in report order. */
+    Map<String, int[]> perClass() {
         Map<String, int[]> m = new LinkedHashMap<>();
         for (Entry e : entries) {
             if (e.status() == MethodResult.Status.EXTRA) continue;
