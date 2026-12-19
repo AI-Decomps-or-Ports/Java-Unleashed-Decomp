@@ -28,9 +28,7 @@ before using or contributing to it.
 ### Why AI was used
 
 I wanted a Sonic Unleashed (Java) port, but I didn't see that anyone had made
-one or even started one. So I decided to make my own. I'm sharing the
-decompilation publicly so anyone can port the game themselves, and I'm keeping
-my own port to myself.
+one or even started one. So I decided to make my own with ai but then I thought maybe people would like it if it’s here so I'm sharing the decompilation publicly so anyone can port the game themselves, while keeping a port to myself
 
 ### What the AI did
 
