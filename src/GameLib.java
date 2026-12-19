@@ -8,194 +8,194 @@ import javax.microedition.lcdui.Image;
 import javax.microedition.midlet.MIDlet;
 
 public abstract class GameLib extends Canvas implements Runnable {
-   public static Graphics a_ = null;
-   private static Graphics k = null;
-   static boolean b_;
-   private static int l;
-   private static long m;
-   private static long n;
-   static boolean c;
-   private static int o = 0;
-   private static int p = 0;
-   private static Display q;
-   private static boolean r;
-   static MIDlet d;
-   private static int s = 62;
-   private long t;
-   private Image u = null;
-   private Graphics v = null;
-   static int e;
-   private static long w;
-   private static int x;
-   static int f;
-   static GameLib g;
-   private static byte[] y;
-   private static byte[] z;
-   private static int A = -9999;
-   private static Hashtable B;
-   private static Hashtable C;
-   private static int D = 256;
-   private static Random E;
-   private static int[] F;
-   private static int[] G;
-   private static int H = 256;
-   static final int h = l(90);
-   static final int i = l(180);
-   private static int I = l(270);
-   private static int J = l(360);
-   private static int K = 804;
-   private static String L;
-   private static InputStream M;
-   private static int N;
-   private static short O;
-   private static int[] P;
-   private static short Q;
-   private static short[] R;
-   private static int S;
-   static int j;
-   private static boolean T;
-   private static byte[] U;
-   private static byte[][] V;
-   private static int W = 0;
-   private static int X;
-   private static String Y = "UTF-8";
-   private static byte[] Z;
-   private static int[] aa;
-   private static String[] ab;
-   private static String ac = "EN";
-   private static String ad = "DE";
-   private static String ae = "FR";
-   private static String af = "IT";
-   private static String ag = "ES";
-   private static String ah = "BR";
-   private static String ai = "PT";
-   private static String aj = "JP";
-   private static String ak = "CN";
-   private static String al = "KR";
-   private static String am = "RU";
-   private static String an = "TR";
-   private static String ao = "PL";
-   private static String ap = "CZ";
+   public static Graphics graphics = null;
+   private static Graphics paintGraphics = null;
+   static boolean paused;
+   private static int runState;
+   private static long frameStartTime;
+   private static long lastPaintTime;
+   static boolean justResumed;
+   private static int screenWidth = 0;
+   private static int screenHeight = 0;
+   private static Display display;
+   private static boolean frameInProgress;
+   static MIDlet midlet;
+   private static int frameDurationMs = 62;
+   private long lastFrameTime;
+   private Image backBuffer = null;
+   private Graphics backBufferGraphics = null;
+   static int frameDeltaMs;
+   private static long lastUpdateTime;
+   private static int totalElapsedMs;
+   static int frameCount;
+   static GameLib instance;
+   private static byte[] keysThisFrame;
+   private static byte[] keysLive;
+   private static int unusedMinus9999 = -9999;
+   private static Hashtable keyCodeToKey;
+   private static Hashtable softKeyCodeToKey;
+   private static int atanTableSize = 256;
+   private static Random random;
+   private static int[] sinTable;
+   private static int[] atanTable;
+   private static int angleUnits = 256;
+   static final int ANGLE_90 = degreesToAngle(90);
+   static final int ANGLE_180 = degreesToAngle(180);
+   private static int ANGLE_270 = degreesToAngle(270);
+   private static int ANGLE_360 = degreesToAngle(360);
+   private static int FIXED_PI = 804;
+   private static String packName;
+   private static InputStream packStream;
+   private static int packPosition;
+   private static short packEntryCount;
+   private static int[] packEntryOffsets;
+   private static short packFileCount;
+   private static short[] packFileFirstEntry;
+   private static int packCurrentFile;
+   static int packEntryFlags;
+   private static boolean packFlag;
+   private static byte[] skipBuffer;
+   private static byte[][] stringTable;
+   private static int arrayReadCount = 0;
+   private static int textCount;
+   private static String textEncoding = "UTF-8";
+   private static byte[] textData;
+   private static int[] textOffsets;
+   private static String[] textCache;
+   private static String LANG_EN = "EN";
+   private static String LANG_DE = "DE";
+   private static String LANG_FR = "FR";
+   private static String LANG_IT = "IT";
+   private static String LANG_ES = "ES";
+   private static String LANG_BR = "BR";
+   private static String LANG_PT = "PT";
+   private static String LANG_JP = "JP";
+   private static String LANG_CN = "CN";
+   private static String LANG_KR = "KR";
+   private static String LANG_RU = "RU";
+   private static String LANG_TR = "TR";
+   private static String LANG_PL = "PL";
+   private static String LANG_CZ = "CZ";
 
-   abstract void a();
+   abstract void onFrame();
 
    public GameLib(Object var1, Object var2) {
-      g = this;
-      l = -1;
-      r = true;
-      d = (MIDlet)var1;
-      q = (Display)var2;
-      this.o();
-      C = new Hashtable();
-      (B = new Hashtable()).put(new Integer(48), new Integer(6));
-      B.put(new Integer(49), new Integer(7));
-      B.put(new Integer(50), new Integer(1));
-      B.put(new Integer(51), new Integer(9));
-      B.put(new Integer(52), new Integer(3));
-      B.put(new Integer(53), new Integer(5));
-      B.put(new Integer(54), new Integer(4));
-      B.put(new Integer(55), new Integer(13));
-      B.put(new Integer(56), new Integer(2));
-      B.put(new Integer(57), new Integer(15));
-      B.put(new Integer(35), new Integer(17));
-      B.put(new Integer(42), new Integer(16));
-      B.put(new Integer(21), new Integer(18));
-      B.put(new Integer(22), new Integer(19));
-      C.put(new Integer(20), new Integer(5));
-      C.put(new Integer(1), new Integer(1));
-      C.put(new Integer(6), new Integer(2));
-      C.put(new Integer(2), new Integer(3));
-      C.put(new Integer(5), new Integer(4));
-      w = System.currentTimeMillis();
-      this.t = w;
+      instance = this;
+      runState = -1;
+      frameInProgress = true;
+      midlet = (MIDlet)var1;
+      display = (Display)var2;
+      this.showFullScreen();
+      softKeyCodeToKey = new Hashtable();
+      (keyCodeToKey = new Hashtable()).put(new Integer(48), new Integer(6));
+      keyCodeToKey.put(new Integer(49), new Integer(7));
+      keyCodeToKey.put(new Integer(50), new Integer(1));
+      keyCodeToKey.put(new Integer(51), new Integer(9));
+      keyCodeToKey.put(new Integer(52), new Integer(3));
+      keyCodeToKey.put(new Integer(53), new Integer(5));
+      keyCodeToKey.put(new Integer(54), new Integer(4));
+      keyCodeToKey.put(new Integer(55), new Integer(13));
+      keyCodeToKey.put(new Integer(56), new Integer(2));
+      keyCodeToKey.put(new Integer(57), new Integer(15));
+      keyCodeToKey.put(new Integer(35), new Integer(17));
+      keyCodeToKey.put(new Integer(42), new Integer(16));
+      keyCodeToKey.put(new Integer(21), new Integer(18));
+      keyCodeToKey.put(new Integer(22), new Integer(19));
+      softKeyCodeToKey.put(new Integer(20), new Integer(5));
+      softKeyCodeToKey.put(new Integer(1), new Integer(1));
+      softKeyCodeToKey.put(new Integer(6), new Integer(2));
+      softKeyCodeToKey.put(new Integer(2), new Integer(3));
+      softKeyCodeToKey.put(new Integer(5), new Integer(4));
+      lastUpdateTime = System.currentTimeMillis();
+      this.lastFrameTime = lastUpdateTime;
    }
 
-   protected final void b() {
-      if (l < 0) {
-         o = 176;
-         p = 220;
-         y = new byte[20];
-         z = new byte[20];
+   protected final void startGameLoop() {
+      if (runState < 0) {
+         screenWidth = 176;
+         screenHeight = 220;
+         keysThisFrame = new byte[20];
+         keysLive = new byte[20];
          long var1 = System.currentTimeMillis();
-         if (E == null) {
-            E = new Random(var1);
+         if (random == null) {
+            random = new Random(var1);
          } else {
-            E.setSeed(var1);
+            random.setSeed(var1);
          }
 
-         l = 0;
+         runState = 0;
          new Thread(this).start();
       }
    }
 
-   protected static void c() {
-      b_ = true;
+   protected static void pause() {
+      paused = true;
    }
 
-   protected final void d() {
-      if (b_) {
+   protected final void resume() {
+      if (paused) {
          long var1;
-         m = var1 = System.currentTimeMillis();
-         w = var1;
-         this.t = var1;
-         b_ = false;
-         this.o();
-         c = true;
+         frameStartTime = var1 = System.currentTimeMillis();
+         lastUpdateTime = var1;
+         this.lastFrameTime = var1;
+         paused = false;
+         this.showFullScreen();
+         justResumed = true;
          this.repaint();
-         if (y != null && z != null) {
+         if (keysThisFrame != null && keysLive != null) {
             for (int var3 = 0; var3 < 20; var3++) {
-               y[var3] = 0;
-               z[var3] = 0;
+               keysThisFrame[var3] = 0;
+               keysLive[var3] = 0;
             }
          }
       }
    }
 
    public void hideNotify() {
-      b_ = true;
+      paused = true;
    }
 
    public void showNotify() {
-      this.d();
+      this.resume();
    }
 
    public void sizeChanged(int var1, int var2) {
-      o = var1;
-      p = var2;
+      screenWidth = var1;
+      screenHeight = var2;
    }
 
-   private void o() {
-      if (q.getCurrent() != this) {
-         q.setCurrent(this);
+   private void showFullScreen() {
+      if (display.getCurrent() != this) {
+         display.setCurrent(this);
       }
 
       this.setFullScreenMode(true);
    }
 
-   protected static void e() {
-      l = -1;
+   protected static void requestExit() {
+      runState = -1;
    }
 
    public void run() {
       try {
-         this.o();
-         r = false;
+         this.showFullScreen();
+         frameInProgress = false;
 
-         while (l >= 0) {
-            if (!b_) {
+         while (runState >= 0) {
+            if (!paused) {
                this.repaint();
                this.serviceRepaints();
                long var1 = System.currentTimeMillis();
-               this.t = Math.min(this.t, var1);
+               this.lastFrameTime = Math.min(this.lastFrameTime, var1);
 
                try {
-                  Thread.sleep(Math.max(1L, s - (var1 - this.t)));
+                  Thread.sleep(Math.max(1L, frameDurationMs - (var1 - this.lastFrameTime)));
                } catch (Exception var5) {
                }
 
-               this.t = System.currentTimeMillis();
+               this.lastFrameTime = System.currentTimeMillis();
             } else {
-               this.t = Math.min(this.t, System.currentTimeMillis());
+               this.lastFrameTime = Math.min(this.lastFrameTime, System.currentTimeMillis());
 
                try {
                   Thread.sleep(1L);
@@ -204,531 +204,543 @@ public abstract class GameLib extends Canvas implements Runnable {
             }
          }
       } catch (Exception var6) {
-         l = -1;
+         runState = -1;
       }
 
-      y = null;
-      z = null;
-      V = null;
+      keysThisFrame = null;
+      keysLive = null;
+      stringTable = null;
       System.gc();
-      d.notifyDestroyed();
+      midlet.notifyDestroyed();
    }
 
    public void paint(Graphics var1) {
       Graphics var2 = var1;
       GameLib var3 = this;
-      long var4 = System.currentTimeMillis() - n;
-      n = System.currentTimeMillis();
-      if (var4 > 4000 && n != 0L) {
-         b_ = true;
-         this.d();
+      long var4 = System.currentTimeMillis() - lastPaintTime;
+      lastPaintTime = System.currentTimeMillis();
+      if (var4 > 4000 && lastPaintTime != 0L) {
+         paused = true;
+         this.resume();
       }
 
-      if (!b_ && !r) {
-         r = true;
+      if (!paused && !frameInProgress) {
+         frameInProgress = true;
 
          for (int var6 = 0; var6 < 20; var6++) {
-            y[var6] = z[var6];
-            if (z[var6] != 0) {
-               if (z[var6] < 0) {
-                  z[var6] = 0;
-               } else if (z[var6] < 126) {
-                  z[var6]++;
+            keysThisFrame[var6] = keysLive[var6];
+            if (keysLive[var6] != 0) {
+               if (keysLive[var6] < 0) {
+                  keysLive[var6] = 0;
+               } else if (keysLive[var6] < 126) {
+                  keysLive[var6]++;
                   if (var6 >= 18) {
-                     z[var6] = (byte)(-z[var6]);
+                     keysLive[var6] = (byte)(-keysLive[var6]);
                   }
                }
             }
          }
 
-         if ((e = (int)((m = System.currentTimeMillis()) - w)) < 0) {
-            e = 0;
+         if ((frameDeltaMs = (int)((frameStartTime = System.currentTimeMillis()) - lastUpdateTime)) < 0) {
+            frameDeltaMs = 0;
          }
 
-         if (e > 1000) {
-            e = 1000;
+         if (frameDeltaMs > 1000) {
+            frameDeltaMs = 1000;
          }
 
-         w = m;
-         x = x + e;
-         f++;
+         lastUpdateTime = frameStartTime;
+         totalElapsedMs = totalElapsedMs + frameDeltaMs;
+         frameCount++;
 
          try {
-            k = var2;
-            a_ = var2;
-            var3.a();
+            paintGraphics = var2;
+            graphics = var2;
+            var3.onFrame();
          } catch (Exception var7) {
-            l = -1;
+            runState = -1;
          }
 
-         c = false;
-         r = false;
+         justResumed = false;
+         frameInProgress = false;
       }
    }
 
    protected void keyPressed(int var1) {
-      byte var2 = k(var1);
-      if (z[var2] <= 0) {
-         if (z[var2] < 0) {
-            z[var2] = 0;
+      byte var2 = keyCodeToGameKey(var1);
+      if (keysLive[var2] <= 0) {
+         if (keysLive[var2] < 0) {
+            keysLive[var2] = 0;
          }
 
-         if (z[var2] < 126) {
-            z[var2]++;
+         if (keysLive[var2] < 126) {
+            keysLive[var2]++;
          }
       }
    }
 
    protected void keyReleased(int var1) {
-      byte var2 = k(var1);
-      if (z[var2] > 0) {
-         z[var2] = (byte)(-z[var2]);
+      byte var2 = keyCodeToGameKey(var1);
+      if (keysLive[var2] > 0) {
+         keysLive[var2] = (byte)(-keysLive[var2]);
       }
    }
 
-   public static void a(boolean var0, int var1, int var2) {
+   public static void setKeyMapping(boolean var0, int var1, int var2) {
       Object var3 = null;
       Integer var4 = new Integer(var1);
-      Hashtable var5 = B;
-      if ((Integer)B.get(var4) != null) {
+      Hashtable var5 = keyCodeToKey;
+      if ((Integer)keyCodeToKey.get(var4) != null) {
          var5.remove(var4);
       }
 
       var5.put(var4, new Integer(var2));
    }
 
-   private static byte k(int var0) {
+   private static byte keyCodeToGameKey(int var0) {
       if (var0 < 0) {
          var0 = -var0;
       }
 
       Integer var1 = new Integer(var0);
       Integer var2;
-      if ((var2 = (Integer)B.get(var1)) != null) {
+      if ((var2 = (Integer)keyCodeToKey.get(var1)) != null) {
          return var2.byteValue();
       } else {
          Integer var3;
-         return (var3 = (Integer)C.get(var1)) != null ? var3.byteValue() : 0;
+         return (var3 = (Integer)softKeyCodeToKey.get(var1)) != null ? var3.byteValue() : 0;
       }
    }
 
-   static void a(String var0, int var1, int var2) {
-      a(var0);
-      F = (int[])f(0);
-      f(1);
-      g();
+   static void loadMathTables(String var0, int var1, int var2) {
+      openPack(var0);
+      sinTable = (int[])readPackArray(0);
+      readPackArray(1);
+      closePack();
    }
 
-   static final int f() {
-      return E.nextInt();
+   static final int randomInt() {
+      return random.nextInt();
    }
 
-   private static int l(int var0) {
-      return var0 * H / 360;
+   private static int degreesToAngle(int var0) {
+      return var0 * angleUnits / 360;
    }
 
-   static int a(int var0) {
+   static int angleToDegrees(int var0) {
       return var0 * 360 >> 8;
    }
 
-   static int b(int var0) {
-      return c(h - var0);
+   static int cos(int var0) {
+      return sin(ANGLE_90 - var0);
    }
 
-   static int c(int var0) {
+   static int sin(int var0) {
       if (var0 < 0) {
          var0 = -var0;
       }
 
       int var1;
-      if ((var1 = var0 & J - 1) <= h) {
-         return F[var1];
-      } else if (var1 < i) {
-         int var2 = i - var1;
-         return -F[var2];
-      } else if (var1 <= I) {
-         int var3 = var1 - i;
-         return -F[var3];
+      if ((var1 = var0 & ANGLE_360 - 1) <= ANGLE_90) {
+         return sinTable[var1];
+      } else if (var1 < ANGLE_180) {
+         int var2 = ANGLE_180 - var1;
+         return -sinTable[var2];
+      } else if (var1 <= ANGLE_270) {
+         int var3 = var1 - ANGLE_180;
+         return -sinTable[var3];
       } else {
-         int var4 = J - var1;
-         return F[var4];
+         int var4 = ANGLE_360 - var1;
+         return sinTable[var4];
       }
    }
 
-   private static int m(int var0) {
+   private static int cot(int var0) {
       int var1;
-      return (var1 = c(var0)) == 0 ? Integer.MAX_VALUE : (b(var0) << 8) / var1;
+      return (var1 = sin(var0)) == 0 ? Integer.MAX_VALUE : (cos(var0) << 8) / var1;
    }
 
-   private static int a(int var0, int var1, int var2) {
+   private static int searchAngleByCot(int var0, int var1, int var2) {
       for (int var3 = var0; var3 < var1; var3++) {
-         if (m(var3) <= var2 && var2 < m(var3 + 1)) {
+         if (cot(var3) <= var2 && var2 < cot(var3 + 1)) {
             return var3;
          }
       }
 
-      if (var0 == h || var1 == h) {
-         return h;
+      if (var0 == ANGLE_90 || var1 == ANGLE_90) {
+         return ANGLE_90;
       } else {
-         return var0 != I && var1 != I ? 0 : I;
+         return var0 != ANGLE_270 && var1 != ANGLE_270 ? 0 : ANGLE_270;
       }
    }
 
-   static int a(int var0, int var1) {
-      if (G == null) {
-         G = new int[D + 1];
+   static int atan2(int var0, int var1) {
+      if (atanTable == null) {
+         atanTable = new int[atanTableSize + 1];
 
-         for (int var2 = 0; var2 < D + 1; var2++) {
-            int var4 = D;
-            G[var2] = D > 0
-               ? (var2 > 0 ? a(0, h, var2 * D / var4) : (var2 == 0 ? 0 : a(I, J, var2 * D / var4)))
-               : (var4 == 0 ? (var2 > 0 ? h : (var2 == 0 ? 0 : I)) : (var2 > 0 ? a(h, i, var2 * D / var4) : (var2 == 0 ? i : a(i, I, var2 * D / var4))));
+         for (int var2 = 0; var2 < atanTableSize + 1; var2++) {
+            int var4 = atanTableSize;
+            atanTable[var2] = atanTableSize > 0
+               ? (
+                  var2 > 0
+                     ? searchAngleByCot(0, ANGLE_90, var2 * atanTableSize / var4)
+                     : (var2 == 0 ? 0 : searchAngleByCot(ANGLE_270, ANGLE_360, var2 * atanTableSize / var4))
+               )
+               : (
+                  var4 == 0
+                     ? (var2 > 0 ? ANGLE_90 : (var2 == 0 ? 0 : ANGLE_270))
+                     : (
+                        var2 > 0
+                           ? searchAngleByCot(ANGLE_90, ANGLE_180, var2 * atanTableSize / var4)
+                           : (var2 == 0 ? ANGLE_180 : searchAngleByCot(ANGLE_180, ANGLE_270, var2 * atanTableSize / var4))
+                     )
+               );
          }
       }
 
       if (var0 == 0) {
          if (var1 > 0) {
-            return h;
+            return ANGLE_90;
          } else {
-            return var1 == 0 ? 0 : I;
+            return var1 == 0 ? 0 : ANGLE_270;
          }
       } else if (var0 > 0) {
          if (var1 >= 0) {
             if (var0 >= var1) {
-               int var5 = var1 * D / var0;
-               return G[var5];
+               int var5 = var1 * atanTableSize / var0;
+               return atanTable[var5];
             } else {
-               int var6 = var0 * D / var1;
-               return h - G[var6];
+               int var6 = var0 * atanTableSize / var1;
+               return ANGLE_90 - atanTable[var6];
             }
          } else {
             int var7 = -var1;
             if (var0 >= var7) {
-               int var8 = var7 * D / var0;
-               return J - G[var8];
+               int var8 = var7 * atanTableSize / var0;
+               return ANGLE_360 - atanTable[var8];
             } else {
-               int var9 = var0 * D / var7;
-               return I + G[var9];
+               int var9 = var0 * atanTableSize / var7;
+               return ANGLE_270 + atanTable[var9];
             }
          }
       } else {
          int var10 = -var0;
          if (var1 >= 0) {
             if (var10 >= var1) {
-               int var11 = var1 * D / var10;
-               return i - G[var11];
+               int var11 = var1 * atanTableSize / var10;
+               return ANGLE_180 - atanTable[var11];
             } else {
-               int var12 = var10 * D / var1;
-               return h + G[var12];
+               int var12 = var10 * atanTableSize / var1;
+               return ANGLE_90 + atanTable[var12];
             }
          } else {
             int var13 = -var1;
             if (var10 >= var13) {
-               int var14 = var13 * D / var10;
-               return i + G[var14];
+               int var14 = var13 * atanTableSize / var10;
+               return ANGLE_180 + atanTable[var14];
             } else {
-               int var15 = var10 * D / var13;
-               return I - G[var15];
+               int var15 = var10 * atanTableSize / var13;
+               return ANGLE_270 - atanTable[var15];
             }
          }
       }
    }
 
-   static int b(int var0, int var1) {
-      return (int)((long)var0 * var1 + (D >> 1) >> 8);
+   static int fixedMul(int var0, int var1) {
+      return (int)((long)var0 * var1 + (atanTableSize >> 1) >> 8);
    }
 
-   static int c(int var0, int var1) {
+   static int fixedDiv(int var0, int var1) {
       return (int)(((long)var0 << 8 << 1) / var1 + 1L) >> 1;
    }
 
-   static final int d(int var0) {
+   static final int abs(int var0) {
       return Math.abs(var0);
    }
 
-   static final int d(int var0, int var1) {
+   static final int atLeastZero(int var0, int var1) {
       return Math.max(var0, 0);
    }
 
-   static void a(String var0) {
-      if (L == null || var0.compareTo(L) != 0) {
-         g();
-         L = var0;
-         M = d(var0);
-         O = (short)r();
-         R = new short[Q = (short)r()];
+   static void openPack(String var0) {
+      if (packName == null || var0.compareTo(packName) != 0) {
+         closePack();
+         packName = var0;
+         packStream = openResource(var0);
+         packEntryCount = (short)readShort();
+         packFileFirstEntry = new short[packFileCount = (short)readShort()];
 
-         for (int var1 = 0; var1 < Q; var1++) {
-            R[var1] = (short)r();
+         for (int var1 = 0; var1 < packFileCount; var1++) {
+            packFileFirstEntry[var1] = (short)readShort();
          }
 
-         S = 0;
-         p();
+         packCurrentFile = 0;
+         readPackOffsets();
       }
    }
 
-   private static InputStream d(String var0) {
+   private static InputStream openResource(String var0) {
       return "".getClass().getResourceAsStream(var0);
    }
 
-   private static void p() {
+   private static void readPackOffsets() {
       int var0;
-      if (S == Q - 1) {
-         var0 = O - R[S];
+      if (packCurrentFile == packFileCount - 1) {
+         var0 = packEntryCount - packFileFirstEntry[packCurrentFile];
       } else {
-         var0 = R[S + 1] - R[S];
+         var0 = packFileFirstEntry[packCurrentFile + 1] - packFileFirstEntry[packCurrentFile];
       }
 
-      P = new int[var0 + 1];
+      packEntryOffsets = new int[var0 + 1];
 
       for (int var1 = 0; var1 < var0 + 1; var1++) {
-         P[var1] = q() & 0xFF | (q() & 0xFF) << 8 | (q() & 0xFF) << 16 | (q() & 0xFF) << 24;
+         packEntryOffsets[var1] = readByte() & 0xFF | (readByte() & 0xFF) << 8 | (readByte() & 0xFF) << 16 | (readByte() & 0xFF) << 24;
       }
    }
 
-   static void g() {
-      if (M != null) {
+   static void closePack() {
+      if (packStream != null) {
          try {
-            M.close();
+            packStream.close();
          } catch (Exception var0) {
          }
 
-         M = null;
+         packStream = null;
       }
 
-      N = 0;
+      packPosition = 0;
       System.gc();
    }
 
-   private static int n(int var0) {
-      int var1 = Q - 1;
+   private static int seekPackEntry(int var0) {
+      int var1 = packFileCount - 1;
 
-      while (var1 >= 0 && R[var1] > var0) {
+      while (var1 >= 0 && packFileFirstEntry[var1] > var0) {
          var1--;
       }
 
-      if (S != var1) {
-         S = var1;
-         g();
-         if (S == 0) {
-            String var2 = L;
-            L = null;
-            a(var2);
+      if (packCurrentFile != var1) {
+         packCurrentFile = var1;
+         closePack();
+         if (packCurrentFile == 0) {
+            String var2 = packName;
+            packName = null;
+            openPack(var2);
          } else {
-            M = d(L + "." + S);
-            p();
+            packStream = openResource(packName + "." + packCurrentFile);
+            readPackOffsets();
          }
-      } else if (M == null) {
-         if (S == 0) {
-            String var3 = L;
-            L = null;
-            a(var3);
+      } else if (packStream == null) {
+         if (packCurrentFile == 0) {
+            String var3 = packName;
+            packName = null;
+            openPack(var3);
          } else {
-            M = d(L + "." + S);
+            packStream = openResource(packName + "." + packCurrentFile);
          }
       }
 
-      int var4 = var0 - R[S];
-      int var5 = P[var4];
-      int var6 = P[var4 + 1] - P[var4];
+      int var4 = var0 - packFileFirstEntry[packCurrentFile];
+      int var5 = packEntryOffsets[var4];
+      int var6 = packEntryOffsets[var4 + 1] - packEntryOffsets[var4];
       int var7 = var5;
-      if (N != var5) {
-         if (N > var5) {
-            g();
-            if (S == 0) {
-               M = d(L);
+      if (packPosition != var5) {
+         if (packPosition > var5) {
+            closePack();
+            if (packCurrentFile == 0) {
+               packStream = openResource(packName);
             } else {
-               M = d(L + "." + S);
+               packStream = openResource(packName + "." + packCurrentFile);
             }
          } else {
-            var7 = var5 - N;
+            var7 = var5 - packPosition;
          }
 
-         o(var7);
+         skipBytes(var7);
       }
 
-      T = false;
+      packFlag = false;
       if (var6 > 0) {
-         j = q() & 0xFF;
+         packEntryFlags = readByte() & 0xFF;
          var6--;
       }
 
       return var6;
    }
 
-   static byte[] e(int var0) {
-      int var1 = n(var0);
+   static byte[] readPackEntry(int var0) {
+      int var1 = seekPackEntry(var0);
       Object var2 = null;
       byte[] var3;
-      a(var3 = new byte[var1], 0, var3.length);
+      readBytes(var3 = new byte[var1], 0, var3.length);
       return var3;
    }
 
-   private static void o(int var0) {
+   private static void skipBytes(int var0) {
       if (var0 != 0) {
-         if (U == null) {
-            U = new byte[256];
+         if (skipBuffer == null) {
+            skipBuffer = new byte[256];
          }
 
          while (var0 > 256) {
-            a(U, 0, 256);
+            readBytes(skipBuffer, 0, 256);
             var0 -= 256;
          }
 
          if (var0 > 0) {
-            a(U, 0, var0);
+            readBytes(skipBuffer, 0, var0);
          }
       }
    }
 
-   private static int q() {
+   private static int readByte() {
       int var0 = 0;
 
       try {
-         var0 = M.read();
+         var0 = packStream.read();
       } catch (Exception var1) {
       }
 
-      N++;
+      packPosition++;
       return var0;
    }
 
-   private static int r() {
-      return q() & 0xFF | (q() & 0xFF) << 8;
+   private static int readShort() {
+      return readByte() & 0xFF | (readByte() & 0xFF) << 8;
    }
 
-   private static int a(byte[] var0, int var1, int var2) {
+   private static int readBytes(byte[] var0, int var1, int var2) {
       int var3 = 0;
       int var4 = var2;
       boolean var5 = false;
 
       try {
          while (var4 > 0) {
-            int var6 = M.read(var0, var3, var4);
+            int var6 = packStream.read(var0, var3, var4);
             var4 -= var6;
             var3 += var6;
          }
       } catch (Exception var7) {
       }
 
-      N += var2;
+      packPosition += var2;
       return var2;
    }
 
-   static Object f(int var0) {
-      n(var0);
-      W = 0;
-      Object var1 = a(M);
-      N = N + W;
+   static Object readPackArray(int var0) {
+      seekPackEntry(var0);
+      arrayReadCount = 0;
+      Object var1 = readArray(packStream);
+      packPosition = packPosition + arrayReadCount;
       return var1;
    }
 
-   static void b(String var0) {
-      if (V == null) {
-         InputStream var1 = M;
-         M = d(var0);
+   static void loadStringTable(String var0) {
+      if (stringTable == null) {
+         InputStream var1 = packStream;
+         packStream = openResource(var0);
          int var2;
-         V = new byte[var2 = q()][];
+         stringTable = new byte[var2 = readByte()][];
 
          for (int var3 = 0; var3 < var2; var3++) {
-            int var4 = q();
-            V[var3] = new byte[var4];
-            a(V[var3], 0, var4);
+            int var4 = readByte();
+            stringTable[var3] = new byte[var4];
+            readBytes(stringTable[var3], 0, var4);
          }
 
          try {
-            M.close();
+            packStream.close();
          } catch (Exception var5) {
          }
 
-         M = var1;
+         packStream = var1;
       }
    }
 
-   static String g(int var0) {
-      if (var0 >= V.length) {
+   static String getString(int var0) {
+      if (var0 >= stringTable.length) {
          return "";
       } else {
          try {
-            return new String(V[var0], "UTF-8");
+            return new String(stringTable[var0], "UTF-8");
          } catch (Exception var1) {
             return "";
          }
       }
    }
 
-   static final int h() {
-      return o;
+   static final int getScreenWidth() {
+      return screenWidth;
    }
 
-   static final int i() {
-      return p;
+   static final int getScreenHeight() {
+      return screenHeight;
    }
 
-   static final void j() {
+   static final void gc() {
       System.gc();
    }
 
-   static final void h(int var0) {
-      a_.setColor(var0);
+   static final void setColor(int var0) {
+      graphics.setColor(var0);
    }
 
-   static final int k() {
-      return a_.getClipX();
+   static final int getClipX() {
+      return graphics.getClipX();
    }
 
-   static final int l() {
-      return a_.getClipY();
+   static final int getClipY() {
+      return graphics.getClipY();
    }
 
-   static final int m() {
-      return a_.getClipWidth();
+   static final int getClipWidth() {
+      return graphics.getClipWidth();
    }
 
-   static final int n() {
-      return a_.getClipHeight();
+   static final int getClipHeight() {
+      return graphics.getClipHeight();
    }
 
-   static final void a(int var0, int var1, int var2, int var3) {
-      a_.setClip(var0, var1, var2, var3);
+   static final void setClip(int var0, int var1, int var2, int var3) {
+      graphics.setClip(var0, var1, var2, var3);
    }
 
-   static final void b(int var0, int var1, int var2, int var3) {
-      a_.drawLine(var0, var1, var2, var3);
+   static final void drawLine(int var0, int var1, int var2, int var3) {
+      graphics.drawLine(var0, var1, var2, var3);
    }
 
-   static final void c(int var0, int var1, int var2, int var3) {
-      a_.fillRect(var0, var1, var2, var3);
+   static final void fillRect(int var0, int var1, int var2, int var3) {
+      graphics.fillRect(var0, var1, var2, var3);
    }
 
-   static final void d(int var0, int var1, int var2, int var3) {
-      a_.drawRect(var0, var1, var2, var3);
+   static final void drawRect(int var0, int var1, int var2, int var3) {
+      graphics.drawRect(var0, var1, var2, var3);
    }
 
-   static final void a(int var0, int var1, int var2, int var3, int var4, int var5) {
-      a_.fillTriangle(var0, var1, var2, var3, var4, var5);
+   static final void fillTriangle(int var0, int var1, int var2, int var3, int var4, int var5) {
+      graphics.fillTriangle(var0, var1, var2, var3, var4, var5);
    }
 
-   static short a(byte[] var0, int var1) {
+   static short readShortLE(byte[] var0, int var1) {
       return (short)(var0[var1++] & 255 | (var0[var1] & 255) << 8);
    }
 
-   static int b(byte[] var0, int var1) {
+   static int readIntLE(byte[] var0, int var1) {
       return var0[var1++] & 0xFF | (var0[var1++] & 0xFF) << 8 | (var0[var1++] & 0xFF) << 16 | (var0[var1] & 0xFF) << 24;
    }
 
-   private static Object a(InputStream var0) {
+   private static Object readArray(InputStream var0) {
       Object var1 = null;
 
       try {
          int var2;
-         int var3 = (var2 = b(var0)) >> 4;
+         int var3 = (var2 = readByteCounted(var0)) >> 4;
          int var4 = var2 & 7;
          int var5;
          if ((var2 & 8) != 0) {
-            var5 = c(var0);
+            var5 = readShortCounted(var0);
          } else {
-            var5 = b(var0);
+            var5 = readByteCounted(var0);
          }
 
          switch (var4) {
@@ -736,7 +748,7 @@ public abstract class GameLib extends Canvas implements Runnable {
                byte[] var6 = new byte[var5];
 
                for (int var7 = 0; var7 < var5; var7++) {
-                  var6[var7] = (byte)b(var0);
+                  var6[var7] = (byte)readByteCounted(var0);
                }
 
                var1 = var6;
@@ -745,11 +757,11 @@ public abstract class GameLib extends Canvas implements Runnable {
                short[] var8 = new short[var5];
                if (var3 == 0) {
                   for (int var9 = 0; var9 < var5; var9++) {
-                     var8[var9] = (byte)b(var0);
+                     var8[var9] = (byte)readByteCounted(var0);
                   }
                } else {
                   for (int var10 = 0; var10 < var5; var10++) {
-                     var8[var10] = (short)c(var0);
+                     var8[var10] = (short)readShortCounted(var0);
                   }
                }
 
@@ -759,15 +771,15 @@ public abstract class GameLib extends Canvas implements Runnable {
                int[] var11 = new int[var5];
                if (var3 == 0) {
                   for (int var12 = 0; var12 < var5; var12++) {
-                     var11[var12] = (byte)b(var0);
+                     var11[var12] = (byte)readByteCounted(var0);
                   }
                } else if (var3 == 1) {
                   for (int var13 = 0; var13 < var5; var13++) {
-                     var11[var13] = (short)c(var0);
+                     var11[var13] = (short)readShortCounted(var0);
                   }
                } else {
                   for (int var14 = 0; var14 < var5; var14++) {
-                     var11[var14] = d(var0);
+                     var11[var14] = readIntCounted(var0);
                   }
                }
 
@@ -800,7 +812,7 @@ public abstract class GameLib extends Canvas implements Runnable {
                }
 
                for (int var23 = 0; var23 < var5; var23++) {
-                  var17[var23] = a(var0);
+                  var17[var23] = readArray(var0);
                }
 
                var1 = var17;
@@ -811,24 +823,24 @@ public abstract class GameLib extends Canvas implements Runnable {
       return var1;
    }
 
-   private static int b(InputStream var0) throws Exception {
+   private static int readByteCounted(InputStream var0) throws Exception {
       int var1;
       if ((var1 = var0.read()) >= 0) {
-         W++;
+         arrayReadCount++;
       }
 
       return var1;
    }
 
-   private static int c(InputStream var0) throws Exception {
-      return b(var0) & 0xFF | (b(var0) & 0xFF) << 8;
+   private static int readShortCounted(InputStream var0) throws Exception {
+      return readByteCounted(var0) & 0xFF | (readByteCounted(var0) & 0xFF) << 8;
    }
 
-   private static int d(InputStream var0) throws Exception {
-      return b(var0) & 0xFF | (b(var0) & 0xFF) << 8 | (b(var0) & 0xFF) << 16 | (b(var0) & 0xFF) << 24;
+   private static int readIntCounted(InputStream var0) throws Exception {
+      return readByteCounted(var0) & 0xFF | (readByteCounted(var0) & 0xFF) << 8 | (readByteCounted(var0) & 0xFF) << 16 | (readByteCounted(var0) & 0xFF) << 24;
    }
 
-   private static int a(InputStream var0, byte[] var1, int var2, int var3) {
+   private static int readBytesCounted(InputStream var0, byte[] var1, int var2, int var3) {
       int var4 = 0;
       int var5 = var3;
       boolean var6 = false;
@@ -842,87 +854,87 @@ public abstract class GameLib extends Canvas implements Runnable {
       } catch (Exception var8) {
       }
 
-      W += var3;
+      arrayReadCount += var3;
       return var3;
    }
 
-   static String i(int var0) {
+   static String getLanguageCode(int var0) {
       switch (var0) {
          case 0:
-            return ac;
+            return LANG_EN;
          case 1:
-            return ad;
+            return LANG_DE;
          case 2:
-            return ae;
+            return LANG_FR;
          case 3:
-            return af;
+            return LANG_IT;
          case 4:
-            return ag;
+            return LANG_ES;
          case 5:
-            return ah;
+            return LANG_BR;
          case 6:
-            return ai;
+            return LANG_PT;
          case 7:
-            return aj;
+            return LANG_JP;
          case 8:
-            return ak;
+            return LANG_CN;
          case 9:
-            return al;
+            return LANG_KR;
          case 10:
-            return am;
+            return LANG_RU;
          case 11:
-            return an;
+            return LANG_TR;
          case 12:
-            return ao;
+            return LANG_PL;
          case 13:
-            return ap;
+            return LANG_CZ;
          default:
             return null;
       }
    }
 
-   private static int e(InputStream var0) {
+   private static int readTextPack(InputStream var0) {
       try {
-         aa = new int[(X = d(var0)) + 1];
+         textOffsets = new int[(textCount = readIntCounted(var0)) + 1];
 
-         for (int var1 = 1; var1 < X + 1; var1++) {
-            aa[var1] = d(var0);
+         for (int var1 = 1; var1 < textCount + 1; var1++) {
+            textOffsets[var1] = readIntCounted(var0);
          }
 
-         Z = new byte[aa[X]];
-         a(var0, Z, 0, Z.length);
+         textData = new byte[textOffsets[textCount]];
+         readBytesCounted(var0, textData, 0, textData.length);
       } catch (Exception var2) {
       }
 
-      return Z.length + (X + 1 << 2);
+      return textData.length + (textCount + 1 << 2);
    }
 
-   static void a(String var0, int var1) {
-      if (ab != null) {
-         for (int var2 = 0; var2 < X; var2++) {
-            ab[var2] = null;
+   static void loadText(String var0, int var1) {
+      if (textCache != null) {
+         for (int var2 = 0; var2 < textCount; var2++) {
+            textCache[var2] = null;
          }
 
-         ab = null;
+         textCache = null;
       }
 
-      aa = null;
-      Z = null;
-      X = 0;
-      a(var0);
-      n(0);
-      e(M);
-      g();
+      textOffsets = null;
+      textData = null;
+      textCount = 0;
+      openPack(var0);
+      seekPackEntry(0);
+      readTextPack(packStream);
+      closePack();
    }
 
-   static final void c(String var0) {
-      Y = var0;
+   static final void setTextEncoding(String var0) {
+      textEncoding = var0;
    }
 
-   static String j(int var0) {
+   static String getText(int var0) {
       try {
          int var1;
-         return (var1 = aa[var0 + 1] - aa[var0]) == 0 ? null : new String(Z, aa[var0], var1, Y);
+         return (var1 = textOffsets[var0 + 1] - textOffsets[var0]) == 0 ? null : new String(textData, textOffsets[var0], var1, textEncoding);
       } catch (Exception var2) {
          return null;
       }

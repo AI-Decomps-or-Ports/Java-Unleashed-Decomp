@@ -235,7 +235,7 @@ final class Player extends Actor {
                         if (this.s()) {
                            this.i(16, 16);
                            this.b(173, 0);
-                           int var31 = 1792 * GameLib.c(super.s[23]) >> 8;
+                           int var31 = 1792 * GameLib.sin(super.s[23]) >> 8;
                            super.t = Math.max(Math.abs(var31), 512);
                            if ((super.c & 1) != 0) {
                               super.t = -super.t;
@@ -253,7 +253,7 @@ final class Player extends Actor {
                               super.F.b(this);
                               super.F.s[9] = (super.c & 1) == 0 ? 0 : 1;
                               super.F.s[6] = ((super.c & 1) == 0 ? -1 : 1)
-                                 * (GameLib.h - GameLib.a(Math.abs(super.g - am.g), Math.abs(am.h - super.h)) % GameLib.h);
+                                 * (GameLib.ANGLE_90 - GameLib.atan2(Math.abs(super.g - am.g), Math.abs(am.h - super.h)) % GameLib.ANGLE_90);
                               super.F.s[6] = super.F.s[6] << 8;
                               super.p = 7;
                               this.b(81, 0);
@@ -262,7 +262,7 @@ final class Player extends Actor {
                               super.g = am.g;
                               super.h = am.h;
                               super.t = 896;
-                              super.s[23] = GameLib.h / 2;
+                              super.s[23] = GameLib.ANGLE_90 / 2;
                               Actor.y.i(5, 0);
                               Actor.y.b(176, 128);
                            }
@@ -1100,7 +1100,7 @@ final class Player extends Actor {
             int var2 = Math.abs(Actor.L - Actor.M) >> 8;
             int var3 = Math.abs(Actor.N - Actor.O) >> 8;
             if ((Actor.r(super.P) & 15) != 1 || (Actor.f(super.P, super.Q) & 4096) != 0) {
-               return GameLib.a(GameLib.a(var2, var3)) >= 50;
+               return GameLib.angleToDegrees(GameLib.atan2(var2, var3)) >= 50;
             } else if ((var1 & 1024) == 0) {
                return this.y(2) != 2;
             } else {
@@ -1120,7 +1120,7 @@ final class Player extends Actor {
          int var2 = Math.abs(Actor.L - Actor.M) >> 8;
          int var3 = Math.abs(Actor.N - Actor.O) >> 8;
          int var4;
-         return (var4 = GameLib.a(GameLib.a(var2, var3))) > 40 && var4 < 50;
+         return (var4 = GameLib.angleToDegrees(GameLib.atan2(var2, var3))) > 40 && var4 < 50;
       }
    }
 
@@ -2486,8 +2486,8 @@ final class Player extends Actor {
             (var8 = new short[3])[0] = 0;
             var8[1] = 8;
             var8[2] = 10;
-            int var9 = 10 * GameLib.c((var6 << 8) / 360);
-            int var10 = 10 * GameLib.b((var6 << 8) / 360);
+            int var9 = 10 * GameLib.sin((var6 << 8) / 360);
+            int var10 = 10 * GameLib.cos((var6 << 8) / 360);
             int var11;
             if (var3 <= 0) {
                var11 = var2 - 5120;
@@ -2538,7 +2538,7 @@ final class Player extends Actor {
             super.r();
             if (v(2) && Game.S && Game.a(16416, true)) {
                Player var1 = Actor.y;
-               Game.E[3].a(GameLib.a_, 0, Game.l % var1.d.a(0), (var1.g >> 8) - Game.s, (var1.h >> 8) - Game.t, var1.c, 0, 0);
+               Game.E[3].a(GameLib.graphics, 0, Game.l % var1.d.a(0), (var1.g >> 8) - Game.s, (var1.h >> 8) - Game.t, var1.c, 0, 0);
             }
          }
       }
@@ -2582,7 +2582,7 @@ final class Player extends Actor {
 
    private void aa() {
       if (!Game.Y) {
-         super.s[20] = super.s[20] - (GameLib.e << 1) / 3;
+         super.s[20] = super.s[20] - (GameLib.frameDeltaMs << 1) / 3;
          if (super.s[20] < 0) {
             super.s[20] = 0;
             Game.a(1, -1, false);
@@ -2595,13 +2595,13 @@ final class Player extends Actor {
 
    private int ab() {
       al = this.a(true, false);
-      int var1 = (super.c & 1) == 0 ? 0 : GameLib.i;
+      int var1 = (super.c & 1) == 0 ? 0 : GameLib.ANGLE_180;
       if (al != null) {
          if (Actor.c(super.g - al.g, super.h - al.h) <= 12288) {
             return -1;
          }
 
-         var1 = GameLib.a(al.g - super.g, super.h - al.h);
+         var1 = GameLib.atan2(al.g - super.g, super.h - al.h);
       }
 
       int var10001 = Actor.z.s[4];
@@ -2615,8 +2615,8 @@ final class Player extends Actor {
       int var7 = 14336 + var5 * 768;
       Actor.z.c &= -2;
       Actor.z.c = Actor.z.c | super.c & 1;
-      Actor.z.t = var7 * GameLib.c(var1) >> 8;
-      Actor.z.u = -var7 * GameLib.b(var1) >> 8;
+      Actor.z.t = var7 * GameLib.sin(var1) >> 8;
+      Actor.z.u = -var7 * GameLib.cos(var1) >> 8;
       Actor.z.s[3] = var1;
       Actor.z.g = super.g;
       Actor.z.h = super.h + super.r[3];
@@ -2701,7 +2701,7 @@ final class Player extends Actor {
                super.s[27] = 2;
                if (this.s()) {
                   if (var3) {
-                     if (this.a(true, false) != null && GameLib.f() % 2 == 0) {
+                     if (this.a(true, false) != null && GameLib.randomInt() % 2 == 0) {
                         this.b(229, 0);
                      } else {
                         this.b(228, 0);

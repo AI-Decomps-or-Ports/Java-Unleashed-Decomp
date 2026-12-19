@@ -104,7 +104,7 @@ class Entity implements Runnable {
 
    final void f() {
       if (this.g >= 0) {
-         this.d.a(GameLib.a_, this.g, this.h, this.a, this.b, this.c, 0, 0);
+         this.d.a(GameLib.graphics, this.g, this.h, this.a, this.b, this.c, 0, 0);
       }
    }
 
@@ -179,10 +179,10 @@ class Entity implements Runnable {
    static void a(String var0, int var1) {
       boolean var2 = true;
       if (m && var1 >= 0) {
-         GameLib.a(var0);
-         byte[] var10000 = GameLib.e(var1);
+         GameLib.openPack(var0);
+         byte[] var10000 = GameLib.readPackEntry(var1);
          boolean var6 = true;
-         int var8 = GameLib.j;
+         int var8 = GameLib.packEntryFlags;
          byte[] var9 = var10000;
          if (m) {
             n[var1] = var9;
@@ -195,7 +195,7 @@ class Entity implements Runnable {
       if (m) {
          if (var0 >= 0) {
             n[var0] = null;
-            GameLib.j();
+            GameLib.gc();
          }
       }
    }
@@ -221,7 +221,7 @@ class Entity implements Runnable {
       if (s[var0] != 2 || r[var0] >= var2) {
          if (q[var0] != var1 || s[var0] == 0) {
             p(var0);
-            p[var0] = Manager.createPlayer(new ByteArrayInputStream(n[var1]), GameLib.g(o[var1]));
+            p[var0] = Manager.createPlayer(new ByteArrayInputStream(n[var1]), GameLib.getString(o[var1]));
             if (p[var0] != null) {
                p[var0].realize();
                p[var0].prefetch();
@@ -341,7 +341,7 @@ class Entity implements Runnable {
             p[var0].deallocate();
             p[var0].close();
             p[var0] = null;
-            GameLib.j();
+            GameLib.gc();
          }
 
          s[var0] = 0;
@@ -389,8 +389,8 @@ class Entity implements Runnable {
          a(var0, false);
          C[var0][0] = var2;
          C[var0][1] = var3;
-         B[var0][2] = GameLib.a(var1, 0);
-         B[var0][3] = GameLib.a(var1, 2);
+         B[var0][2] = GameLib.readShortLE(var1, 0);
+         B[var0][3] = GameLib.readShortLE(var1, 2);
          B[var0][4] = B[var0][2] * A[2];
          B[var0][5] = B[var0][3] * A[5];
          F[var0] = var4;

@@ -11,19 +11,19 @@ public final class GloftSOUN extends MIDlet {
 
    public final void startApp() {
       if (b == null) {
-         (b = new Game(this, Display.getDisplay(this))).b();
+         (b = new Game(this, Display.getDisplay(this))).startGameLoop();
       }
 
-      b.d();
+      b.resume();
    }
 
    public final void pauseApp() {
-      GameLib.c();
+      GameLib.pause();
    }
 
    public final void destroyApp(boolean var1) {
       if (b != null) {
-         GameLib.e();
+         GameLib.requestExit();
       }
    }
 }

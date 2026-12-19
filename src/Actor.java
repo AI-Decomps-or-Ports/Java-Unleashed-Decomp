@@ -209,7 +209,13 @@ public class Actor extends Entity {
             if (super.d != null) {
                try {
                   super.d
-                     .a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1, ah, super.c);
+                     .a(
+                        GameLib.atLeastZero(this.b(), 0),
+                        GameLib.atLeastZero(this.o(), 0),
+                        super.d.d(super.d.b(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0))) - 1,
+                        ah,
+                        super.c
+                     );
                   ah[2] = ah[2] + ah[0];
                   ah[3] = ah[3] + ah[1];
                   ah[0] = this.g + (ah[0] << 8);
@@ -987,11 +993,17 @@ public class Actor extends Entity {
             && this.l != 60
             && (this.v & 524288) == 0) {
             super.d
-               .a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1, this.r, super.c);
+               .a(
+                  GameLib.atLeastZero(this.b(), 0),
+                  GameLib.atLeastZero(this.o(), 0),
+                  super.d.d(super.d.b(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0))) - 1,
+                  this.r,
+                  super.c
+               );
             this.r[2] = this.r[2] + this.r[0];
             this.r[3] = this.r[3] + this.r[1];
          } else {
-            super.d.a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), 0, this.r, super.c);
+            super.d.a(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0), 0, this.r, super.c);
             this.r[2] = this.r[2] + this.r[0];
             this.r[3] = this.r[3] + this.r[1];
             this.r[0] = this.r[0] - -(this.i >> 8);
@@ -1012,7 +1024,7 @@ public class Actor extends Entity {
    private void w(int var1) {
       if (super.d != null) {
          this.F();
-         super.d.a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), var1, this.r, super.c);
+         super.d.a(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0), var1, this.r, super.c);
          this.r[2] = this.r[2] + this.r[0];
          this.r[3] = this.r[3] + this.r[1];
          this.r[0] = this.r[0] - -(this.i >> 8);
@@ -1028,7 +1040,7 @@ public class Actor extends Entity {
 
    private void b(int[] var1) {
       if (super.d != null) {
-         super.d.a(var1, GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), 0, 0, super.c);
+         super.d.a(var1, GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0), 0, 0, super.c);
          var1[0] = this.g + (var1[0] << 8);
          var1[2] = this.g + (var1[2] << 8);
          var1[1] = this.h + (var1[1] << 8);
@@ -1352,9 +1364,9 @@ public class Actor extends Entity {
                   if (super.d != null) {
                      super.d
                         .a(
-                           GameLib.d(this.b(), 0),
-                           GameLib.d(this.o(), 0),
-                           super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1,
+                           GameLib.atLeastZero(this.b(), 0),
+                           GameLib.atLeastZero(this.o(), 0),
+                           super.d.d(super.d.b(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0))) - 1,
                            this.r,
                            super.c
                         );
@@ -1370,7 +1382,7 @@ public class Actor extends Entity {
                   int var4 = (this.r[1] + this.r[3]) / 2;
                   if (a(y, this)) {
                      if (this.s[7] == 1) {
-                        int var5 = super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0)));
+                        int var5 = super.d.d(super.d.b(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0)));
 
                         for (int var6 = 0; var6 < var5; var6++) {
                            var1.w(var6);
@@ -2170,13 +2182,13 @@ public class Actor extends Entity {
                   if ((this.l != 65543 || this.s[2] != 1 || Game.l % 2 != 1 || this.s[3] < y.s[22] * 3 / 5)
                      && (this.l != 65542 || this.b() != 9 && this.b() != 7 || Game.l % 2 != 1)) {
                      if (this.l == 42) {
-                        Graphics var1 = GameLib.a_;
+                        Graphics var1 = GameLib.graphics;
                         Actor var2 = this;
                         int var3 = (this.g >> 8) - Game.s;
                         int var4 = (this.h >> 8) - (Game.t - Game.m);
                         int var5 = this.s[6];
-                        int var6 = 2304 * GameLib.b(var5 >> 8) >> 8;
-                        int var7 = 2304 * GameLib.c(var5 >> 8) >> 8;
+                        int var6 = 2304 * GameLib.cos(var5 >> 8) >> 8;
+                        int var7 = 2304 * GameLib.sin(var5 >> 8) >> 8;
                         int var8 = this.s[3] - 1;
                         int var9 = var3 << 8;
                         int var10 = var4 << 8;
@@ -2187,9 +2199,9 @@ public class Actor extends Entity {
                         for (int var11 = 1; var11 <= var8; var11++) {
                            var2.d.a(var1, 1, 0, var9 >> 8, var10 >> 8, 0, 0, 0);
                            int var12;
-                           var9 = (var12 = var9 + var6) - (var6 * GameLib.c((var11 - 1 << 7) / var8) >> 10);
+                           var9 = (var12 = var9 + var6) - (var6 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
                            int var13;
-                           var10 = (var13 = var10 + var7) + (var7 * GameLib.c((var11 - 1 << 7) / var8) >> 10);
+                           var10 = (var13 = var10 + var7) + (var7 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
                         }
                      } else {
                         int var14 = (this.g >> 8) - Entity.j(1);
@@ -2214,14 +2226,14 @@ public class Actor extends Entity {
                            }
 
                            if (super.d != null) {
-                              super.d.a(GameLib.a_, 2, 0, this.s[8], this.s[9], 0, 0, 0);
+                              super.d.a(GameLib.graphics, 2, 0, this.s[8], this.s[9], 0, 0, 0);
                            }
 
                            int var17 = this.s[7] % 10;
                            int var18 = this.s[7] / 10;
                            if (Game.E[22] != null) {
-                              Game.E[22].a(GameLib.a_, var17 + 12, 0, this.s[8] + 9, this.s[9] + 13, 0, 0, 0);
-                              Game.E[22].a(GameLib.a_, var18 + 12, 0, this.s[8] - 9, this.s[9] + 13, 0, 0, 0);
+                              Game.E[22].a(GameLib.graphics, var17 + 12, 0, this.s[8] + 9, this.s[9] + 13, 0, 0, 0);
+                              Game.E[22].a(GameLib.graphics, var18 + 12, 0, this.s[8] - 9, this.s[9] + 13, 0, 0, 0);
                            }
 
                            if (this.s[15] == 1) {
@@ -2240,7 +2252,7 @@ public class Actor extends Entity {
                                  var20 = y.a - this.s[12] >> 2;
                               }
 
-                              super.d.a(GameLib.a_, 3, var19, this.s[12] + var20, this.s[13], 0, 0, 0);
+                              super.d.a(GameLib.graphics, 3, var19, this.s[12] + var20, this.s[13], 0, 0, 0);
                               this.s[14]++;
                               if (this.s[14] >= 6) {
                                  this.s[14] = 0;
@@ -2254,7 +2266,7 @@ public class Actor extends Entity {
                               int var23 = (z.h >> 8) - (Entity.k(1) - Game.m);
                               z.a(var22, var23);
                               int var25;
-                              if ((var25 = t(GameLib.a(Math.abs(y.g - z.g), Math.abs(z.h - y.h)))) > 6) {
+                              if ((var25 = t(GameLib.atan2(Math.abs(y.g - z.g), Math.abs(z.h - y.h)))) > 6) {
                                  var25 = 6;
                               }
 
@@ -2270,8 +2282,8 @@ public class Actor extends Entity {
                               }
 
                               int var28 = y.b - (y.r[3] - y.r[1] >> 8);
-                              GameLib.a_.setColor(1613039);
-                              GameLib.a(
+                              GameLib.graphics.setColor(1613039);
+                              GameLib.fillTriangle(
                                  var27 + var26 * am[var25][0],
                                  var28 + am[var25][1],
                                  z.a + var26 * an[var25 << 1][0],
@@ -2279,8 +2291,8 @@ public class Actor extends Entity {
                                  z.a + var26 * an[(var25 << 1) + 1][0],
                                  z.b + an[(var25 << 1) + 1][1]
                               );
-                              GameLib.a_.setColor(8421504);
-                              GameLib.a(
+                              GameLib.graphics.setColor(8421504);
+                              GameLib.fillTriangle(
                                  var27 + var26 * am[var25][0],
                                  var28 + am[var25][1],
                                  z.a + var26 * ao[var25 << 1][0],
@@ -2294,75 +2306,77 @@ public class Actor extends Entity {
                               && (
                                  A.p == 23 || A.p == 24 || A.p == 25 || A.p == 26 || A.p == 14 || A.p == 15 || A.p == 16 || A.p == 29 || A.p == 30 || A.p == 31
                               )) {
-                              Game.E[30].a(GameLib.a_, 34, 0, (A.s[21] >> 8) - Game.s + 63, 175, 0, 0, 0);
+                              Game.E[30].a(GameLib.graphics, 34, 0, (A.s[21] >> 8) - Game.s + 63, 175, 0, 0, 0);
                            }
 
                            this.f();
                            if (this.l == 45 && this.p == 4) {
                               int var29 = (this.s[0] - this.s[3] / 2 + 1) / 3;
-                              Game.F[0].a(GameLib.a_, "" + var29, super.a - 5, super.b - 45, 0);
+                              Game.F[0].a(GameLib.graphics, "" + var29, super.a - 5, super.b - 45, 0);
                            } else if (this.l == 65542 && (this.p == 256 || this.p == 512) && this.s[18] >= 1) {
-                              Game.F[0].a(GameLib.a_, "" + this.s[18], super.a - 5, (this.r[1] >> 8) + super.b - 20, 0);
+                              Game.F[0].a(GameLib.graphics, "" + this.s[18], super.a - 5, (this.r[1] >> 8) + super.b - 20, 0);
                            } else if (this.l == 65539 && this.p == 4) {
                               if (this.s[16] != -1) {
-                                 GameLib.h(16711680);
-                                 GameLib.b((this.s[5] >> 8) - Game.s, (this.s[6] >> 8) - Game.t, this.s[16] - Game.s, this.s[17] - Game.t);
-                                 GameLib.b((this.s[5] >> 8) - Game.s + 1, (this.s[6] >> 8) - Game.t, this.s[16] - Game.s + 1, this.s[17] - Game.t);
+                                 GameLib.setColor(16711680);
+                                 GameLib.drawLine((this.s[5] >> 8) - Game.s, (this.s[6] >> 8) - Game.t, this.s[16] - Game.s, this.s[17] - Game.t);
+                                 GameLib.drawLine((this.s[5] >> 8) - Game.s + 1, (this.s[6] >> 8) - Game.t, this.s[16] - Game.s + 1, this.s[17] - Game.t);
                               }
 
                               if (this.s[25] == 0) {
-                                 Game.E[14].a(GameLib.a_, 28, Game.l % 3, this.s[16] - Game.s, this.s[17] - Game.t, 0, 0, 0);
+                                 Game.E[14].a(GameLib.graphics, 28, Game.l % 3, this.s[16] - Game.s, this.s[17] - Game.t, 0, 0, 0);
                               } else if (this.s[25] == 1) {
-                                 Game.E[14].a(GameLib.a_, 27, Game.l % 3, this.s[16] - Game.s, this.s[17] - Game.t, 0, 0, 0);
+                                 Game.E[14].a(GameLib.graphics, 27, Game.l % 3, this.s[16] - Game.s, this.s[17] - Game.t, 0, 0, 0);
                               }
 
                               if (this.s[25] == 1 && this.s[18] != -1) {
-                                 GameLib.h(16711680);
-                                 GameLib.b((this.s[5] >> 8) - Game.s, (this.s[6] >> 8) - Game.t, this.s[18] - Game.s, this.s[19] - Game.t);
-                                 GameLib.b((this.s[5] >> 8) - Game.s + 1, (this.s[6] >> 8) - Game.t, this.s[18] - Game.s + 1, this.s[19] - Game.t);
-                                 Game.E[14].a(GameLib.a_, 27, Game.l % 3, this.s[18] - Game.s, this.s[19] - Game.t, 0, 0, 0);
+                                 GameLib.setColor(16711680);
+                                 GameLib.drawLine((this.s[5] >> 8) - Game.s, (this.s[6] >> 8) - Game.t, this.s[18] - Game.s, this.s[19] - Game.t);
+                                 GameLib.drawLine((this.s[5] >> 8) - Game.s + 1, (this.s[6] >> 8) - Game.t, this.s[18] - Game.s + 1, this.s[19] - Game.t);
+                                 Game.E[14].a(GameLib.graphics, 27, Game.l % 3, this.s[18] - Game.s, this.s[19] - Game.t, 0, 0, 0);
                               }
                            } else if (this.l == 65539 && this.p == 16 && y.h <= 45568) {
                               if (this.s[12] >= 0) {
                                  int var30 = this.g < 0 ? 10 : 230;
-                                 Game.E[22].a(GameLib.a_, 35, this.s[12], var30, 140, 0, 0, 0);
+                                 Game.E[22].a(GameLib.graphics, 35, this.s[12], var30, 140, 0, 0, 0);
                               }
                            } else if (this.l == 65539 && (this.p == 7 || this.p == 8 || this.p == 9 || this.p == 11 || this.p == 10 || this.p == 6)) {
                               if (this.p == 9) {
-                                 Game.E[22].a(GameLib.a_, 32, this.s[11] % 4, super.a, super.b - 20, 0, 0, 0);
+                                 Game.E[22].a(GameLib.graphics, 32, this.s[11] % 4, super.a, super.b - 20, 0, 0, 0);
                               }
 
-                              Game.E[14].a(GameLib.a_, 15, this.s[11] % 18, super.a, this.p == 6 ? super.b : 50, 0, 0, 0);
+                              Game.E[14].a(GameLib.graphics, 15, this.s[11] % 18, super.a, this.p == 6 ? super.b : 50, 0, 0, 0);
                               this.s[11]++;
                            }
 
                            if (this.l == 65539 && (this.p == 36 || this.p == 38)) {
                               for (int var31 = 0; var31 < 7; var31++) {
-                                 Game.E[14].a(GameLib.a_, 16, Game.l % 3, (ae[var31] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
+                                 Game.E[14].a(GameLib.graphics, 16, Game.l % 3, (ae[var31] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                               }
                            }
 
                            if (this.l == 65539 && (this.p == 37 || this.p == 38 && y.s[17] == 50)) {
-                              GameLib.h(16711680);
-                              y.s[20] = 20000 - GameLib.e;
+                              GameLib.setColor(16711680);
+                              y.s[20] = 20000 - GameLib.frameDeltaMs;
 
                               for (int var32 = 0; var32 < 7; var32++) {
                                  if (af[var32]) {
                                     if (var32 != 0 && var32 != 6 && this.s[11] % 38 >= 0 && this.s[11] % 38 <= 18) {
-                                       Game.E[14].a(GameLib.a_, 30, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
+                                       Game.E[14].a(GameLib.graphics, 30, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                     } else {
-                                       GameLib.b((ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, (ae[var32] >> 8) - Game.s, (Game.y.r[1] >> 8) + 178 - Game.t);
-                                       GameLib.b(
+                                       GameLib.drawLine(
+                                          (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, (ae[var32] >> 8) - Game.s, (Game.y.r[1] >> 8) + 178 - Game.t
+                                       );
+                                       GameLib.drawLine(
                                           (ae[var32] >> 8) - Game.s + 1,
                                           (ae[7] >> 8) - Game.t,
                                           (ae[var32] >> 8) - Game.s + 1,
                                           (Game.y.r[1] >> 8) + 178 - Game.t
                                        );
-                                       Game.E[14].a(GameLib.a_, 30, 0, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
-                                       Game.E[14].a(GameLib.a_, 27, Game.l % 3, (ae[var32] >> 8) - Game.s, (Game.y.r[1] >> 8) + 178 - Game.t, 0, 0, 0);
+                                       Game.E[14].a(GameLib.graphics, 30, 0, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
+                                       Game.E[14].a(GameLib.graphics, 27, Game.l % 3, (ae[var32] >> 8) - Game.s, (Game.y.r[1] >> 8) + 178 - Game.t, 0, 0, 0);
                                     }
                                  } else {
-                                    Game.E[14].a(GameLib.a_, 16, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
+                                    Game.E[14].a(GameLib.graphics, 16, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                  }
                               }
                            }
@@ -2370,21 +2384,21 @@ public class Actor extends Entity {
                            if (this.l == 65539 && this.p == 39) {
                               for (int var33 = 0; var33 < 7; var33++) {
                                  if (Game.l % 2 != 0) {
-                                    Game.E[14].a(GameLib.a_, 16, 0, (ae[var33] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
+                                    Game.E[14].a(GameLib.graphics, 16, 0, (ae[var33] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                  }
                               }
                            }
 
                            if (this.l == 196608 && A != null && A.p == 17) {
-                              Game.E[35].a(GameLib.a_, 0, A.s[15] % 5, A.s[16] - Game.s, A.s[17] - Game.t, 0, 0, 0);
+                              Game.E[35].a(GameLib.graphics, 0, A.s[15] % 5, A.s[16] - Game.s, A.s[17] - Game.t, 0, 0, 0);
                            }
 
                            if (this.l == 55 && this.p == 21) {
-                              Game.E[30].a(GameLib.a_, 27, 0, this.s[7] - Game.s, this.s[8], 0, 0, 0);
+                              Game.E[30].a(GameLib.graphics, 27, 0, this.s[7] - Game.s, this.s[8], 0, 0, 0);
                            }
 
                            if (this.l == 55 && this.p == 22) {
-                              Game.E[30].a(GameLib.a_, 9, 0, this.s[7] - Game.s, this.s[8], this.s[25] == 0 ? 0 : 1, 0, 0);
+                              Game.E[30].a(GameLib.graphics, 9, 0, this.s[7] - Game.s, this.s[8], this.s[25] == 0 ? 0 : 1, 0, 0);
                            }
 
                            if (this.l == 196608 && Game.p(Game.B) && (A.p == 17 || A.p == 4)) {
@@ -2393,7 +2407,7 @@ public class Actor extends Entity {
                                     if (ae[var34 * 3 + 2] >= 0) {
                                        Game.E[35]
                                           .a(
-                                             GameLib.a_,
+                                             GameLib.graphics,
                                              1,
                                              ae[var34 * 3 + 2],
                                              ae[var34 * 3] - (Game.s << 8) >> 8,
@@ -2404,7 +2418,8 @@ public class Actor extends Entity {
                                           );
                                        ae[var34 * 3 + 2]--;
                                     } else {
-                                       Game.E[35].a(GameLib.a_, 2, 0, ae[var34 * 3] - (Game.s << 8) >> 8, ae[var34 * 3 + 1] - (Game.s << 8) >> 8, 0, 0, 0);
+                                       Game.E[35]
+                                          .a(GameLib.graphics, 2, 0, ae[var34 * 3] - (Game.s << 8) >> 8, ae[var34 * 3 + 1] - (Game.s << 8) >> 8, 0, 0, 0);
                                     }
                                  }
                               }
@@ -2428,18 +2443,18 @@ public class Actor extends Entity {
                                     || this.l == 60
                               )) {
                               this.p();
-                              GameLib.a_.setColor(16711680);
-                              GameLib.a_
+                              GameLib.graphics.setColor(16711680);
+                              GameLib.graphics
                                  .drawRect(
                                     (this.r[0] + this.g >> 8) - Game.s,
                                     (this.r[1] + this.h >> 8) - (Game.t - Game.m),
                                     this.r[2] - this.r[0] >> 8,
                                     this.r[3] - this.r[1] >> 8
                                  );
-                              GameLib.a_.drawRect((this.g >> 8) - Game.s, (this.h >> 8) - (Game.t - Game.m), 1, 1);
+                              GameLib.graphics.drawRect((this.g >> 8) - Game.s, (this.h >> 8) - (Game.t - Game.m), 1, 1);
                               if (this.l == 65545 || this.l == 65542 || this.l == 43 || this.l == 47 || this.l == 53 || this.l == 57) {
-                                 GameLib.a_.setColor(16711680);
-                                 GameLib.a_
+                                 GameLib.graphics.setColor(16711680);
+                                 GameLib.graphics
                                     .drawRect((this.s[0] >> 8) - Game.s, (this.s[1] >> 8) - Game.t, this.s[2] - this.s[0] >> 8, this.s[3] - this.s[1] >> 8);
                               }
                            }
@@ -4308,7 +4323,7 @@ public class Actor extends Entity {
             var15 = var11;
          } else {
             int var16;
-            if ((var16 = GameLib.c(var1 - var3, var0 - var2)) == 0) {
+            if ((var16 = GameLib.fixedDiv(var1 - var3, var0 - var2)) == 0) {
                if (var3 < var5 || var3 > var11) {
                   return 0;
                }
@@ -4318,19 +4333,19 @@ public class Actor extends Entity {
                var14 = var9;
                var15 = var3;
             } else {
-               int var17 = -GameLib.b(var16, var2) + var3;
+               int var17 = -GameLib.fixedMul(var16, var2) + var3;
                var12 = var4;
-               if ((var13 = GameLib.b(var16, var4) + var17) < var5 || var13 > var11) {
+               if ((var13 = GameLib.fixedMul(var16, var4) + var17) < var5 || var13 > var11) {
                   var13 = var13 < var5 ? var5 : var11;
-                  if ((var12 = GameLib.c(var17 - var13, -var16)) < var4 || var12 > var9) {
+                  if ((var12 = GameLib.fixedDiv(var17 - var13, -var16)) < var4 || var12 > var9) {
                      return 0;
                   }
                }
 
                var14 = var9;
-               if ((var15 = GameLib.b(var16, var9) + var17) < var5 || var15 > var11) {
+               if ((var15 = GameLib.fixedMul(var16, var9) + var17) < var5 || var15 > var11) {
                   var15 = var15 < var5 ? var5 : var11;
-                  if ((var14 = GameLib.c(var17 - var15, -var16)) < var4 || var14 > var9) {
+                  if ((var14 = GameLib.fixedDiv(var17 - var15, -var16)) < var4 || var14 > var9) {
                      return 0;
                   }
                }
@@ -5013,7 +5028,7 @@ public class Actor extends Entity {
                   this.y(4);
                   boolean var7 = (y.c & 1) == 0;
                   if ((this.v & 262144) != 0) {
-                     if (GameLib.d(this.h - y.h) > 12288) {
+                     if (GameLib.abs(this.h - y.h) > 12288) {
                         var10000 = false;
                         break label262;
                      }
@@ -5162,7 +5177,7 @@ public class Actor extends Entity {
             }
             break;
          case 64:
-            if (GameLib.d(this.h - this.s[7]) <= GameLib.d(this.u)) {
+            if (GameLib.abs(this.h - this.s[7]) <= GameLib.abs(this.u)) {
                this.g = this.s[6];
                this.h = this.s[7];
                this.p = 1;
@@ -5261,7 +5276,7 @@ public class Actor extends Entity {
 
    private void U() {
       if (this.s[2] == 1) {
-         this.s[3] = this.s[3] + GameLib.e;
+         this.s[3] = this.s[3] + GameLib.frameDeltaMs;
       }
 
       switch (this.p) {
@@ -5317,7 +5332,7 @@ public class Actor extends Entity {
                this.G();
                this.v();
                this.u();
-               if (this.s[3] < 8 * GameLib.e) {
+               if (this.s[3] < 8 * GameLib.frameDeltaMs) {
                   return;
                }
 
@@ -5328,16 +5343,16 @@ public class Actor extends Entity {
             }
 
             if (this.s[1] == 1) {
-               if (GameLib.d(y.g - this.g) < y.s[21] && GameLib.d(y.h - this.h) < y.s[21]) {
+               if (GameLib.abs(y.g - this.g) < y.s[21] && GameLib.abs(y.h - this.h) < y.s[21]) {
                   this.s[6] = 1;
                }
 
                if (this.s[6] == 1) {
-                  int var1 = GameLib.d(y.g - this.g) / 3;
-                  int var2 = GameLib.d(y.h - this.h) / 3;
-                  if (GameLib.d(y.g - this.g) < 2560 || GameLib.d(y.h - this.h) < 2560) {
-                     var1 = GameLib.d(y.g - this.g);
-                     var2 = GameLib.d(y.h - this.h);
+                  int var1 = GameLib.abs(y.g - this.g) / 3;
+                  int var2 = GameLib.abs(y.h - this.h) / 3;
+                  if (GameLib.abs(y.g - this.g) < 2560 || GameLib.abs(y.h - this.h) < 2560) {
+                     var1 = GameLib.abs(y.g - this.g);
+                     var2 = GameLib.abs(y.h - this.h);
                   }
 
                   if (y.g < this.g) {
@@ -5756,8 +5771,8 @@ public class Actor extends Entity {
 
                int var5 = 2304 * this.s[7];
                int var6 = this.s[6] >> 8;
-               int var7 = var5 * GameLib.b(var6) >> 8;
-               int var8 = var5 * GameLib.c(var6) >> 8;
+               int var7 = var5 * GameLib.cos(var6) >> 8;
+               int var8 = var5 * GameLib.sin(var6) >> 8;
                if (var7 > 0) {
                   this.r[0] = this.g - 1024;
                   this.r[2] = this.g + var7 + 1024;
@@ -5771,7 +5786,7 @@ public class Actor extends Entity {
                if (!a(G, this.r)) {
                   var10000 = -1;
                } else {
-                  int var9 = 2304 * GameLib.c(var6) >> 8;
+                  int var9 = 2304 * GameLib.sin(var6) >> 8;
                   int var10;
                   if ((var10 = (var2.h - this.h) / var9) < 0) {
                      var10 = 0;
@@ -5842,8 +5857,8 @@ public class Actor extends Entity {
       if (!Game.s(0)) {
          int var2 = this.s[7] * 2304;
          int var3 = this.s[6] >> 8;
-         int var4 = var2 * GameLib.b(var3) >> 8;
-         int var5 = var2 * GameLib.c(var3) >> 8;
+         int var4 = var2 * GameLib.cos(var3) >> 8;
+         int var5 = var2 * GameLib.sin(var3) >> 8;
          var1.g = this.g + var4;
          var1.h = this.h + var5;
       }
@@ -6054,8 +6069,8 @@ public class Actor extends Entity {
                   return;
                }
 
-               int var3 = 4096 * GameLib.c(this.s[3]) >> 8;
-               int var4 = 4096 * GameLib.b(this.s[3]) >> 8;
+               int var3 = 4096 * GameLib.sin(this.s[3]) >> 8;
+               int var4 = 4096 * GameLib.cos(this.s[3]) >> 8;
                this.a(Math.abs(var3), false, true, 2139062143);
                this.a(-Math.abs(var4), true, 2139062143);
                return;
@@ -6096,7 +6111,7 @@ public class Actor extends Entity {
                   this.F.p = 1;
                   this.F.b(y);
                   this.F.s[9] = (y.c & 1) == 0 ? 0 : 1;
-                  this.F.s[6] = ((y.c & 1) == 0 ? -1 : 1) * (Math.abs(this.s[3]) % GameLib.h);
+                  this.F.s[6] = ((y.c & 1) == 0 ? -1 : 1) * (Math.abs(this.s[3]) % GameLib.ANGLE_90);
                   this.F.s[6] = this.F.s[6] << 8;
                   y.p = 7;
                   y.b(81, 0);
@@ -6114,12 +6129,12 @@ public class Actor extends Entity {
 
    static int t(int var0) {
       int var1 = Math.abs(var0);
-      if (var0 > GameLib.h) {
-         var1 = GameLib.i - var1;
+      if (var0 > GameLib.ANGLE_90) {
+         var1 = GameLib.ANGLE_180 - var1;
       }
 
       int var2;
-      return (var2 = var1 * 12 / GameLib.h) / 2 + var2 % 2;
+      return (var2 = var1 * 12 / GameLib.ANGLE_90) / 2 + var2 % 2;
    }
 
    private void ae() {
@@ -6267,7 +6282,7 @@ public class Actor extends Entity {
                this.t = -3226;
             }
 
-            if (GameLib.d(this.t) > 620) {
+            if (GameLib.abs(this.t) > 620) {
                this.b(4, 6);
             }
 
