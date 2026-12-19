@@ -1,0 +1,24 @@
+# Game files never go in this repo
+*.jar
+*.jad
+*.cod
+*.png
+*.gif
+*.bmp
+*.mid
+*.midi
+*.wav
+*.amr
+*.mmf
+*.ott
+/game/
+
+# Build output
+tools/build/
+tools/.gradle/
+build/
+.gradle/
+
+# Local working files (planning notes and agent scratch space)
+docs/superpowers/
+.superpowers/
