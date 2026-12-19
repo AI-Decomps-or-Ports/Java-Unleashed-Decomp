@@ -28,6 +28,7 @@ public final class Cli {
             case "verify" -> verify(rest, root);
             case "progress" -> progress(rest, root);
             case "matchfix" -> matchfix(rest, root);
+            case "dump" -> dump(rest, root);
             case "keep-new-matches" -> keepNewMatches(rest, root);
             case "mapping-doc" -> {
                 Docs.writeMappingDoc(loadMapping(root), root.resolve("MAPPING.md"));
@@ -65,6 +66,29 @@ public final class Cli {
         if (!targetOk(Path.of(args[0]), root)) return 1;
         JarRemapper.remap(Path.of(args[0]), loadMapping(root), Path.of(args[1]), new JarRemapper.Options(
                 args.length == 3, JarRemapper.readThrowsList(root.resolve("mappings/throws.txt"))));
+        return 0;
+    }
+
+    // dump <game.jar> <rebuiltDir> <Class> <name+desc>: the method's normalized instructions,
+    // original (left) and rebuild (right). For local debugging only: it prints constants.
+    private static int dump(String[] args, Path root) throws Exception {
+        if (args.length != 4) return usage();
+        Mapping m = loadMapping(root);
+        Path tmp = Files.createTempDirectory("dump");
+        Path named = tmp.resolve("named.jar");
+        JarRemapper.remap(Path.of(args[0]), m, named, true);
+        org.objectweb.asm.tree.ClassNode o = Verifier.readJar(named).get(args[2]);
+        org.objectweb.asm.tree.ClassNode r = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(Files.readAllBytes(Path.of(args[1]).resolve(args[2] + ".class"))).accept(r, 0);
+        List<MethodComparator.Norm> a = null, b = null;
+        for (var mn : o.methods) if ((mn.name + mn.desc).equals(args[3])) a = MethodComparator.normalize(mn);
+        for (var mn : r.methods) if ((mn.name + mn.desc).equals(args[3])) b = MethodComparator.normalize(mn);
+        if (a == null || b == null) { System.err.println("method not found"); return 1; }
+        for (int i = 0; i < Math.max(a.size(), b.size()); i++) {
+            String l = i < a.size() ? a.get(i).opcode() + " " + a.get(i).operands() : "";
+            String rr = i < b.size() ? b.get(i).opcode() + " " + b.get(i).operands() : "";
+            System.out.printf("%4d %s %-60s | %s%n", i, l.equals(rr) ? " " : "*", l.length() > 60 ? l.substring(0, 60) : l, rr);
+        }
         return 0;
     }
 

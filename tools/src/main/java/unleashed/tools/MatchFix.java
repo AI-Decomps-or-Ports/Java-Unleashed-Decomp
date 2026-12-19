@@ -117,6 +117,20 @@ public final class MatchFix {
     private static boolean reorder(com.github.javaparser.ast.stmt.SwitchStmt ss, java.util.Map<Integer, Integer> targets,
             int defaultTarget) {
         var entries = ss.getEntries();
+        // A case that falls through into cases that only break might as well break itself.
+        boolean addedBreak = false;
+        for (int i = 0; i < entries.size(); i++) {
+            var e = entries.get(i);
+            if (e.getStatements().isEmpty() || endsAbruptly(e.getStatements().getLast().get())) continue;
+            int j = i + 1;
+            while (j < entries.size() && entries.get(j).getStatements().isEmpty()) j++;
+            if (j < entries.size() && entries.get(j).getStatements().size() == 1
+                    && entries.get(j).getStatements().get(0) instanceof com.github.javaparser.ast.stmt.BreakStmt b
+                    && b.getLabel().isEmpty()) {
+                e.addStatement(new com.github.javaparser.ast.stmt.BreakStmt());
+                addedBreak = true;
+            }
+        }
         List<List<com.github.javaparser.ast.stmt.SwitchEntry>> groups = new java.util.ArrayList<>();
         List<Integer> position = new java.util.ArrayList<>();
         List<Boolean> closed = new java.util.ArrayList<>();
@@ -128,8 +142,8 @@ public final class MatchFix {
             } else {
                 for (Expression label : e.getLabels()) {
                     Integer key = intValue(label);
-                    if (key == null || !targets.containsKey(key)) return false;
-                    min = Math.min(min, targets.get(key));
+                    if (key == null) return false;
+                    min = Math.min(min, targets.getOrDefault(key, defaultTarget));
                 }
             }
             current.add(e);
@@ -153,7 +167,7 @@ public final class MatchFix {
         java.util.Arrays.sort(order, java.util.Comparator.comparing(position::get));
         boolean same = order.length == groups.size();
         for (int i = 0; same && i < order.length; i++) same &= order[i] == i;
-        if (same) return false;
+        if (same && !addedBreak) return false;
         for (int i = 0; i < order.length - 1; i++) if (!closed.get(order[i])) return false;
         NodeList<com.github.javaparser.ast.stmt.SwitchEntry> sorted = new NodeList<>();
         for (Integer g : order) for (var e : groups.get(g)) sorted.add(e.clone());

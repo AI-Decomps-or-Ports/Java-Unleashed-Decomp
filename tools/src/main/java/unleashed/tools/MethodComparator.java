@@ -72,6 +72,10 @@ public final class MethodComparator {
         return out;
     }
 
+    private static boolean isJumpTarget(int index, Map<LabelNode, Integer> labels) {
+        return labels.containsValue(index);
+    }
+
     /** One normalized instruction: the opcode name (safe to report) plus full operands (never reported). */
     record Norm(String opcode, String operands) {}
 
@@ -104,25 +108,39 @@ public final class MethodComparator {
             if ((op >= Opcodes.ILOAD && op <= Opcodes.ALOAD) || code.get(i) instanceof IincInsnNode) read.add(web[i]);
         }
 
+        // Decide what each instruction becomes; unread "dup; store" pairs disappear entirely.
+        String[] kind = new String[code.size()]; // null = keep, "" = drop, else replacement opcode
+        for (int i = 0; i < code.size(); i++) {
+            int opcode = code.get(i).getOpcode();
+            if (opcode >= Opcodes.ISTORE && opcode <= Opcodes.ASTORE && !read.contains(web[i])) {
+                boolean wide = opcode == Opcodes.LSTORE || opcode == Opcodes.DSTORE;
+                int dup = wide ? Opcodes.DUP2 : Opcodes.DUP;
+                if (i > 0 && code.get(i - 1).getOpcode() == dup && kind[i - 1] == null && !isJumpTarget(i, labelIndex)) {
+                    kind[i - 1] = "";
+                    kind[i] = "";
+                } else {
+                    kind[i] = wide ? "POP2" : "POP";
+                }
+            }
+        }
+        // Jump targets count only the instructions that remain.
+        int[] newIndex = new int[code.size() + 1];
+        for (int i = 0, n = 0; i <= code.size(); i++) {
+            newIndex[i] = n;
+            if (i < code.size() && !"".equals(kind[i])) n++;
+        }
+        Map<LabelNode, Integer> target = new HashMap<>();
+        labelIndex.forEach((l, i) -> target.put(l, newIndex[i]));
+
         List<Norm> out = new ArrayList<>();
         for (int i = 0; i < code.size(); i++) {
             AbstractInsnNode insn = code.get(i);
-            int opcode = insn.getOpcode();
-            if (opcode >= Opcodes.ISTORE && opcode <= Opcodes.ASTORE && !read.contains(web[i])) {
-                // An unread store just discards the value: same as POP. "dup; store" is a no-op.
-                boolean wide = opcode == Opcodes.LSTORE || opcode == Opcodes.DSTORE;
-                if (!out.isEmpty() && out.get(out.size() - 1).opcode().equals(wide ? "DUP2" : "DUP")) {
-                    out.remove(out.size() - 1);
-                } else {
-                    out.add(new Norm(wide ? "POP2" : "POP", ""));
-                }
-                continue;
-            }
-            out.add(new Norm(Printer.OPCODES[opcode], operands(insn, web[i], labelIndex)));
+            if (kind[i] == null) out.add(new Norm(Printer.OPCODES[insn.getOpcode()], operands(insn, web[i], target)));
+            else if (!kind[i].isEmpty()) out.add(new Norm(kind[i], ""));
         }
         for (TryCatchBlockNode t : m.tryCatchBlocks) {
-            out.add(new Norm("TRYCATCH", labelIndex.get(t.start) + "," + labelIndex.get(t.end) + ","
-                    + labelIndex.get(t.handler) + "," + t.type));
+            out.add(new Norm("TRYCATCH", target.get(t.start) + "," + target.get(t.end) + ","
+                    + target.get(t.handler) + "," + t.type));
         }
         return out;
     }

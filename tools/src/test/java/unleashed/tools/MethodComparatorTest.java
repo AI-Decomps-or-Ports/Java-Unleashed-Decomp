@@ -187,4 +187,29 @@ class MethodComparatorTest {
                 v(Opcodes.ISTORE, 1), Opcodes.RETURN);
         assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(MethodComparator.compare(original, rebuilt)));
     }
+
+    @Test
+    void jumpsAfterARemovedUnreadStoreStillLineUp() {
+        int S = Opcodes.ACC_STATIC;
+        // original: (dup; istore 1 unread) then a forward jump; rebuild: same without the store
+        org.objectweb.asm.tree.LabelNode endA = new org.objectweb.asm.tree.LabelNode();
+        ClassNode original = withMethod("f", "(I)I", S, v(Opcodes.ILOAD, 0), Opcodes.DUP, v(Opcodes.ISTORE, 1));
+        MethodNode ma = original.methods.get(0);
+        ma.instructions.add(new org.objectweb.asm.tree.JumpInsnNode(Opcodes.IFEQ, endA));
+        ma.instructions.add(new InsnNode(Opcodes.ICONST_1));
+        ma.instructions.add(new InsnNode(Opcodes.IRETURN));
+        ma.instructions.add(endA);
+        ma.instructions.add(new InsnNode(Opcodes.ICONST_0));
+        ma.instructions.add(new InsnNode(Opcodes.IRETURN));
+        org.objectweb.asm.tree.LabelNode endB = new org.objectweb.asm.tree.LabelNode();
+        ClassNode rebuilt = withMethod("f", "(I)I", S, v(Opcodes.ILOAD, 0));
+        MethodNode mb = rebuilt.methods.get(0);
+        mb.instructions.add(new org.objectweb.asm.tree.JumpInsnNode(Opcodes.IFEQ, endB));
+        mb.instructions.add(new InsnNode(Opcodes.ICONST_1));
+        mb.instructions.add(new InsnNode(Opcodes.IRETURN));
+        mb.instructions.add(endB);
+        mb.instructions.add(new InsnNode(Opcodes.ICONST_0));
+        mb.instructions.add(new InsnNode(Opcodes.IRETURN));
+        assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
 }

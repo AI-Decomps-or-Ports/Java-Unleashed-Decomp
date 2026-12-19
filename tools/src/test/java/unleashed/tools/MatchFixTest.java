@@ -130,4 +130,15 @@ class MatchFixTest {
         assertFalse(out.contains("default"), out);
         assertEquals(MethodResult.Status.MATCH, compareF(original, out));
     }
+
+    @Test
+    void fallThroughIntoBreakOnlyCasesBecomesOwnBreak() {
+        String original = "class T { static Object A; int st; void b() {} void f() { switch (st) { case 1: st = 2; "
+                + "if (A != null) { b(); return; } break; case 3: st = 4; } } }";
+        String decompiled = "class T { static Object A; int st; void b() {} void f() { switch (st) { case 1: st = 2; "
+                + "if (A != null) { b(); return; } case 2: default: break; case 3: st = 4; } } }";
+        String out = MatchFix.orderSwitchCases(decompiled, classes(original).get("T"));
+        assertFalse(out.contains("default"), out);
+        assertEquals(MethodResult.Status.MATCH, compareF(original, out));
+    }
 }

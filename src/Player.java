@@ -250,7 +250,8 @@ final class Player extends Actor {
                   } else {
                      super.F = null;
                      this.i(16, 0);
-                  }
+                  }break;
+
                case 4:
                case 6:
                case 8:
@@ -526,29 +527,27 @@ final class Player extends Actor {
                               int var21;
                               if (this.s() && (var21 = x(var20 = this.getAnim())) != var20) {
                                  var20--;
-                                 switch (var21) {
-                                    case 2:
-                                       if (var20 < 17) {
-                                          var20 = 2;
-                                       }
-                                       break;
-                                    case 3:
-                                       if (var20 < 26) {
-                                          var20 = 3;
-                                       }
-                                       break;
-                                    case 4:
-                                       if (var20 < 35) {
-                                          var20 = 4;
-                                       }
-                                    case 5:
-                                    default:
-                                       break;
-                                    case 6:
-                                       if (var20 < 44) {
-                                          var20 = 6;
-                                       }
-                                 }
+                                 switch(var21) {
+                                     case 2:
+                                         if (var20 < 17) {
+                                             var20 = 2;
+                                         }
+                                         break;
+                                     case 3:
+                                         if (var20 < 26) {
+                                             var20 = 3;
+                                         }
+                                         break;
+                                     case 4:
+                                         if (var20 < 35) {
+                                             var20 = 4;
+                                         }
+                                         break;
+                                     case 6:
+                                         if (var20 < 44) {
+                                             var20 = 6;
+                                         }
+                                     }
 
                                  this.setAnim(var20, 14);
                               }
@@ -897,7 +896,8 @@ final class Player extends Actor {
                            }
                         }
                      }
-                  }
+                  }break;
+
                case 4:
                case 5:
                case 6:
@@ -1634,7 +1634,8 @@ final class Player extends Actor {
 
                   if (var21) {
                      this.setAnim(0, 0);
-                  }
+                  }break;
+
                case 6:
                default:
                   break;

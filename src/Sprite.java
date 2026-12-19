@@ -792,8 +792,6 @@ public final class Sprite {
                      var1.fillArc(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2), var7, var8);
                      return;
                  }
-             case 5:
-             default:
                  break;
              case 6:
              case 7:
