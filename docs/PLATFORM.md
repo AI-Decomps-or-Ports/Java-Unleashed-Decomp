@@ -24,16 +24,20 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 
 ## `Entity`
 
-6 methods, 16 J2ME API uses.
+10 methods, 30 J2ME API uses.
 
 | Method | J2ME APIs used |
 | --- | --- |
-| `a` | `lcdui.Graphics.drawImage`, `lcdui.Graphics.setClip` |
-| `c` | `media.Player` |
-| `g` | `media.Controllable.getControl`, `media.Player.setLoopCount`, `media.Player.start`, `media.Player.stop`, `media.control.VolumeControl`, `media.control.VolumeControl.setLevel` |
-| `h` | `media.Player.getState` |
-| `o` | `media.Manager.createPlayer`, `media.Player.prefetch`, `media.Player.realize` |
-| `p` | `media.Player.close`, `media.Player.deallocate`, `media.Player.stop` |
+| `blitLayerBuffer` | `lcdui.Graphics.drawImage`, `lcdui.Graphics.setClip` |
+| `drawLayer` | `lcdui.Graphics.getClipHeight`, `lcdui.Graphics.getClipWidth`, `lcdui.Graphics.getClipX`, `lcdui.Graphics.getClipY`, `lcdui.Graphics.setClip` |
+| `initSound` | `media.Player` |
+| `isChannelPlaying` | `media.Player.getState` |
+| `loadLayer` | `lcdui.Image.createImage`, `lcdui.Image.getGraphics`, `lcdui.Image.getHeight`, `lcdui.Image.getWidth` |
+| `prepareChannel` | `media.Manager.createPlayer`, `media.Player.prefetch`, `media.Player.realize` |
+| `releasePlayer` | `media.Player.close`, `media.Player.deallocate`, `media.Player.stop` |
+| `resetLayer` | `lcdui.Graphics`, `lcdui.Image` |
+| `setSoundVolume` | `media.Controllable.getControl`, `media.control.VolumeControl`, `media.control.VolumeControl.setLevel` |
+| `updateSound` | `media.Controllable.getControl`, `media.Player.setLoopCount`, `media.Player.start`, `media.Player.stop`, `media.control.VolumeControl`, `media.control.VolumeControl.setLevel` |
 
 ## `Game`
 

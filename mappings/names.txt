@@ -1,4 +1,76 @@
 Entity -> a:
+    int posX -> a
+    int posY -> b
+    int drawFlags -> c
+    Sprite sprite -> d
+    int anim -> g
+    int aframe -> h
+    int aframeTimer -> e
+    boolean animDirty -> i
+    int frameTimeUnitMs -> j
+    int SOUND_CHANNELS -> k
+    int soundVolume -> l
+    int soundSlotCount -> f
+    boolean soundEnabled -> m
+    byte[][] soundData -> n
+    int[] soundFormat -> o
+    javax.microedition.media.Player[] channelPlayer -> p
+    int[] channelSound -> q
+    int[] channelPriority -> r
+    int[] channelState -> s
+    int[] channelVolume -> t
+    int[] channelLoops -> u
+    int[] soundQueue -> v
+    int[] soundQueueHead -> w
+    int[] soundQueueLength -> x
+    boolean tilemapReady -> y
+    int LAYER_COUNT -> z
+    int[] tilemapParams -> A
+    int[][] layerInfo -> B
+    byte[][][] layerData -> C
+    javax.microedition.lcdui.Image[][] layerBuffer -> D
+    javax.microedition.lcdui.Graphics[][] layerBufferGraphics -> E
+    Sprite[] layerTileset -> F
+    void reset() -> a
+    void setPosition(int,int) -> a
+    void setAnim(int) -> a
+    void setAnim(int,int) -> b
+    int getAnim() -> b
+    int setAFrame(int) -> b
+    int getAFrame() -> c
+    int getAFrameCount() -> d
+    int getAFrameDurationMs() -> e
+    void paint() -> f
+    int wrapQueueIndex(int) -> n
+    int soundQueueSlot(int,int) -> c
+    int soundQueueValue(int,int) -> d
+    void queueSoundCommand(int,int,int,int,int,int) -> a
+    void initSound(int) -> c
+    void loadSound(java.lang.String,int) -> a
+    void unloadSound(int) -> d
+    void releaseChannel(int) -> e
+    void playSound(int,int,int,int,int) -> a
+    void stopChannel(int) -> f
+    void prepareChannel(int) -> o
+    void setSoundVolume(int) -> g
+    void updateSound() -> g
+    boolean isChannelPlaying(int) -> h
+    void releasePlayer(int) -> p
+    void stopAllSounds() -> h
+    void initTilemap(int,int,int,int) -> a
+    boolean hasLayerFlag(int,int) -> e
+    void setLayerFlag(int,int,boolean) -> a
+    void loadLayer(int,byte[],byte[],byte[],Sprite,int,int,int,int) -> a
+    void clearLayer(int) -> i
+    void resetLayer(int,boolean) -> a
+    void drawLayer(javax.microedition.lcdui.Graphics,int,int,int) -> a
+    void blitLayerBuffer(javax.microedition.lcdui.Graphics,int,int,int,int,int,int,int) -> a
+    void drawLayerTiles(javax.microedition.lcdui.Graphics,int,int,int,int,int,int,int) -> b
+    void setLayerScroll(int,int,int) -> a
+    int getScrollX(int) -> j
+    int getScrollY(int) -> k
+    int getLayerWidth(int) -> l
+    int getLayerHeight(int) -> m
 Sprite -> b:
     byte[] PNG_SIGNATURE -> d
     byte[] PNG_IHDR -> e
@@ -256,3 +328,6 @@ Actor -> e:
 Game -> f:
     int do_ -> do
 Player -> g:
+GloftSOUN -> GloftSOUN:
+    Game game -> b
+    GloftSOUN instance -> a

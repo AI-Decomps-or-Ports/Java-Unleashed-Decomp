@@ -20,29 +20,29 @@ ignoring only which local-variable slots hold each value.
 
 | Class | Method | Status | Detail | Reason |
 | --- | --- | --- | --- | --- |
-| `Entity` | `d()I` | MISMATCH | instruction 8: original IRETURN, rebuild GOTO | **unexplained** |
-| `Entity` | `e()I` | MISMATCH | instruction 12: original IRETURN, rebuild GOTO | **unexplained** |
-| `Entity` | `f()V` | MISMATCH | instruction 2: original IFGE, rebuild IFLT | **unexplained** |
-| `Entity` | `a(IIIIII)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
-| `Entity` | `c(I)V` | MISMATCH | instruction 0: original GETSTATIC, rebuild ICONST_2 | **unexplained** |
-| `Entity` | `a(Ljava/lang/String;I)V` | MISMATCH | instruction 0: original ALOAD, rebuild ICONST_1 | **unexplained** |
-| `Entity` | `d(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
-| `Entity` | `a(IIIII)V` | MISMATCH | instruction 1: original IFGE, rebuild IFLT | **unexplained** |
-| `Entity` | `f(I)V` | MISMATCH | instruction 0: original ILOAD, rebuild ICONST_4 | **unexplained** |
-| `Entity` | `o(I)V` | MISMATCH | instruction 12: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
-| `Entity` | `g(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
-| `Entity` | `g()V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
-| `Entity` | `h(I)Z` | MISMATCH | instruction 9: original IRETURN, rebuild GOTO | **unexplained** |
-| `Entity` | `p(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
-| `Entity` | `h()V` | MISMATCH | instruction 3: original GETSTATIC, rebuild ICONST_2 | **unexplained** |
-| `Entity` | `e(II)Z` | MISMATCH | instruction 9: original IRETURN, rebuild GOTO | **unexplained** |
-| `Entity` | `a(IIZ)V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
-| `Entity` | `a(I[B[B[BLSprite;IIII)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
-| `Entity` | `a(IZ)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
-| `Entity` | `a(Ljavax/microedition/lcdui/Graphics;III)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
-| `Entity` | `b(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 100: original IFEQ, rebuild IFNE | **unexplained** |
-| `Entity` | `a(III)V` | MISMATCH | instruction 11: original ILOAD, rebuild BIPUSH | **unexplained** |
-| `Entity` | `k(I)I` | MISMATCH | instruction 19: original IRETURN, rebuild GOTO | **unexplained** |
+| `Entity` | `getAFrameCount()I` | MISMATCH | instruction 8: original IRETURN, rebuild GOTO | **unexplained** |
+| `Entity` | `getAFrameDurationMs()I` | MISMATCH | instruction 12: original IRETURN, rebuild GOTO | **unexplained** |
+| `Entity` | `paint()V` | MISMATCH | instruction 2: original IFGE, rebuild IFLT | **unexplained** |
+| `Entity` | `queueSoundCommand(IIIIII)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
+| `Entity` | `initSound(I)V` | MISMATCH | instruction 0: original GETSTATIC, rebuild ICONST_2 | **unexplained** |
+| `Entity` | `loadSound(Ljava/lang/String;I)V` | MISMATCH | instruction 0: original ALOAD, rebuild ICONST_1 | **unexplained** |
+| `Entity` | `unloadSound(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
+| `Entity` | `playSound(IIIII)V` | MISMATCH | instruction 1: original IFGE, rebuild IFLT | **unexplained** |
+| `Entity` | `stopChannel(I)V` | MISMATCH | instruction 0: original ILOAD, rebuild ICONST_4 | **unexplained** |
+| `Entity` | `prepareChannel(I)V` | MISMATCH | instruction 12: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
+| `Entity` | `setSoundVolume(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
+| `Entity` | `updateSound()V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
+| `Entity` | `isChannelPlaying(I)Z` | MISMATCH | instruction 9: original IRETURN, rebuild GOTO | **unexplained** |
+| `Entity` | `releasePlayer(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
+| `Entity` | `stopAllSounds()V` | MISMATCH | instruction 3: original GETSTATIC, rebuild ICONST_2 | **unexplained** |
+| `Entity` | `hasLayerFlag(II)Z` | MISMATCH | instruction 9: original IRETURN, rebuild GOTO | **unexplained** |
+| `Entity` | `setLayerFlag(IIZ)V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
+| `Entity` | `loadLayer(I[B[B[BLSprite;IIII)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
+| `Entity` | `resetLayer(IZ)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
+| `Entity` | `drawLayer(Ljavax/microedition/lcdui/Graphics;III)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
+| `Entity` | `drawLayerTiles(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 100: original IFEQ, rebuild IFNE | **unexplained** |
+| `Entity` | `setLayerScroll(III)V` | MISMATCH | instruction 11: original ILOAD, rebuild BIPUSH | **unexplained** |
+| `Entity` | `getScrollY(I)I` | MISMATCH | instruction 19: original IRETURN, rebuild GOTO | **unexplained** |
 | `Entity` | `<clinit>()V` | MISMATCH | instruction 2: original ICONST_2, rebuild ICONST_0 | **unexplained** |
 | `Sprite` | `load([BI)V` | MISMATCH | instruction 0: original ALOAD, rebuild ACONST_NULL | **unexplained** |
 | `Sprite` | `getFrameFirstModuleX(II)I` | MISMATCH | instruction 1: original ALOAD, rebuild GETFIELD | **unexplained** |

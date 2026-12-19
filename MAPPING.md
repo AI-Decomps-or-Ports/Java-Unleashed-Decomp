@@ -16,6 +16,91 @@ in the original `.class` files.
 | `e` | `Actor` |
 | `f` | `Game` |
 | `g` | `Player` |
+| `GloftSOUN` | `GloftSOUN` |
+
+## `Entity` (original `a`)
+
+### Fields
+
+| Original | Clean name | Type |
+| --- | --- | --- |
+| `a` | `posX` | `int` |
+| `b` | `posY` | `int` |
+| `c` | `drawFlags` | `int` |
+| `d` | `sprite` | `Sprite` |
+| `g` | `anim` | `int` |
+| `h` | `aframe` | `int` |
+| `e` | `aframeTimer` | `int` |
+| `i` | `animDirty` | `boolean` |
+| `j` | `frameTimeUnitMs` | `int` |
+| `k` | `SOUND_CHANNELS` | `int` |
+| `l` | `soundVolume` | `int` |
+| `f` | `soundSlotCount` | `int` |
+| `m` | `soundEnabled` | `boolean` |
+| `n` | `soundData` | `byte[][]` |
+| `o` | `soundFormat` | `int[]` |
+| `p` | `channelPlayer` | `javax.microedition.media.Player[]` |
+| `q` | `channelSound` | `int[]` |
+| `r` | `channelPriority` | `int[]` |
+| `s` | `channelState` | `int[]` |
+| `t` | `channelVolume` | `int[]` |
+| `u` | `channelLoops` | `int[]` |
+| `v` | `soundQueue` | `int[]` |
+| `w` | `soundQueueHead` | `int[]` |
+| `x` | `soundQueueLength` | `int[]` |
+| `y` | `tilemapReady` | `boolean` |
+| `z` | `LAYER_COUNT` | `int` |
+| `A` | `tilemapParams` | `int[]` |
+| `B` | `layerInfo` | `int[][]` |
+| `C` | `layerData` | `byte[][][]` |
+| `D` | `layerBuffer` | `javax.microedition.lcdui.Image[][]` |
+| `E` | `layerBufferGraphics` | `javax.microedition.lcdui.Graphics[][]` |
+| `F` | `layerTileset` | `Sprite[]` |
+
+### Methods
+
+| Original | Clean name | Signature |
+| --- | --- | --- |
+| `a` | `reset` | `() void` |
+| `a` | `setPosition` | `(int, int) void` |
+| `a` | `setAnim` | `(int) void` |
+| `b` | `setAnim` | `(int, int) void` |
+| `b` | `getAnim` | `() int` |
+| `b` | `setAFrame` | `(int) int` |
+| `c` | `getAFrame` | `() int` |
+| `d` | `getAFrameCount` | `() int` |
+| `e` | `getAFrameDurationMs` | `() int` |
+| `f` | `paint` | `() void` |
+| `n` | `wrapQueueIndex` | `(int) int` |
+| `c` | `soundQueueSlot` | `(int, int) int` |
+| `d` | `soundQueueValue` | `(int, int) int` |
+| `a` | `queueSoundCommand` | `(int, int, int, int, int, int) void` |
+| `c` | `initSound` | `(int) void` |
+| `a` | `loadSound` | `(java.lang.String, int) void` |
+| `d` | `unloadSound` | `(int) void` |
+| `e` | `releaseChannel` | `(int) void` |
+| `a` | `playSound` | `(int, int, int, int, int) void` |
+| `f` | `stopChannel` | `(int) void` |
+| `o` | `prepareChannel` | `(int) void` |
+| `g` | `setSoundVolume` | `(int) void` |
+| `g` | `updateSound` | `() void` |
+| `h` | `isChannelPlaying` | `(int) boolean` |
+| `p` | `releasePlayer` | `(int) void` |
+| `h` | `stopAllSounds` | `() void` |
+| `a` | `initTilemap` | `(int, int, int, int) void` |
+| `e` | `hasLayerFlag` | `(int, int) boolean` |
+| `a` | `setLayerFlag` | `(int, int, boolean) void` |
+| `a` | `loadLayer` | `(int, byte[], byte[], byte[], Sprite, int, int, int, int) void` |
+| `i` | `clearLayer` | `(int) void` |
+| `a` | `resetLayer` | `(int, boolean) void` |
+| `a` | `drawLayer` | `(javax.microedition.lcdui.Graphics, int, int, int) void` |
+| `a` | `blitLayerBuffer` | `(javax.microedition.lcdui.Graphics, int, int, int, int, int, int, int) void` |
+| `b` | `drawLayerTiles` | `(javax.microedition.lcdui.Graphics, int, int, int, int, int, int, int) void` |
+| `a` | `setLayerScroll` | `(int, int, int) void` |
+| `j` | `getScrollX` | `(int) int` |
+| `k` | `getScrollY` | `(int) int` |
+| `l` | `getLayerWidth` | `(int) int` |
+| `m` | `getLayerHeight` | `(int) int` |
 
 ## `Sprite` (original `b`)
 
@@ -298,3 +383,12 @@ in the original `.class` files.
 | Original | Clean name | Type |
 | --- | --- | --- |
 | `do` | `do_` | `int` |
+
+## `GloftSOUN` (original `GloftSOUN`)
+
+### Fields
+
+| Original | Clean name | Type |
+| --- | --- | --- |
+| `b` | `game` | `Game` |
+| `a` | `instance` | `GloftSOUN` |

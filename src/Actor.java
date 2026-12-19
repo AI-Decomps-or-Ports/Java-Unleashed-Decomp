@@ -104,7 +104,7 @@ public class Actor extends Entity {
    static int aa = -1;
 
    public final void i() {
-      this.a();
+      this.reset();
       this.g = 0;
       this.h = 0;
       this.i = 0;
@@ -165,15 +165,15 @@ public class Actor extends Entity {
       var2[2] = this.h;
       var2[3] = this.i;
       var2[4] = this.j;
-      var2[5] = super.c;
+      var2[5] = super.drawFlags;
       var2[6] = this.p;
       if (this.l == 40) {
          var2[6] = 0;
       }
 
       var2[7] = this.q;
-      var2[9] = this.b();
-      var2[10] = this.c();
+      var2[9] = this.getAnim();
+      var2[10] = this.getAFrame();
 
       for (int var3 = 0; var3 < var1; var3++) {
          var2[var3 + 11] = this.s[var3];
@@ -187,10 +187,10 @@ public class Actor extends Entity {
       this.h = var1[2];
       this.i = var1[3];
       this.j = var1[4];
-      super.c = var1[5];
+      super.drawFlags = var1[5];
       this.p = var1[6];
       this.q = var1[7];
-      this.b(var1[9], 0);
+      this.setAnim(var1[9], 0);
       int var2 = this.s != null ? this.s.length : 0;
 
       for (int var3 = 0; var3 < var2; var3++) {
@@ -202,19 +202,20 @@ public class Actor extends Entity {
       this.n = 0;
       if (y.g - this.g <= Game.n << 8 && y.g - this.g >= -(Game.n << 8)) {
          if (this.l == 44 && this.p == 0) {
-            this.b(this.s[0], 0);
+            this.setAnim(this.s[0], 0);
          }
 
          if (this.l != 37 && this.l != 38 && this.l != 40 && this.l != 39 && this.l != 43 && this.l != 57 && this.l != 47 && this.l != 48) {
-            if (super.d != null) {
+            if (super.sprite != null) {
                try {
-                  super.d
+                  super.sprite
                      .getAFrameRect(
-                        GameLib.atLeastZero(this.b(), 0),
+                        GameLib.atLeastZero(this.getAnim(), 0),
                         GameLib.atLeastZero(this.o(), 0),
-                        super.d.getFrameRectCount(super.d.getAFrameFrame(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0))) - 1,
+                        super.sprite.getFrameRectCount(super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0)))
+                           - 1,
                         ah,
-                        super.c
+                        super.drawFlags
                      );
                   ah[2] = ah[2] + ah[0];
                   ah[3] = ah[3] + ah[1];
@@ -369,18 +370,18 @@ public class Actor extends Entity {
 
    public boolean a(boolean var1) {
       int var2 = var1 ? Game.T : Game.U;
-      return (super.c & 1) == 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
+      return (super.drawFlags & 1) == 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
    }
 
    public boolean b(boolean var1) {
       int var2 = var1 ? Game.T : Game.U;
-      return (super.c & 1) != 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
+      return (super.drawFlags & 1) != 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
    }
 
    Actor() {
       this.r = new int[4];
       if ((this.l & 2097152) == 0) {
-         super.c = 33554432;
+         super.drawFlags = 33554432;
          this.I = 123;
          this.v |= Integer.MIN_VALUE;
       }
@@ -428,7 +429,7 @@ public class Actor extends Entity {
             var10.x = (short)var5;
             var10.g = var2 << 8;
             var10.h = var3 << 8;
-            var10.d = x(var1);
+            var10.sprite = x(var1);
             var10.l = var0;
             var10.r = new int[4];
             if (var6 != null) {
@@ -448,7 +449,7 @@ public class Actor extends Entity {
    static Actor a(Actor var0, int var1, int var2, int var3, int var4, short[] var5) {
       var0.g = var3 << 8;
       var0.h = var4 << 8;
-      var0.d = x(var2);
+      var0.sprite = x(var2);
       var0.l = var1;
       var0.r = new int[4];
       var0.a(var5);
@@ -462,8 +463,8 @@ public class Actor extends Entity {
       this.h = var3 << 8;
       this.k = (byte)var4;
       this.l = 99;
-      super.d = x(var1);
-      super.c = -2147483616;
+      super.sprite = x(var1);
+      super.drawFlags = -2147483616;
    }
 
    private void a(short[] var1) {
@@ -554,7 +555,7 @@ public class Actor extends Entity {
                   var5.k = 9;
                   var5.v |= 1;
                   if (var5.s[0] == 15) {
-                     var5.c |= 1073741824;
+                     var5.drawFlags |= 1073741824;
                   }
 
                   return;
@@ -598,7 +599,7 @@ public class Actor extends Entity {
                   this.s[3] = this.s[1] + (var2[4] << 8);
                   this.k = (byte)var2[5];
                   this.I = 115;
-                  super.c |= 1073741824;
+                  super.drawFlags |= 1073741824;
                   return;
                case 52:
                   this.p = 0;
@@ -635,8 +636,8 @@ public class Actor extends Entity {
                   this.s[0] = var2[1];
                   this.k = 19;
                   this.I = 82;
-                  super.c |= 1073741824;
-                  super.c |= Integer.MIN_VALUE;
+                  super.drawFlags |= 1073741824;
+                  super.drawFlags |= Integer.MIN_VALUE;
                   this.s[1] = 6;
                   this.s[25] = 0;
                   return;
@@ -646,7 +647,7 @@ public class Actor extends Entity {
                   System.arraycopy(var2, 0, this.s, 0, var2.length);
                   this.k = (byte)var2[2];
                   this.p = 0;
-                  super.c |= 1073741824;
+                  super.drawFlags |= 1073741824;
                   return;
                case 58:
                case 59:
@@ -745,7 +746,7 @@ public class Actor extends Entity {
                   this.s = new int[var2.length];
                   System.arraycopy(var2, 0, this.s, 0, var2.length);
                   this.p = 0;
-                  super.c |= 1073741824;
+                  super.drawFlags |= 1073741824;
                   this.v |= 262144;
                   return;
                case 65539:
@@ -833,7 +834,7 @@ public class Actor extends Entity {
                   this.k = (byte)var2[6];
                   return;
                case 65547:
-                  super.c |= 1082130432;
+                  super.drawFlags |= 1082130432;
                   z = this;
                   this.s = new int[5];
                   System.arraycopy(var2, 0, this.s, 0, var2.length);
@@ -889,25 +890,25 @@ public class Actor extends Entity {
 
    final void p(int var1) {
       if (var1 >= 10) {
-         super.c |= 4194304;
+         super.drawFlags |= 4194304;
       } else {
-         super.c &= -4194305;
+         super.drawFlags &= -4194305;
       }
 
       if ((var1 & 1) == 0) {
-         super.c &= -2097153;
+         super.drawFlags &= -2097153;
       } else {
-         super.c |= 2097152;
+         super.drawFlags |= 2097152;
       }
    }
 
    final void m() {
-      super.c |= 2097152;
+      super.drawFlags |= 2097152;
    }
 
    final void n() {
-      super.c &= -2097153;
-      super.c &= -1073741825;
+      super.drawFlags &= -2097153;
+      super.drawFlags &= -1073741825;
       if (this.l == 40 && this.p == 1 && Game.y == this) {
          Game.y.p = 0;
          Game.y = null;
@@ -916,14 +917,14 @@ public class Actor extends Entity {
    }
 
    private boolean E() {
-      return (super.c & 2097152) != 0;
+      return (super.drawFlags & 2097152) != 0;
    }
 
    public final void c(boolean var1) {
       if (var1) {
-         super.c |= 1;
+         super.drawFlags |= 1;
       } else {
-         super.c &= -2;
+         super.drawFlags &= -2;
       }
 
       this.p();
@@ -931,27 +932,27 @@ public class Actor extends Entity {
 
    private void v(int var1) {
       if (var1 == 1) {
-         super.c |= 1;
+         super.drawFlags |= 1;
       } else {
-         super.c &= -2;
+         super.drawFlags &= -2;
       }
    }
 
    public final int o() {
       int var1;
-      return (var1 = this.c()) >= this.d() ? this.d() - 1 : var1;
+      return (var1 = this.getAFrame()) >= this.getAFrameCount() ? this.getAFrameCount() - 1 : var1;
    }
 
    private void F() {
-      if (this.b() >= 0 && this.o() >= 0) {
-         int var1 = super.d.animFirstAFrame[this.b()] + this.o();
-         this.i = super.d.aframeX[var1] << 8;
-         if ((super.c & 1) != 0) {
+      if (this.getAnim() >= 0 && this.o() >= 0) {
+         int var1 = super.sprite.animFirstAFrame[this.getAnim()] + this.o();
+         this.i = super.sprite.aframeX[var1] << 8;
+         if ((super.drawFlags & 1) != 0) {
             this.i = -this.i;
          }
 
-         this.j = super.d.aframeY[var1] << 8;
-         if ((super.c & 2) != 0) {
+         this.j = super.sprite.aframeY[var1] << 8;
+         if ((super.drawFlags & 2) != 0) {
             this.j = -this.j;
          }
       }
@@ -978,7 +979,7 @@ public class Actor extends Entity {
          this.r[1] = this.s[1];
          this.r[2] = this.s[2];
          this.r[3] = this.s[3];
-      } else if (super.d != null) {
+      } else if (super.sprite != null) {
          this.F();
          if (this.l != 196608
             && this.l != 44
@@ -992,18 +993,18 @@ public class Actor extends Entity {
             && this.l != 55
             && this.l != 60
             && (this.v & 524288) == 0) {
-            super.d
+            super.sprite
                .getAFrameRect(
-                  GameLib.atLeastZero(this.b(), 0),
+                  GameLib.atLeastZero(this.getAnim(), 0),
                   GameLib.atLeastZero(this.o(), 0),
-                  super.d.getFrameRectCount(super.d.getAFrameFrame(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0))) - 1,
+                  super.sprite.getFrameRectCount(super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0))) - 1,
                   this.r,
-                  super.c
+                  super.drawFlags
                );
             this.r[2] = this.r[2] + this.r[0];
             this.r[3] = this.r[3] + this.r[1];
          } else {
-            super.d.getAFrameRect(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0), 0, this.r, super.c);
+            super.sprite.getAFrameRect(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0), 0, this.r, super.drawFlags);
             this.r[2] = this.r[2] + this.r[0];
             this.r[3] = this.r[3] + this.r[1];
             this.r[0] = this.r[0] - -(this.i >> 8);
@@ -1022,9 +1023,9 @@ public class Actor extends Entity {
    }
 
    private void w(int var1) {
-      if (super.d != null) {
+      if (super.sprite != null) {
          this.F();
-         super.d.getAFrameRect(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0), var1, this.r, super.c);
+         super.sprite.getAFrameRect(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0), var1, this.r, super.drawFlags);
          this.r[2] = this.r[2] + this.r[0];
          this.r[3] = this.r[3] + this.r[1];
          this.r[0] = this.r[0] - -(this.i >> 8);
@@ -1039,8 +1040,8 @@ public class Actor extends Entity {
    }
 
    private void b(int[] var1) {
-      if (super.d != null) {
-         super.d.getAFrameBounds(var1, GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0), 0, 0, super.c);
+      if (super.sprite != null) {
+         super.sprite.getAFrameBounds(var1, GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0), 0, 0, super.drawFlags);
          var1[0] = this.g + (var1[0] << 8);
          var1[2] = this.g + (var1[2] << 8);
          var1[1] = this.h + (var1[1] << 8);
@@ -1063,7 +1064,7 @@ public class Actor extends Entity {
    public final void a(int var1, boolean var2, boolean var3, int var4) {
       if (var4 == 2139062143 || Math.abs(this.t) <= var4) {
          if (var2) {
-            if ((super.c & 1) == 0) {
+            if ((super.drawFlags & 1) == 0) {
                this.t += var1;
                if (var3 && this.t < 0) {
                   this.t = 0;
@@ -1074,7 +1075,7 @@ public class Actor extends Entity {
                   this.t = 0;
                }
             }
-         } else if ((super.c & 1) == 0) {
+         } else if ((super.drawFlags & 1) == 0) {
             this.t -= var1;
             if (var3 && this.t < 0) {
                this.t = 0;
@@ -1167,8 +1168,8 @@ public class Actor extends Entity {
 
                      switch (this.p) {
                         case 0:
-                           this.b(0, 128);
-                           if (this.b() == 0 && this.s()) {
+                           this.setAnim(0, 128);
+                           if (this.getAnim() == 0 && this.s()) {
                               this.p = 13;
                               this.s[10] = 19;
                            }
@@ -1176,7 +1177,7 @@ public class Actor extends Entity {
                         case 1:
                            int var28 = this.s[1] > 1 ? 30 : 48;
                            this.g = (this.s[21] + this.s[22]) / 2;
-                           if (this.b() == var28 && this.s()) {
+                           if (this.getAnim() == var28 && this.s()) {
                               this.p = 13;
                               this.s[10] = 2;
                            }
@@ -1190,15 +1191,15 @@ public class Actor extends Entity {
                            switch (this.p) {
                               case 2:
                                  int var30 = this.s[1] > 1 ? 3 : 43;
-                                 this.b(var30, 128);
+                                 this.setAnim(var30, 128);
                                  this.p = 3;
                                  break;
                               case 3:
                                  int var31 = this.s[1] > 1 ? 3 : 43;
                                  int var32 = this.s[1] > 1 ? 4 : 44;
-                                 if (this.b() == var31 && this.s()) {
+                                 if (this.getAnim() == var31 && this.s()) {
                                     this.p = 17;
-                                    this.b(var32, 128);
+                                    this.setAnim(var32, 128);
                                     this.s[15] = 0;
                                     ae = new int[9];
                                  }
@@ -1243,7 +1244,7 @@ public class Actor extends Entity {
                         default:
                            break;
                         case 12:
-                           if (B.b() == 57 && B.s()) {
+                           if (B.getAnim() == 57 && B.s()) {
                               Game.t();
                            }
                            break;
@@ -1356,19 +1357,21 @@ public class Actor extends Entity {
                case 65537:
                   Actor var1 = this;
                   if (this.s[6] == 1) {
-                     this.b(this.s[0], 0);
+                     this.setAnim(this.s[0], 0);
                      this.s[6] = 0;
                      this.s[7] = 0;
                   }
 
-                  if (super.d != null) {
-                     super.d
+                  if (super.sprite != null) {
+                     super.sprite
                         .getAFrameRect(
-                           GameLib.atLeastZero(this.b(), 0),
+                           GameLib.atLeastZero(this.getAnim(), 0),
                            GameLib.atLeastZero(this.o(), 0),
-                           super.d.getFrameRectCount(super.d.getAFrameFrame(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0))) - 1,
+                           super.sprite
+                                 .getFrameRectCount(super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0)))
+                              - 1,
                            this.r,
-                           super.c
+                           super.drawFlags
                         );
                      this.r[2] = this.r[2] + this.r[0];
                      this.r[3] = this.r[3] + this.r[1];
@@ -1382,7 +1385,8 @@ public class Actor extends Entity {
                   int var4 = (this.r[1] + this.r[3]) / 2;
                   if (a(y, this)) {
                      if (this.s[7] == 1) {
-                        int var5 = super.d.getFrameRectCount(super.d.getAFrameFrame(GameLib.atLeastZero(this.b(), 0), GameLib.atLeastZero(this.o(), 0)));
+                        int var5 = super.sprite
+                           .getFrameRectCount(super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0)));
 
                         for (int var6 = 0; var6 < var5; var6++) {
                            var1.w(var6);
@@ -1454,7 +1458,7 @@ public class Actor extends Entity {
                                  case 44:
                                  case 57:
                                  case 61:
-                                    if ((y.c & 1) == 0 && var1.s[1] < 0 || (y.c & 1) != 0 && var1.s[1] > 0) {
+                                    if ((y.drawFlags & 1) == 0 && var1.s[1] < 0 || (y.drawFlags & 1) != 0 && var1.s[1] > 0) {
                                        y.I();
                                     }
 
@@ -1531,20 +1535,20 @@ public class Actor extends Entity {
                                  }
 
                                  y.i(var1.s[5], var7);
-                                 if ((y.c & 1) != 0) {
-                                    y.c ^= 1;
+                                 if ((y.drawFlags & 1) != 0) {
+                                    y.drawFlags ^= 1;
                                  }
                               } else {
                                  y.i(var1.s[5], 0);
                               }
 
-                              y.b(var1.s[3], 6);
-                              var1.b(var1.s[4], 4096);
+                              y.setAnim(var1.s[3], 6);
+                              var1.setAnim(var1.s[4], 4096);
                               var1.s[7] = 0;
                               Player.ac = -1;
                               Game.a(1, -1, false);
                               if (y.F != null && y.F.l == 45) {
-                                 y.F.b(2, 0);
+                                 y.F.setAnim(2, 0);
                                  y.F.p = 8;
                                  Player.O();
                                  y.F = null;
@@ -1557,8 +1561,8 @@ public class Actor extends Entity {
                      this.s[7] = 1;
                   }
 
-                  if (var1.ad && var1.b() != var1.s[0]) {
-                     var1.b(var1.s[0], 0);
+                  if (var1.ad && var1.getAnim() != var1.s[0]) {
+                     var1.setAnim(var1.s[0], 0);
                   }
 
                   return;
@@ -1568,8 +1572,8 @@ public class Actor extends Entity {
                case 65539:
                   switch (this.p) {
                      case 0:
-                        this.b(4, 128);
-                        if (this.b() != 4 || !this.s()) {
+                        this.setAnim(4, 128);
+                        if (this.getAnim() != 4 || !this.s()) {
                            return;
                         }
 
@@ -1578,8 +1582,8 @@ public class Actor extends Entity {
                         this.s[10] = 1;
                         this.g = 62464;
                         this.h = 11520;
-                        super.c |= 1073741824;
-                        super.c |= Integer.MIN_VALUE;
+                        super.drawFlags |= 1073741824;
+                        super.drawFlags |= Integer.MIN_VALUE;
                         return;
                      case 1:
                         if (this.s[2] < 60) {
@@ -1592,14 +1596,14 @@ public class Actor extends Entity {
                            }
 
                            label571: {
-                              if ((super.c & 1) == 0) {
+                              if ((super.drawFlags & 1) == 0) {
                                  if (this.g <= Game.z[2]) {
                                     break label571;
                                  }
 
-                                 super.c ^= 1;
+                                 super.drawFlags ^= 1;
                               } else if (this.g < Game.z[0]) {
-                                 super.c ^= 1;
+                                 super.drawFlags ^= 1;
                                  break label571;
                               }
 
@@ -1623,8 +1627,8 @@ public class Actor extends Entity {
                               this.h = this.h + this.u;
                               this.g = this.g + this.t;
                               if (this.g > this.s[7] + 3840) {
-                                 if ((super.c & 1) == 0) {
-                                    super.c ^= 1;
+                                 if ((super.drawFlags & 1) == 0) {
+                                    super.drawFlags ^= 1;
                                  }
 
                                  this.t = -2560;
@@ -1635,12 +1639,12 @@ public class Actor extends Entity {
                                     this.g = this.s[7];
                                     this.h = this.s[8];
                                     this.p = 3;
-                                    this.b(5, 128);
+                                    this.setAnim(5, 128);
                                     return;
                                  }
 
-                                 if ((super.c & 1) != 0) {
-                                    super.c ^= 1;
+                                 if ((super.drawFlags & 1) != 0) {
+                                    super.drawFlags ^= 1;
                                  }
 
                                  this.t = 2560;
@@ -1648,9 +1652,9 @@ public class Actor extends Entity {
 
                               return;
                            case 3:
-                              if (this.b() == 5 && this.s()) {
+                              if (this.getAnim() == 5 && this.s()) {
                                  this.p = 4;
-                                 this.b(6, 0);
+                                 this.setAnim(6, 0);
                                  this.s[20] = 1;
                                  this.s[5] = this.s[7];
                                  this.s[6] = this.s[8] + 13056;
@@ -1818,15 +1822,15 @@ public class Actor extends Entity {
                         }
                      case 6:
                         if (this.s[9] >= 40) {
-                           this.b(7, 128);
+                           this.setAnim(7, 128);
                            this.p = 7;
                         } else {
                            this.h = this.h + this.u;
                            this.g = this.g + this.t;
                            int var16 = y.g - this.g;
                            int var17 = y.h - this.h;
-                           if (var16 > 0 && (super.c & 1) != 0 || var16 < 0 && (super.c & 1) == 0) {
-                              super.c ^= 1;
+                           if (var16 > 0 && (super.drawFlags & 1) != 0 || var16 < 0 && (super.drawFlags & 1) == 0) {
+                              super.drawFlags ^= 1;
                            }
 
                            if (var16 != 0 || var17 != 0) {
@@ -1848,9 +1852,9 @@ public class Actor extends Entity {
                      case 11:
                         switch (this.p) {
                            case 7:
-                              if (this.b() == 7 && this.s()) {
+                              if (this.getAnim() == 7 && this.s()) {
                                  this.p = 8;
-                                 this.b(8, 128);
+                                 this.setAnim(8, 128);
                                  this.t = 0;
                                  this.u = 2048;
                                  return;
@@ -1868,7 +1872,7 @@ public class Actor extends Entity {
                               this.v();
                               if (this.u()) {
                                  this.p = 10;
-                                 this.b(9, 128);
+                                 this.setAnim(9, 128);
                                  this.t = 0;
                                  this.u = 0;
                                  return;
@@ -1876,27 +1880,27 @@ public class Actor extends Entity {
 
                               return;
                            case 9:
-                              if (a(this, y) && y.b() != 6 && this.b() == 26) {
+                              if (a(this, y) && y.getAnim() != 6 && this.getAnim() == 26) {
                                  y.a(this, 0);
                               }
 
-                              if (this.b() == 26 && this.s[1] >= 0 && a(this, y) && y.b() == 6) {
+                              if (this.getAnim() == 26 && this.s[1] >= 0 && a(this, y) && y.getAnim() == 6) {
                                  this.a(y, 0);
                               }
 
-                              if ((this.b() == 26 && this.s[13] <= 0 || this.b() == 12 && this.s()) && this.s[1] >= 0) {
+                              if ((this.getAnim() == 26 && this.s[13] <= 0 || this.getAnim() == 12 && this.s()) && this.s[1] >= 0) {
                                  this.p = 11;
-                                 this.b(2, 128);
+                                 this.setAnim(2, 128);
                                  this.t = 0;
                                  this.u = -2048;
                               }
 
                               if (this.s[1] <= 0) {
                                  this.p = 12;
-                                 this.b(13, 128);
+                                 this.setAnim(13, 128);
                               }
 
-                              if (this.b() == 26) {
+                              if (this.getAnim() == 26) {
                                  this.s[13]--;
                                  return;
                               }
@@ -1907,9 +1911,9 @@ public class Actor extends Entity {
                                  y.a(this, 0);
                               }
 
-                              if (this.b() == 9 && this.s()) {
+                              if (this.getAnim() == 9 && this.s()) {
                                  this.p = 9;
-                                 this.b(26, 0);
+                                 this.setAnim(26, 0);
                                  this.s[13] = 80;
                                  return;
                               }
@@ -1932,7 +1936,7 @@ public class Actor extends Entity {
                               return;
                         }
                      case 12:
-                        if (this.b() == 13 && this.s()) {
+                        if (this.getAnim() == 13 && this.s()) {
                            Game.t();
                         }
 
@@ -1958,10 +1962,10 @@ public class Actor extends Entity {
                                  this.g = -25600;
                                  this.p = 16;
                                  this.s[12] = 15;
-                                 this.b(11, 0);
+                                 this.setAnim(11, 0);
                                  this.t = -(var10 - 512);
-                                 if ((super.c & 1) != 0) {
-                                    super.c ^= 1;
+                                 if ((super.drawFlags & 1) != 0) {
+                                    super.drawFlags ^= 1;
                                  }
 
                                  this.u = 0;
@@ -1970,10 +1974,10 @@ public class Actor extends Entity {
                                  this.g = 230400;
                                  this.p = 16;
                                  this.s[12] = 15;
-                                 this.b(11, 0);
+                                 this.setAnim(11, 0);
                                  this.t = -(var10 + 512);
-                                 if ((super.c & 1) == 0) {
-                                    super.c ^= 1;
+                                 if ((super.drawFlags & 1) == 0) {
+                                    super.drawFlags ^= 1;
                                  }
 
                                  this.u = 0;
@@ -2040,23 +2044,23 @@ public class Actor extends Entity {
                               this.h = this.h + this.u;
                               this.g = this.g + this.t;
                               if (this.g > y.g + 3840) {
-                                 if ((super.c & 1) == 0) {
-                                    super.c ^= 1;
+                                 if ((super.drawFlags & 1) == 0) {
+                                    super.drawFlags ^= 1;
                                  }
 
                                  this.t = -2560;
                               } else if (this.g < y.g - 3840) {
-                                 if ((super.c & 1) != 0) {
-                                    super.c ^= 1;
+                                 if ((super.drawFlags & 1) != 0) {
+                                    super.drawFlags ^= 1;
                                  }
 
                                  this.t = 2560;
                               } else {
                                  this.g = y.g;
-                                 this.b(5, 128);
+                                 this.setAnim(5, 128);
                               }
 
-                              if (this.b() == 5) {
+                              if (this.getAnim() == 5) {
                                  this.g = y.g;
                                  if (this.s()) {
                                     this.p = 36;
@@ -2070,7 +2074,7 @@ public class Actor extends Entity {
 
                                     var20.s[28] = 0;
                                     ae[7] = var20.h + 3840;
-                                    var20.b(31, 0);
+                                    var20.setAnim(31, 0);
                                     var20.s[12] = 0;
                                     return;
                                  }
@@ -2175,12 +2179,12 @@ public class Actor extends Entity {
    }
 
    void r() {
-      if (super.d != null || this.l == 43 || this.l == 47 || this.l == 57) {
-         if ((super.c & 8388608) == 0) {
-            if ((super.c & 262144) == 0) {
+      if (super.sprite != null || this.l == 43 || this.l == 47 || this.l == 57) {
+         if ((super.drawFlags & 8388608) == 0) {
+            if ((super.drawFlags & 262144) == 0) {
                if (this.l != 55 || !Game.W) {
                   if ((this.l != 65543 || this.s[2] != 1 || Game.l % 2 != 1 || this.s[3] < y.s[22] * 3 / 5)
-                     && (this.l != 65542 || this.b() != 9 && this.b() != 7 || Game.l % 2 != 1)) {
+                     && (this.l != 65542 || this.getAnim() != 9 && this.getAnim() != 7 || Game.l % 2 != 1)) {
                      if (this.l == 42) {
                         Graphics var1 = GameLib.graphics;
                         Actor var2 = this;
@@ -2192,22 +2196,25 @@ public class Actor extends Entity {
                         int var8 = this.s[3] - 1;
                         int var9 = var3 << 8;
                         int var10 = var4 << 8;
-                        super.d.setPalette(this.s[4]);
-                        super.d.paintAFrame(var1, this.s[0], (Game.k != 13 ? 1 : Game.l) % super.d.getAFrameCount(this.s[0]), var3, var4, super.c, 0, 0);
+                        super.sprite.setPalette(this.s[4]);
+                        super.sprite
+                           .paintAFrame(
+                              var1, this.s[0], (Game.k != 13 ? 1 : Game.l) % super.sprite.getAFrameCount(this.s[0]), var3, var4, super.drawFlags, 0, 0
+                           );
                         var10 += 2304;
 
                         for (int var11 = 1; var11 <= var8; var11++) {
-                           var2.d.paintAFrame(var1, 1, 0, var9 >> 8, var10 >> 8, 0, 0, 0);
+                           var2.sprite.paintAFrame(var1, 1, 0, var9 >> 8, var10 >> 8, 0, 0, 0);
                            int var12;
                            var9 = (var12 = var9 + var6) - (var6 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
                            int var13;
                            var10 = (var13 = var10 + var7) + (var7 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
                         }
                      } else {
-                        int var14 = (this.g >> 8) - Entity.j(1);
-                        int var15 = (this.h >> 8) - (Entity.k(1) - Game.m);
+                        int var14 = (this.g >> 8) - Entity.getScrollX(1);
+                        int var15 = (this.h >> 8) - (Entity.getScrollY(1) - Game.m);
                         if (this.l != 65543 || this.s[5] != 1) {
-                           this.a(var14, var15);
+                           this.setPosition(var14, var15);
                         }
 
                         if (this.l == 48 && this.s[11] == 1) {
@@ -2225,8 +2232,8 @@ public class Actor extends Entity {
                               }
                            }
 
-                           if (super.d != null) {
-                              super.d.paintAFrame(GameLib.graphics, 2, 0, this.s[8], this.s[9], 0, 0, 0);
+                           if (super.sprite != null) {
+                              super.sprite.paintAFrame(GameLib.graphics, 2, 0, this.s[8], this.s[9], 0, 0, 0);
                            }
 
                            int var17 = this.s[7] % 10;
@@ -2249,10 +2256,10 @@ public class Actor extends Entity {
 
                               int var20 = 0;
                               if (this.s[13] >= 100) {
-                                 var20 = y.a - this.s[12] >> 2;
+                                 var20 = y.posX - this.s[12] >> 2;
                               }
 
-                              super.d.paintAFrame(GameLib.graphics, 3, var19, this.s[12] + var20, this.s[13], 0, 0, 0);
+                              super.sprite.paintAFrame(GameLib.graphics, 3, var19, this.s[12] + var20, this.s[13], 0, 0, 0);
                               this.s[14]++;
                               if (this.s[14] >= 6) {
                                  this.s[14] = 0;
@@ -2262,43 +2269,43 @@ public class Actor extends Entity {
 
                         if (this.l != 48 || this.p != 0 && this.p != 3) {
                            if (this.l == 196608 && z != null && z.p != 0) {
-                              int var22 = (z.g >> 8) - Entity.j(1);
-                              int var23 = (z.h >> 8) - (Entity.k(1) - Game.m);
-                              z.a(var22, var23);
+                              int var22 = (z.g >> 8) - Entity.getScrollX(1);
+                              int var23 = (z.h >> 8) - (Entity.getScrollY(1) - Game.m);
+                              z.setPosition(var22, var23);
                               int var25;
                               if ((var25 = t(GameLib.atan2(Math.abs(y.g - z.g), Math.abs(z.h - y.h)))) > 6) {
                                  var25 = 6;
                               }
 
                               int var26 = y.g < z.g ? 1 : -1;
-                              if (z.b() == 10) {
+                              if (z.getAnim() == 10) {
                                  var25 = 7;
-                                 var26 = (y.c & 1) == 0 ? 1 : -1;
+                                 var26 = (y.drawFlags & 1) == 0 ? 1 : -1;
                               }
 
-                              int var27 = y.a + (y.r[2] - y.r[0] >> 8);
-                              if ((super.c & 1) != 0) {
-                                 var27 = y.a - (y.r[2] - y.r[0] >> 8);
+                              int var27 = y.posX + (y.r[2] - y.r[0] >> 8);
+                              if ((super.drawFlags & 1) != 0) {
+                                 var27 = y.posX - (y.r[2] - y.r[0] >> 8);
                               }
 
-                              int var28 = y.b - (y.r[3] - y.r[1] >> 8);
+                              int var28 = y.posY - (y.r[3] - y.r[1] >> 8);
                               GameLib.graphics.setColor(1613039);
                               GameLib.fillTriangle(
                                  var27 + var26 * am[var25][0],
                                  var28 + am[var25][1],
-                                 z.a + var26 * an[var25 << 1][0],
-                                 z.b + an[var25 << 1][1],
-                                 z.a + var26 * an[(var25 << 1) + 1][0],
-                                 z.b + an[(var25 << 1) + 1][1]
+                                 z.posX + var26 * an[var25 << 1][0],
+                                 z.posY + an[var25 << 1][1],
+                                 z.posX + var26 * an[(var25 << 1) + 1][0],
+                                 z.posY + an[(var25 << 1) + 1][1]
                               );
                               GameLib.graphics.setColor(8421504);
                               GameLib.fillTriangle(
                                  var27 + var26 * am[var25][0],
                                  var28 + am[var25][1],
-                                 z.a + var26 * ao[var25 << 1][0],
-                                 z.b + ao[var25 << 1][1],
-                                 z.a + var26 * ao[(var25 << 1) + 1][0],
-                                 z.b + ao[(var25 << 1) + 1][1]
+                                 z.posX + var26 * ao[var25 << 1][0],
+                                 z.posY + ao[var25 << 1][1],
+                                 z.posX + var26 * ao[(var25 << 1) + 1][0],
+                                 z.posY + ao[(var25 << 1) + 1][1]
                               );
                            }
 
@@ -2309,12 +2316,12 @@ public class Actor extends Entity {
                               Game.E[30].paintAFrame(GameLib.graphics, 34, 0, (A.s[21] >> 8) - Game.s + 63, 175, 0, 0, 0);
                            }
 
-                           this.f();
+                           this.paint();
                            if (this.l == 45 && this.p == 4) {
                               int var29 = (this.s[0] - this.s[3] / 2 + 1) / 3;
-                              Game.F[0].drawString(GameLib.graphics, "" + var29, super.a - 5, super.b - 45, 0);
+                              Game.F[0].drawString(GameLib.graphics, "" + var29, super.posX - 5, super.posY - 45, 0);
                            } else if (this.l == 65542 && (this.p == 256 || this.p == 512) && this.s[18] >= 1) {
-                              Game.F[0].drawString(GameLib.graphics, "" + this.s[18], super.a - 5, (this.r[1] >> 8) + super.b - 20, 0);
+                              Game.F[0].drawString(GameLib.graphics, "" + this.s[18], super.posX - 5, (this.r[1] >> 8) + super.posY - 20, 0);
                            } else if (this.l == 65539 && this.p == 4) {
                               if (this.s[16] != -1) {
                                  GameLib.setColor(16711680);
@@ -2341,10 +2348,10 @@ public class Actor extends Entity {
                               }
                            } else if (this.l == 65539 && (this.p == 7 || this.p == 8 || this.p == 9 || this.p == 11 || this.p == 10 || this.p == 6)) {
                               if (this.p == 9) {
-                                 Game.E[22].paintAFrame(GameLib.graphics, 32, this.s[11] % 4, super.a, super.b - 20, 0, 0, 0);
+                                 Game.E[22].paintAFrame(GameLib.graphics, 32, this.s[11] % 4, super.posX, super.posY - 20, 0, 0, 0);
                               }
 
-                              Game.E[14].paintAFrame(GameLib.graphics, 15, this.s[11] % 18, super.a, this.p == 6 ? super.b : 50, 0, 0, 0);
+                              Game.E[14].paintAFrame(GameLib.graphics, 15, this.s[11] % 18, super.posX, this.p == 6 ? super.posY : 50, 0, 0, 0);
                               this.s[11]++;
                            }
 
@@ -2498,44 +2505,44 @@ public class Actor extends Entity {
 
    final void q(int var1) {
       this.ad = false;
-      if (super.d != null) {
-         if (super.e >= 0) {
-            if ((super.c & 536870912) == 0) {
-               if (this.b() >= 0) {
-                  super.e += var1;
+      if (super.sprite != null) {
+         if (super.aframeTimer >= 0) {
+            if ((super.drawFlags & 536870912) == 0) {
+               if (this.getAnim() >= 0) {
+                  super.aframeTimer += var1;
                   int var2;
-                  if ((var2 = this.e()) > super.e && (super.c & 33554432) != 0) {
+                  if ((var2 = this.getAFrameDurationMs()) > super.aframeTimer && (super.drawFlags & 33554432) != 0) {
                      this.w();
                   }
 
-                  while (super.e >= var2) {
-                     super.e -= var2;
-                     int var3 = this.c();
-                     if ((super.c & 8192) == 0) {
+                  while (super.aframeTimer >= var2) {
+                     super.aframeTimer -= var2;
+                     int var3 = this.getAFrame();
+                     if ((super.drawFlags & 8192) == 0) {
                         var3++;
                      } else {
                         var3--;
                      }
 
-                     if (var3 < this.d() && var3 >= 0) {
-                        this.b(var3);
+                     if (var3 < this.getAFrameCount() && var3 >= 0) {
+                        this.setAFrame(var3);
                         this.p();
-                        if ((super.c & 33554432) != 0) {
+                        if ((super.drawFlags & 33554432) != 0) {
                            this.w();
                         }
                      } else {
                         this.ad = true;
-                        if ((super.c & 4096) != 0) {
-                           if ((super.c & 8192) == 0) {
-                              this.b(var3 - 1);
+                        if ((super.drawFlags & 4096) != 0) {
+                           if ((super.drawFlags & 8192) == 0) {
+                              this.setAFrame(var3 - 1);
                            } else {
-                              this.b(0);
+                              this.setAFrame(0);
                            }
                         } else {
-                           if ((super.c & 8192) == 0) {
-                              this.b(0);
+                           if ((super.drawFlags & 8192) == 0) {
+                              this.setAFrame(0);
                            } else {
-                              this.b(var3 - 1);
+                              this.setAFrame(var3 - 1);
                            }
 
                            this.i = 0;
@@ -2543,7 +2550,7 @@ public class Actor extends Entity {
                            this.p();
                         }
 
-                        if ((super.c & 33554432) != 0) {
+                        if ((super.drawFlags & 33554432) != 0) {
                            this.w();
                         }
                      }
@@ -2562,27 +2569,27 @@ public class Actor extends Entity {
       return this.ad;
    }
 
-   final void b(int var1, int var2) {
+   final void setAnim(int var1, int var2) {
       switch (this.l) {
          case 196608:
             if ((var2 & 256) == 0 && y.D()) {
-               if ((var1 == 0 || var1 == 10 || var1 == 11) && Player.x(this.b()) != this.b()) {
+               if ((var1 == 0 || var1 == 10 || var1 == 11) && Player.x(this.getAnim()) != this.getAnim()) {
                   return;
                } else {
                   var1 = y.y(var1);
-                  super.c = G[0];
+                  super.drawFlags = G[0];
                }
             }
          default:
-            if (var1 != super.b() || (var2 & 1) != 0) {
+            if (var1 != super.getAnim() || (var2 & 1) != 0) {
                this.ad = false;
                if ((var2 & 32) != 0) {
                   this.h = this.h + this.r[3];
                }
 
-               super.b(var1, -1);
-               this.b(0);
-               super.e = 0;
+               super.setAnim(var1, -1);
+               this.setAFrame(0);
+               super.aframeTimer = 0;
                this.i = 0;
                this.j = 0;
                if ((var2 & 2) == 0) {
@@ -2597,15 +2604,15 @@ public class Actor extends Entity {
                   this.U = 0;
                }
 
-               super.c &= -4097;
+               super.drawFlags &= -4097;
                if ((var2 & 128) != 0) {
-                  super.c |= 4096;
+                  super.drawFlags |= 4096;
                }
 
-               super.c &= -8193;
+               super.drawFlags &= -8193;
                if ((var2 & 64) != 0) {
-                  super.c |= 8192;
-                  this.b(super.d.getAFrameCount(this.c()) - 1);
+                  super.drawFlags |= 8192;
+                  this.setAFrame(super.sprite.getAFrameCount(this.getAFrame()) - 1);
                }
             }
 
@@ -2685,7 +2692,7 @@ public class Actor extends Entity {
             label248: {
                Player var5 = y;
                int var6 = this.v;
-               if ((var5.c & 8388608) == 0 && this != var5 && (this.r[1] > 0 || this.l != 45)) {
+               if ((var5.drawFlags & 8388608) == 0 && this != var5 && (this.r[1] > 0 || this.l != 45)) {
                   if (this.r[2] <= this.r[0] || this.r[3] <= this.r[1]) {
                      var16 = false;
                      break label248;
@@ -2709,7 +2716,7 @@ public class Actor extends Entity {
                            case 44:
                               if (y.F != this) {
                                  if (this.s[0] != 15) {
-                                    this.b(this.s[0] + 1, 0);
+                                    this.setAnim(this.s[0] + 1, 0);
                                  }
 
                                  y.F = this;
@@ -2747,13 +2754,13 @@ public class Actor extends Entity {
 
                      int var12;
                      if ((var12 = this.b(E, var11)) != 0) {
-                        if (this.l == 65538 && this.p == 1 && (y.b() == 4 || y.b() == 6 || y.b() == 181)) {
+                        if (this.l == 65538 && this.p == 1 && (y.getAnim() == 4 || y.getAnim() == 6 || y.getAnim() == 181)) {
                            this.a(y, 0);
                            var16 = true;
                            break label248;
                         }
 
-                        boolean var13 = (super.c & 1) == 0;
+                        boolean var13 = (super.drawFlags & 1) == 0;
                         if ((var12 & 12) != 0 && var5.F != this) {
                            if ((this.v & 32768) == 0) {
                               y.a(0, true);
@@ -2929,8 +2936,8 @@ public class Actor extends Entity {
             this.Q = (short)var2;
             this.g = G[0];
             this.h = G[1];
-            this.T = (super.c & 1) == 0;
-            this.a(this.P, this.Q, this.t, this.u, (super.c & 1) == 0);
+            this.T = (super.drawFlags & 1) == 0;
+            this.a(this.P, this.Q, this.t, this.u, (super.drawFlags & 1) == 0);
             this.U = G[0];
             this.R = this.g;
             this.S = this.h;
@@ -2978,7 +2985,7 @@ public class Actor extends Entity {
             boolean var7;
             byte var8;
             byte var9;
-            if ((super.c & 1) == 0) {
+            if ((super.drawFlags & 1) == 0) {
                var7 = (var1.t < 0 || this.t > 0) && var1.g >= this.g;
                var8 = 0;
                var9 = 6;
@@ -3009,7 +3016,7 @@ public class Actor extends Entity {
             boolean var10;
             byte var11;
             byte var12;
-            if ((super.c & 1) == 0) {
+            if ((super.drawFlags & 1) == 0) {
                var10 = (var1.t > 0 || this.t < 0) && var1.g <= this.g;
                var11 = 2;
                var12 = 4;
@@ -3313,7 +3320,7 @@ public class Actor extends Entity {
                this.ac = false;
                return;
             }
-         } else if (this.P >= 0 && (super.c & 2048) != 0) {
+         } else if (this.P >= 0 && (super.drawFlags & 2048) != 0) {
             this.d(this.U, 0);
             this.ac = false;
             return;
@@ -3380,7 +3387,7 @@ public class Actor extends Entity {
                      break;
                   }
                } else {
-                  if ((super.c & 2048) != 0 && this.G()) {
+                  if ((super.drawFlags & 2048) != 0 && this.G()) {
                      break;
                   }
 
@@ -3518,8 +3525,8 @@ public class Actor extends Entity {
                      }
 
                      y.H();
-                     this.b(y.y(this.b()), 14);
-                     super.c = G[0];
+                     this.setAnim(y.y(this.getAnim()), 14);
+                     super.drawFlags = G[0];
                   }
 
                   this.R = G[1];
@@ -3596,7 +3603,7 @@ public class Actor extends Entity {
    public final void a(int var1, boolean var2) {
       if (this.P < 0) {
          this.t = var1;
-         if (var2 && (super.c & 1) != 0 || !var2 && (super.c & 1) == 0) {
+         if (var2 && (super.drawFlags & 1) != 0 || !var2 && (super.drawFlags & 1) == 0) {
             this.t = -var1;
             return;
          }
@@ -4101,7 +4108,7 @@ public class Actor extends Entity {
    private void H() {
       switch (this.p) {
          case 0:
-            this.b(this.s[1], 0);
+            this.setAnim(this.s[1], 0);
             this.p = 2;
             return;
          case 2:
@@ -4122,7 +4129,7 @@ public class Actor extends Entity {
    private void I() {
       switch (this.p) {
          case 0:
-            this.b(this.s[1], 0);
+            this.setAnim(this.s[1], 0);
             this.p = 1;
             this.v |= 262144;
             return;
@@ -4139,9 +4146,9 @@ public class Actor extends Entity {
                return;
             }
 
-            if (this.ad && this.b() == this.s[1] + 1) {
+            if (this.ad && this.getAnim() == this.s[1] + 1) {
                this.p = 3;
-               this.b(6, 0);
+               this.setAnim(6, 0);
                if (A != null) {
                   Game.b(this);
                   return;
@@ -4160,7 +4167,7 @@ public class Actor extends Entity {
    private void J() {
       switch (this.p) {
          case 0:
-            this.b(this.s[1], 0);
+            this.setAnim(this.s[1], 0);
             this.p = 1;
             return;
          case 1:
@@ -4181,11 +4188,11 @@ public class Actor extends Entity {
                   A.v &= -386;
                   return;
                case 1:
-                  if (a(this, y) && this.b() == 1 && A.p == 25) {
+                  if (a(this, y) && this.getAnim() == 1 && A.p == 25) {
                      A.p = 32;
-                     this.b(2, 128);
+                     this.setAnim(2, 128);
                      this.p = 2;
-                     A.b(10, 0);
+                     A.setAnim(10, 0);
                   }
 
                   return;
@@ -4199,14 +4206,14 @@ public class Actor extends Entity {
                      A.t = 0;
                      A.u = 0;
                      Game.b(Game.y);
-                     A.b(12, 128);
+                     A.setAnim(12, 128);
                   }
 
                   if (A.p == 33) {
                      this.p = 1;
                   }
 
-                  if (A.p == 32 && B.b() != 56) {
+                  if (A.p == 32 && B.getAnim() != 56) {
                      if (B.g < this.g - 2560) {
                         B.g += 1280;
                      }
@@ -4220,7 +4227,7 @@ public class Actor extends Entity {
                case 1:
                   if (A.p == 33) {
                      this.p = 1;
-                     this.b(1, 0);
+                     this.setAnim(1, 0);
                   }
             }
          case 3:
@@ -4230,20 +4237,20 @@ public class Actor extends Entity {
    private void K() {
       switch (this.p) {
          case 1:
-            this.b(3, 0);
+            this.setAnim(3, 0);
             this.u = 0;
             this.t = 2560;
             this.s[2] = 0;
             this.h = Game.y.r[1] + 11520;
             return;
          case 2:
-            this.b(3, 0);
+            this.setAnim(3, 0);
             this.s[7] = (Game.y.r[0] + Game.y.r[2]) / 2;
             this.s[8] = Game.y.r[1] + 11520;
             this.h = Game.y.r[1] + 11520;
             return;
          case 6:
-            this.b(31, 0);
+            this.setAnim(31, 0);
             this.s[9] = 0;
             this.s[11] = 0;
             this.h = Game.y.r[1] + 11520;
@@ -4251,7 +4258,7 @@ public class Actor extends Entity {
             this.u = 0;
             return;
          case 7:
-            this.b(7, 128);
+            this.setAnim(7, 128);
             this.s[9] = 0;
             return;
          case 27:
@@ -4260,8 +4267,8 @@ public class Actor extends Entity {
                if (this.s[1] == 5) {
                   this.p = 14;
                   this.t = -2560;
-                  if ((super.c & 1) == 0) {
-                     super.c ^= 1;
+                  if ((super.drawFlags & 1) == 0) {
+                     super.drawFlags ^= 1;
                   }
 
                   Game.b(Game.y);
@@ -4293,7 +4300,7 @@ public class Actor extends Entity {
          default:
             return;
          case 35:
-            this.b(3, 0);
+            this.setAnim(3, 0);
             this.u = 0;
             this.t = 2560;
       }
@@ -4367,7 +4374,7 @@ public class Actor extends Entity {
       switch (this.p) {
          case 1:
             int var1 = this.s[1] > 1 ? 30 : 48;
-            this.b(var1, 0);
+            this.setAnim(var1, 0);
             this.u = 0;
             this.t = 0;
             this.s[2] = 0;
@@ -4381,21 +4388,21 @@ public class Actor extends Entity {
             this.s[23] = 1;
             return;
          case 19:
-            this.b(23, 0);
+            this.setAnim(23, 0);
             this.t = 1024;
             this.h = 47513;
             this.u = 0;
             B.g = 38400;
             B.h = 34816;
             B.s[1] = 2;
-            B.b(15, 0);
+            B.setAnim(15, 0);
             B.t = 2560;
             B.u = 0;
             return;
          case 20:
             this.s[23] = 2;
             int var3 = this.s[1] > 1 ? 7 : 45;
-            this.b(var3, 128);
+            this.setAnim(var3, 128);
             this.h = 35840;
             this.g = (this.s[21] + this.s[22]) / 2;
             break;
@@ -4404,7 +4411,7 @@ public class Actor extends Entity {
                this.p = 28;
                this.s[24] = Game.s << 8;
                Game.b(Game.y);
-               this.b(3, 0);
+               this.setAnim(3, 0);
                B.p = 1;
                B.s[1] = -1;
                if (C != null) {
@@ -4430,8 +4437,8 @@ public class Actor extends Entity {
                this.s[10] = 1;
             }
 
-            if ((super.c & 1) != 0) {
-               super.c ^= 1;
+            if ((super.drawFlags & 1) != 0) {
+               super.drawFlags ^= 1;
                return;
             }
       }
@@ -4443,7 +4450,7 @@ public class Actor extends Entity {
       switch (this.p) {
          case 20:
             this.g = (this.s[21] + this.s[22]) / 2;
-            if (this.b() == var1 && this.ad) {
+            if (this.getAnim() == var1 && this.ad) {
                this.p = 21;
                this.s[7] = this.g >> 8;
                this.s[8] = 107;
@@ -4452,14 +4459,14 @@ public class Actor extends Entity {
             break;
          case 21:
             this.g = (this.s[21] + this.s[22]) / 2;
-            if (this.b() != var2) {
+            if (this.getAnim() != var2) {
                this.s[7] = this.s[7] - 12;
                if (this.s[7] < (Game.z[0] >> 8) - 30) {
-                  this.b(var2, 128);
+                  this.setAnim(var2, 128);
                }
             }
 
-            if (this.b() == var2 && this.ad) {
+            if (this.getAnim() == var2 && this.ad) {
                this.p = 22;
                if (this.s[25] == 0) {
                   this.s[7] = (this.g >> 8) - 27;
@@ -4484,7 +4491,7 @@ public class Actor extends Entity {
             }
 
             this.p = 23;
-            this.b(10, 0);
+            this.setAnim(10, 0);
             this.g = Game.z[0] - 7680;
             this.h = this.s[1] > 1 ? 29696 : 25600;
             this.t = 3481;
@@ -4496,7 +4503,7 @@ public class Actor extends Entity {
                var5 = 38;
             }
 
-            B.b(var5, 0);
+            B.setAnim(var5, 0);
             B.g = Game.z[0] - 30720;
             int var10001 = this.s[1];
             boolean var10002 = true;
@@ -4514,8 +4521,8 @@ public class Actor extends Entity {
 
                int var6 = y.g - this.g;
                int var7 = y.h - this.h;
-               if (var6 > 0 && (super.c & 1) != 0 || var6 < 0 && (super.c & 1) == 0) {
-                  super.c ^= 1;
+               if (var6 > 0 && (super.drawFlags & 1) != 0 || var6 < 0 && (super.drawFlags & 1) == 0) {
+                  super.drawFlags ^= 1;
                }
 
                this.t = var6 * 3481 / c(var6, var7);
@@ -4523,8 +4530,8 @@ public class Actor extends Entity {
                return;
             }
 
-            this.b(36, 128);
-            if (this.b() == 36 && this.ad) {
+            this.setAnim(36, 128);
+            if (this.getAnim() == 36 && this.ad) {
                this.s[9] = 0;
                this.p = 24;
                this.t = 0;
@@ -4543,7 +4550,7 @@ public class Actor extends Entity {
             this.v();
             if (this.u()) {
                this.p = 25;
-               this.b(11, 128);
+               this.setAnim(11, 128);
                this.t = 0;
                this.u = 0;
                Game.a(3, 3, 3);
@@ -4565,7 +4572,7 @@ public class Actor extends Entity {
             }
             break;
          case 25:
-            if (this.b() == 11 && this.ad) {
+            if (this.getAnim() == 11 && this.ad) {
                C = new Actor[2];
 
                for (int var10 = 0; var10 < 2; var10++) {
@@ -4575,17 +4582,17 @@ public class Actor extends Entity {
                   int var12 = A.g;
                   Actor var13;
                   (var13 = a(59, 30, var12 >> 8, 225, var11)).m();
-                  var13.c |= 8388608;
-                  var13.c |= 1073741824;
+                  var13.drawFlags |= 8388608;
+                  var13.drawFlags |= 1073741824;
                   C[var10] = var13;
                }
 
-               this.b(12, 128);
+               this.setAnim(12, 128);
             }
 
-            if (this.b() == 12 && this.ad) {
+            if (this.getAnim() == 12 && this.ad) {
                this.p = 26;
-               this.b(10, 0);
+               this.setAnim(10, 0);
                this.t = 0;
                this.u = -2048;
                int var15 = this.s[1] > 3 ? 15 : 37;
@@ -4593,7 +4600,7 @@ public class Actor extends Entity {
                   var15 = 38;
                }
 
-               B.b(var15, 0);
+               B.setAnim(var15, 0);
                B.t = 2560;
                B.u = 0;
                this.v &= -386;
@@ -4625,11 +4632,11 @@ public class Actor extends Entity {
             if (!var17) {
                this.p = 13;
                this.s[10] = 27;
-               this.b(35, 0);
+               this.setAnim(35, 0);
                this.h = 37376;
                this.g = (this.s[21] + this.s[22]) / 2;
-               if ((super.c & 1) != 0) {
-                  super.c ^= 1;
+               if ((super.drawFlags & 1) != 0) {
+                  super.drawFlags ^= 1;
                   return;
                }
             }
@@ -4643,38 +4650,38 @@ public class Actor extends Entity {
          case 32:
             this.g = this.g + this.t;
             this.h = this.h + this.u;
-            if (a(this, B) && B.b() == 38) {
-               B.b(56, 128);
+            if (a(this, B) && B.getAnim() == 38) {
+               B.setAnim(56, 128);
                a(1073741824, 7, 5, this.g >> 8, this.h >> 8, this.k + 1, 0);
             }
 
-            if (B.b() == 56) {
+            if (B.getAnim() == 56) {
                Actor var18 = B;
                if (B.ad) {
-                  B.b(50, 0);
+                  B.setAnim(50, 0);
                }
             }
 
             if (this.u == 0) {
-               if (this.b() == 12 && this.ad) {
+               if (this.getAnim() == 12 && this.ad) {
                   this.p = 33;
-                  this.b(10, 0);
+                  this.setAnim(10, 0);
                   this.u = 2048;
                   this.t = 0;
-                  B.b(38, 0);
+                  B.setAnim(38, 0);
                   B.u = 0;
                   B.t = 2560;
                   return;
                }
 
-               if (a(this, y) && y.b() == 6) {
-                  this.b(36, 128);
+               if (a(this, y) && y.getAnim() == 6) {
+                  this.setAnim(36, 128);
                   a(1073741824, 7, 5, this.g >> 8, this.h >> 8, this.k + 1, 0);
                }
 
-               if (this.b() == 36 && this.ad) {
+               if (this.getAnim() == 36 && this.ad) {
                   this.p = 34;
-                  this.b(10, 0);
+                  this.setAnim(10, 0);
                   this.t = 0;
                   this.u = 0;
                   return;
@@ -4694,11 +4701,11 @@ public class Actor extends Entity {
             if (!a(this, Game.z)) {
                this.p = 13;
                this.s[10] = 27;
-               this.b(35, 0);
+               this.setAnim(35, 0);
                this.h = 37376;
                this.g = (this.s[21] + this.s[22]) / 2;
-               if ((super.c & 1) != 0) {
-                  super.c ^= 1;
+               if ((super.drawFlags & 1) != 0) {
+                  super.drawFlags ^= 1;
                   return;
                }
             }
@@ -4709,7 +4716,7 @@ public class Actor extends Entity {
             this.u += 1024;
             if (a(this, B)) {
                B.p = 5;
-               B.b(57, 128);
+               B.setAnim(57, 128);
                a(49, 21, 0, B.g >> 8, B.h >> 8, 30, 0);
             }
 
@@ -4742,8 +4749,8 @@ public class Actor extends Entity {
             }
             break;
          case 4:
-            this.b(this.s[0], 0);
-            super.c &= -8388609;
+            this.setAnim(this.s[0], 0);
+            super.drawFlags &= -8388609;
             this.t = 0;
             this.u = 3481;
             this.p = 8;
@@ -4755,7 +4762,7 @@ public class Actor extends Entity {
             if (this.s[1] != -1) {
                if (this.h >= ae[3 * this.s[1] + 1]) {
                   this.p = 16;
-                  this.b(24, 128);
+                  this.setAnim(24, 128);
                   this.h = ae[3 * this.s[1] + 1];
                   a(49, 21, 0, this.g >> 8, this.h >> 8, 30, 0);
                   return;
@@ -4764,7 +4771,7 @@ public class Actor extends Entity {
                this.v();
                if (this.u()) {
                   this.p = 16;
-                  this.b(24, 128);
+                  this.setAnim(24, 128);
                   this.t = 0;
                   this.u = 0;
                   a(49, 21, 0, this.g >> 8, this.h >> 8, 30, 0);
@@ -4773,7 +4780,7 @@ public class Actor extends Entity {
             }
             break;
          case 16:
-            if (this.b() == 24 && this.ad) {
+            if (this.getAnim() == 24 && this.ad) {
                this.p = 32;
                if (this.s[1] == -1) {
                   short[] var2;
@@ -4791,7 +4798,7 @@ public class Actor extends Entity {
             }
 
             this.p = 64;
-            super.c |= 8388608;
+            super.drawFlags |= 8388608;
             this.g = 0;
             this.h = 0;
             boolean var3 = true;
@@ -4826,7 +4833,7 @@ public class Actor extends Entity {
          Actor var3;
          (var3 = a(58, 30, var2 >> 8, -10, var1)).I = 4;
          var3.m();
-         var3.c |= 1073741824;
+         var3.drawFlags |= 1073741824;
          C[var0] = var3;
       }
    }
@@ -4843,8 +4850,8 @@ public class Actor extends Entity {
             }
             break;
          case 4:
-            this.b(this.s[0], 0);
-            super.c &= -8388609;
+            this.setAnim(this.s[0], 0);
+            super.drawFlags &= -8388609;
             this.t = 3072 * (this.s[1] == 0 ? 1 : -1);
             this.u = 0;
             this.p = 8;
@@ -4872,7 +4879,7 @@ public class Actor extends Entity {
             break;
          case 32:
             this.p = 64;
-            super.c |= 8388608;
+            super.drawFlags |= 8388608;
             this.t = 0;
             this.u = 0;
             this.Y = 0;
@@ -4887,11 +4894,11 @@ public class Actor extends Entity {
             return;
          case 1:
             if (this.s[1] == -1) {
-               super.c |= 8388608;
+               super.drawFlags |= 8388608;
                return;
             }
 
-            super.c &= -8388609;
+            super.drawFlags &= -8388609;
             this.p = this.s[1];
             this.s[1] = -1;
             return;
@@ -4918,8 +4925,8 @@ public class Actor extends Entity {
                         this.g = this.g + this.t;
                      } else {
                         this.h = 29696;
-                        if (this.b() == 15 || this.b() == 37) {
-                           this.b(49, 0);
+                        if (this.getAnim() == 15 || this.getAnim() == 37) {
+                           this.setAnim(49, 0);
                         }
 
                         this.u = 0;
@@ -4927,14 +4934,14 @@ public class Actor extends Entity {
                      }
 
                      int var1 = A.s[1] > 3 ? 15 : 37;
-                     if (a(this, y) && (this.b() == var1 || this.b() == 49)) {
+                     if (a(this, y) && (this.getAnim() == var1 || this.getAnim() == 49)) {
                         A.a(y, 0);
                         a(1073741824, 7, 5, this.g >> 8, (this.h >> 8) + 4, this.k + 1, 0);
                      }
 
-                     if ((this.b() == 19 || this.b() == 39) && this.ad) {
-                        this.b(var1, 0);
-                        A.b(10, 0);
+                     if ((this.getAnim() == 19 || this.getAnim() == 39) && this.ad) {
+                        this.setAnim(var1, 0);
+                        A.setAnim(10, 0);
                         A.p = 26;
                         A.v &= -386;
                         y.F = null;
@@ -4972,7 +4979,7 @@ public class Actor extends Entity {
          default:
             break;
          case 5:
-            if (this.b() == 57 && this.ad) {
+            if (this.getAnim() == 57 && this.ad) {
                A.p = 12;
             }
       }
@@ -4985,8 +4992,8 @@ public class Actor extends Entity {
          var1[1] = -1;
          Actor var2;
          (var2 = a(60, 30, 0, 0, var1)).m();
-         var2.c |= 8388608;
-         var2.c |= 1073741824;
+         var2.drawFlags |= 8388608;
+         var2.drawFlags |= 1073741824;
          this.k = 19;
          B = var2;
       }
@@ -5005,13 +5012,13 @@ public class Actor extends Entity {
    }
 
    private boolean S() {
-      return y.b() == 226
-         || y.b() == 227
-         || y.b() == 228
-         || y.b() == 230
-         || y.b() == 231
-         || y.b() == 232
-         || y.b() == 233
+      return y.getAnim() == 226
+         || y.getAnim() == 227
+         || y.getAnim() == 228
+         || y.getAnim() == 230
+         || y.getAnim() == 231
+         || y.getAnim() == 232
+         || y.getAnim() == 233
          || y.p == 10 && y.q == 1
          || this.l == 65542 && this.p == 512;
    }
@@ -5020,16 +5027,16 @@ public class Actor extends Entity {
       boolean var1;
       int var2;
       label278: {
-         var1 = (super.c & 1) == 0;
+         var1 = (super.drawFlags & 1) == 0;
          var2 = this.g;
          if (y.p == 10 && y.q == 1) {
             Player var5 = y;
-            if ((y.c & 1) != 0 && this.g < var5.g || (var5.c & 1) == 0 && this.g > var5.g) {
+            if ((y.drawFlags & 1) != 0 && this.g < var5.g || (var5.drawFlags & 1) == 0 && this.g > var5.g) {
                boolean var10000;
                label262: {
                   ((Actor)y).b(G);
                   this.y(4);
-                  boolean var7 = (y.c & 1) == 0;
+                  boolean var7 = (y.drawFlags & 1) == 0;
                   if ((this.v & 262144) != 0) {
                      if (GameLib.abs(this.h - y.h) > 12288) {
                         var10000 = false;
@@ -5067,16 +5074,16 @@ public class Actor extends Entity {
       }
 
       if (!this.S() && a(this, y) && this.p != 16 && this.p != 32 && this.p != 256) {
-         if ((R() || y.b() == 6 || y.b() == 181 || y.b() == 182 || ag()) && this.b() != 72) {
+         if ((R() || y.getAnim() == 6 || y.getAnim() == 181 || y.getAnim() == 182 || ag()) && this.getAnim() != 72) {
             this.a(y, 0);
-         } else if (y.b() != 180) {
+         } else if (y.getAnim() != 180) {
             y.a(this, 0);
          }
       }
 
       switch (this.p) {
          case 1:
-            this.b(this.s[8], 6);
+            this.setAnim(this.s[8], 6);
             this.v |= 262144;
             if (var1) {
                this.t = 512;
@@ -5090,7 +5097,7 @@ public class Actor extends Entity {
                && y.s[17] <= 0
                && this.g < this.s[2]
                && this.g > this.s[0]) {
-               this.b(this.s[10], 0);
+               this.setAnim(this.s[10], 0);
                this.p = 4;
                return;
             }
@@ -5101,11 +5108,11 @@ public class Actor extends Entity {
                return;
             }
 
-            this.b(this.s[9], 0);
+            this.setAnim(this.s[9], 0);
             this.p = 2;
             return;
          case 2:
-            if (this.o() < this.d() - 1) {
+            if (this.o() < this.getAFrameCount() - 1) {
                return;
             }
 
@@ -5120,7 +5127,7 @@ public class Actor extends Entity {
             if (this.h != this.s[7]) {
                this.t = this.s[6] - this.g >> 4;
                this.u = this.s[7] - this.h >> 4;
-               this.b(this.s[8], 6);
+               this.setAnim(this.s[8], 6);
                this.p = 64;
                return;
             }
@@ -5128,16 +5135,16 @@ public class Actor extends Entity {
             this.p = 1;
             return;
          case 4:
-            if (this.o() < this.d() - 1) {
+            if (this.o() < this.getAFrameCount() - 1) {
                return;
             }
 
-            this.b(this.s[11], 134);
+            this.setAnim(this.s[11], 134);
             this.p = 8;
             this.s[6] = this.g;
             return;
          case 8:
-            if (Math.abs(this.g - this.s[6]) < 20480 && this.b() != 72 || !this.ad && this.b() == 72) {
+            if (Math.abs(this.g - this.s[6]) < 20480 && this.getAnim() != 72 || !this.ad && this.getAnim() == 72) {
                if (var1) {
                   this.t = 1536;
                } else {
@@ -5162,13 +5169,13 @@ public class Actor extends Entity {
             this.h = this.h - this.u;
             if (this.ad) {
                Game.D++;
-               this.b(this.s[13], 0);
+               this.setAnim(this.s[13], 0);
                this.p = 32;
                return;
             }
             break;
          case 32:
-            if (this.o() == this.d() - 1) {
+            if (this.o() == this.getAFrameCount() - 1) {
                if (this.s[21] > 0) {
                   Game.k(0);
                   Game.l(0);
@@ -5192,7 +5199,7 @@ public class Actor extends Entity {
             return;
          case 128:
             if (this.ad) {
-               this.b(this.s[9], 0);
+               this.setAnim(this.s[9], 0);
                this.p = 2;
                return;
             }
@@ -5207,7 +5214,7 @@ public class Actor extends Entity {
                if (this.s[15] != 10 && this.s[15] != 8) {
                   this.v |= 262144;
                   if (this.s[18] < 1) {
-                     this.b(this.s[13], 0);
+                     this.setAnim(this.s[13], 0);
                      this.p = 32;
                      this.s[18] = 0;
                      return;
@@ -5218,7 +5225,7 @@ public class Actor extends Entity {
                      return;
                   }
 
-                  this.b(this.s[9], 0);
+                  this.setAnim(this.s[9], 0);
                   this.p = 2;
                   return;
                }
@@ -5229,13 +5236,13 @@ public class Actor extends Entity {
                   this.s[15] = 7;
                }
 
-               this.b(this.s[15], 6);
+               this.setAnim(this.s[15], 6);
                return;
             }
             break;
          case 512:
             boolean var15 = false;
-            if (this.b() == this.s[24] && this.o() >= 10) {
+            if (this.getAnim() == this.s[24] && this.o() >= 10) {
                var15 = true;
                if (this.g > y.g) {
                   this.t = 2048;
@@ -5256,7 +5263,7 @@ public class Actor extends Entity {
 
                this.s[18] = 0;
                Game.D++;
-               this.b(this.s[13], 0);
+               this.setAnim(this.s[13], 0);
                this.p = 32;
                return;
             }
@@ -5284,7 +5291,7 @@ public class Actor extends Entity {
 
       switch (this.p) {
          case 1:
-            this.b(this.s[0], 6);
+            this.setAnim(this.s[0], 6);
             switch (this.s[0]) {
                case 0:
                   this.s[1] = 4;
@@ -5382,21 +5389,21 @@ public class Actor extends Entity {
          default:
             break;
          case 4:
-            if (this.o() == this.d() - 1) {
+            if (this.o() == this.getAFrameCount() - 1) {
                Game.b(this);
                return;
             }
             break;
          case 8:
             if (this.s[1] != 1) {
-               if (super.b - this.u < 55) {
+               if (super.posY - this.u < 55) {
                   Game.f(this.s[0], 3000);
                   Game.b(this);
                   return;
                }
 
-               super.a = super.a - this.t;
-               super.b = super.b - this.u;
+               super.posX = super.posX - this.t;
+               super.posY = super.posY - this.u;
             }
       }
    }
@@ -5407,10 +5414,10 @@ public class Actor extends Entity {
       var1[1] = var0;
       var1[2] = 10;
       Actor var2;
-      (var2 = a(65543, 6, y.g >> 8, y.h >> 8, var1)).a = y.a;
-      var2.b = y.b - 35;
-      var2.t = var2.a - 10 >> 2;
-      var2.u = var2.b - 55 >> 2;
+      (var2 = a(65543, 6, y.g >> 8, y.h >> 8, var1)).posX = y.posX;
+      var2.posY = y.posY - 35;
+      var2.t = var2.posX - 10 >> 2;
+      var2.u = var2.posY - 55 >> 2;
       var2.s[5] = 1;
       var2.m();
    }
@@ -5418,7 +5425,7 @@ public class Actor extends Entity {
    private void V() {
       switch (this.p) {
          case 1:
-            this.b(0, 0);
+            this.setAnim(0, 0);
             this.p();
             y.p();
             if (this.r != null && y.r != null) {
@@ -5441,29 +5448,29 @@ public class Actor extends Entity {
             this.g = this.g + this.t;
             this.u -= 512;
             if (this.u < 0 && this.s[4] == 1) {
-               this.b(4, 0);
+               this.setAnim(4, 0);
                this.p = 4;
             } else if (Math.abs(this.u) == 5632 && this.s[4] == 0) {
-               this.b(0, 0);
+               this.setAnim(0, 0);
                this.p = 1;
             } else if (this.s[4] == 1) {
-               this.b(3, 6);
+               this.setAnim(3, 6);
             } else {
                if (this.u <= 0) {
                   if (this.u < 0) {
-                     this.b(2, 4);
+                     this.setAnim(2, 4);
                   }
 
                   return;
                }
 
-               this.b(1, 4);
+               this.setAnim(1, 4);
             }
          case 3:
          default:
             break;
          case 4:
-            if (this.o() == this.d() - 1) {
+            if (this.o() == this.getAFrameCount() - 1) {
                Game.b(this);
             }
       }
@@ -5676,7 +5683,7 @@ public class Actor extends Entity {
    }
 
    private void Y() {
-      this.b(this.s[1], 0);
+      this.setAnim(this.s[1], 0);
    }
 
    private void Z() {
@@ -5693,8 +5700,8 @@ public class Actor extends Entity {
    public static Actor a(int var0, int var1, int var2, int var3, int var4, int var5, int var6) {
       Actor var7;
       (var7 = a(var0, var1, var3, var4, null)).k = (byte)var5;
-      var7.c |= -1073741824 | var6;
-      var7.b(var2, 128);
+      var7.drawFlags |= -1073741824 | var6;
+      var7.setAnim(var2, 128);
       return var7;
    }
 
@@ -5709,30 +5716,30 @@ public class Actor extends Entity {
    private void aa() {
       switch (this.p) {
          case 0:
-            this.b(this.s[1], 0);
+            this.setAnim(this.s[1], 0);
             if (a(this, y)) {
-               this.b(this.s[1] + 1, 128);
+               this.setAnim(this.s[1] + 1, 128);
                this.p = 1;
                return;
             }
             break;
          case 1:
             if (this.ad) {
-               this.b(this.s[1] + 2, 128);
+               this.setAnim(this.s[1] + 2, 128);
                this.p = 2;
                return;
             }
             break;
          case 2:
             if (!a(this, Game.z)) {
-               this.b(this.s[1], 128);
+               this.setAnim(this.s[1], 128);
                this.p = 0;
             }
       }
    }
 
    private void ab() {
-      int var1 = y.d.getAFrameCount(81);
+      int var1 = y.sprite.getAFrameCount(81);
       if (this.s[9] == 0) {
          this.s[8] = 2275;
       } else {
@@ -5764,7 +5771,7 @@ public class Actor extends Entity {
                var10000 = -1;
             } else {
                var2.y(0);
-               if ((super.c & 1) != 0) {
+               if ((super.drawFlags & 1) != 0) {
                   G[0] = var2.g - 4096;
                   G[2] = var2.g;
                } else {
@@ -5811,7 +5818,7 @@ public class Actor extends Entity {
             this.p = 1;
             this.b(y);
             y.p = 7;
-            y.b(81, 0);
+            y.setAnim(81, 0);
             this.C();
             return;
          }
@@ -5837,7 +5844,7 @@ public class Actor extends Entity {
    }
 
    final void C() {
-      int var1 = y.d.getAFrameCount(81);
+      int var1 = y.sprite.getAFrameCount(81);
       int var3 = this.s[6] / 2275 + var1 / 2;
       if (this.s[9] == 0) {
          y.c(false);
@@ -5852,8 +5859,8 @@ public class Actor extends Entity {
          var3 = var1 - 1;
       }
 
-      y.b(81, 0);
-      y.b(var3);
+      y.setAnim(81, 0);
+      y.setAFrame(var3);
    }
 
    public final void b(Actor var1) {
@@ -5869,19 +5876,19 @@ public class Actor extends Entity {
 
    private void ac() {
       if (this.ad) {
-         switch (this.b() % 3) {
+         switch (this.getAnim() % 3) {
             case 0:
             case 2:
-               this.b(this.s[0], 0);
+               this.setAnim(this.s[0], 0);
                break;
             case 1:
-               this.b(this.s[0] + 2, 0);
+               this.setAnim(this.s[0] + 2, 0);
          }
       }
 
       switch (this.p) {
          case 0:
-            this.b(this.s[0], 0);
+            this.setAnim(this.s[0], 0);
             this.p = 1;
             break;
          case 1:
@@ -5892,7 +5899,7 @@ public class Actor extends Entity {
                   this.s[9] = 0;
                }
             } else if (y.F == this) {
-               this.b(16, 0);
+               this.setAnim(16, 0);
                this.p = 3;
                this.s[9] = 0;
             }
@@ -5949,7 +5956,7 @@ public class Actor extends Entity {
    private void ad() {
       switch (this.p) {
          case 1:
-            this.b(1, 6);
+            this.setAnim(1, 6);
             this.p = 2;
             return;
          case 2:
@@ -5962,7 +5969,7 @@ public class Actor extends Entity {
                y.u = 0;
                y.g = this.g;
                y.h = this.h + 4608;
-               y.b(160, 6);
+               y.setAnim(160, 6);
                return;
             }
             break;
@@ -5975,7 +5982,7 @@ public class Actor extends Entity {
             this.s[3]++;
             y.s[20] = 20000;
             if (this.s[3] / 2 >= this.s[0] || Game.a(1038, true)) {
-               this.b(2, 0);
+               this.setAnim(2, 0);
                this.p = 8;
                Player.O();
                y.F = null;
@@ -5983,14 +5990,14 @@ public class Actor extends Entity {
             }
             break;
          case 8:
-            if (this.o() == this.d() - 1) {
-               super.c |= 8388608;
+            if (this.o() == this.getAFrameCount() - 1) {
+               super.drawFlags |= 8388608;
             }
 
             if (this.Y++ > 20) {
-               super.c &= -8388609;
+               super.drawFlags &= -8388609;
                this.Y = 0;
-               this.b(0, 0);
+               this.setAnim(0, 0);
                this.p = 16;
                this.g = this.s[1];
                this.h = this.s[2];
@@ -5998,8 +6005,8 @@ public class Actor extends Entity {
             }
             break;
          case 16:
-            if (this.o() == this.d() - 1) {
-               this.b(1, 0);
+            if (this.o() == this.getAFrameCount() - 1) {
+               this.setAnim(1, 0);
                this.p = 2;
                this.s[3] = 0;
             }
@@ -6014,13 +6021,13 @@ public class Actor extends Entity {
       }
 
       y.i(5, 0);
-      y.b(175, 0);
+      y.setAnim(175, 0);
       this.t = this.u = 0;
       this.g = var1.g;
       this.h = var1.h;
       y.h += -7168;
-      y.g = y.g + (((super.c & 1) == 0 ? 1 : -1) * 10 << 8);
-      this.b(10, 0);
+      y.g = y.g + (((super.drawFlags & 1) == 0 ? 1 : -1) * 10 << 8);
+      this.setAnim(10, 0);
       y.s[23] = this.s[3];
    }
 
@@ -6028,8 +6035,8 @@ public class Actor extends Entity {
       boolean var2 = false;
       switch (this.p) {
          case 0:
-            this.b(0, 0);
-            super.c |= 8388608;
+            this.setAnim(0, 0);
+            super.drawFlags |= 8388608;
             return;
          case 1:
             if (var1 != null) {
@@ -6061,7 +6068,7 @@ public class Actor extends Entity {
                this.t = -this.t;
                this.u = -this.u;
                this.p = 2;
-               super.c &= -33554433;
+               super.drawFlags &= -33554433;
                return;
             } else if (this.u == 0) {
                this.a(4096, false, true, 2139062143);
@@ -6085,7 +6092,7 @@ public class Actor extends Entity {
             } else {
                if (this.b(y.g, y.h, this.t)) {
                   this.p = 0;
-                  super.c |= 8388608;
+                  super.drawFlags |= 8388608;
                   return;
                }
 
@@ -6093,19 +6100,19 @@ public class Actor extends Entity {
                return;
             }
          case 3:
-            this.b(10, 0);
+            this.setAnim(10, 0);
             this.t = this.u = 0;
             if (y.b(this.g, this.h, y.t)) {
                this.p = 0;
-               super.c |= 8388608;
-               y.b(176, 128);
+               super.drawFlags |= 8388608;
+               y.setAnim(176, 128);
                return;
             }
 
             y.a(896, true, true, 3360);
             return;
          case 4:
-            this.b(10, 0);
+            this.setAnim(10, 0);
             this.t = this.u = 0;
             if (y.b(this.g, this.h, y.t)) {
                if (c(y.g - this.g, y.h - this.h) <= 13516) {
@@ -6113,14 +6120,14 @@ public class Actor extends Entity {
                   y.F = this.F;
                   this.F.p = 1;
                   this.F.b(y);
-                  this.F.s[9] = (y.c & 1) == 0 ? 0 : 1;
-                  this.F.s[6] = ((y.c & 1) == 0 ? -1 : 1) * (Math.abs(this.s[3]) % GameLib.ANGLE_90);
+                  this.F.s[9] = (y.drawFlags & 1) == 0 ? 0 : 1;
+                  this.F.s[6] = ((y.drawFlags & 1) == 0 ? -1 : 1) * (Math.abs(this.s[3]) % GameLib.ANGLE_90);
                   this.F.s[6] = this.F.s[6] << 8;
                   y.p = 7;
-                  y.b(81, 0);
+                  y.setAnim(81, 0);
                   this.F.C();
                   this.p = 0;
-                  super.c |= 8388608;
+                  super.drawFlags |= 8388608;
                   this.F = null;
                   return;
                }
@@ -6154,7 +6161,7 @@ public class Actor extends Entity {
 
       switch (this.p) {
          case 0:
-            this.b(0, 0);
+            this.setAnim(0, 0);
             if (!a(y, this.s)) {
                this.s[11] = 0;
                return;
@@ -6182,7 +6189,7 @@ public class Actor extends Entity {
                      ag = var4;
                      this.g = ag.g;
                      this.h = ag.h - 5120;
-                     this.b(0, 0);
+                     this.setAnim(0, 0);
                      this.p = 1;
                      return;
                   }
@@ -6199,12 +6206,12 @@ public class Actor extends Entity {
             }
             break;
          case 1:
-            if (this.o() == this.d() - 1) {
-               this.b(1, 0);
+            if (this.o() == this.getAFrameCount() - 1) {
+               this.setAnim(1, 0);
                ag.m();
-               boolean var5 = (ag.c & 1) == 0;
+               boolean var5 = (ag.drawFlags & 1) == 0;
                if (y.g - ag.g < 0 && var5 || y.g - ag.g > 0 && !var5) {
-                  ag.b(ag.s[9], 0);
+                  ag.setAnim(ag.s[9], 0);
                   ag.p = 2;
                }
 
@@ -6213,7 +6220,7 @@ public class Actor extends Entity {
             }
             break;
          case 2:
-            if (this.o() == this.d() - 1) {
+            if (this.o() == this.getAFrameCount() - 1) {
                this.p = 0;
                return;
             }
@@ -6238,7 +6245,7 @@ public class Actor extends Entity {
          case 1:
          case 2:
             if (a(y, this)) {
-               y.b(80, 128);
+               y.setAnim(80, 128);
                y.i(20, 0);
                y.F = null;
             }
@@ -6246,18 +6253,18 @@ public class Actor extends Entity {
 
       switch (this.p) {
          case 0:
-            this.b(0, 0);
+            this.setAnim(0, 0);
             if (a(y, this.s)) {
-               this.b(1, 0);
+               this.setAnim(1, 0);
                this.p = 1;
                return;
             }
             break;
          case 1:
             if (this.ad) {
-               this.b(3, 6);
+               this.setAnim(3, 6);
                this.p = 2;
-               super.c |= Integer.MIN_VALUE;
+               super.drawFlags |= Integer.MIN_VALUE;
                return;
             }
             break;
@@ -6266,7 +6273,7 @@ public class Actor extends Entity {
                Game.a(1, 1, 3);
             }
 
-            if ((super.c & 1) != 0) {
+            if ((super.drawFlags & 1) != 0) {
                this.t -= 1024;
             } else {
                this.t += 1024;
@@ -6286,7 +6293,7 @@ public class Actor extends Entity {
             }
 
             if (GameLib.abs(this.t) > 620) {
-               this.b(4, 6);
+               this.setAnim(4, 6);
             }
 
             this.G();
@@ -6294,7 +6301,7 @@ public class Actor extends Entity {
                short var2 = this.Q;
                short var3 = this.P;
                int var5 = e(var3, var2);
-               boolean var6 = (super.c & 1) == 0;
+               boolean var6 = (super.drawFlags & 1) == 0;
                boolean var10001;
                switch (var5) {
                   case 1:
@@ -6338,7 +6345,7 @@ public class Actor extends Entity {
             }
             break;
          case 55:
-            if (y.b() == 6) {
+            if (y.getAnim() == 6) {
                label323: {
                   if (this.p == 30) {
                      if (y.u <= 0) {
@@ -6357,11 +6364,11 @@ public class Actor extends Entity {
 
             int var8 = this.s[1] > 3 ? 19 : 39;
             if (this.p == 30) {
-               this.b(32, 128);
+               this.setAnim(32, 128);
                return;
             }
 
-            B.b(var8, 128);
+            B.setAnim(var8, 128);
             return;
          case 56:
             return;
@@ -6370,7 +6377,7 @@ public class Actor extends Entity {
                Game.a(3, 3, 7);
                Game.m(300);
             } else {
-               this.b(this.s[1] + 1, 128);
+               this.setAnim(this.s[1] + 1, 128);
                Game.a(3, 3, 7);
                Game.m(300);
                this.v &= -262145;
@@ -6379,59 +6386,59 @@ public class Actor extends Entity {
             this.B(var2);
             return;
          case 65539:
-            if (y.b() == 6 && y.u > 0) {
+            if (y.getAnim() == 6 && y.u > 0) {
                y.u = -y.u;
             }
 
             this.s[1]--;
-            this.b(12, 128);
+            this.setAnim(12, 128);
             break;
          case 65542:
-            if (this.p != 16 && this.p != 32 && this.p != 256 && this.b() != 72) {
+            if (this.p != 16 && this.p != 32 && this.p != 256 && this.getAnim() != 72) {
                if ((var2 != 0 || ag() || this.s[21] > 0) && var2 != 4) {
                   if (var2 != 1 && !ag() && this.s[8] != 33) {
                      if (var2 == 2) {
-                        this.c((y.c & 1) == 0);
+                        this.c((y.drawFlags & 1) == 0);
                         if ((this.I & 128) != 0 && this.s[18] >= 1) {
-                           if (y.b() == 230 && this.b() != this.s[22]) {
-                              this.b(this.s[22], 130);
+                           if (y.getAnim() == 230 && this.getAnim() != this.s[22]) {
+                              this.setAnim(this.s[22], 130);
                               this.s[18]--;
-                           } else if (y.b() == 231 && this.b() != this.s[23]) {
-                              this.b(this.s[23], 130);
+                           } else if (y.getAnim() == 231 && this.getAnim() != this.s[23]) {
+                              this.setAnim(this.s[23], 130);
                               this.s[18]--;
-                           } else if (y.b() == 232 && this.b() != this.s[24]) {
-                              this.b(this.s[24], 130);
+                           } else if (y.getAnim() == 232 && this.getAnim() != this.s[24]) {
+                              this.setAnim(this.s[24], 130);
                               this.s[18]--;
-                           } else if (this.b() != this.s[15] && (y.b() == 226 || y.b() == 227 || y.b() == 228 || y.b() == 229)) {
-                              this.b(this.s[15], 130);
+                           } else if (this.getAnim() != this.s[15] && (y.getAnim() == 226 || y.getAnim() == 227 || y.getAnim() == 228 || y.getAnim() == 229)) {
+                              this.setAnim(this.s[15], 130);
                               this.s[18]--;
                            }
                         } else if (this.s[18] >= 1) {
-                           if (y.b() == 226 && this.b() != 9) {
-                              this.b(9, 130);
+                           if (y.getAnim() == 226 && this.getAnim() != 9) {
+                              this.setAnim(9, 130);
                               this.s[18]--;
-                           } else if (y.b() == 227 && this.b() != 10) {
-                              this.b(10, 130);
+                           } else if (y.getAnim() == 227 && this.getAnim() != 10) {
+                              this.setAnim(10, 130);
                               this.s[18]--;
-                           } else if (y.b() == 228 && this.b() != 11) {
-                              this.b(11, 130);
+                           } else if (y.getAnim() == 228 && this.getAnim() != 11) {
+                              this.setAnim(11, 130);
                               this.s[18]--;
-                           } else if (y.b() == 229 && this.b() != 12) {
-                              this.b(12, 130);
+                           } else if (y.getAnim() == 229 && this.getAnim() != 12) {
+                              this.setAnim(12, 130);
                               this.s[18]--;
-                           } else if (y.b() == 232) {
+                           } else if (y.getAnim() == 232) {
                               this.s[18] = 0;
                            }
                         }
 
-                        if (y.b() != 226 && y.b() != 227 && y.b() != 228 && y.b() != 229) {
+                        if (y.getAnim() != 226 && y.getAnim() != 227 && y.getAnim() != 228 && y.getAnim() != 229) {
                            y.y(0);
                         }
 
                         if (a(G, 0, G, 4)) {
                            boolean var4 = false;
                            int var5 = (this.h + this.r[1] - 256) / 4096;
-                           if ((y.c & 1) != 0) {
+                           if ((y.drawFlags & 1) != 0) {
                               if (this.g > G[0] + 256) {
                                  do {
                                     this.g -= 1536;
@@ -6459,7 +6466,13 @@ public class Actor extends Entity {
                      }
 
                      this.u = 0;
-                     if (var1.s[4] >= 3 && this.s[8] != 33 && y.b() != 197 && y.b() != 199 && y.b() != 200 && y.b() != 201 && y.b() != 202) {
+                     if (var1.s[4] >= 3
+                        && this.s[8] != 33
+                        && y.getAnim() != 197
+                        && y.getAnim() != 199
+                        && y.getAnim() != 200
+                        && y.getAnim() != 201
+                        && y.getAnim() != 202) {
                         this.s[18] = 0;
                         this.t = this.t + (this.t * (var1.s[4] - 3) >> 2);
                         this.u = 640;
@@ -6467,7 +6480,7 @@ public class Actor extends Entity {
                         this.s[18]--;
                      }
 
-                     if (y.b() == 197) {
+                     if (y.getAnim() == 197) {
                         Game.a(3, 3, 7);
                         if (this.s[15] == 9) {
                            this.s[15] = 10;
@@ -6480,18 +6493,18 @@ public class Actor extends Entity {
                         this.s[15] = 7;
                      }
 
-                     this.b(this.s[15], 6);
+                     this.setAnim(this.s[15], 6);
                   }
                } else {
                   this.s[18] = 0;
-                  if ((var1.l != 196608 || var1.b() != 6) && var2 != 4) {
+                  if ((var1.l != 196608 || var1.getAnim() != 6) && var2 != 4) {
                      this.t = (var1.t * 6 / 5 << 3) / 10;
                      this.u = 1280;
-                     this.b(this.s[14], 6);
+                     this.setAnim(this.s[14], 6);
                   } else {
                      this.t = 0;
                      this.u = 0;
-                     this.b(this.s[12], 134);
+                     this.setAnim(this.s[12], 134);
                   }
                }
 
@@ -6502,7 +6515,7 @@ public class Actor extends Entity {
                   this.s[18] = 0;
                }
 
-               if (y.b() == 6) {
+               if (y.getAnim() == 6) {
                   if ((y.q & 2048) != 0) {
                      y.q &= -2049;
                      y.t = (-y.s[11] + y.g) / 2;
@@ -6523,7 +6536,7 @@ public class Actor extends Entity {
          case 65543:
             switch (this.s[1]) {
                case 1:
-                  this.b(9, 0);
+                  this.setAnim(9, 0);
                   if (y.s[13] < 0) {
                      y.s[13] = 0;
                   }
@@ -6546,7 +6559,7 @@ public class Actor extends Entity {
                   }
                   break;
                case 2:
-                  this.b(4, 0);
+                  this.setAnim(4, 0);
                   a((short)5);
                   y.s[15] = y.s[15] + 30;
                   if (y.s[15] > 100) {
@@ -6554,7 +6567,7 @@ public class Actor extends Entity {
                   }
                   break;
                case 4:
-                  this.b(1, 0);
+                  this.setAnim(1, 0);
                   a((short)2);
                   if (y.s[13] < 0) {
                      y.s[13] = 0;
@@ -6571,7 +6584,7 @@ public class Actor extends Entity {
                   }
                   break;
                case 8:
-                  this.b(11, 0);
+                  this.setAnim(11, 0);
                   a((short)12);
                   y.s[25] = 200;
                   Game.k(0);
@@ -6579,13 +6592,13 @@ public class Actor extends Entity {
                   Game.a(0, -1, false);
                   break;
                case 16:
-                  this.b(7, 0);
+                  this.setAnim(7, 0);
                   a((short)16);
                   y.s[24] = 1;
                   Game.a(1, -1, false);
                   break;
                case 32:
-                  this.b(14, 0);
+                  this.setAnim(14, 0);
                   a((short)15);
                   Game.k(0);
                   Game.l(0);
@@ -6625,26 +6638,33 @@ public class Actor extends Entity {
       }
 
       if (var1 == 1) {
-         a(1073741824, 7, 5, this.g >> 8, var2 >> 8, z.k, z.c);
+         a(1073741824, 7, 5, this.g >> 8, var2 >> 8, z.k, z.drawFlags);
       } else if (ag()) {
-         a(1073741824, 7, 6, this.g >> 8, var2 >> 8, this.k + 1, super.c);
+         a(1073741824, 7, 6, this.g >> 8, var2 >> 8, this.k + 1, super.drawFlags);
       } else if (this.l == 65539) {
-         a(1073741824, 7, 7, this.g >> 8, var2 >> 8, this.k + 1, super.c);
+         a(1073741824, 7, 7, this.g >> 8, var2 >> 8, this.k + 1, super.drawFlags);
       } else {
-         a(1073741824, 7, 5, this.g >> 8, var2 >> 8, this.k + 1, super.c);
+         a(1073741824, 7, 5, this.g >> 8, var2 >> 8, this.k + 1, super.drawFlags);
       }
    }
 
    private static boolean ag() {
-      return y.b() == 197 || y.b() == 198 || y.b() == 199 || y.b() == 200 || y.b() == 201 || y.b() == 202 || y.b() == 181 || y.b() == 182;
+      return y.getAnim() == 197
+         || y.getAnim() == 198
+         || y.getAnim() == 199
+         || y.getAnim() == 200
+         || y.getAnim() == 201
+         || y.getAnim() == 202
+         || y.getAnim() == 181
+         || y.getAnim() == 182;
    }
 
    private void ah() {
       switch (this.p) {
          case 0:
-            this.b(3, 0);
+            this.setAnim(3, 0);
             if (b(y, this)) {
-               this.b(4, 0);
+               this.setAnim(4, 0);
                this.p = 1;
                return;
             }
@@ -6666,9 +6686,9 @@ public class Actor extends Entity {
    private void ai() {
       switch (this.p) {
          case 0:
-            this.b(this.s[1], 0);
+            this.setAnim(this.s[1], 0);
             if (a(this, y)) {
-               this.b(this.s[1] + 1, 128);
+               this.setAnim(this.s[1] + 1, 128);
                this.p = 1;
                Game.q();
                return;
@@ -6676,7 +6696,7 @@ public class Actor extends Entity {
             break;
          case 1:
             if (this.ad) {
-               this.b(this.s[1] + 2, 128);
+               this.setAnim(this.s[1] + 2, 128);
                this.p = 2;
                Game.I[this.x][8] = (short)(this.s[1] + 2);
                aa = this.x;
@@ -6684,7 +6704,7 @@ public class Actor extends Entity {
             }
             break;
          case 2:
-            this.b(2, 0);
+            this.setAnim(2, 0);
       }
    }
 
@@ -6703,7 +6723,7 @@ public class Actor extends Entity {
                this.u = this.s[6];
             }
 
-            this.b(0, 6);
+            this.setAnim(0, 6);
             this.p = 1;
             break;
          case 1:
@@ -6754,7 +6774,7 @@ public class Actor extends Entity {
          var8[2] = this.s[2];
          var8[3] = this.s[3];
          if (a(y.g, y.h - 3840, var7) && var7[2] - var7[0] <= 2560 || a(y.g, y.h - 3840, var8) && var8[2] - var8[0] <= 2560) {
-            y.b(80, 128);
+            y.setAnim(80, 128);
             Game.a(1, -1, false);
             y.i(20, 0);
             y.F = null;
@@ -6770,7 +6790,7 @@ public class Actor extends Entity {
          var8[2] = this.s[2];
          var8[3] = this.s[3];
          if (a(y, var7) && var7[3] - var7[1] <= 7680 || a(y, var8) && var8[3] - var8[1] <= 7680) {
-            y.b(80, 128);
+            y.setAnim(80, 128);
             Game.a(1, -1, false);
             y.i(20, 0);
             y.F = null;
@@ -6788,7 +6808,7 @@ public class Actor extends Entity {
    private void ak() {
       switch (this.p) {
          case 0:
-            this.b(1, 0);
+            this.setAnim(1, 0);
             this.p = 1;
             return;
          case 1:
@@ -6815,7 +6835,7 @@ public class Actor extends Entity {
    private void al() {
       switch (this.p) {
          case 0:
-            this.b(99, 14);
+            this.setAnim(99, 14);
             this.p = 1;
             return;
          case 1:
@@ -6836,7 +6856,7 @@ public class Actor extends Entity {
       switch (this.p) {
          case 0:
             if (this.ad) {
-               this.b(9, 6);
+               this.setAnim(9, 6);
                this.p = 1;
                this.u = 3840;
                return;
@@ -6847,7 +6867,7 @@ public class Actor extends Entity {
             this.h = this.h - this.u;
             this.u -= 768;
             if (this.u()) {
-               this.b(10, 0);
+               this.setAnim(10, 0);
                this.p = 2;
                return;
             }

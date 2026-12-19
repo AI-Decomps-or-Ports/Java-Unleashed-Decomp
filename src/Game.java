@@ -256,7 +256,7 @@ public final class Game extends GameLib implements Constants {
       aq = -1;
 
       try {
-         if (ar >= 0 && Entity.h(0)) {
+         if (ar >= 0 && Entity.isChannelPlaying(0)) {
             aq = ar;
             as = true;
             if (ar == 2 || ar == 3) {
@@ -281,7 +281,7 @@ public final class Game extends GameLib implements Constants {
 
    static void o() {
       try {
-         if (!Entity.h(0)) {
+         if (!Entity.isChannelPlaying(0)) {
             if (G(B)) {
                a(0, 7, true);
                return;
@@ -326,15 +326,15 @@ public final class Game extends GameLib implements Constants {
       aD = "-- LOAD SOUND ENGINE --";
 
       try {
-         System.out.println("s_snd_maxNbSoundSlot : " + Entity.f);
+         System.out.println("s_snd_maxNbSoundSlot : " + Entity.soundSlotCount);
          GameLib.loadStringTable("/0");
-         Entity.c(10);
-         Entity.g(al[3]);
-         System.out.println("s_snd_maxNbSoundSlot : " + Entity.f);
+         Entity.initSound(10);
+         Entity.setSoundVolume(al[3]);
+         System.out.println("s_snd_maxNbSoundSlot : " + Entity.soundSlotCount);
 
          for (int var0 = 0; var0 < 10; var0++) {
             if (var0 != 7 && var0 != 8 && var0 != 4 && var0 != 9 && var0 != 6 && var0 != 5 && var0 != -1) {
-               Entity.a("/3", var0);
+               Entity.loadSound("/3", var0);
             }
          }
       } catch (Exception var2) {
@@ -354,7 +354,7 @@ public final class Game extends GameLib implements Constants {
                   ap = -1L;
                }
 
-               Entity.a(var0, var1, 1, 100, var1);
+               Entity.playSound(var0, var1, 1, 100, var1);
                ar = var1;
                return;
             } catch (Exception var5) {
@@ -366,26 +366,26 @@ public final class Game extends GameLib implements Constants {
 
    static void k(int var0) {
       if (bs) {
-         Entity.f(0);
+         Entity.stopChannel(0);
          ap = -1L;
       }
    }
 
    private static void w() {
       ap = -1L;
-      Entity.h();
+      Entity.stopAllSounds();
    }
 
    static void l(int var0) {
       if (bs) {
-         Entity.e(0);
+         Entity.releaseChannel(0);
       }
    }
 
    private static boolean v(int var0) {
       if (bs) {
          try {
-            return Entity.h(0);
+            return Entity.isChannelPlaying(0);
          } catch (Exception var1) {
             return false;
          }
@@ -1158,8 +1158,8 @@ public final class Game extends GameLib implements Constants {
                      }
 
                      t = c(t, x, v);
-                     Entity.a(0, s, t);
-                     Entity.a(1, s, t);
+                     Entity.setLayerScroll(0, s, t);
+                     Entity.setLayerScroll(1, s, t);
                      z[0] = s << 8;
                      z[1] = t << 8;
                      z[2] = s + n << 8;
@@ -2169,8 +2169,8 @@ public final class Game extends GameLib implements Constants {
             for (int var1 = 0; var1 < cx; var1++) {
                Actor var2 = cw[var1];
                if (!var0 && var2.k > -10) {
-                  Entity.a(GameLib.graphics, 0, 16, 0);
-                  Entity.a(GameLib.graphics, 0, 16, 1);
+                  Entity.drawLayer(GameLib.graphics, 0, 16, 0);
+                  Entity.drawLayer(GameLib.graphics, 0, 16, 1);
                   var0 = true;
                }
 
@@ -2178,7 +2178,7 @@ public final class Game extends GameLib implements Constants {
             }
 
             if (!var0) {
-               Entity.a(GameLib.graphics, 0, 16, 1);
+               Entity.drawLayer(GameLib.graphics, 0, 16, 1);
             }
 
             if (s(1)) {
@@ -2420,7 +2420,7 @@ public final class Game extends GameLib implements Constants {
                   dC.c(true);
                }
 
-               dC.b(0, 6);
+               dC.setAnim(0, 6);
             }
 
             if (dD >= 16 && dE) {
@@ -2898,7 +2898,7 @@ public final class Game extends GameLib implements Constants {
             if (bQ == null) {
                bQ = new Actor();
                GameLib.openPack("/7");
-               bQ.d = a(6, 511, true, true);
+               bQ.sprite = a(6, 511, true, true);
                GameLib.closePack();
             }
 
@@ -2936,8 +2936,8 @@ public final class Game extends GameLib implements Constants {
 
             switch (bT) {
                case 0:
-                  if (bQ.o() == bQ.d() - 1) {
-                     bQ.b(bU, 0);
+                  if (bQ.o() == bQ.getAFrameCount() - 1) {
+                     bQ.setAnim(bU, 0);
                      bT = 1;
 
                      for (int var4 = 0; var4 < bS.length; var4++) {
@@ -2949,7 +2949,7 @@ public final class Game extends GameLib implements Constants {
                   }
                   break;
                case 1:
-                  if (bQ.o() == bQ.d() - 1) {
+                  if (bQ.o() == bQ.getAFrameCount() - 1) {
                      bt = bt | 1 << (bU - 1 - 17 >> 1);
                      bT = 3;
                   }
@@ -2964,7 +2964,7 @@ public final class Game extends GameLib implements Constants {
                   for (int var3 = 0; var3 < bR[B].length; var3++) {
                      if ((bt >> (bR[B][var3] - 17 >> 1) & 1) == 0) {
                         bT = 0;
-                        bQ.b(bR[B][var3] + 1, 0);
+                        bQ.setAnim(bR[B][var3] + 1, 0);
                         bU = bR[B][var3] + 1;
                         return;
                      }
@@ -2996,22 +2996,22 @@ public final class Game extends GameLib implements Constants {
                for (int var6 = 0; var6 < bS.length; var6++) {
                   int var7 = 28 + var6 * 20;
                   if ((bt >> var6 & 1) == 0) {
-                     bQ.d.paintAFrame(GameLib.graphics, 31, 0, var7, 146, 0, 0, 0);
+                     bQ.sprite.paintAFrame(GameLib.graphics, 31, 0, var7, 146, 0, 0, 0);
                   } else {
-                     bQ.d.paintAFrame(GameLib.graphics, bS[var6], 0, var7, 146, 0, 0, 0);
+                     bQ.sprite.paintAFrame(GameLib.graphics, bS[var6], 0, var7, 146, 0, 0, 0);
                   }
                }
             }
 
             if (bT == 0) {
-               bQ.a(GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1);
-               bQ.f();
+               bQ.setPosition(GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1);
+               bQ.paint();
                return;
             }
 
             if (bT == 1) {
-               bQ.a(bV, 146);
-               bQ.f();
+               bQ.setPosition(bV, 146);
+               bQ.paint();
                return;
             }
 
@@ -3046,7 +3046,7 @@ public final class Game extends GameLib implements Constants {
       GameLib.setKeyMapping(false, 54, 12);
       GameLib.setKeyMapping(false, 56, 14);
       GameLib.setKeyMapping(false, 53, 11);
-      Z = Display.getDisplay(GloftSOUN.a);
+      Z = Display.getDisplay(GloftSOUN.instance);
       aa = -1;
       ab = false;
       ac = true;
@@ -3213,7 +3213,7 @@ public final class Game extends GameLib implements Constants {
       ad = ad + GameLib.frameDeltaMs;
 
       try {
-         Entity.g();
+         Entity.updateSound();
          if (ap != -1L && System.currentTimeMillis() - ap > ao[ar] * 1000) {
             l(0);
             Thread.currentThread();
@@ -3251,8 +3251,8 @@ public final class Game extends GameLib implements Constants {
       Sprite.clearImageCachePool1(1);
       bX = null;
       E = null;
-      Entity.i(0);
-      Entity.i(1);
+      Entity.clearLayer(0);
+      Entity.clearLayer(1);
       Actor.j();
       Player.j();
       r();
@@ -3298,8 +3298,8 @@ public final class Game extends GameLib implements Constants {
          K();
       } else {
          if (au == 4) {
-            Entity.i(0);
-            Entity.i(1);
+            Entity.clearLayer(0);
+            Entity.clearLayer(1);
             bX = null;
          }
       }
@@ -3362,7 +3362,7 @@ public final class Game extends GameLib implements Constants {
          for (int var1 = 0; var1 < 10; var1++) {
             if (var1 == 7 || var1 == 8 || var1 == 4 || var1 == 9 || var1 == 6 || var1 == 5 || var1 == -1) {
                try {
-                  Entity.d(var1);
+                  Entity.unloadSound(var1);
                } catch (Exception var7) {
                   var7.printStackTrace();
                }
@@ -3371,17 +3371,17 @@ public final class Game extends GameLib implements Constants {
 
          try {
             if (G(B)) {
-               Entity.a("/3", 7);
+               Entity.loadSound("/3", 7);
             } else if (n(B)) {
-               Entity.a("/3", 8);
+               Entity.loadSound("/3", 8);
             } else if (H(B)) {
-               Entity.a("/3", 4);
+               Entity.loadSound("/3", 4);
             } else if (p(B)) {
-               Entity.a("/3", 9);
+               Entity.loadSound("/3", 9);
             } else if (I(B)) {
-               Entity.a("/3", 6);
+               Entity.loadSound("/3", 6);
             } else if (J(B)) {
-               Entity.a("/3", 5);
+               Entity.loadSound("/3", 5);
             }
          } catch (Exception var6) {
             var6.printStackTrace();
@@ -3486,7 +3486,7 @@ public final class Game extends GameLib implements Constants {
                o = GameLib.getScreenHeight() - 32;
                m = 16;
                cj = new Entity[3];
-               Entity.a(n, o, 16, 16);
+               Entity.initTilemap(n, o, 16, 16);
                (cq = new byte[6][])[0] = GameLib.readPackEntry(0);
                cq[1] = GameLib.readPackEntry(1);
                cq[2] = GameLib.readPackEntry(2);
@@ -3505,13 +3505,13 @@ public final class Game extends GameLib implements Constants {
 
             if (au == 95) {
                cj[0] = new Entity();
-               Entity.a(0, cq[0], cq[1], cq[2], bX[0], 0, 16, 1, 1);
-               Entity.a(0, 0, 0);
+               Entity.loadLayer(0, cq[0], cq[1], cq[2], bX[0], 0, 16, 1, 1);
+               Entity.setLayerScroll(0, 0, 0);
                cj[1] = new Entity();
-               Entity.a(1, cq[3], cq[4], cq[5], bX[1], 0, 16, 0, 0);
-               Entity.a(1, 0, 0);
-               p = Entity.l(1) / 16;
-               q = Entity.m(1) / 16;
+               Entity.loadLayer(1, cq[3], cq[4], cq[5], bX[1], 0, 16, 0, 0);
+               Entity.setLayerScroll(1, 0, 0);
+               p = Entity.getLayerWidth(1) / 16;
+               q = Entity.getLayerHeight(1) / 16;
                u = (p << 4) - n;
                v = (q << 4) - o;
                cq = null;
@@ -3558,7 +3558,7 @@ public final class Game extends GameLib implements Constants {
             var1 = J;
          }
 
-         var0.c |= 262144;
+         var0.drawFlags |= 262144;
          if (var0.x != -1 && var1[var0.x] != null) {
             var1[var0.x][0] = (short)(var1[var0.x][0] | 4);
          }
@@ -3918,11 +3918,11 @@ public final class Game extends GameLib implements Constants {
                if (var10.s[7] > 0) {
                   for (int var14 = 0; var14 < var10.s[7]; var14++) {
                      short[] var15;
-                     (var15 = new short[6])[0] = (short)(var10.c & 1);
+                     (var15 = new short[6])[0] = (short)(var10.drawFlags & 1);
                      var15[1] = (short)var10.s[0];
                      var15[2] = var10.k;
                      Actor var16;
-                     (var16 = Actor.a(65543, 6, (var10.g >> 8) + (var14 + 1) * var10.s[8], (var10.h >> 8) + (var14 + 1) * var10.s[9], var15)).c = var10.c;
+                     (var16 = Actor.a(65543, 6, (var10.g >> 8) + (var14 + 1) * var10.s[8], (var10.h >> 8) + (var14 + 1) * var10.s[9], var15)).drawFlags = var10.drawFlags;
                      var16.p(var7);
                   }
 
@@ -4029,7 +4029,7 @@ public final class Game extends GameLib implements Constants {
          var10.p(var7);
          var10.m = (short)var4;
          if (var3 < E.length) {
-            var10.d = E[var3];
+            var10.sprite = E[var3];
             cl |= 1L << var3;
          }
 
@@ -4109,24 +4109,24 @@ public final class Game extends GameLib implements Constants {
    }
 
    public static boolean c(Actor var0) {
-      if ((var0.c & 262144) != 0) {
+      if ((var0.drawFlags & 262144) != 0) {
          return false;
       } else if (var0.n == 0) {
          return false;
       } else {
-         return (var0.c & 1073741824) != 0 ? true : (var0.c & 2097152) != 0 && ((var0.n & 2) != 0 || (var0.c & 4194304) != 0);
+         return (var0.drawFlags & 1073741824) != 0 ? true : (var0.drawFlags & 2097152) != 0 && ((var0.n & 2) != 0 || (var0.drawFlags & 4194304) != 0);
       }
    }
 
    private static boolean h(Actor var0) {
-      if ((var0.c & 262144) != 0) {
+      if ((var0.drawFlags & 262144) != 0) {
          return false;
       } else if (var0.n == 0) {
          return false;
-      } else if ((var0.c & -2147483648) != 0) {
+      } else if ((var0.drawFlags & -2147483648) != 0) {
          return true;
       } else {
-         return (var0.c & 2097152) == 0 && var0.l != 44 || (var0.n & 1) == 0 && (var0.c & 4194304) == 0 ? var0.l == 65547 : true;
+         return (var0.drawFlags & 2097152) == 0 && var0.l != 44 || (var0.n & 1) == 0 && (var0.drawFlags & 4194304) == 0 ? var0.l == 65547 : true;
       }
    }
 
@@ -4297,7 +4297,7 @@ public final class Game extends GameLib implements Constants {
                      g(var39);
                   }
 
-                  if ((var39.c & 262144) == 0
+                  if ((var39.drawFlags & 262144) == 0
                      && (
                         c(var39)
                            || var39 == Actor.A
@@ -4437,7 +4437,7 @@ public final class Game extends GameLib implements Constants {
 
          var7 = var1 * Actor.y.U / 5120;
       } else {
-         if ((Actor.y.c & 1) != 0) {
+         if ((Actor.y.drawFlags & 1) != 0) {
             var1 = -32;
          }
 
@@ -4460,7 +4460,7 @@ public final class Game extends GameLib implements Constants {
 
       int var8 = (var4 >> 8) - (n >> 1) + cE + cG;
       int var9 = (var3 >> 8) - (o << 1) / 3 + cH;
-      if (n(B) && (Actor.y.b() == 239 || Actor.y.b() == 240)) {
+      if (n(B) && (Actor.y.getAnim() == 239 || Actor.y.getAnim() == 240)) {
          var9 += Actor.y.r[3] - Actor.y.r[1] >> 8;
       }
 
@@ -4883,7 +4883,7 @@ public final class Game extends GameLib implements Constants {
                Actor.y.s[20] = 20000;
                Actor.y.p = 0;
                Actor.y.q = 0;
-               Actor.y.b(0, 0);
+               Actor.y.setAnim(0, 0);
                Actor.y.H = new byte[3][8];
             }
 
@@ -5021,10 +5021,10 @@ public final class Game extends GameLib implements Constants {
 
          for (int var0 = 0; var0 < 40; var0++) {
             Actor var1;
-            if ((var1 = X[var0]) != null && (var1.c & 536870912) == 0) {
+            if ((var1 = X[var0]) != null && (var1.drawFlags & 536870912) == 0) {
                var1.q(GameLib.frameDeltaMs);
                var1.B();
-               if ((var1.c & 134217728) != 0 && var1.s()) {
+               if ((var1.drawFlags & 134217728) != 0 && var1.s()) {
                   var1.w();
                   var1.i = 0;
                   var1.j = 0;
@@ -5121,7 +5121,7 @@ public final class Game extends GameLib implements Constants {
                   dd += 4;
                   String var19 = "Sprite[" + var17 + "].AddFlags(0x" + Integer.toHexString(var18) + ");";
                   System.out.println(var19);
-                  X[var17].c |= var18;
+                  X[var17].drawFlags |= var18;
                   break;
                case 24:
                   int var20 = cY[dd++] & 255;
@@ -5129,7 +5129,7 @@ public final class Game extends GameLib implements Constants {
                   dd += 4;
                   String var22 = "Sprite[" + var20 + "].RemoveFlags(0x" + Integer.toHexString(var21) + ");";
                   System.out.println(var22);
-                  X[var20].c &= ~var21;
+                  X[var20].drawFlags &= ~var21;
                   break;
                case 25:
                   int var23 = cY[dd++] & 255;
@@ -5146,11 +5146,11 @@ public final class Game extends GameLib implements Constants {
                   String var26 = "Sprite[" + var23 + "].SetModule(" + var24 + ", " + var25 + ");";
                   System.out.println(var26);
                   if (var24 < 0 && var25 < 0) {
-                     X[var23].e = 0;
+                     X[var23].aframeTimer = 0;
                   } else {
-                     X[var23].b(var24, 0);
-                     X[var23].b(var25);
-                     X[var23].e = -1;
+                     X[var23].setAnim(var24, 0);
+                     X[var23].setAFrame(var25);
+                     X[var23].aframeTimer = -1;
                   }
                   break;
                case 26:
@@ -5158,7 +5158,7 @@ public final class Game extends GameLib implements Constants {
                   int var28 = cY[dd++] & 255;
                   String var29 = "Sprite[" + var27 + "].SetAnim(" + var28 + ");";
                   System.out.println(var29);
-                  X[var27].b(var28, 0);
+                  X[var27].setAnim(var28, 0);
                   break;
                case 27:
                   int var30 = cY[dd++] & 255;
@@ -5166,7 +5166,7 @@ public final class Game extends GameLib implements Constants {
                   int var32 = cY[dd++] & 255;
                   String var33 = "Sprite[" + var30 + "].SetAnimEx(" + var31 + ", " + var32 + ");";
                   System.out.println(var33);
-                  X[var30].b(var31 + dl[var32], 0);
+                  X[var30].setAnim(var31 + dl[var32], 0);
                   break;
                case 29:
                   int var34 = cY[dd++] & 255;
@@ -5241,16 +5241,16 @@ public final class Game extends GameLib implements Constants {
                            Actor.y.a(0, true);
                            break;
                         case 2:
-                           Actor.y.c &= -8388609;
+                           Actor.y.drawFlags &= -8388609;
                            break;
                         case 3:
-                           Actor.y.c |= 8388608;
+                           Actor.y.drawFlags |= 8388608;
                            Actor.y.t = 0;
                            Actor.y.u = 0;
                            break;
                         case 4:
                            Player.ad = 0;
-                           Actor.y.c &= -8388609;
+                           Actor.y.drawFlags &= -8388609;
                            break;
                         case 5:
                            Actor.y.M();
@@ -5395,8 +5395,8 @@ public final class Game extends GameLib implements Constants {
       dr = true;
       dE = false;
       if (dp < 3 && X[dp] != null) {
-         ds = (X[dp].g >> 8) - Entity.j(1);
-         dt = (X[dp].h >> 8) - (Entity.k(1) - m) - 7;
+         ds = (X[dp].g >> 8) - Entity.getScrollX(1);
+         dt = (X[dp].h >> 8) - (Entity.getScrollY(1) - m) - 7;
          if (ds > 88) {
             ds -= 48;
          }
@@ -5405,15 +5405,15 @@ public final class Game extends GameLib implements Constants {
             (dC = Actor.a(68, 41, Actor.y.g >> 8, (Actor.y.h >> 8) - 20, null)).t = 512;
             dC.u = -512;
             dC.k = Actor.y.k;
-            dC.c |= -1073741824;
-            dC.b(1, 6);
+            dC.drawFlags |= -1073741824;
+            dC.setAnim(1, 6);
             dD = 0;
          } else {
             dD = 16;
          }
 
-         ds = (dC.g >> 8) - Entity.j(1);
-         dt = (dC.h >> 8) - (Entity.k(1) - m) - 7;
+         ds = (dC.g >> 8) - Entity.getScrollX(1);
+         dt = (dC.h >> 8) - (Entity.getScrollY(1) - m) - 7;
          if (ds > 88) {
             ds -= 48;
          }
