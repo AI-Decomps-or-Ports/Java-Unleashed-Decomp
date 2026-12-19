@@ -115,4 +115,21 @@ class JarRemapperTest {
         assertTrue(Files.exists(out.resolve("game/Base.class")));
         assertTrue(Files.exists(out.resolve("game/Player.class")));
     }
+
+    @Test
+    void splitLocalsKeepsEveryMethodMatching() throws Exception {
+        Map<String, String> src = Map.of("a", "public class a { int f(int n) { int s = 0; for (int i = 0; i < n; i++) s += i; "
+                + "String t = String.valueOf(s); return t.length(); } }");
+        Path in = Fixtures.jar(tmp.resolve("in.jar"), Fixtures.compile(src, false), "a");
+        Path out = tmp.resolve("split.jar");
+        JarRemapper.remap(in, Mapping.empty(), out, true);
+        Path dir = Files.createDirectories(tmp.resolve("splitdir"));
+        for (ClassNode n : readJar(out).values()) {
+            org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+            n.accept(w);
+            Files.write(dir.resolve(n.name + ".class"), w.toByteArray());
+        }
+        Report r = Verifier.run(in, dir, Mapping.empty(), null);
+        assertEquals(100.0, r.matchPercent());
+    }
 }

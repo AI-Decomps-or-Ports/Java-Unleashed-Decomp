@@ -11,7 +11,7 @@ fi
 build_tools
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-(cd "$ROOT" && "$TOOLS" remap "$1" "$WORK/named.jar")
+(cd "$ROOT" && "$TOOLS" remap "$1" "$WORK/named.jar" --split-locals)
 mkdir "$WORK/classes"
 (cd "$WORK/classes" && unzip -q "$WORK/named.jar" '*.class' && zip -qr "$WORK/classes.jar" .)
 mkdir "$WORK/out"

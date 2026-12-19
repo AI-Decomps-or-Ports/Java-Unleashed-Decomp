@@ -44,11 +44,13 @@ public final class Cli {
         }
     }
 
-    // remap <game.jar> <out.jar>: original names -> readable names
+    // remap <game.jar> <out.jar> [--split-locals]: original names -> readable names
     private static int remap(String[] args, Path root) throws Exception {
-        if (args.length != 2) return usage();
+        if (args.length < 2 || args.length > 3 || (args.length == 3 && !args[2].equals("--split-locals"))) {
+            return usage();
+        }
         if (!targetOk(Path.of(args[0]), root)) return 1;
-        JarRemapper.remap(Path.of(args[0]), loadMapping(root), Path.of(args[1]));
+        JarRemapper.remap(Path.of(args[0]), loadMapping(root), Path.of(args[1]), args.length == 3);
         return 0;
     }
 
@@ -68,7 +70,7 @@ public final class Cli {
     }
 
     private static int usage() {
-        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> | verify <jar> <rebuiltDir> [--require-explained]");
+        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained]");
         return 2;
     }
 

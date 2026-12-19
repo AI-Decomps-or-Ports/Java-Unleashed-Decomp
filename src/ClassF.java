@@ -265,7 +265,7 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          System.out.println("s_interruptedSoundID = " + aq);
-      } catch (Exception var1) {
+      } catch (Exception var2) {
          aq = -1;
       }
 
@@ -317,8 +317,8 @@ public final class ClassF extends ClassD implements ClassC {
                a(0, -1, true);
             }
          }
-      } catch (Exception var1) {
-         var1.printStackTrace();
+      } catch (Exception var2) {
+         var2.printStackTrace();
       }
    }
 
@@ -337,8 +337,8 @@ public final class ClassF extends ClassD implements ClassC {
                ClassA.a("/3", var0);
             }
          }
-      } catch (Exception var1) {
-         var1.printStackTrace();
+      } catch (Exception var2) {
+         var2.printStackTrace();
       }
    }
 
@@ -357,8 +357,8 @@ public final class ClassF extends ClassD implements ClassC {
                ClassA.a(var0, var1, 1, 100, var1);
                ar = var1;
                return;
-            } catch (Exception var4) {
-               var4.printStackTrace();
+            } catch (Exception var5) {
+               var5.printStackTrace();
             }
          }
       }
@@ -413,7 +413,7 @@ public final class ClassF extends ClassD implements ClassC {
                   ClassD.c("UTF-8");
                   E = new ClassB[64];
                   F = new ClassB[1];
-                  boolean var64 = false;
+                  boolean var4 = false;
                   bs = false;
                   this.by = 0;
                   bW = false;
@@ -425,30 +425,30 @@ public final class ClassF extends ClassD implements ClassC {
                }
                break;
             case 2:
-               var1 = var1;
-               this = this;
+               int var5 = var1;
+               ClassF var6 = this;
 
                try {
-                  if (var1 == 0) {
-                     this.bA = 0;
+                  if (var5 == 0) {
+                     var6.bA = 0;
 
                      try {
                         ClassD.a("/" + ClassD.i(0), 0);
-                        short var62 = 202;
+                        short var8 = 202;
                         bB = d(ClassD.j(202).toUpperCase());
                         ClassD.a("/2");
                         F[0] = a(0, 7, false, false);
                         F[0].g(0);
-                        short[] var28 = (short[])ClassD.f(1);
-                        F[0].a(var28);
+                        short[] var10 = (short[])ClassD.f(1);
+                        F[0].a(var10);
                         ClassD.g();
-                     } catch (Exception var4) {
-                        var4.printStackTrace();
+                     } catch (Exception var93) {
+                        var93.printStackTrace();
                      }
                   }
 
-                  if (var1 == 1) {
-                     switch (this.bA) {
+                  if (var5 == 1) {
+                     switch (var6.bA) {
                         case 0:
                            ClassD.a("/5");
                            bY = a(0, 1, true, true);
@@ -475,15 +475,15 @@ public final class ClassF extends ClassD implements ClassC {
                            v();
                      }
 
-                     this.bA++;
-                     if (ad > 16000 && !x() && this.bA >= 4) {
+                     var6.bA++;
+                     if (ad > 16000 && !x() && var6.bA >= 4) {
                         ax = 3;
                         aw = 0;
                         w(4);
                      }
                   }
 
-                  if (var1 == 2) {
+                  if (var5 == 2) {
                      if (ad < 4000) {
                         ClassD.h(-1);
                         ClassD.c(0, 0, ClassD.h(), ClassD.i());
@@ -495,22 +495,22 @@ public final class ClassF extends ClassD implements ClassC {
                      } else if (ad < 12000 && F[0] != null) {
                         ClassD.h(0);
                         ClassD.c(0, 0, ClassD.h(), ClassD.i());
-                        int var63 = F[0].e();
+                        int var12 = F[0].e();
 
-                        for (int var29 = 0; var29 < bB.length; var29++) {
+                        for (int var13 = 0; var13 < bB.length; var13++) {
                            F[0].i(5);
-                           F[0].a(ClassD.a_, bB[var29], ClassD.h() >> 1, 40 + var29 * (var63 + 8), 17);
+                           F[0].a(ClassD.a_, bB[var13], ClassD.h() >> 1, 40 + var13 * (var12 + 8), 17);
                         }
                      }
 
                      ch = false;
                   }
 
-                  if (var1 == 3) {
+                  if (var5 == 3) {
                      bY = null;
                      bB = null;
                   }
-               } catch (Exception var6) {
+               } catch (Exception var95) {
                }
                break;
             case 3:
@@ -527,14 +527,14 @@ public final class ClassF extends ClassD implements ClassC {
                      bd = false;
                      if (bf == 51) {
                         if (bh == 1) {
-                           boolean var59 = true;
+                           boolean var37 = true;
                            bs = true;
                            an = 2;
                            am = 2;
                            a(0, 0, true);
                            C();
                         } else {
-                           boolean var60 = false;
+                           boolean var38 = false;
                            bs = false;
                            C();
                            an = 2;
@@ -556,7 +556,7 @@ public final class ClassF extends ClassD implements ClassC {
                   }
 
                   if (!bc && (System.currentTimeMillis() & 512L) != 0L) {
-                     byte var61 = 63;
+                     byte var39 = 63;
                      this.a(0, 0, ClassD.j(63).toUpperCase(), ClassD.h() >> 1, ClassD.i() - 18, 3);
                   }
                }
@@ -565,11 +565,11 @@ public final class ClassF extends ClassD implements ClassC {
                if (var1 == 0) {
                   bC = true;
                   b(-1, -1, false);
-                  int var54 = aw;
+                  int var16 = aw;
                   aA = false;
                   az = true;
                   au = 0;
-                  at = var54;
+                  at = var16;
                   cP = 0;
                   aD = "";
                   switch (at) {
@@ -600,20 +600,20 @@ public final class ClassF extends ClassD implements ClassC {
                if (var1 == 1) {
                   switch (0) {
                      case 0:
-                        Object var26 = null;
+                        Object var17 = null;
                         break;
                      case 1:
-                        Object var25 = null;
+                        Object var18 = null;
                         break;
                      case 2:
-                        Object var24 = null;
+                        Object var19 = null;
                         break;
                      case 3:
                      default:
-                        Object var23 = null;
+                        Object var21 = null;
                         break;
                      case 4:
-                        Object var22 = null;
+                        Object var20 = null;
                   }
 
                   if (at == 0) {
@@ -655,16 +655,16 @@ public final class ClassF extends ClassD implements ClassC {
                   }
 
                   if (aB) {
-                     int var27;
-                     if ((var27 = 134 * au / av) > 134) {
-                        var27 = 134;
+                     int var23;
+                     if ((var23 = 134 * au / av) > 134) {
+                        var23 = 134;
                      }
 
                      if (ca == null) {
                         ClassD.h(16777215);
                         ClassD.d(21, 192, 134, 16);
                         ClassD.h(9437184);
-                        ClassD.c(22, 193, var27 - 2, 14);
+                        ClassD.c(22, 193, var23 - 2, 14);
                      } else {
                         if (aw == 1 && (bC || ClassD.c) && at != 0) {
                            z(11857407);
@@ -672,9 +672,9 @@ public final class ClassF extends ClassD implements ClassC {
                            ca.a(ClassD.a_, 2, 0, ClassD.h() >> 1, (ClassD.i() >> 1) - 40, 0, 0, 0);
                            ca.a(ClassD.a_, 3, 0, ClassD.h() >> 1, (ClassD.i() >> 1) - 10, 0, 0, 0);
                            F[0].i(4);
-                           ClassB var78 = F[0];
-                           short var55 = 197;
-                           var78.a(ClassD.a_, ClassD.j(197).toUpperCase(), ClassD.h() >> 1, 25, 3);
+                           ClassB var110 = F[0];
+                           short var24 = 197;
+                           var110.a(ClassD.a_, ClassD.j(197).toUpperCase(), ClassD.h() >> 1, 25, 3);
                         }
 
                         if (at != 0) {
@@ -686,27 +686,27 @@ public final class ClassF extends ClassD implements ClassC {
 
                            ClassD.c(118, 172, 15, 8);
                            F[0].i(1);
-                           ClassB var79 = F[0];
-                           byte var56 = 61;
-                           var79.a(ClassD.a_, ClassD.j(61).toUpperCase(), (ClassD.h() >> 1) - 10, 176, 3);
+                           ClassB var111 = F[0];
+                           byte var25 = 61;
+                           var111.a(ClassD.a_, ClassD.j(61).toUpperCase(), (ClassD.h() >> 1) - 10, 176, 3);
                            F[0].a(ClassD.a_, "" + au * (100 / av), (ClassD.h() >> 1) + 40, 176, 3);
                         }
 
                         if (at == 1 && (bC || ClassD.c) && at != 0) {
                            switch (bE) {
                               case 0:
-                                 int var8;
-                                 byte var13;
+                                 int var27;
+                                 byte var28;
                                  if (!n(B)) {
-                                    var8 = ClassD.d(ClassD.f()) % 4;
-                                    var13 = 0;
+                                    var27 = ClassD.d(ClassD.f()) % 4;
+                                    var28 = 0;
                                  } else {
-                                    var8 = ClassD.d(ClassD.f()) % 4;
-                                    var13 = 4;
+                                    var27 = ClassD.d(ClassD.f()) % 4;
+                                    var28 = 4;
                                  }
 
-                                 int var58;
-                                 cc = ClassD.j(var58 = this.bD[var13 + var8]).toUpperCase();
+                                 int var29;
+                                 cc = ClassD.j(var29 = this.bD[var28 + var27]).toUpperCase();
                                  cc = F[0].a(cc, ClassD.h() - 40);
                                  F[0].a(cc);
                                  bE = 1;
@@ -721,7 +721,7 @@ public final class ClassF extends ClassD implements ClassC {
                            bC = false;
                         }
 
-                        ClassD.a(21, 184, var27, 16);
+                        ClassD.a(21, 184, var23, 16);
                         ca.a(ClassD.a_, 14, 0, ClassD.h() >> 1, 192, 0, 0, 0);
                         ClassD.a(0, 0, ClassD.h(), ClassD.i());
                      }
@@ -841,9 +841,9 @@ public final class ClassF extends ClassD implements ClassC {
                      if (!bc) {
                         ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
                         F[0].i(0);
-                        ClassB var77 = F[0];
-                        byte var53 = 68;
-                        var77.a(ClassD.a_, ClassD.j(68).toUpperCase(), ClassD.h() >> 1, 8, 3);
+                        ClassB var109 = F[0];
+                        byte var42 = 68;
+                        var109.a(ClassD.a_, ClassD.j(68).toUpperCase(), ClassD.h() >> 1, 8, 3);
                         a(ClassD.a_, 114);
                         ca.a(ClassD.a_, 1, 0, ClassD.h() >> 1, ClassD.i(), 0, 0, 0);
                         ClassD.a(0, 0, ClassD.h(), ClassD.i());
@@ -865,9 +865,9 @@ public final class ClassF extends ClassD implements ClassC {
                }
 
                if (var1 == 1) {
-                  byte var21 = 1;
+                  byte var45 = 1;
                   if (ay == 11 || !F()) {
-                     var21 = 0;
+                     var45 = 0;
                   }
 
                   if (bd) {
@@ -878,11 +878,11 @@ public final class ClassF extends ClassD implements ClassC {
                         E();
                         C();
                         aH[0] = 1;
-                        byte var51 = 88;
-                        String var52 = ClassD.j(88).toUpperCase();
+                        byte var46 = 88;
+                        String var47 = ClassD.j(88).toUpperCase();
                         be = 0;
                         bf = -1;
-                        bg = var52;
+                        bg = var47;
                         cc = F[0].a(bg, 156);
                         F[0].a(cc);
                         bj = ClassB.c();
@@ -892,14 +892,14 @@ public final class ClassF extends ClassD implements ClassC {
                   } else {
                      if (a(1028, false)) {
                         if (--bG < 0) {
-                           bG = var21;
+                           bG = var45;
                         }
 
                         ch = true;
                      }
 
                      if (a(2304, false)) {
-                        if (++bG > var21) {
+                        if (++bG > var45) {
                            bG = 0;
                         }
 
@@ -1104,9 +1104,9 @@ public final class ClassF extends ClassD implements ClassC {
                         ClassD.c(0, ClassD.i() - 16, ClassD.h(), 16);
                         ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
                         F[0].i(0);
-                        ClassB var76 = F[0];
+                        ClassB var108 = F[0];
                         byte var50 = 89;
-                        var76.a(ClassD.a_, ClassD.j(89).toUpperCase(), ClassD.h() >> 1, 8, 3);
+                        var108.a(ClassD.a_, ClassD.j(89).toUpperCase(), ClassD.h() >> 1, 8, 3);
                         a(ClassD.a_, 114);
                         ClassD.a(0, 0, ClassD.h(), ClassD.i());
                      } else {
@@ -1120,10 +1120,10 @@ public final class ClassF extends ClassD implements ClassC {
                }
                break;
             case 13:
-               var1 = var1;
+               int var30 = var1;
 
                try {
-                  if (var1 == 0) {
+                  if (var30 == 0) {
                      bL = 0;
                      b(-2, -1, false);
                      k(0);
@@ -1131,7 +1131,7 @@ public final class ClassF extends ClassD implements ClassC {
                      aw = 5;
                   }
 
-                  if (var1 == 1) {
+                  if (var30 == 1) {
                      if (l % 2 == 0) {
                         o();
                      }
@@ -1165,8 +1165,8 @@ public final class ClassF extends ClassD implements ClassC {
                      A[2] = s + n + n * 70 / 100 << 8;
                      A[3] = t + o + n * 70 / 100 << 8;
                      S();
-                     int var20;
-                     if ((var20 = ClassD.f % P) == 0) {
+                     int var33;
+                     if ((var33 = ClassD.f % P) == 0) {
                         R();
                      }
 
@@ -1177,12 +1177,12 @@ public final class ClassF extends ClassD implements ClassC {
                      }
                   }
 
-                  if (var1 == 2) {
+                  if (var30 == 2) {
                      G();
                      System.currentTimeMillis();
                   }
-               } catch (Exception var5) {
-                  var5.printStackTrace();
+               } catch (Exception var94) {
+                  var94.printStackTrace();
                }
                break;
             case 14:
@@ -1227,16 +1227,18 @@ public final class ClassF extends ClassD implements ClassC {
                   N();
                   ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
                   F[0].i(0);
-                  ClassB var75 = F[0];
-                  int var47 = 73;
-                  var75.a(ClassD.a_, ClassD.j(73).toUpperCase(), ClassD.h() >> 1, 8, 3);
+                  ClassB var107 = F[0];
+                  byte var52 = 73;
+                  var107.a(ClassD.a_, ClassD.j(73).toUpperCase(), ClassD.h() >> 1, 8, 3);
                   F[0].i(4);
-                  F[0].a(ClassD.a_, ClassD.j(var47 = 183 + bK).toUpperCase(), ClassD.h() >> 1, 24, 3);
+                  int var53;
+                  F[0].a(ClassD.a_, ClassD.j(var53 = 183 + bK).toUpperCase(), ClassD.h() >> 1, 24, 3);
                   F[0].i(0);
-                  F[0].b(ClassD.a_, ClassD.j(var47 = 185 + bJ).toUpperCase(), ClassD.h() >> 1, 54, 17);
-                  String var11 = "( " + (bJ + 1) + " / " + 4 + " )";
+                  int var54;
+                  F[0].b(ClassD.a_, ClassD.j(var54 = 185 + bJ).toUpperCase(), ClassD.h() >> 1, 54, 17);
+                  String var55 = "( " + (bJ + 1) + " / " + 4 + " )";
                   F[0].i(4);
-                  F[0].a(ClassD.a_, var11, ClassD.h() >> 1, ClassD.i() - 20, 17);
+                  F[0].a(ClassD.a_, var55, ClassD.h() >> 1, ClassD.i() - 20, 17);
                }
                break;
             case 18:
@@ -1280,13 +1282,13 @@ public final class ClassF extends ClassD implements ClassC {
                      bo = 1;
                   }
 
-                  boolean var41 = false;
+                  boolean var58 = false;
                   if (bo > bw[B]) {
                      bw[B] = bo;
-                     var41 = true;
+                     var58 = true;
                   }
 
-                  if (var41) {
+                  if (var58) {
                      C();
                   }
 
@@ -1315,8 +1317,8 @@ public final class ClassF extends ClassD implements ClassC {
 
                if (var1 == 2 && (ch || ClassD.c)) {
                   G();
-                  int var19 = (int)(ClassD.h() * cf / 300L);
-                  ClassD.a(ClassD.h() - var19 >> 1, 0, var19, ClassD.i());
+                  int var59 = (int)(ClassD.h() * cf / 300L);
+                  ClassD.a(ClassD.h() - var59 >> 1, 0, var59, ClassD.i());
                   if (bL != 1) {
                      ClassD.a_.setColor(0);
                      ClassD.c(0, 0, ClassD.h(), 16);
@@ -1325,21 +1327,21 @@ public final class ClassF extends ClassD implements ClassC {
                      e(0, 62, 176, 96);
                      ca.a(ClassD.a_, 2, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
                      ca.a(ClassD.a_, 3, 0, ClassD.h() >> 1, (ClassD.i() >> 1) - 20, 0, 0, 0);
-                     ClassB var70 = F[0];
-                     short var42 = 155;
-                     var70.b(ClassD.a_, ClassD.j(155).toUpperCase(), ClassD.h() >> 1, 64, 3);
-                     var70 = F[0];
-                     var42 = 156;
-                     var70.a(ClassD.a_, ClassD.j(156).toUpperCase(), 10, 90, 4);
-                     var70 = F[0];
-                     var42 = 157;
-                     var70.a(ClassD.a_, ClassD.j(157).toUpperCase(), 10, 106, 4);
-                     var70 = F[0];
-                     var42 = 158;
-                     var70.a(ClassD.a_, ClassD.j(158).toUpperCase(), 10, 122, 4);
-                     var70 = F[0];
-                     var42 = 159;
-                     var70.a(ClassD.a_, ClassD.j(159).toUpperCase(), 10, 138, 4);
+                     ClassB var102 = F[0];
+                     short var60 = 155;
+                     var102.b(ClassD.a_, ClassD.j(155).toUpperCase(), ClassD.h() >> 1, 64, 3);
+                     var102 = F[0];
+                     short var61 = 156;
+                     var102.a(ClassD.a_, ClassD.j(156).toUpperCase(), 10, 90, 4);
+                     var102 = F[0];
+                     short var62 = 157;
+                     var102.a(ClassD.a_, ClassD.j(157).toUpperCase(), 10, 106, 4);
+                     var102 = F[0];
+                     short var63 = 158;
+                     var102.a(ClassD.a_, ClassD.j(158).toUpperCase(), 10, 122, 4);
+                     var102 = F[0];
+                     short var64 = 159;
+                     var102.a(ClassD.a_, ClassD.j(159).toUpperCase(), 10, 138, 4);
                      F[0].a(ClassD.a_, "" + bk, (ClassD.h() >> 1) + 20, 90, 4);
                      F[0].a(ClassD.a_, "" + bl, (ClassD.h() >> 1) + 20, 106, 4);
                      F[0].a(ClassD.a_, "" + bm, (ClassD.h() >> 1) + 20, 122, 4);
@@ -1360,18 +1362,18 @@ public final class ClassF extends ClassD implements ClassC {
                   cf = 0L;
                   ch = true;
                   aO = 2;
-                  StringBuffer var67 = new StringBuffer();
-                  short var38 = 160;
-                  var67 = var67.append(ClassD.j(160).toUpperCase()).append("       ");
-                  byte var39 = 93;
-                  String var69 = var67.append(ClassD.j(93).toUpperCase()).append("? ").toString();
-                  boolean var17 = false;
-                  boolean var40 = false;
-                  String var18 = var69;
+                  StringBuffer var99 = new StringBuffer();
+                  short var67 = 160;
+                  var99 = var99.append(ClassD.j(160).toUpperCase()).append("       ");
+                  byte var68 = 93;
+                  String var101 = var99.append(ClassD.j(93).toUpperCase()).append("? ").toString();
+                  boolean var69 = false;
+                  boolean var70 = false;
+                  String var71 = var101;
                   be = 1;
                   bi = false;
                   bf = -1;
-                  bg = var18;
+                  bg = var71;
                   bh = 0;
                   cc = F[0].a(bg, 156);
                   F[0].a(cc);
@@ -1471,28 +1473,29 @@ public final class ClassF extends ClassD implements ClassC {
                   if (!bc) {
                      N();
                      ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
-                     short var2 = 204;
+                     short var76 = 204;
                      if (dW) {
-                        var2 = 205;
+                        var76 = 205;
                      }
 
-                     F[0].a(ClassD.a_, ClassD.j(var2).toUpperCase(), ClassD.h() >> 1, 8, 3);
+                     F[0].a(ClassD.a_, ClassD.j(var76).toUpperCase(), ClassD.h() >> 1, 8, 3);
                      F[0].i(1);
-                     StringBuffer var65 = new StringBuffer();
-                     int var34 = 206;
-                     String var15 = var65.append(ClassD.j(206).toUpperCase()).append("    ").append(c(bP)).toString();
-                     F[0].a(ClassD.a_, var15, ClassD.h() >> 1, 48, 3);
-                     String var16;
+                     StringBuffer var97 = new StringBuffer();
+                     short var78 = 206;
+                     String var79 = var97.append(ClassD.j(206).toUpperCase()).append("    ").append(c(bP)).toString();
+                     F[0].a(ClassD.a_, var79, ClassD.h() >> 1, 48, 3);
+                     String var82;
                      if (!dW && this.bO >= 0) {
-                        var65 = new StringBuffer();
-                        var34 = (short)207;
-                        var16 = var65.append(ClassD.j(207).toUpperCase()).append("    ").append(ClassD.j(var34 = 209 + this.bO).toUpperCase()).toString();
+                        var97 = new StringBuffer();
+                        short var80 = 207;
+                        int var81;
+                        var82 = var97.append(ClassD.j(207).toUpperCase()).append("    ").append(ClassD.j(var81 = 209 + this.bO).toUpperCase()).toString();
                      } else {
-                        short var35 = 222;
-                        var16 = ClassD.j(222).toUpperCase();
+                        short var83 = 222;
+                        var82 = ClassD.j(222).toUpperCase();
                      }
 
-                     F[0].a(ClassD.a_, var16, ClassD.h() >> 1, 78, 3);
+                     F[0].a(ClassD.a_, var82, ClassD.h() >> 1, 78, 3);
                      a(ClassD.a_, 152);
                      ClassD.a(0, 0, ClassD.h(), ClassD.i());
                   }
@@ -1502,8 +1505,8 @@ public final class ClassF extends ClassD implements ClassC {
                break;
             case 24:
                if (var1 == 0) {
-                  int var30;
-                  cc = ClassD.j(var30 = 171 + B).toUpperCase();
+                  int var86;
+                  cc = ClassD.j(var86 = 171 + B).toUpperCase();
                   cc = F[0].a(cc, ClassD.h() - 10);
                   F[0].a(cc);
                   cd = ClassB.c();
@@ -1516,19 +1519,19 @@ public final class ClassF extends ClassD implements ClassC {
                }
 
                if (var1 == 1) {
-                  byte var31 = 1;
+                  byte var87 = 1;
                   if (a(16416, false)) {
                      aO = 1;
                      ax = 13;
                      aw = 1;
                   } else if (a(2304, true)) {
-                     var31 = 2;
+                     var87 = 2;
                   } else if (a(1028, true)) {
-                     var31 = -1;
+                     var87 = -1;
                   }
 
                   if (au + cd > 28) {
-                     au -= var31;
+                     au -= var87;
                   } else {
                      au = ClassD.i() - 28;
                   }
@@ -1543,13 +1546,13 @@ public final class ClassF extends ClassD implements ClassC {
                if (var1 == 2) {
                   N();
                   if ((System.currentTimeMillis() & 512L) != 0L) {
-                     byte var32 = 63;
+                     byte var88 = 63;
                      this.a(0, 0, ClassD.j(63).toUpperCase(), ClassD.h() >> 1, ClassD.i() - 18, 3);
                   }
 
                   ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
-                  int var33;
-                  F[0].a(ClassD.a_, ClassD.j(var33 = aW[B]).toUpperCase(), ClassD.h() >> 1, 8, 3);
+                  int var89;
+                  F[0].a(ClassD.a_, ClassD.j(var89 = aW[B]).toUpperCase(), ClassD.h() >> 1, 8, 3);
                   ClassD.a(0, 28, ClassD.h(), ClassD.i() - 56);
                   F[0].i(4);
                   int var10001 = ClassD.i() - 56;
@@ -1578,9 +1581,9 @@ public final class ClassF extends ClassD implements ClassC {
                   }
 
                   ClassB var10000 = F[0];
-                  short var3 = 182;
-                  String var10 = var10000.a(ClassD.j(182).toUpperCase(), ClassD.h() - 40);
-                  F[0].b(ClassD.a_, var10, ClassD.h() >> 1, ClassD.i() >> 1, 3);
+                  short var91 = 182;
+                  String var92 = var10000.a(ClassD.j(182).toUpperCase(), ClassD.h() - 40);
+                  F[0].b(ClassD.a_, var92, ClassD.h() >> 1, ClassD.i() >> 1, 3);
                   if (a(32768, false)) {
                      dX = true;
                   }
@@ -1588,7 +1591,7 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          U();
-      } catch (Exception var7) {
+      } catch (Exception var96) {
       }
    }
 
@@ -1678,13 +1681,13 @@ public final class ClassF extends ClassD implements ClassC {
       aI = var1;
       aM = var1.length;
 
-      for (int var4 = 0; var4 < aM; var4++) {
-         aJ[var4] = var1[var4];
+      for (int var3 = 0; var3 < aM; var3++) {
+         aJ[var3] = var1[var3];
       }
 
-      byte var3 = 5;
+      byte var4 = 5;
       aL = 0;
-      aN = var3;
+      aN = var4;
       if ((aK = var0 < 0 ? 0 : aH[var0]) > aM) {
          aK = 0;
       }
@@ -1695,20 +1698,20 @@ public final class ClassF extends ClassD implements ClassC {
    }
 
    private static void b(int var0, boolean var1) {
-      var1 = false;
+      boolean var2 = false;
 
-      for (int var2 = 0; var2 < aM; var2++) {
-         if (aJ[var2] == var0) {
-            aJ[var2] = aJ[var2] | -2147483648;
-            var1 = true;
+      for (int var3 = 0; var3 < aM; var3++) {
+         if (aJ[var3] == var0) {
+            aJ[var3] = aJ[var3] | -2147483648;
+            var2 = true;
          }
 
-         if (var1) {
-            aJ[var2] = aJ[var2 + 1];
+         if (var2) {
+            aJ[var3] = aJ[var3 + 1];
          }
       }
 
-      if (var1) {
+      if (var2) {
          aM--;
          if (aK > aM) {
             aK = 0;
@@ -1823,78 +1826,79 @@ public final class ClassF extends ClassD implements ClassC {
          }
       }
 
-      var1 -= ((aM < aN ? aM : aN) - 1) * 15;
-      byte var2 = 0;
+      int var2 = var1 - ((aM < aN ? aM : aN) - 1) * 15;
+      byte var3 = 0;
 
-      for (int var3 = 0; var3 < (aM < aN ? aM : aN); var3++) {
-         int var4;
-         if ((var4 = (aL + var3) % aM) >= 0) {
+      for (int var4 = 0; var4 < (aM < aN ? aM : aN); var4++) {
+         int var5;
+         if ((var5 = (aL + var4) % aM) >= 0) {
             String var10000;
             if (aI != null) {
-               var10000 = ClassD.j(aJ[var4] & 268435455).toUpperCase();
+               var10000 = ClassD.j(aJ[var5] & 268435455).toUpperCase();
             } else {
-               StringBuffer var12 = new StringBuffer();
-               boolean var5 = false;
-               var10000 = var12.append(ClassD.j(0).toUpperCase()).append(" ").append(var4 + 1).toString();
+               StringBuffer var13 = new StringBuffer();
+               boolean var7 = false;
+               var10000 = var13.append(ClassD.j(0).toUpperCase()).append(" ").append(var5 + 1).toString();
             }
 
-            String var10 = var10000;
-            F[0].a(var10.toUpperCase());
-            byte var6 = 6;
+            String var8 = var10000;
+            F[0].a(var8.toUpperCase());
+            byte var9 = 6;
             if (k == 10) {
-               var6 = 9;
-               var2 = 25;
+               var9 = 9;
+               var3 = 25;
             } else if (k == 21) {
-               var6 = 19;
-               var2 = 38;
+               var9 = 19;
+               var3 = 38;
             }
 
-            byte var7 = 0;
-            if ((aJ[var4] & -2147483648) == Integer.MIN_VALUE) {
-               var4 = var6 + 2;
+            byte var10 = 0;
+            int var11;
+            if ((aJ[var5] & -2147483648) == Integer.MIN_VALUE) {
+               var11 = var9 + 2;
                F[0].i(2);
-            } else if (var3 + aL == aK) {
-               if ((aJ[var4] & 268435455) == 70) {
+            } else if (var4 + aL == aK) {
+               if ((aJ[var5] & 268435455) == 70) {
                   F[0].i(6);
                } else {
                   F[0].i(1);
                }
 
-               var4 = var6;
+               var11 = var9;
                if (l % 2 == 1 && aO != 0) {
-                  var7 = 1;
+                  var10 = 1;
                }
             } else {
-               if ((aJ[var4] & 268435455) == 70) {
+               if ((aJ[var5] & 268435455) == 70) {
                   F[0].i(6);
                } else {
                   F[0].i(0);
                }
 
-               var4 = var6 + 1;
+               var11 = var9 + 1;
             }
 
-            ca.a(var0, var4, var7, ClassD.h() >> 1, var1 - 15, 0, 0, 0);
-            F[0].a(var0, var10.toUpperCase(), (ClassD.h() >> 1) - var2, var1 - 5, 3);
+            ca.a(var0, var11, var10, ClassD.h() >> 1, var2 - 15, 0, 0, 0);
+            F[0].a(var0, var8.toUpperCase(), (ClassD.h() >> 1) - var3, var2 - 5, 3);
             if (k == 10) {
-               ClassB var13 = F[0];
-               short var11 = 159;
-               var13.a(var0, ClassD.j(159).toUpperCase(), (ClassD.h() >> 1) + 15, var1 - 5, 3);
-               if (bw[y(var3)] != 0) {
-                  if (var3 + aL != aK) {
+               ClassB var14 = F[0];
+               short var12 = 159;
+               var14.a(var0, ClassD.j(159).toUpperCase(), (ClassD.h() >> 1) + 15, var2 - 5, 3);
+               if (bw[y(var4)] != 0) {
+                  if (var4 + aL != aK) {
                      F[0].i(4);
                   } else {
                      F[0].i(0);
                   }
 
-                  F[0].a(var0, bp[4 - bw[y(var3)]], (ClassD.h() >> 1) + 40, var1 - 5, 3);
+                  F[0].a(var0, bp[4 - bw[y(var4)]], (ClassD.h() >> 1) + 40, var2 - 5, 3);
                }
             } else if (k == 21) {
-               F[0].a(var0, c(bx[y(var3 + aL) * 5]), (ClassD.h() >> 1) + 15, var1 - 5, 3);
+               F[0].a(var0, c(bx[y(var4 + aL) * 5]), (ClassD.h() >> 1) + 15, var2 - 5, 3);
             }
          }
 
-         var1 += 30;
+         var2 += 30;
       }
    }
 
@@ -1975,7 +1979,8 @@ public final class ClassF extends ClassD implements ClassC {
       ca.a(ClassD.a_, 2, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
       ca.a(ClassD.a_, 3, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
       F[0].i(0);
-      F[0].a(ClassD.a_, ClassD.j(var0 = 166 + aR).toUpperCase(), ClassD.h() >> 1, (ClassD.i() >> 1) - 46, 3);
+      int var2;
+      F[0].a(ClassD.a_, ClassD.j(var2 = 166 + aR).toUpperCase(), ClassD.h() >> 1, (ClassD.i() >> 1) - 46, 3);
       a(ClassD.a_, (ClassD.i() >> 1) - -20);
    }
 
@@ -2053,17 +2058,17 @@ public final class ClassF extends ClassD implements ClassC {
             var0[var2++] = (byte)(bw[var3] >> 24);
          }
 
-         for (int var21 = 0; var21 < 40; var21++) {
-            var0[var2++] = (byte)bx[var21];
-            var0[var2++] = (byte)(bx[var21] >> 8 & 0xFF);
-            var0[var2++] = (byte)(bx[var21] >> 16 & 0xFF);
-            var0[var2++] = (byte)(bx[var21] >> 24);
+         for (int var4 = 0; var4 < 40; var4++) {
+            var0[var2++] = (byte)bx[var4];
+            var0[var2++] = (byte)(bx[var4] >> 8 & 0xFF);
+            var0[var2++] = (byte)(bx[var4] >> 16 & 0xFF);
+            var0[var2++] = (byte)(bx[var4] >> 24);
          }
 
          var0[var2] = (byte)ah;
          var1.setRecord(1, var0, 0, 203);
-      } catch (Exception var4) {
-         var4.printStackTrace();
+      } catch (Exception var6) {
+         var6.printStackTrace();
       }
    }
 
@@ -2098,8 +2103,8 @@ public final class ClassF extends ClassD implements ClassC {
                bw[var3] = (var0[var2++] & 255) + ((var0[var2++] & 255) << 8) + ((var0[var2++] & 255) << 16) + ((var0[var2++] & 255) << 24);
             }
 
-            for (int var21 = 0; var21 < 40; var21++) {
-               bx[var21] = (var0[var2++] & 255) + ((var0[var2++] & 255) << 8) + ((var0[var2++] & 255) << 16) + ((var0[var2++] & 255) << 24);
+            for (int var4 = 0; var4 < 40; var4++) {
+               bx[var4] = (var0[var2++] & 255) + ((var0[var2++] & 255) << 8) + ((var0[var2++] & 255) << 16) + ((var0[var2++] & 255) << 24);
             }
 
             ah = var0[var2] & 255;
@@ -2108,8 +2113,8 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          var1.closeRecordStore();
-      } catch (Exception var4) {
-         var4.printStackTrace();
+      } catch (Exception var6) {
+         var6.printStackTrace();
       }
    }
 
@@ -2151,14 +2156,14 @@ public final class ClassF extends ClassD implements ClassC {
          ClassD.a(0, m, n, o);
 
          try {
-            int var0 = 0;
+            boolean var0 = false;
 
             for (int var1 = 0; var1 < cx; var1++) {
                ClassE var2 = cw[var1];
                if (!var0 && var2.k > -10) {
                   ClassA.a(ClassD.a_, 0, 16, 0);
                   ClassA.a(ClassD.a_, 0, 16, 1);
-                  var0 = 1;
+                  var0 = true;
                }
 
                var2.r();
@@ -2169,30 +2174,30 @@ public final class ClassF extends ClassD implements ClassC {
             }
 
             if (s(1)) {
-               int var4 = t;
-               int var3 = s;
-               int var25 = s / 16;
-               int var5 = (var4 + m) / 16;
-               int var6 = (var3 + n) / 16;
-               int var7 = (var4 + o + m) / 16;
-               var0 = (var25 << 4) - var3;
+               int var3 = t;
+               int var4 = s;
+               int var5 = s / 16;
+               int var6 = (var3 + m) / 16;
+               int var7 = (var4 + n) / 16;
+               int var8 = (var3 + o + m) / 16;
+               int var9 = (var5 << 4) - var4;
 
-               for (int var26 = var25; var26 <= var6; var26++) {
-                  int var19 = (var5 << 4) - var4;
+               for (int var10 = var5; var10 <= var7; var10++) {
+                  int var11 = (var6 << 4) - var3;
 
-                  for (int var32 = var5; var32 <= var7; var32++) {
-                     int var10 = e((var0 + s) / 16, (var19 + t) / 16);
+                  for (int var12 = var6; var12 <= var8; var12++) {
+                     int var15 = e((var9 + s) / 16, (var11 + t) / 16);
                      ClassD.a_.setColor(1613039);
-                     ClassD.a_.drawRect(var0, var19, 16, 16);
-                     ClassD.a_.drawString("" + var10, var0 + 8, var19 + 8, 0);
-                     var19 += 16;
+                     ClassD.a_.drawRect(var9, var11, 16, 16);
+                     ClassD.a_.drawString("" + var15, var9 + 8, var11 + 8, 0);
+                     var11 += 16;
                   }
 
-                  var0 += 16;
+                  var9 += 16;
                }
             }
-         } catch (Exception var11) {
-            var11.printStackTrace();
+         } catch (Exception var45) {
+            var45.printStackTrace();
          }
 
          if (s(1)) {
@@ -2234,18 +2239,18 @@ public final class ClassF extends ClassD implements ClassC {
                dQ = ClassE.y.s[14];
             }
 
-            int var13 = Math.abs(ClassE.y.t >> 8);
-            int var20 = Math.abs(ClassE.y.u >> 8);
-            int var27 = var13 * var13 + var20 * var20;
+            int var17 = Math.abs(ClassE.y.t >> 8);
+            int var18 = Math.abs(ClassE.y.u >> 8);
+            int var19 = var17 * var17 + var18 * var18;
             if (ClassE.A == null) {
-               int var34;
-               if ((var34 = var27 * 125 / 484) != dN || dV) {
+               int var20;
+               if ((var20 = var19 * 125 / 484) != dN || dV) {
                   bZ.a(ClassD.a_, 10, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-                  ClassD.a_.setClip(38, 213, var34, 5);
+                  ClassD.a_.setClip(38, 213, var20, 5);
                   bZ.a(ClassD.a_, 1, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-                  dN = var34;
+                  dN = var20;
                }
-            } else if ((dU = var27 * 80 / 484) != dN || dV) {
+            } else if ((dU = var19 * 80 / 484) != dN || dV) {
                bZ.a(ClassD.a_, 13, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
                ClassD.a_.setClip(38, 213, dU, 5);
                bZ.a(ClassD.a_, 8, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
@@ -2256,17 +2261,17 @@ public final class ClassF extends ClassD implements ClassC {
                ClassE.y.s[13] = 999;
             }
 
-            int[] var35;
-            (var35 = new int[3])[0] = ClassE.y.s[13] % 10;
-            var35[1] = ClassE.y.s[13] / 10 % 10;
-            var35[2] = ClassE.y.s[13] / 100;
-            String var14 = "" + var35[2] + var35[1] + var35[0];
-            if (!dO.equals(var14) || dV) {
+            int[] var21;
+            (var21 = new int[3])[0] = ClassE.y.s[13] % 10;
+            var21[1] = ClassE.y.s[13] / 10 % 10;
+            var21[2] = ClassE.y.s[13] / 100;
+            String var22 = "" + var21[2] + var21[1] + var21[0];
+            if (!dO.equals(var22) || dV) {
                ClassD.a_.setClip(17, ClassD.i() - 9, 25, 8);
                bZ.a(ClassD.a_, 11, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
                F[0].i(0);
-               F[0].a(ClassD.a_, var14, 21, 212, 0);
-               dO = var14;
+               F[0].a(ClassD.a_, var22, 21, 212, 0);
+               dO = var22;
             }
 
             if (ClassE.A != null) {
@@ -2300,11 +2305,11 @@ public final class ClassF extends ClassD implements ClassC {
                dV = false;
             }
 
-            var20 = 53 * ClassE.y.s[20] / 20000;
+            int var23 = 53 * ClassE.y.s[20] / 20000;
             if (ClassE.y.s[20] < 20000) {
                ClassD.a_.setClip(0, 18, 55, 31);
                bZ.a(ClassD.a_, 3, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-               ClassD.a_.setClip(0, 18, var20, 31);
+               ClassD.a_.setClip(0, 18, var23, 31);
                bZ.a(ClassD.a_, 4, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
             }
          }
@@ -2320,29 +2325,29 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          if (dI != 0) {
-            int var22 = dJ;
-            Graphics var15 = ClassD.a_;
-            byte var36 = 21;
+            int var24 = dJ;
+            Graphics var25 = ClassD.a_;
+            byte var26 = 21;
             Graphics var28 = ClassD.a_;
             ClassD.a_.setClip(0, m, n, o);
-            if (var22 != 0) {
-               if (var22 == 100) {
-                  int var40 = o;
-                  int var38 = n;
-                  int var29 = m;
-                  byte var23 = 0;
-                  byte var16 = 21;
-                  ClassD.a_.setColor(var16);
-                  ClassD.c(var23, var29, var38, var40);
+            if (var24 != 0) {
+               if (var24 == 100) {
+                  int var29 = o;
+                  int var30 = n;
+                  int var31 = m;
+                  byte var32 = 0;
+                  byte var33 = 21;
+                  ClassD.a_.setColor(var33);
+                  ClassD.c(var32, var31, var30, var29);
                } else {
-                  int var42 = o;
-                  int var41 = n;
-                  int var39 = m;
-                  byte var30 = 0;
-                  byte var17 = 21;
+                  int var34 = o;
+                  int var35 = n;
+                  int var36 = m;
+                  byte var37 = 0;
+                  byte var39 = 21;
                   ClassD.a_.setClip(0, m, n, o);
-                  z(var22 * 255 / 100 << 24 | var17 & 16777215);
-                  e(var30, var39, var41, var42);
+                  z(var24 * 255 / 100 << 24 | var39 & 16777215);
+                  e(var37, var36, var35, var34);
                }
             }
          }
@@ -2421,24 +2426,24 @@ public final class ClassF extends ClassD implements ClassC {
                df = 0;
             } else if ((dD >= 16 || dp < 3) && !dE) {
                int var10001 = dt + 3;
-               int var33 = dv;
-               int var31 = du;
-               int var24 = var10001;
-               int var18 = ds;
-               ClassD.a(ds, var24, var31, var33);
-               a(ClassD.a_, var18, var24, var31, var33, 255);
-               a(ClassD.a_, var18 + 1, var24 + 1, var31 - 3, var33 - 3, 0);
-               a(ClassD.a_, var18 + 2, var24 + 2, var31 - 5, var33 - 5, 16777215);
+               int var40 = dv;
+               int var41 = du;
+               int var42 = var10001;
+               int var43 = ds;
+               ClassD.a(ds, var42, var41, var40);
+               a(ClassD.a_, var43, var42, var41, var40, 255);
+               a(ClassD.a_, var43 + 1, var42 + 1, var41 - 3, var40 - 3, 0);
+               a(ClassD.a_, var43 + 2, var42 + 2, var41 - 5, var40 - 5, 16777215);
                if (ds == 0 && dt == 0) {
-                  int var37 = F[0].d();
-                  F[0].h(var37 + 2);
+                  int var44 = F[0].d();
+                  F[0].h(var44 + 2);
                   F[0].i(1);
-                  F[0].a(ClassD.a_, dB[dy], var18 + 6, var24 + 8, 20);
-                  F[0].h(var37);
+                  F[0].a(ClassD.a_, dB[dy], var43 + 6, var42 + 8, 20);
+                  F[0].h(var44);
                }
 
                if (l % 4 > 1) {
-                  F[0].a(ClassD.a_, dA, var18 + var31 - 3, var24 + var33 - 3, 40);
+                  F[0].a(ClassD.a_, dA, var43 + var41 - 3, var42 + var40 - 3, 40);
                }
 
                ClassD.a(0, 0, ClassD.h(), ClassD.i());
@@ -2459,31 +2464,31 @@ public final class ClassF extends ClassD implements ClassC {
       ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
       F[0].i(0);
       ClassB var10000 = F[0];
-      byte var1 = 72;
+      byte var0 = 72;
       var10000.a(ClassD.a_, ClassD.j(72).toUpperCase(), ClassD.h() >> 1, 8, 3);
       F[0].i(4);
       var10000 = F[0];
-      var1 = 52;
+      byte var1 = 52;
       var10000.a(ClassD.a_, ClassD.j(52).toUpperCase(), ClassD.h() >> 1, ClassC.a[0], 3);
 
-      for (int var0 = 0; var0 <= 1; var0++) {
+      for (int var2 = 0; var2 <= 1; var2++) {
          String var3 = null;
-         if (var0 == 0) {
+         if (var2 == 0) {
             if (!bs) {
                StringBuffer var10 = new StringBuffer();
-               var1 = 52;
+               byte var4 = 52;
                StringBuffer var11 = var10.append(ClassD.j(52).toUpperCase()).append("  < ");
-               var1 = 60;
+               byte var5 = 60;
                var3 = var11.append(ClassD.j(60).toUpperCase()).append(" >").toString();
             } else {
                StringBuffer var12 = new StringBuffer();
-               var1 = 52;
+               byte var6 = 52;
                StringBuffer var13 = var12.append(ClassD.j(52).toUpperCase()).append("  < ");
-               var1 = 59;
+               byte var7 = 59;
                var3 = var13.append(ClassD.j(59).toUpperCase()).append(" >").toString();
             }
-         } else if (var0 == 1) {
-            var1 = 85;
+         } else if (var2 == 1) {
+            byte var8 = 85;
             var3 = ClassD.j(85).toUpperCase();
             if (ay == 11 || !F()) {
                if (!F()) {
@@ -2495,11 +2500,11 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          F[0].i(0);
-         if (var0 == bG) {
+         if (var2 == bG) {
             F[0].i(1);
          }
 
-         F[0].a(ClassD.a_, var3, ClassD.h() >> 1, ClassC.b[var0], 3);
+         F[0].a(ClassD.a_, var3, ClassD.h() >> 1, ClassC.b[var2], 3);
       }
    }
 
@@ -2510,24 +2515,24 @@ public final class ClassF extends ClassD implements ClassC {
       String[] var1 = new String[200];
       String var2 = "\n";
       var0.length();
-      var0 = var0;
-      int var3 = 0;
+      String var3 = var0;
+      int var4 = 0;
 
-      for (int var4 = 0; var4 < 200; var4++) {
-         int var5;
-         if ((var5 = var0.indexOf(var2)) == -1) {
-            var1[var3++] = var0;
+      for (int var5 = 0; var5 < 200; var5++) {
+         int var6;
+         if ((var6 = var3.indexOf(var2)) == -1) {
+            var1[var4++] = var3;
             break;
          }
 
-         String var6 = var0.substring(0, var5);
-         var0 = var0.substring(var5 + 1);
-         var1[var3++] = var6;
+         String var7 = var3.substring(0, var6);
+         var3 = var3.substring(var6 + 1);
+         var1[var4++] = var7;
       }
 
-      String[] var8 = new String[var3];
+      String[] var8 = new String[var4];
 
-      for (int var9 = 0; var9 < var3; var9++) {
+      for (int var9 = 0; var9 < var4; var9++) {
          var8[var9] = var1[var9];
       }
 
@@ -2539,34 +2544,34 @@ public final class ClassF extends ClassD implements ClassC {
          short var2 = 136;
          String var10000 = cc = ClassD.j(136).toUpperCase();
          String var3 = ClassD.d.getAppProperty("MIDlet-Version");
-         String[] var15 = new String[]{var3};
-         String var9 = var10000;
+         String[] var5 = new String[]{var3};
+         String var6 = var10000;
          String var7 = "";
-         if (var9.indexOf(37) < 0) {
-            var10000 = var9;
+         if (var6.indexOf(37) < 0) {
+            var10000 = var6;
          } else {
-            int var5 = 0;
-            int var18 = 0;
+            int var9 = 0;
+            int var21 = 0;
 
             do {
-               if ((var18 = var9.indexOf(37, var18)) >= 0 && var18 != var9.length() - 1) {
-                  if (var9.charAt(var18 + 1) != 's') {
-                     new StringBuffer().append("Invalid string format pattern '").append(var9).append("'").toString();
+               if ((var21 = var6.indexOf(37, var21)) >= 0 && var21 != var6.length() - 1) {
+                  if (var6.charAt(var21 + 1) != 's') {
+                     new StringBuffer().append("Invalid string format pattern '").append(var6).append("'").toString();
                   }
 
-                  int var6;
-                  if ((var6 = var9.charAt(var18 + 2) - '0') >= 0 && var6 <= 9) {
-                     var7 = var7 + var9.substring(var5, var18);
-                     var7 = var7 + var15[var6];
-                     var18 = var5 = var18 + 3;
+                  int var11;
+                  if ((var11 = var6.charAt(var21 + 2) - '0') >= 0 && var11 <= 9) {
+                     String var12 = var7 + var6.substring(var9, var21);
+                     var7 = var12 + var5[var11];
+                     var21 = var9 = var21 + 3;
                   } else {
-                     var18++;
+                     var21++;
                   }
                } else {
-                  var7 = var7 + var9.substring(var5);
-                  var18 = -1;
+                  var7 = var7 + var6.substring(var9);
+                  var21 = -1;
                }
-            } while (var18 >= 0);
+            } while (var21 >= 0);
 
             var10000 = var7;
          }
@@ -2589,8 +2594,8 @@ public final class ClassF extends ClassD implements ClassC {
       }
 
       if (var1 == 1) {
-         boolean var10 = false;
-         byte var16 = 2;
+         boolean var13 = false;
+         byte var14 = 2;
          if (a(65536, false) && !dX) {
             aO = 4;
             ax = 6;
@@ -2601,15 +2606,15 @@ public final class ClassF extends ClassD implements ClassC {
             w(6);
             bI = null;
          } else if (a(2304, true)) {
-            var16 = 4;
+            var14 = 4;
          } else if (a(1028, true)) {
-            var16 = -2;
+            var14 = -2;
          } else if (dX && a(32768, false)) {
             this.bH = true;
          }
 
          if (au + cd + 400 > 28) {
-            au -= var16;
+            au -= var14;
          } else {
             au = ClassD.i() - 28;
          }
@@ -2627,14 +2632,14 @@ public final class ClassF extends ClassD implements ClassC {
          if (this.bH) {
             ClassD.a(0, 28, ClassD.h(), ClassD.i() - 56);
             ClassD.c(0, 28, ClassD.h(), ClassD.i() - 56);
-            short var13 = 225;
+            short var15 = 225;
             cc = ClassD.j(225).toUpperCase();
             cc = F[0].a(cc, ClassD.h() - 40);
             F[0].a(cc);
             cd = ClassB.c();
             F[0].i(0);
             F[0].b(ClassD.a_, cc, ClassD.h() >> 1, (ClassD.i() - cd >> 1) - 5, 3);
-            var13 = 226;
+            short var16 = 226;
             cc = ClassD.j(226).toUpperCase();
             cc = F[0].a(cc, ClassD.h() - 40);
             F[0].a(cc);
@@ -2646,20 +2651,20 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          if (ch || ClassD.c) {
-            ClassB var21 = F[0];
-            byte var11 = 75;
-            var21.a(ClassD.a_, ClassD.j(75).toUpperCase(), ClassD.h() >> 1, 8, 3);
+            ClassB var23 = F[0];
+            byte var17 = 75;
+            var23.a(ClassD.a_, ClassD.j(75).toUpperCase(), ClassD.h() >> 1, 8, 3);
          }
 
          ClassD.a(0, 28, ClassD.h(), ClassD.i() - 56);
          ClassD.c(0, 28, ClassD.h(), ClassD.i() - 56);
-         int var12 = F[0].d();
-         int var17 = F[0].e();
+         int var18 = F[0].d();
+         int var19 = F[0].e();
          if (bI != null) {
-            for (int var8 = 0; var8 < bI.length; var8++) {
-               if (au + var8 * (var17 + var12) <= ClassD.i() - 28 && au + var8 * (var17 + var12) >= 28) {
+            for (int var20 = 0; var20 < bI.length; var20++) {
+               if (au + var20 * (var19 + var18) <= ClassD.i() - 28 && au + var20 * (var19 + var18) >= 28) {
                   F[0].i(0);
-                  F[0].a(ClassD.a_, bI[var8], ClassD.h() >> 1, au + var8 * (var17 + var12), 17);
+                  F[0].a(ClassD.a_, bI[var20], ClassD.h() >> 1, au + var20 * (var19 + var18), 17);
                }
             }
          }
@@ -2678,23 +2683,23 @@ public final class ClassF extends ClassD implements ClassC {
          J();
       } else {
          B++;
-         int var2 = 0;
+         int var1 = 0;
 
-         for (int var1 = 0; var1 <= aR; var1++) {
-            var2 += bb[var1].length;
+         for (int var2 = 0; var2 <= aR; var2++) {
+            var1 += bb[var2].length;
          }
 
-         if (B >= var2) {
+         if (B >= var1) {
             aR++;
          }
 
-         int var4 = B;
+         int var3 = B;
 
-         for (int var3 = 0; var3 < aR; var3++) {
-            var4 -= bb[var3].length;
+         for (int var4 = 0; var4 < aR; var4++) {
+            var3 -= bb[var4].length;
          }
 
-         if ((bb[aR][var4] & -2147483648) == Integer.MIN_VALUE) {
+         if ((bb[aR][var3] & -2147483648) == Integer.MIN_VALUE) {
             B++;
          }
 
@@ -2805,20 +2810,21 @@ public final class ClassF extends ClassD implements ClassC {
       if (var0 == 2 && (ch || ClassD.c)) {
          N();
          ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
-         int var2;
-         F[0].a(ClassD.a_, ClassD.j(var2 = aW[ah]).toUpperCase(), ClassD.h() >> 1, 8, 3);
-         int var3 = 48;
+         int var1;
+         F[0].a(ClassD.a_, ClassD.j(var1 = aW[ah]).toUpperCase(), ClassD.h() >> 1, 8, 3);
+         int var2 = 48;
          F[0].i(4);
          ClassB var10000 = F[0];
-         int var5 = 208;
+         short var3 = 208;
          var10000.a(ClassD.a_, ClassD.j(208).toUpperCase(), ClassD.h() >> 1, 48, 3);
-         var3 += 30;
+         var2 += 30;
 
-         for (int var1 = 0; var1 < 5; var1++) {
+         for (int var4 = 0; var4 < 5; var4++) {
             F[0].i(1);
-            F[0].a(ClassD.a_, ClassD.j(var5 = var1 + 209).toUpperCase(), (ClassD.h() >> 1) - 38, var3, 3);
-            F[0].a(ClassD.a_, c(bx[ah * 5 + var1]), (ClassD.h() >> 1) + 30, var3, 3);
-            var3 += 20;
+            int var5;
+            F[0].a(ClassD.a_, ClassD.j(var5 = var4 + 209).toUpperCase(), (ClassD.h() >> 1) - 38, var2, 3);
+            F[0].a(ClassD.a_, c(bx[ah * 5 + var4]), (ClassD.h() >> 1) + 30, var2, 3);
+            var2 += 20;
          }
 
          ch = false;
@@ -2853,10 +2859,10 @@ public final class ClassF extends ClassD implements ClassC {
 
    private static int D(int var0) {
       int var1 = 0;
-      var0 = var0;
+      int var2 = var0;
 
-      for (int var2 = 0; var2 < 3; var2++) {
-         if ((var0 -= bb[var2].length) < 0) {
+      for (int var3 = 0; var3 < 3; var3++) {
+         if ((var2 -= bb[var3].length) < 0) {
             return var1;
          }
 
@@ -2867,13 +2873,13 @@ public final class ClassF extends ClassD implements ClassC {
    }
 
    private static int E(int var0) {
-      var0 = var0;
+      int var1 = var0;
 
-      for (int var1 = 0; var1 < aR; var1++) {
-         var0 -= bb[var1].length;
+      for (int var2 = 0; var2 < aR; var2++) {
+         var1 -= bb[var2].length;
       }
 
-      return var0;
+      return var1;
    }
 
    private void F(int var1) {
@@ -2898,9 +2904,9 @@ public final class ClassF extends ClassD implements ClassC {
 
          if (var1 == 1) {
             if (a(32768, false) && bT != 2 && bT != 4) {
-               for (int var9 = 0; var9 < bR[B].length; var9++) {
-                  if ((bt >> (bR[B][var9] - 17 >> 1) & 1) == 0) {
-                     bt = bt | 1 << (bR[B][var9] - 17 >> 1);
+               for (int var2 = 0; var2 < bR[B].length; var2++) {
+                  if ((bt >> (bR[B][var2] - 17 >> 1) & 1) == 0) {
+                     bt = bt | 1 << (bR[B][var2] - 17 >> 1);
                   }
                }
 
@@ -2980,11 +2986,11 @@ public final class ClassF extends ClassD implements ClassC {
             var10000.a(ClassD.a_, ClassD.j(198).toUpperCase(), ClassD.h() >> 1, 65, 3);
             if (bT != 4) {
                for (int var6 = 0; var6 < bS.length; var6++) {
-                  var1 = 28 + var6 * 20;
+                  int var7 = 28 + var6 * 20;
                   if ((bt >> var6 & 1) == 0) {
-                     bQ.d.a(ClassD.a_, 31, 0, var1, 146, 0, 0, 0);
+                     bQ.d.a(ClassD.a_, 31, 0, var7, 146, 0, 0, 0);
                   } else {
-                     bQ.d.a(ClassD.a_, bS[var6], 0, var1, 146, 0, 0, 0);
+                     bQ.d.a(ClassD.a_, bS[var6], 0, var7, 146, 0, 0, 0);
                   }
                }
             }
@@ -3010,12 +3016,12 @@ public final class ClassF extends ClassD implements ClassC {
 
             if (bT == 4) {
                var10000 = F[0];
-               short var7 = 221;
+               short var9 = 221;
                var10000.a(ClassD.a_, ClassD.j(221).toUpperCase(), ClassD.h() >> 1, ClassD.i() >> 1, 3);
             }
          }
-      } catch (Exception var2) {
-         var2.printStackTrace();
+      } catch (Exception var11) {
+         var11.printStackTrace();
       }
    }
 
@@ -3097,53 +3103,53 @@ public final class ClassF extends ClassD implements ClassC {
             this.x(2);
             ch = false;
             if (bc) {
-               Graphics var1 = ClassD.a_;
-               int var2 = ClassD.h();
-               ClassD.a(ClassD.h() - var2 >> 1, 0, var2, ClassD.i());
-               int var3 = 0;
-               int var4 = bj + 32;
+               Graphics var2 = ClassD.a_;
+               int var3 = ClassD.h();
+               ClassD.a(ClassD.h() - var3 >> 1, 0, var3, ClassD.i());
+               boolean var4 = false;
+               int var5 = bj + 32;
                if (be == 0) {
                   z(11857407);
-                  e(0, 110 - (var4 >> 1), 176, var4);
+                  e(0, 110 - (var5 >> 1), 176, var5);
                   ClassD.h(11857407);
-                  ClassD.d(0, 110 - (var4 >> 1), 176, var4);
-                  F[0].b(var1, cc, ClassD.h() >> 1, 110, 3);
+                  ClassD.d(0, 110 - (var5 >> 1), 176, var5);
+                  F[0].b(var2, cc, ClassD.h() >> 1, 110, 3);
                } else if (be == 1) {
-                  var4 += 92;
+                  var5 += 92;
                   z(11857407);
-                  e(0, 110 - (var4 >> 1), 176, var4);
+                  e(0, 110 - (var5 >> 1), 176, var5);
                   ClassD.h(11857407);
-                  ClassD.d(0, 110 - (var4 >> 1), 176, var4);
-                  ca.a(var1, 2, 0, ClassD.h() >> 1, ClassD.h() + 12 >> 1, 0, 0, 0);
-                  ca.a(var1, 3, 0, ClassD.h() >> 1, ClassD.h() + 12 >> 1, 0, 0, 0);
+                  ClassD.d(0, 110 - (var5 >> 1), 176, var5);
+                  ca.a(var2, 2, 0, ClassD.h() >> 1, ClassD.h() + 12 >> 1, 0, 0, 0);
+                  ca.a(var2, 3, 0, ClassD.h() >> 1, ClassD.h() + 12 >> 1, 0, 0, 0);
                   F[0].i(4);
-                  var3 = 110 - (var4 >> 1) + 16 + (bj >> 1);
-                  F[0].b(var1, cc, ClassD.h() >> 1, var3 + 10, 17);
-                  var3 += (bj >> 1) + 16 + 30 - 10;
+                  int var6 = 110 - (var5 >> 1) + 16 + (bj >> 1);
+                  F[0].b(var2, cc, ClassD.h() >> 1, var6 + 10, 17);
+                  int var7 = var6 + ((bj >> 1) + 16 + 30 - 10);
                   ClassB var10000 = F[0];
-                  byte var7 = 45;
+                  byte var8 = 45;
                   var10000.a(ClassD.j(45).toUpperCase());
-                  var7 = 0;
-                  byte var17 = 0;
+                  byte var9 = 0;
+                  byte var10 = 0;
                   if (aO == 3 && l % 2 == 1) {
                      if (bh == 1) {
-                        var7 = 1;
+                        var9 = 1;
                      } else {
-                        var17 = 1;
+                        var10 = 1;
                      }
                   }
 
-                  ca.a(var1, bh == 1 ? 15 : 16, var7, ClassD.h() >> 1, var3, 0, 0, 0);
+                  ca.a(var2, bh == 1 ? 15 : 16, var9, ClassD.h() >> 1, var7, 0, 0, 0);
                   F[0].i(bh == 1 ? 1 : 0);
                   var10000 = F[0];
-                  var7 = 45;
-                  var10000.a(var1, ClassD.j(45).toUpperCase(), ClassD.h() >> 1, var3 + 1, 3);
-                  var3 += 30;
-                  ca.a(var1, bh == 0 ? 15 : 16, var17, ClassD.h() >> 1, var3, 0, 0, 0);
+                  byte var11 = 45;
+                  var10000.a(var2, ClassD.j(45).toUpperCase(), ClassD.h() >> 1, var7 + 1, 3);
+                  var7 += 30;
+                  ca.a(var2, bh == 0 ? 15 : 16, var10, ClassD.h() >> 1, var7, 0, 0, 0);
                   F[0].i(bh == 0 ? 1 : 0);
                   var10000 = F[0];
-                  var7 = 46;
-                  var10000.a(var1, ClassD.j(46).toUpperCase(), ClassD.h() >> 1, var3 + 1, 3);
+                  byte var12 = 46;
+                  var10000.a(var2, ClassD.j(46).toUpperCase(), ClassD.h() >> 1, var7 + 1, 3);
                }
 
                if (k == 11 || k == 19) {
@@ -3152,10 +3158,10 @@ public final class ClassF extends ClassD implements ClassC {
                   ClassD.c(0, 0, ClassD.h(), 16);
                }
 
-               var1 = ClassD.a_;
-               var2 = aE;
-               var3 = aF;
-               boolean var18 = aG;
+               Graphics var13 = ClassD.a_;
+               int var14 = aE;
+               int var15 = aF;
+               boolean var16 = aG;
                if (be == 1) {
                   if (bi) {
                      b(41, 39, true);
@@ -3166,8 +3172,8 @@ public final class ClassF extends ClassD implements ClassC {
                   b(-1, 40, true);
                }
 
-               a(var1);
-               b(var3, var2, var18);
+               a(var13);
+               b(var15, var14, var16);
             }
          }
 
@@ -3204,8 +3210,8 @@ public final class ClassF extends ClassD implements ClassC {
             Thread.sleep(10L);
             a(0, ar, true);
          }
-      } catch (Exception var5) {
-         var5.printStackTrace();
+      } catch (Exception var18) {
+         var18.printStackTrace();
       }
 
       if (cN != 0) {
@@ -3343,12 +3349,12 @@ public final class ClassF extends ClassD implements ClassC {
       } else if (au == 2) {
          ClassD.a("/3");
 
-         for (int var6 = 0; var6 < 10; var6++) {
-            if (var6 == 7 || var6 == 8 || var6 == 4 || var6 == 9 || var6 == 6 || var6 == 5 || var6 == -1) {
+         for (int var1 = 0; var1 < 10; var1++) {
+            if (var1 == 7 || var1 == 8 || var1 == 4 || var1 == 9 || var1 == 6 || var1 == 5 || var1 == -1) {
                try {
-                  ClassA.d(var6);
-               } catch (Exception var3) {
-                  var3.printStackTrace();
+                  ClassA.d(var1);
+               } catch (Exception var7) {
+                  var7.printStackTrace();
                }
             }
          }
@@ -3367,8 +3373,8 @@ public final class ClassF extends ClassD implements ClassC {
             } else if (J(B)) {
                ClassA.a("/3", 5);
             }
-         } catch (Exception var2) {
-            var2.printStackTrace();
+         } catch (Exception var6) {
+            var6.printStackTrace();
          }
 
          ClassD.g();
@@ -3670,69 +3676,72 @@ public final class ClassF extends ClassD implements ClassC {
          cv = 0;
          L = 0;
          ClassE.aa = -1;
-         short var13 = 0;
+         short var2 = 0;
          cO = null;
          cP = 0;
 
-         while (var13 < var0.length) {
-            int var2;
-            short[] var3 = new short[(var2 = var0[var13++] & 255) + 2];
+         while (var2 < var0.length) {
+            int var3;
+            short[] var4 = new short[(var3 = var0[var2++] & 255) + 2];
 
-            for (int var4 = 2; var4 < var2 + 2; var4++) {
-               var3[var4] = (short)(var0[var13++] & 255 | (var0[var13++] & 255) << 8);
+            for (int var5 = 2; var5 < var3 + 2; var5++) {
+               short var6 = (short)(var2 + 1);
+               int var10002 = var0[var2] & 255;
+               var2 = (short)(var6 + 1);
+               var4[var5] = (short)(var10002 | (var0[var6] & 255) << 8);
             }
 
-            var3[1] = (short)(O++);
-            var3[0] = 0;
-            if (var3[2] != 106) {
-               I[cv++] = var3;
+            var4[1] = (short)(O++);
+            var4[0] = 0;
+            if (var4[2] != 106) {
+               I[cv++] = var4;
             }
 
-            short var16;
-            if ((var16 = var3[2]) == 19 || var16 == 0) {
-               a(-1, var3);
-            } else if (var16 == 17) {
-               a(-1, var3);
-               var3[1] = -1;
-            } else if (var16 == 100 || var16 == 101 || var16 == 105) {
-               var3[0] = (short)(var3[0] | 4);
-               a(-1, var3);
-               var3[1] = -1;
-            } else if (var16 == 106) {
-               ct[cu++] = var3;
-            } else if (var16 == 20) {
-               var3[4] = (short)(var3[4] + (var3[8] + var3[10]) / 2);
-               var3[5] = (short)(var3[5] + (var3[9] + var3[11]) / 2);
-               cl |= 1L << var16;
+            short var7;
+            if ((var7 = var4[2]) == 19 || var7 == 0) {
+               a(-1, var4);
+            } else if (var7 == 17) {
+               a(-1, var4);
+               var4[1] = -1;
+            } else if (var7 == 100 || var7 == 101 || var7 == 105) {
+               var4[0] = (short)(var4[0] | 4);
+               a(-1, var4);
+               var4[1] = -1;
+            } else if (var7 == 106) {
+               ct[cu++] = var4;
+            } else if (var7 == 20) {
+               var4[4] = (short)(var4[4] + (var4[8] + var4[10]) / 2);
+               var4[5] = (short)(var4[5] + (var4[9] + var4[11]) / 2);
+               cl |= 1L << var7;
             } else {
-               if (var16 == 6 && var3.length > 7 && var3[10] > 0) {
-                  var2 = cv - 1;
-                  short var5 = var3[10];
-                  var3[10] = 0;
+               if (var7 == 6 && var4.length > 7 && var4[10] > 0) {
+                  int var11 = cv - 1;
+                  short var12 = var4[10];
+                  var4[10] = 0;
 
-                  for (int var6 = 0; var6 < var5; var6++) {
-                     short[] var7 = new short[var3.length];
-                     short var8 = var3[4];
-                     short var9 = var3[5];
-                     short var10 = var3[11];
-                     short var11 = var3[12];
-                     System.arraycopy(var3, 0, var7, 0, var7.length);
-                     var7[4] = (short)(var8 + (var6 + 1) * var10);
-                     var7[5] = (short)(var9 + (var6 + 1) * var11);
-                     var7[1] = (short)(O++);
-                     I[cv++] = var7;
+                  for (int var13 = 0; var13 < var12; var13++) {
+                     short[] var14 = new short[var4.length];
+                     short var15 = var4[4];
+                     short var16 = var4[5];
+                     short var17 = var4[11];
+                     short var18 = var4[12];
+                     System.arraycopy(var4, 0, var14, 0, var14.length);
+                     var14[4] = (short)(var15 + (var13 + 1) * var17);
+                     var14[5] = (short)(var16 + (var13 + 1) * var18);
+                     var14[1] = (short)(O++);
+                     I[cv++] = var14;
                   }
 
-                  I[var2][10] = 0;
+                  I[var11][10] = 0;
                }
 
-               if (var16 < 64) {
-                  cl |= 1L << var16;
+               if (var7 < 64) {
+                  cl |= 1L << var7;
                }
             }
          }
-      } catch (Exception var12) {
-         var12.printStackTrace();
+      } catch (Exception var20) {
+         var20.printStackTrace();
       }
    }
 
@@ -3771,38 +3780,38 @@ public final class ClassF extends ClassD implements ClassC {
          var8[var9] = var1[var2++];
       }
 
-      ClassE var19 = null;
+      ClassE var10 = null;
       if (var3 == 106 && var0 != -1) {
          var1[0] = (short)(var1[0] & -3);
          return null;
       } else {
          if ((var1[0] & 4) == 0) {
-            byte var18 = p();
+            byte var11 = p();
             if (var3 == 19 || var3 == 0) {
-               var18 = 0;
+               var11 = 0;
             }
 
-            if (var18 != -1) {
-               (var19 = H[var18]).i();
-               var19.w = var18;
-               var19.x = (short)var0;
-               var19.o = var1[1];
+            if (var11 != -1) {
+               (var10 = H[var11]).i();
+               var10.w = var11;
+               var10.x = (short)var0;
+               var10.o = var1[1];
             }
          }
 
-         if (var19 == null && (var1[0] & 4) == 0) {
+         if (var10 == null && (var1[0] & 4) == 0) {
             System.out.println(" error no available actor");
-            var19 = new ClassE();
+            var10 = new ClassE();
          }
 
          switch (var3) {
             case 0:
             case 19:
-               (ClassE.y = (ClassG)var19).a(196608, var5, var6, var8[0] != 0, var3);
+               (ClassE.y = (ClassG)var10).a(196608, var5, var6, var8[0] != 0, var3);
                break;
             case 1:
             case 37:
-               ClassE.a(var19, 65537, var3, var5, var6, var8);
+               ClassE.a(var10, 65537, var3, var5, var6, var8);
                break;
             case 2:
             case 3:
@@ -3871,7 +3880,7 @@ public final class ClassF extends ClassD implements ClassC {
             default:
                return null;
             case 4:
-               ClassE.a(var19, 65542, var3, var5, var6, var8);
+               ClassE.a(var10, 65542, var3, var5, var6, var8);
                break;
             case 5:
             case 7:
@@ -3885,99 +3894,100 @@ public final class ClassF extends ClassD implements ClassC {
             case 32:
             case 33:
                if (var3 == 7 && var8[1] == 3) {
-                  ClassE.a(var19, 52, var3, var5, var6, var8);
+                  ClassE.a(var10, 52, var3, var5, var6, var8);
                } else {
-                  ClassE.a(var19, Integer.MIN_VALUE, var3, var5, var6, var8);
+                  ClassE.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
                }
 
                if (var3 == 5 && var8[1] == 2) {
-                  var19.v |= 524704;
+                  var10.v |= 524704;
                }
                break;
             case 6:
-               ClassE.a(var19, 65543, var3, var5, var6, var8);
-               if (var19.s[7] > 0) {
-                  for (int var10 = 0; var10 < var19.s[7]; var10++) {
-                     (var1 = new short[6])[0] = (short)(var19.c & 1);
-                     var1[1] = (short)var19.s[0];
-                     var1[2] = var19.k;
-                     ClassE var12;
-                     (var12 = ClassE.a(65543, 6, (var19.g >> 8) + (var10 + 1) * var19.s[8], (var19.h >> 8) + (var10 + 1) * var19.s[9], var1)).c = var19.c;
-                     var12.p(var7);
+               ClassE.a(var10, 65543, var3, var5, var6, var8);
+               if (var10.s[7] > 0) {
+                  for (int var14 = 0; var14 < var10.s[7]; var14++) {
+                     short[] var15;
+                     (var15 = new short[6])[0] = (short)(var10.c & 1);
+                     var15[1] = (short)var10.s[0];
+                     var15[2] = var10.k;
+                     ClassE var16;
+                     (var16 = ClassE.a(65543, 6, (var10.g >> 8) + (var14 + 1) * var10.s[8], (var10.h >> 8) + (var14 + 1) * var10.s[9], var15)).c = var10.c;
+                     var16.p(var7);
                   }
 
-                  I[var19.x][10] = 0;
+                  I[var10.x][10] = 0;
                }
                break;
             case 9:
-               ClassE.a(var19, 41, var3, var5, var6, var8);
+               ClassE.a(var10, 41, var3, var5, var6, var8);
                break;
             case 10:
-               ClassE.a(var19, 42, var3, var5, var6, var8);
+               ClassE.a(var10, 42, var3, var5, var6, var8);
                break;
             case 11:
                if (var8[1] != 20 && var8[1] != 21) {
-                  ClassE.a(var19, 65538, var3, var5, var6, var8);
-                  var19.v |= 495;
+                  ClassE.a(var10, 65538, var3, var5, var6, var8);
+                  var10.v |= 495;
                } else {
-                  ClassE.a(var19, Integer.MIN_VALUE, var3, var5, var6, var8);
-                  var19.v |= 270336;
+                  ClassE.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+                  var10.v |= 270336;
                }
                break;
             case 12:
-               ClassE.a(var19, 44, var3, var5, var6, var8);
+               ClassE.a(var10, 44, var3, var5, var6, var8);
                break;
             case 13:
-               ClassE.a(var19, 45, var3, var5, var6, var8);
+               ClassE.a(var10, 45, var3, var5, var6, var8);
                break;
             case 14:
-               ClassE.A = ClassE.a(var19, 65539, var3, var5, var6, var8);
+               ClassE.A = ClassE.a(var10, 65539, var3, var5, var6, var8);
                break;
             case 17:
-               ClassE.a(var19, 65547, var3, var5, var6, var8);
+               ClassE.a(var10, 65547, var3, var5, var6, var8);
                break;
             case 20:
-               ClassE.a(var19, 48, var3, var5, var6, var8);
+               ClassE.a(var10, 48, var3, var5, var6, var8);
                break;
             case 25:
-               ClassE.a(var19, 50, var3, var5, var6, var8);
+               ClassE.a(var10, 50, var3, var5, var6, var8);
                break;
             case 26:
-               ClassE.a(var19, 51, var3, var5, var6, var8);
+               ClassE.a(var10, 51, var3, var5, var6, var8);
                break;
             case 27:
-               ClassE.a(var19, 53, var3, var5, var6, var8);
-               var19.v |= 480;
+               ClassE.a(var10, 53, var3, var5, var6, var8);
+               var10.v |= 480;
                break;
             case 28:
-               ClassE.a(var19, 54, var3, var5, var6, var8);
+               ClassE.a(var10, 54, var3, var5, var6, var8);
                break;
             case 30:
                if (var8[1] == 25) {
-                  ClassE.a(var19, 61, var3, var5, var6, var8);
+                  ClassE.a(var10, 61, var3, var5, var6, var8);
                } else {
-                  (ClassE.A = ClassE.a(var19, 55, var3, var5, var6, var8)).y();
+                  (ClassE.A = ClassE.a(var10, 55, var3, var5, var6, var8)).y();
                }
                break;
             case 31:
-               ClassE.a(var19, 56, var3, var5, var6, var8);
+               ClassE.a(var10, 56, var3, var5, var6, var8);
                break;
             case 34:
-               ClassE.a(var19, 62, var3, var5, var6, var8);
+               ClassE.a(var10, 62, var3, var5, var6, var8);
                break;
             case 36:
-               ClassE.a(var19, Integer.MIN_VALUE, var3, var5, var6, var8);
-               var19.v |= 524704;
+               ClassE.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+               var10.v |= 524704;
                break;
             case 38:
-               ClassE.a(var19, 65545, var3, var5, var6, var8);
+               ClassE.a(var10, 65545, var3, var5, var6, var8);
                break;
             case 39:
-               ClassE.a(var19, 65548, var3, var5, var6, var8);
+               ClassE.a(var10, 65548, var3, var5, var6, var8);
                break;
             case 40:
-               ClassE.a(var19, Integer.MIN_VALUE, var3, var5, var6, var8);
-               var19.v |= 270336;
+               ClassE.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+               var10.v |= 270336;
                break;
             case 100:
                a(new int[]{var4, 0, var7 & '\uffff', var5, var6, var8[0]});
@@ -3986,13 +3996,13 @@ public final class ClassF extends ClassD implements ClassC {
                a(new int[]{var4, 1, var7 & '\uffff', var5, var6, var8[0]});
                return null;
             case 102:
-               ClassE.a(var19, 37, -1, var5, var6, var8);
+               ClassE.a(var10, 37, -1, var5, var6, var8);
                break;
             case 103:
-               ClassE.a(var19, 38, -1, var5, var6, var8);
+               ClassE.a(var10, 38, -1, var5, var6, var8);
                break;
             case 104:
-               ClassE.a(var19, 39, -1, var5, var6, var8);
+               ClassE.a(var10, 39, -1, var5, var6, var8);
                break;
             case 105:
                V[cR] = new int[4];
@@ -4003,27 +4013,27 @@ public final class ClassF extends ClassD implements ClassC {
                cR++;
                return null;
             case 106:
-               ClassE.a(var19, 40, var3, var5, var6, var8);
+               ClassE.a(var10, 40, var3, var5, var6, var8);
          }
 
-         var19.p(var7);
-         var19.m = (short)var4;
+         var10.p(var7);
+         var10.m = (short)var4;
          if (var3 < E.length) {
-            var19.d = E[var3];
+            var10.d = E[var3];
             cl |= 1L << var3;
          }
 
-         return var19;
+         return var10;
       }
    }
 
    private static void K(int var0) {
-      for (int var3 = 0; var3 < cv - 1; var3++) {
-         for (int var1 = var3; var1 < cv; var1++) {
-            if (I[var3][4] > I[var1][4]) {
-               short[] var2 = I[var3];
-               I[var3] = I[var1];
-               I[var1] = var2;
+      for (int var1 = 0; var1 < cv - 1; var1++) {
+         for (int var2 = var1; var2 < cv; var2++) {
+            if (I[var1][4] > I[var2][4]) {
+               short[] var3 = I[var1];
+               I[var1] = I[var2];
+               I[var2] = var3;
             }
          }
       }
@@ -4031,13 +4041,13 @@ public final class ClassF extends ClassD implements ClassC {
 
    static int e(int var0, int var1) {
       if (var0 >= 0 && var0 < p && var1 >= 0 && var1 < q) {
-         var0 += var1 * p;
+         int var2 = var0 + var1 * p;
 
          try {
-            var1 = var0 % 4 << 1;
-            return (cD[var0 / 4] & 3 << var1) >> var1;
-         } catch (Exception var2) {
-            var2.printStackTrace();
+            int var3 = var2 % 4 << 1;
+            return (cD[var2 / 4] & 3 << var3) >> var3;
+         } catch (Exception var5) {
+            var5.printStackTrace();
             return 0;
          }
       } else {
@@ -4075,8 +4085,8 @@ public final class ClassF extends ClassD implements ClassC {
          System.out.println("out of index: s_actorDrawList!");
       } else {
          for (int var1 = 0; var1 < cx; var1++) {
-            ClassE var3 = cw[var1];
-            if (var0.k == var3.k ? var0.g >= var3.g : var0.k < var3.k) {
+            ClassE var2 = cw[var1];
+            if (var0.k == var2.k ? var0.g >= var2.g : var0.k < var2.k) {
                a(cw, var0, var1, cx);
                cx++;
                return;
@@ -4119,152 +4129,146 @@ public final class ClassF extends ClassD implements ClassC {
                W();
                r(-1);
             } else {
-               for (int var1 = 39; var1 >= 0; var1--) {
-                  ClassE var0;
-                  if ((var0 = X[var1]) != null) {
-                     var0.l();
-                     if (h(var0)) {
-                        g(var0);
+               for (int var0 = 39; var0 >= 0; var0--) {
+                  ClassE var1;
+                  if ((var1 = X[var0]) != null) {
+                     var1.l();
+                     if (h(var1)) {
+                        g(var1);
                      }
                   }
                }
             }
          }
 
-         int var10;
-         if ((var10 = ClassD.f % P) == 0) {
+         int var2;
+         if ((var2 = ClassD.f % P) == 0) {
             if (cu > 0) {
-               for (int var18 = 0; var18 < cu; var18++) {
-                  short[] var11;
-                  if ((var11 = ct[var18]) != null) {
-                     int var2 = var11[4] << 8;
-                     int var3 = var11[5] << 8;
-                     int var4 = var11[7] << 8;
-                     int var5 = var11[8] << 8;
-                     if (ClassE.y.g < var2 + var4
-                        && ClassE.y.g > var2
-                        && ClassE.y.h < var3 + var5
-                        && ClassE.y.h > var3
-                        && (var11[0] & 4) == 0
-                        && (var11[0] & 2) == 0) {
-                        a(-1, var11);
+               for (int var3 = 0; var3 < cu; var3++) {
+                  short[] var4;
+                  if ((var4 = ct[var3]) != null) {
+                     int var5 = var4[4] << 8;
+                     int var6 = var4[5] << 8;
+                     int var7 = var4[7] << 8;
+                     int var8 = var4[8] << 8;
+                     if (ClassE.y.g < var5 + var7
+                        && ClassE.y.g > var5
+                        && ClassE.y.h < var6 + var8
+                        && ClassE.y.h > var6
+                        && (var4[0] & 4) == 0
+                        && (var4[0] & 2) == 0) {
+                        a(-1, var4);
                      }
                   }
                }
             }
 
-            int var19 = cv;
-            short[][] var12 = I;
-            int var22 = 0;
-            int var28 = var19 - 1;
-            int var38 = var19 >> 1;
-            int var40 = 0;
-            int var6 = -1;
-            Object var7 = null;
+            int var10 = cv;
+            short[][] var11 = I;
+            int var12 = 0;
+            int var13 = var10 - 1;
+            int var14 = var10 >> 1;
+            int var15 = 0;
+            int var16 = -1;
+            Object var17 = null;
 
             label345:
             do {
-               var40++;
-               if ((var7 = var12[var38]) != null) {
-                  if (var6 != -1) {
-                     int var43 = ((Object[])var7)[4] << 8;
-                     var22 = ((Object[])var7)[5] << 8;
-                     int var29 = var43 - ClassE.y.g > -(n << 8);
+               var15++;
+               short[] var18;
+               if ((var18 = var11[var14]) != null) {
+                  if (var16 != -1) {
+                     int var20 = var18[4] << 8;
+                     int var21 = var18[5] << 8;
+                     boolean var22 = var20 - ClassE.y.g > -(n << 8);
                      if (ClassE.D != null) {
-                        var29 = ClassE.y.g - (n << 8);
-                        var29 = var43 > (ClassE.D.s[0] < var29 ? ClassE.D.s[0] : var29);
+                        int var23 = ClassE.y.g - (n << 8);
+                        var22 = var20 > (ClassE.D.s[0] < var23 ? ClassE.D.s[0] : var23);
                      }
 
-                     while (var29) {
-                        if (((Object[])var7)[2] != 106
-                           && var22 - ClassE.y.h > -(o << 8)
-                           && var22 - ClassE.y.h < o << 8
-                           && (((Object[])var7)[0] & 4) == 0
-                           && (((Object[])var7)[0] & 2) == 0) {
-                           a(var38, (short[])var7);
-                           Object var31 = null;
+                     while (var22) {
+                        if (var18[2] != 106 && var21 - ClassE.y.h > -(o << 8) && var21 - ClassE.y.h < o << 8 && (var18[0] & 4) == 0 && (var18[0] & 2) == 0) {
+                           a(var14, var18);
+                           Object var24 = null;
                         }
 
-                        if (--var38 < 0) {
+                        if (--var14 < 0) {
                            break;
                         }
 
-                        if ((var7 = var12[var38]) != null) {
-                           var43 = ((Object[])var7)[4] << 8;
-                           var22 = ((Object[])var7)[5] << 8;
+                        if ((var18 = var11[var14]) != null) {
+                           var20 = var18[4] << 8;
+                           var21 = var18[5] << 8;
                         }
 
-                        var29 = var43 - ClassE.y.g > -(n << 8);
+                        var22 = var20 - ClassE.y.g > -(n << 8);
                         if (ClassE.D != null) {
-                           var29 = ClassE.y.g - (n << 8);
-                           var29 = var43 > (ClassE.D.s[0] < var29 ? ClassE.D.s[0] : var29);
+                           int var25 = ClassE.y.g - (n << 8);
+                           var22 = var20 > (ClassE.D.s[0] < var25 ? ClassE.D.s[0] : var25);
                         }
                      }
 
-                     var38 = var6;
-                     var43 = ((Object[])(var7 = var12[var6]))[4] << 8;
-                     var22 = ((Object[])var7)[5] << 8;
-                     int var33 = var43 - ClassE.y.g < n << 8;
+                     int var26 = var16;
+                     short[] var27;
+                     int var28 = (var27 = var11[var16])[4] << 8;
+                     int var29 = var27[5] << 8;
+                     boolean var30 = var28 - ClassE.y.g < n << 8;
                      if (ClassE.D != null) {
-                        var33 = ClassE.y.g + (n << 8);
-                        var33 = var43 < (ClassE.D.s[2] > var33 ? ClassE.D.s[2] : var33);
+                        int var31 = ClassE.y.g + (n << 8);
+                        var30 = var28 < (ClassE.D.s[2] > var31 ? ClassE.D.s[2] : var31);
                      }
 
-                     while (var33) {
-                        if (((Object[])var7)[2] != 106
-                           && var22 - ClassE.y.h > -(o << 8)
-                           && var22 - ClassE.y.h < o << 8
-                           && (((Object[])var7)[0] & 4) == 0
-                           && (((Object[])var7)[0] & 2) == 0) {
-                           a(var38, (short[])var7);
-                           Object var35 = null;
+                     while (var30) {
+                        if (var27[2] != 106 && var29 - ClassE.y.h > -(o << 8) && var29 - ClassE.y.h < o << 8 && (var27[0] & 4) == 0 && (var27[0] & 2) == 0) {
+                           a(var26, var27);
+                           Object var32 = null;
                         }
 
-                        if (++var38 > var19 - 1) {
+                        if (++var26 > var10 - 1) {
                            break label345;
                         }
 
-                        if ((var7 = var12[var38]) != null) {
-                           var43 = ((Object[])var7)[4] << 8;
-                           var22 = ((Object[])var7)[5] << 8;
+                        if ((var27 = var11[var26]) != null) {
+                           var28 = var27[4] << 8;
+                           var29 = var27[5] << 8;
                         }
 
-                        var33 = var43 - ClassE.y.g < n << 8;
+                        var30 = var28 - ClassE.y.g < n << 8;
                         if (ClassE.D != null) {
-                           var33 = ClassE.y.g + (n << 8);
-                           var33 = var43 < (ClassE.D.s[2] > var33 ? ClassE.D.s[2] : var33);
+                           int var33 = ClassE.y.g + (n << 8);
+                           var30 = var28 < (ClassE.D.s[2] > var33 ? ClassE.D.s[2] : var33);
                         }
                      }
                      break;
                   }
 
-                  int var8 = ((Object[])var7)[4] << 8;
-                  if (ClassE.y.g - var8 > n << 8) {
-                     var22 = var38;
-                     var38 = (var38 + var28) / 2;
-                  } else if (ClassE.y.g - var8 < -(n << 8)) {
-                     var28 = var38;
-                     var38 = (var22 + var38) / 2;
+                  int var19 = var18[4] << 8;
+                  if (ClassE.y.g - var19 > n << 8) {
+                     var12 = var14;
+                     var14 = (var14 + var13) / 2;
+                  } else if (ClassE.y.g - var19 < -(n << 8)) {
+                     var13 = var14;
+                     var14 = (var12 + var14) / 2;
                   } else {
-                     var6 = var38;
+                     var16 = var14;
                   }
                } else {
-                  var38++;
+                  var14++;
                }
-            } while (var40 < var19);
+            } while (var15 < var10);
 
             if (L > 0) {
-               for (int var20 = 0; var20 < 30; var20++) {
-                  short[] var13;
-                  if ((var13 = J[var20]) != null) {
-                     var22 = var13[4] << 8;
-                     var28 = var13[5] << 8;
-                     if (var22 - ClassE.y.g < n << 8
-                        && var28 - ClassE.y.h > -(o << 8)
-                        && var28 - ClassE.y.h < o << 8
-                        && (var13[0] & 4) == 0
-                        && (var13[0] & 2) == 0) {
-                        a(var20, var13);
+               for (int var34 = 0; var34 < 30; var34++) {
+                  short[] var35;
+                  if ((var35 = J[var34]) != null) {
+                     int var36 = var35[4] << 8;
+                     int var37 = var35[5] << 8;
+                     if (var36 - ClassE.y.g < n << 8
+                        && var37 - ClassE.y.h > -(o << 8)
+                        && var37 - ClassE.y.h < o << 8
+                        && (var35[0] & 4) == 0
+                        && (var35[0] & 2) == 0) {
+                        a(var34, var35);
                      }
                   }
                }
@@ -4273,61 +4277,61 @@ public final class ClassF extends ClassD implements ClassC {
             g(ClassE.y);
             e(ClassE.y);
 
-            for (int var21 = 0; var21 < K; var21++) {
-               ClassE var14;
-               if ((var14 = G[var21]) != null && var14 != ClassE.y) {
-                  var14.l();
-                  if (var14.l == 1073741824 || var14.l == 49 || var14.l == 58 || var14.l == 37 && var14.s[2] == 3) {
-                     var14.n |= 1;
-                     var14.n |= 2;
+            for (int var38 = 0; var38 < K; var38++) {
+               ClassE var39;
+               if ((var39 = G[var38]) != null && var39 != ClassE.y) {
+                  var39.l();
+                  if (var39.l == 1073741824 || var39.l == 49 || var39.l == 58 || var39.l == 37 && var39.s[2] == 3) {
+                     var39.n |= 1;
+                     var39.n |= 2;
                   }
 
-                  if (h(var14)) {
-                     g(var14);
+                  if (h(var39)) {
+                     g(var39);
                   }
 
-                  if ((var14.c & 262144) == 0
+                  if ((var39.c & 262144) == 0
                      && (
-                        c(var14)
-                           || var14 == ClassE.A
-                           || var14 == y
-                           || var14 == ClassE.B
-                           || var14.l == 40
-                           || var14.l == 65543 && var14.s[2] == 1
-                           || var14.l == 45 && var14.Y > 0
+                        c(var39)
+                           || var39 == ClassE.A
+                           || var39 == y
+                           || var39 == ClassE.B
+                           || var39.l == 40
+                           || var39.l == 65543 && var39.s[2] == 1
+                           || var39.l == 45 && var39.Y > 0
                      )) {
-                     if (var14 == ClassE.A
-                        || var14 == y
-                        || var14 == ClassE.B
-                        || var14.l == 40
-                        || var14.l == 65543 && var14.s[2] == 1
-                        || var14.l == 45 && var14.Y > 0) {
-                        var14.n |= 2;
+                     if (var39 == ClassE.A
+                        || var39 == y
+                        || var39 == ClassE.B
+                        || var39.l == 40
+                        || var39.l == 65543 && var39.s[2] == 1
+                        || var39.l == 45 && var39.Y > 0) {
+                        var39.n |= 2;
                      }
 
-                     e(var14);
+                     e(var39);
                   }
                }
             }
          }
 
-         for (int var15 = 0; var15 < N; var15++) {
-            ClassE var26;
-            if ((var26 = M[var15]).l != Integer.MIN_VALUE) {
-               var26.q();
+         for (int var40 = 0; var40 < N; var40++) {
+            ClassE var41;
+            if ((var41 = M[var40]).l != Integer.MIN_VALUE) {
+               var41.q();
             }
          }
 
-         for (int var16 = 0; var16 < N; var16++) {
-            ClassE var27;
-            if ((var27 = M[var16]).l == Integer.MIN_VALUE) {
-               var27.q();
+         for (int var42 = 0; var42 < N; var42++) {
+            ClassE var43;
+            if ((var43 = M[var42]).l == Integer.MIN_VALUE) {
+               var43.q();
             }
          }
 
-         for (int var17 = 0; var17 < N; var17++) {
-            if ((M[var17] != ClassE.y || M[var17].p != 7) && M[var17].l != 42 && M[var17].l != 43 && M[var17].l != 47 && M[var17].l != 57) {
-               M[var17].q(ClassD.e);
+         for (int var44 = 0; var44 < N; var44++) {
+            if ((M[var44] != ClassE.y || M[var44].p != 7) && M[var44].l != 42 && M[var44].l != 43 && M[var44].l != 47 && M[var44].l != 57) {
+               M[var44].q(ClassD.e);
             }
          }
 
@@ -4348,8 +4352,8 @@ public final class ClassF extends ClassD implements ClassC {
                   dI = 0;
                }
          }
-      } catch (Exception var9) {
-         var9.printStackTrace();
+      } catch (Exception var46) {
+         var46.printStackTrace();
       }
    }
 
@@ -4367,30 +4371,32 @@ public final class ClassF extends ClassD implements ClassC {
          var1 = -1;
       }
 
-      if ((var0 = var0 * var1) > 44) {
-         var0 = 22;
-      } else if (var0 >= 22) {
-         var0 = 16;
-      } else if (var0 >= 6) {
-         var0 = var0 * 70 / 100 + 1;
-      } else if (var0 > 1) {
-         var0 = 1;
+      int var2;
+      if ((var2 = var0 * var1) > 44) {
+         var2 = 22;
+      } else if (var2 >= 22) {
+         var2 = 16;
+      } else if (var2 >= 6) {
+         var2 = var2 * 70 / 100 + 1;
+      } else if (var2 > 1) {
+         var2 = 1;
       }
 
-      return var0 * var1;
+      return var2 * var1;
    }
 
    private static void c(boolean var0) {
-      int var1 = 32;
-      int var2 = 0;
+      byte var1 = 32;
+      boolean var2 = false;
       int var3 = ClassE.y.h;
+      int var4;
       if (Q == 0) {
          Q = 0;
          if (ClassE.z != null && ClassE.z.p != 0 && ClassD.d(ClassE.y.g - ClassE.z.g) > ClassD.h() / 5 << 8) {
-            var2 = ClassE.y.g / 5 + (ClassE.z.g << 2) / 5;
+            var4 = ClassE.y.g / 5 + (ClassE.z.g << 2) / 5;
             var3 = (ClassE.y.h >> 1) + (ClassE.z.h >> 1);
          } else {
-            var2 = ClassE.y.g;
+            var4 = ClassE.y.g;
          }
       } else {
          a(0, 3, 4);
@@ -4404,50 +4410,51 @@ public final class ClassF extends ClassD implements ClassC {
             }
          }
 
-         var2 = ClassE.y.g;
+         var4 = ClassE.y.g;
          if (Math.abs(Q - ClassE.y.g) <= 6656 && R > 3 * ClassD.e) {
             Q = 0;
          }
       }
 
-      short var4 = 1;
-      var4 = 16416;
+      boolean var5 = true;
+      short var6 = 16416;
       if ((16416 & T) == 0) {
          S = false;
       }
 
+      int var7;
       if (ClassE.y.p == 2) {
          if (ClassE.y.s[0] < 0) {
             var1 = -32;
          }
 
-         var1 = var1 * ClassE.y.U / 5120;
+         var7 = var1 * ClassE.y.U / 5120;
       } else {
          if ((ClassE.y.c & 1) != 0) {
             var1 = -32;
          }
 
-         var1 = var1 * Math.abs(ClassE.y.t) / 5120;
+         var7 = var1 * Math.abs(ClassE.y.t) / 5120;
       }
 
-      if (cE != var1) {
-         if (cE < var1) {
+      if (cE != var7) {
+         if (cE < var7) {
             cE += 4;
          }
 
-         if (cE > var1) {
+         if (cE > var7) {
             cE -= 4;
          }
 
-         if (Math.abs(cE - var1) <= 4) {
-            cE = var1;
+         if (Math.abs(cE - var7) <= 4) {
+            cE = var7;
          }
       }
 
-      var1 = (var2 >> 8) - (n >> 1) + cE + cG;
-      var2 = (var3 >> 8) - (o << 1) / 3 + cH;
+      int var8 = (var4 >> 8) - (n >> 1) + cE + cG;
+      int var9 = (var3 >> 8) - (o << 1) / 3 + cH;
       if (n(B) && (ClassE.y.b() == 239 || ClassE.y.b() == 240)) {
-         var2 += ClassE.y.r[3] - ClassE.y.r[1] >> 8;
+         var9 += ClassE.y.r[3] - ClassE.y.r[1] >> 8;
       }
 
       if ((
@@ -4456,13 +4463,13 @@ public final class ClassF extends ClassD implements ClassC {
                || ClassE.X-- > 0
          )
          && !var0) {
-         var0 = c(var1, w, u);
-         s = s + L(var0 - s);
-         var0 = c(var2, x, v);
-         t = t + L(var0 - t);
+         int var10 = c(var8, w, u);
+         s = s + L(var10 - s);
+         int var11 = c(var9, x, v);
+         t = t + L(var11 - t);
       } else {
-         s = var1;
-         t = var2;
+         s = var8;
+         t = var9;
       }
 
       if (s > u) {
@@ -4506,11 +4513,11 @@ public final class ClassF extends ClassD implements ClassC {
          cW = 0;
       }
 
-      int var2 = M(var1);
-      if ((T & var2) != 0) {
-         cM &= ~var2;
+      int var3 = M(var1);
+      if ((T & var3) != 0) {
+         cM &= ~var3;
       } else {
-         cN |= var2;
+         cN |= var3;
       }
    }
 
@@ -4637,93 +4644,94 @@ public final class ClassF extends ClassD implements ClassC {
    }
 
    private static void T() {
-      for (int var1 = 0; var1 < cP; var1++) {
-         if (cO[var1][5] != -1) {
-            int var2 = -1;
+      for (int var0 = 0; var0 < cP; var0++) {
+         if (cO[var0][5] != -1) {
+            int var1 = -1;
 
-            for (int var3 = 0; var3 < cP; var3++) {
-               if (cO[var3][0] == cO[var1][5]) {
-                  var2 = var3;
+            for (int var2 = 0; var2 < cP; var2++) {
+               if (cO[var2][0] == cO[var0][5]) {
+                  var1 = var2;
                   break;
                }
             }
 
-            cO[var1][5] = var2;
+            cO[var0][5] = var1;
          }
       }
 
-      for (int var0 = 0; var0 < cP; var0++) {
-         if (cO[var0][1] == 0) {
-            int var8 = 0;
-            int var13 = 0;
+      for (int var3 = 0; var3 < cP; var3++) {
+         if (cO[var3][1] == 0) {
+            int var4 = 0;
+            boolean var5 = false;
 
-            for (int var14 = var0; cO[var14][5] != -1; var14 = cO[var14][5]) {
-               var8++;
+            for (int var6 = var3; cO[var6][5] != -1; var6 = cO[var6][5]) {
+               var4++;
             }
 
-            var13 = 6 + (var8 << 1) + (var8 - 1) + (var8 - 1);
-            ClassE.J[ClassE.K] = new int[var13];
-            int[] var19;
-            (var19 = ClassE.J[ClassE.K])[0] = cO[var0][2];
-            var19[1] = var8 - 1;
-            var13 = 6;
-            int var4 = cO[var0][5];
+            int var8 = 6 + (var4 << 1) + (var4 - 1) + (var4 - 1);
+            ClassE.J[ClassE.K] = new int[var8];
+            int[] var9;
+            (var9 = ClassE.J[ClassE.K])[0] = cO[var3][2];
+            var9[1] = var4 - 1;
+            int var10 = 6;
+            int var11 = cO[var3][5];
 
-            for (int var5 = 0; var5 < var8; var5++) {
-               var19[var13++] = cO[var4][3] << 8;
-               var19[var13++] = cO[var4][4] << 8;
-               var4 = cO[var4][5];
+            for (int var12 = 0; var12 < var4; var12++) {
+               var9[var10++] = cO[var11][3] << 8;
+               var9[var10++] = cO[var11][4] << 8;
+               var11 = cO[var11][5];
             }
 
-            for (int var23 = cO[var0][5]; var23 != -1 && cO[var23][5] != -1; var23 = cO[var23][5]) {
-               if ((var8 = cO[var23][5]) != -1) {
-                  var4 = cO[var23][3];
-                  int var6 = cO[var23][4];
-                  int var7 = cO[var8][3];
-                  var8 = cO[var8][4];
-                  var19[var13++] = ClassE.c(var4 - var7, var6 - var8) << 8;
+            for (int var13 = cO[var3][5]; var13 != -1 && cO[var13][5] != -1; var13 = cO[var13][5]) {
+               int var14;
+               if ((var14 = cO[var13][5]) != -1) {
+                  int var15 = cO[var13][3];
+                  int var16 = cO[var13][4];
+                  int var17 = cO[var14][3];
+                  int var18 = cO[var14][4];
+                  var9[var10++] = ClassE.c(var15 - var17, var16 - var18) << 8;
                }
             }
 
-            int var24;
-            if ((var24 = cO[var0][5]) != -1) {
-               while (cO[var24][5] != -1) {
-                  var19[var13++] = cO[var24][2];
-                  var24 = cO[var24][5];
+            int var19;
+            if ((var19 = cO[var3][5]) != -1) {
+               while (cO[var19][5] != -1) {
+                  var9[var10++] = cO[var19][2];
+                  var19 = cO[var19][5];
                }
 
-               var8 = ClassE.K;
-               int[] var18;
-               (var18 = ClassE.J[var8])[2] = Integer.MAX_VALUE;
-               var18[3] = Integer.MAX_VALUE;
-               var18[4] = 0;
-               var18[5] = 0;
-               int var20 = ClassE.s(var8);
+               int var20 = ClassE.K;
+               int[] var21;
+               (var21 = ClassE.J[var20])[2] = Integer.MAX_VALUE;
+               var21[3] = Integer.MAX_VALUE;
+               var21[4] = 0;
+               var21[5] = 0;
+               int var22 = ClassE.s(var20);
 
-               for (byte var12 = 6; var12 < (var20 << 1) + 2 + 6; var12 += 2) {
-                  var4 = var18[var12];
-                  var24 = var18[var12 + 1];
-                  if (var4 < var18[2]) {
-                     var18[2] = var4;
+               for (byte var23 = 6; var23 < (var22 << 1) + 2 + 6; var23 += 2) {
+                  int var24 = var21[var23];
+                  int var25 = var21[var23 + 1];
+                  if (var24 < var21[2]) {
+                     var21[2] = var24;
                   }
 
-                  if (var4 > var18[4]) {
-                     var18[4] = var4;
+                  if (var24 > var21[4]) {
+                     var21[4] = var24;
                   }
 
-                  if (var24 < var18[3]) {
-                     var18[3] = var24;
+                  if (var25 < var21[3]) {
+                     var21[3] = var25;
                   }
 
-                  if (var24 > var18[5]) {
-                     var18[5] = var24;
+                  if (var25 > var21[5]) {
+                     var21[5] = var25;
                   }
                }
 
-               var18[2] -= 12288;
-               var18[4] += 12288;
-               var18[3] -= 12288;
-               var18[5] += 12288;
+               var21[2] -= 12288;
+               var21[4] += 12288;
+               var21[3] -= 12288;
+               var21[5] += 12288;
                ClassE.K++;
             }
          }
@@ -4755,27 +4763,27 @@ public final class ClassF extends ClassD implements ClassC {
          cU = false;
       }
 
-      for (int var6 = 0; var6 < cX.length; var6++) {
-         if (cS.equals(cX[var6])) {
-            cV ^= 1 << var6;
+      for (int var1 = 0; var1 < cX.length; var1++) {
+         if (cS.equals(cX[var1])) {
+            cV ^= 1 << var1;
             cS = "";
          }
       }
 
       if (s(2)) {
-         Graphics var7 = ClassD.a_;
+         Graphics var2 = ClassD.a_;
          ClassD.a_.setColor(0);
-         var7.fillRect(0, 0, n, 24);
-         var7.setColor(16711680);
-         int var2 = Math.max(1, ClassD.e);
-         var7.drawString("fps: " + (1000 / var2 + (1000 % var2 >= var2 / 2 ? 1 : 0)), 2, 2, 0);
+         var2.fillRect(0, 0, n, 24);
+         var2.setColor(16711680);
+         int var3 = Math.max(1, ClassD.e);
+         var2.drawString("fps: " + (1000 / var3 + (1000 % var3 >= var3 / 2 ? 1 : 0)), 2, 2, 0);
       }
 
       if (s(3)) {
-         Graphics var8 = ClassD.a_;
-         long var9 = Runtime.getRuntime().totalMemory() / 1024L;
-         long var4 = Runtime.getRuntime().freeMemory() / 1024L;
-         var8.drawString("U:" + (var9 - var4) + " T:" + var9 + " F:" + var4, n - 2, 2, 24);
+         Graphics var4 = ClassD.a_;
+         long var5 = Runtime.getRuntime().totalMemory() / 1024L;
+         long var7 = Runtime.getRuntime().freeMemory() / 1024L;
+         var4.drawString("U:" + (var5 - var7) + " T:" + var5 + " F:" + var7, n - 2, 2, 24);
       }
    }
 
@@ -4848,18 +4856,18 @@ public final class ClassF extends ClassD implements ClassC {
          q();
          bz = 0;
       } else if (var0 == 1) {
-         var0 = K;
+         int var1 = K;
 
-         while (G[var0 - 1] != ClassE.y) {
+         while (G[var1 - 1] != ClassE.y) {
             try {
-               if (G[var0 - 1] == ClassE.z) {
-                  var0--;
+               if (G[var1 - 1] == ClassE.z) {
+                  var1--;
                } else {
-                  f(G[var0 - 1]);
-                  var0--;
+                  f(G[var1 - 1]);
+                  var1--;
                }
-            } catch (Exception var2) {
-               var2.printStackTrace();
+            } catch (Exception var7) {
+               var7.printStackTrace();
                break;
             }
          }
@@ -4880,10 +4888,10 @@ public final class ClassF extends ClassD implements ClassC {
                I[ClassE.aa][8] = 0;
             }
 
-            for (int var4 = 0; var4 < 360; var4++) {
-               short[] var1;
-               if (I[var4] != null && ((var1 = I[var4])[0] & 4) != 0 && cs[var4] == 0) {
-                  var1[0] = (short)(var1[0] & -5);
+            for (int var3 = 0; var3 < 360; var3++) {
+               short[] var4;
+               if (I[var3] != null && ((var4 = I[var3])[0] & 4) != 0 && cs[var3] == 0) {
+                  var4[0] = (short)(var4[0] & -5);
                }
             }
 
@@ -4942,8 +4950,8 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          db += 2;
-         var1 = "TaskLength: " + dc + " bytes";
-         System.out.println(var1);
+         String var2 = "TaskLength: " + dc + " bytes";
+         System.out.println(var2);
          dc = dc + db;
          dd = db;
          de = 0;
@@ -5040,26 +5048,26 @@ public final class ClassF extends ClassD implements ClassC {
                return;
             }
 
-            int var7 = dd;
-            int var24 = cY[dd++];
+            int var2 = dd;
+            byte var3 = cY[dd++];
             de++;
-            switch (var24) {
+            switch (var3) {
                case 11:
-                  short var41 = ClassD.a(cY, dd);
+                  short var4 = ClassD.a(cY, dd);
                   dd += 2;
-                  short var23 = ClassD.a(cY, dd);
+                  short var5 = ClassD.a(cY, dd);
                   dd += 2;
-                  int var46 = cY[dd++] & 255;
-                  String var62 = "Camera.MoveTo(" + var41 + ", " + var23 + ", " + var46 + ");";
-                  System.out.println(var62);
-                  di = var41 << 8;
-                  dj = var23 << 8;
-                  if (var46 == 0) {
+                  int var6 = cY[dd++] & 255;
+                  String var7 = "Camera.MoveTo(" + var4 + ", " + var5 + ", " + var6 + ");";
+                  System.out.println(var7);
+                  di = var4 << 8;
+                  dj = var5 << 8;
+                  if (var6 == 0) {
                      dg = di;
                      dh = dj;
                   }
 
-                  dk = var46;
+                  dk = var6;
                   break;
                case 12:
                case 13:
@@ -5082,142 +5090,143 @@ public final class ClassF extends ClassD implements ClassC {
                case 44:
                case 45:
                default:
-                  String var61 = "ERROR !!! (Instr: " + de + ",  OpCodePos: " + dd + "/" + dc + ")";
-                  System.out.println(var61);
+                  String var65 = "ERROR !!! (Instr: " + de + ",  OpCodePos: " + dd + "/" + dc + ")";
+                  System.out.println(var65);
                   break;
                case 21:
-                  var24 = cY[dd++] & 255;
-                  var7 = cY[dd++] & 255;
-                  int var45 = cY[dd++] & 255;
-                  short var3 = ClassD.a(cY, dd);
+                  int var8 = cY[dd++] & 255;
+                  int var9 = cY[dd++] & 255;
+                  int var10 = cY[dd++] & 255;
+                  short var11 = ClassD.a(cY, dd);
                   dd += 2;
-                  short var4 = ClassD.a(cY, dd);
+                  short var12 = ClassD.a(cY, dd);
                   dd += 2;
-                  int var5 = cY[dd++] & 255;
-                  String var60 = "Sprite[" + var24 + "].New(" + var7 + ", " + var45 + ", " + var3 + ", " + var4 + ", " + var5 + ");";
-                  System.out.println(var60);
-                  X[var24] = new ClassE(var45, var3, var4, var5);
+                  int var13 = cY[dd++] & 255;
+                  String var14 = "Sprite[" + var8 + "].New(" + var9 + ", " + var10 + ", " + var11 + ", " + var12 + ", " + var13 + ");";
+                  System.out.println(var14);
+                  X[var8] = new ClassE(var10, var11, var12, var13);
                   break;
                case 22:
-                  var24 = cY[dd++] & 255;
-                  String var59 = "Sprite[" + var24 + "].Delete();";
-                  System.out.println(var59);
-                  X[var24] = null;
+                  int var15 = cY[dd++] & 255;
+                  String var16 = "Sprite[" + var15 + "].Delete();";
+                  System.out.println(var16);
+                  X[var15] = null;
                   break;
                case 23:
-                  var24 = cY[dd++] & 255;
-                  var7 = ClassD.b(cY, dd);
+                  int var17 = cY[dd++] & 255;
+                  int var18 = ClassD.b(cY, dd);
                   dd += 4;
-                  String var58 = "Sprite[" + var24 + "].AddFlags(0x" + Integer.toHexString(var7) + ");";
-                  System.out.println(var58);
-                  X[var24].c |= var7;
+                  String var19 = "Sprite[" + var17 + "].AddFlags(0x" + Integer.toHexString(var18) + ");";
+                  System.out.println(var19);
+                  X[var17].c |= var18;
                   break;
                case 24:
-                  var24 = cY[dd++] & 255;
-                  var7 = ClassD.b(cY, dd);
+                  int var20 = cY[dd++] & 255;
+                  int var21 = ClassD.b(cY, dd);
                   dd += 4;
-                  String var57 = "Sprite[" + var24 + "].RemoveFlags(0x" + Integer.toHexString(var7) + ");";
-                  System.out.println(var57);
-                  X[var24].c &= ~var7;
+                  String var22 = "Sprite[" + var20 + "].RemoveFlags(0x" + Integer.toHexString(var21) + ");";
+                  System.out.println(var22);
+                  X[var20].c &= ~var21;
                   break;
                case 25:
-                  var24 = cY[dd++] & 255;
-                  if ((var7 = cY[dd++] & 255) == 255) {
-                     var7 = -1;
+                  int var23 = cY[dd++] & 255;
+                  int var24;
+                  if ((var24 = cY[dd++] & 255) == 255) {
+                     var24 = -1;
                   }
 
-                  int var44;
-                  if ((var44 = cY[dd++] & 255) == 255) {
-                     var44 = -1;
+                  int var25;
+                  if ((var25 = cY[dd++] & 255) == 255) {
+                     var25 = -1;
                   }
 
-                  String var56 = "Sprite[" + var24 + "].SetModule(" + var7 + ", " + var44 + ");";
-                  System.out.println(var56);
-                  if (var7 < 0 && var44 < 0) {
-                     X[var24].e = 0;
+                  String var26 = "Sprite[" + var23 + "].SetModule(" + var24 + ", " + var25 + ");";
+                  System.out.println(var26);
+                  if (var24 < 0 && var25 < 0) {
+                     X[var23].e = 0;
                   } else {
-                     X[var24].b(var7, 0);
-                     X[var24].b(var44);
-                     X[var24].e = -1;
+                     X[var23].b(var24, 0);
+                     X[var23].b(var25);
+                     X[var23].e = -1;
                   }
                   break;
                case 26:
-                  var24 = cY[dd++] & 255;
-                  var7 = cY[dd++] & 255;
-                  String var55 = "Sprite[" + var24 + "].SetAnim(" + var7 + ");";
-                  System.out.println(var55);
-                  X[var24].b(var7, 0);
+                  int var27 = cY[dd++] & 255;
+                  int var28 = cY[dd++] & 255;
+                  String var29 = "Sprite[" + var27 + "].SetAnim(" + var28 + ");";
+                  System.out.println(var29);
+                  X[var27].b(var28, 0);
                   break;
                case 27:
-                  var24 = cY[dd++] & 255;
-                  var7 = cY[dd++] & 255;
-                  int var43 = cY[dd++] & 255;
-                  String var54 = "Sprite[" + var24 + "].SetAnimEx(" + var7 + ", " + var43 + ");";
-                  System.out.println(var54);
-                  X[var24].b(var7 + dl[var43], 0);
+                  int var30 = cY[dd++] & 255;
+                  int var31 = cY[dd++] & 255;
+                  int var32 = cY[dd++] & 255;
+                  String var33 = "Sprite[" + var30 + "].SetAnimEx(" + var31 + ", " + var32 + ");";
+                  System.out.println(var33);
+                  X[var30].b(var31 + dl[var32], 0);
                   break;
                case 29:
-                  var24 = cY[dd++] & 255;
-                  String var53 = "Sprite[" + var24 + "].ApplyAnimOff();";
-                  System.out.println(var53);
-                  X[var24].w();
+                  int var34 = cY[dd++] & 255;
+                  String var35 = "Sprite[" + var34 + "].ApplyAnimOff();";
+                  System.out.println(var35);
+                  X[var34].w();
                   break;
                case 30:
-                  var24 = cY[dd++] & 255;
-                  short var16 = ClassD.a(cY, dd);
+                  int var36 = cY[dd++] & 255;
+                  short var37 = ClassD.a(cY, dd);
                   dd += 2;
-                  short var42 = ClassD.a(cY, dd);
+                  short var38 = ClassD.a(cY, dd);
                   dd += 2;
-                  String var52 = "Sprite[" + var24 + "].SetPos(" + var16 + ", " + var42 + ");";
-                  System.out.println(var52);
-                  X[var24].g = var16 << 8;
-                  X[var24].h = var42 << 8;
+                  String var39 = "Sprite[" + var36 + "].SetPos(" + var37 + ", " + var38 + ");";
+                  System.out.println(var39);
+                  X[var36].g = var37 << 8;
+                  X[var36].h = var38 << 8;
                   break;
                case 31:
-                  var24 = cY[dd++] & 255;
-                  short var15 = ClassD.a(cY, dd);
+                  int var62 = cY[dd++] & 255;
+                  short var63 = ClassD.a(cY, dd);
                   dd += 2;
-                  short var2 = ClassD.a(cY, dd);
+                  short var64 = ClassD.a(cY, dd);
                   dd += 2;
-                  if (X[var24].s == null) {
-                     X[var24].s = new int[2];
+                  if (X[var62].s == null) {
+                     X[var62].s = new int[2];
                   }
 
-                  X[var24].s[0] = var15 << 8;
-                  X[var24].s[1] = var2 << 8;
+                  X[var62].s[0] = var63 << 8;
+                  X[var62].s[1] = var64 << 8;
                   break;
                case 33:
-                  var24 = cY[dd++] & 255;
-                  var7 = cY[dd++] & 255;
-                  String var51 = "Sprite[" + var24 + "].SetPalette(" + var7 + ");";
-                  System.out.println(var51);
-                  X[var24].q = var7;
+                  int var40 = cY[dd++] & 255;
+                  int var41 = cY[dd++] & 255;
+                  String var42 = "Sprite[" + var40 + "].SetPalette(" + var41 + ");";
+                  System.out.println(var42);
+                  X[var40].q = var41;
                   break;
                case 41:
-                  var24 = cY[dd++] & 255;
-                  String var50 = "WaitEndAnim(" + var24 + ");";
-                  System.out.println(var50);
-                  if (!X[var24].s() && !dm) {
-                     dd = var7;
+                  int var43 = cY[dd++] & 255;
+                  String var44 = "WaitEndAnim(" + var43 + ");";
+                  System.out.println(var44);
+                  if (!X[var43].s() && !dm) {
+                     dd = var2;
                      de--;
                      return;
                   }
                   break;
                case 42:
-                  var24 = cY[dd++] & 255;
-                  String var49 = "Wait(" + var24 + ");";
-                  System.out.println(var49);
-                  df = var24;
+                  int var45 = cY[dd++] & 255;
+                  String var46 = "Wait(" + var45 + ");";
+                  System.out.println(var46);
+                  df = var45;
                   break;
                case 43:
-                  var24 = cY[dd++] & 255;
-                  var7 = cY[dd++] & 255;
-                  String var47 = "Event(" + var24 + ", " + var7 + ");";
-                  System.out.println(var47);
-                  var47 = "TriggerEvent(" + var24 + ", " + var7 + ")...";
-                  System.out.println(var47);
-                  if (var24 == 0) {
-                     switch (var7) {
+                  int var47 = cY[dd++] & 255;
+                  int var48 = cY[dd++] & 255;
+                  String var49 = "Event(" + var47 + ", " + var48 + ");";
+                  System.out.println(var49);
+                  String var52 = "TriggerEvent(" + var47 + ", " + var48 + ")...";
+                  System.out.println(var52);
+                  if (var47 == 0) {
+                     switch (var48) {
                         case 0:
                            ClassG.ad = 0;
                            ClassG.ae = 0;
@@ -5246,8 +5255,8 @@ public final class ClassF extends ClassD implements ClassC {
                         case 6:
                            ClassE.y.N();
                      }
-                  } else if (var24 == 4) {
-                     switch (var7) {
+                  } else if (var47 == 4) {
+                     switch (var48) {
                         case 0:
                            dG = 0;
                            dH = 0;
@@ -5279,77 +5288,77 @@ public final class ClassF extends ClassD implements ClassC {
                            dH = 16;
                            dG = 3;
                      }
-                  } else if (var24 == 3) {
+                  } else if (var47 == 3) {
                      b(-1, -1, true);
                      dV = true;
                      dR = true;
-                     ClassE var11;
-                     if ((var11 = q(var7)) != null) {
-                        var11.m();
+                     ClassE var54;
+                     if ((var54 = q(var48)) != null) {
+                        var54.m();
                      }
-                  } else if (var24 == 6) {
-                     ClassE var12;
-                     if ((var12 = q(var7)) != null) {
-                        var12.n();
+                  } else if (var47 == 6) {
+                     ClassE var56;
+                     if ((var56 = q(var48)) != null) {
+                        var56.n();
                      }
-                  } else if (var24 == 12) {
+                  } else if (var47 == 12) {
                      dI = 1;
                      dJ = 80;
-                  } else if (var24 == 13) {
+                  } else if (var47 == 13) {
                      dI = 3;
-                  } else if (var24 == 14) {
+                  } else if (var47 == 14) {
                      dI = 2;
-                  } else if (var24 == 2) {
-                     ag = var7;
+                  } else if (var47 == 2) {
+                     ag = var48;
                      cE = 0;
                      dR = true;
                      dV = true;
-                  } else if (var24 == 10) {
-                     ClassG.A(var7);
-                  } else if (var24 == 21) {
-                     ClassE.u(var7);
-                  } else if (var24 == 19) {
-                     if (var7 == 0) {
+                  } else if (var47 == 10) {
+                     ClassG.A(var48);
+                  } else if (var47 == 21) {
+                     ClassE.u(var48);
+                  } else if (var47 == 19) {
+                     if (var48 == 0) {
                         cZ = false;
                         b(-1, -1, true);
-                     } else if (var7 == 1) {
+                     } else if (var48 == 1) {
                         cZ = true;
                         b(-1, 154, true);
                      }
-                  } else if (var24 == 18) {
-                     if (var7 == 0) {
+                  } else if (var47 == 18) {
+                     if (var48 == 0) {
                         ClassE.y.s[19] = 1;
-                     } else if (var7 == 1) {
+                     } else if (var48 == 1) {
                         ClassE.y.s[19] = 0;
                      }
-                  } else if (var24 == 7) {
-                     ClassE var13;
-                     if ((var13 = q(var7)) != null) {
-                        b(var13);
+                  } else if (var47 == 7) {
+                     ClassE var58;
+                     if ((var58 = q(var48)) != null) {
+                        b(var58);
                      }
-                  } else if (var24 == 20) {
-                     if (var7 == 0) {
+                  } else if (var47 == 20) {
+                     if (var48 == 0) {
                         Y = false;
-                     } else if (var7 == 1) {
+                     } else if (var48 == 1) {
                         dV = true;
                         dR = true;
                         Y = true;
                      }
-                  } else if (var24 == 22) {
-                     a(0, 3, var7);
-                  } else if (var24 == 23) {
-                     ClassE.y.w(var7);
-                  } else if (var24 == 24) {
-                     g(1, var7);
-                  } else if (var24 == 25) {
-                     g(2, var7);
-                  } else if (var24 == 31) {
-                     g(3, var7);
-                  } else if (var24 == 26) {
-                     df = var7;
-                     do_ = var7;
+                  } else if (var47 == 22) {
+                     a(0, 3, var48);
+                  } else if (var47 == 23) {
+                     ClassE.y.w(var48);
+                  } else if (var47 == 24) {
+                     g(1, var48);
+                  } else if (var47 == 25) {
+                     g(2, var48);
+                  } else if (var47 == 31) {
+                     g(3, var48);
+                  } else if (var47 == 26) {
+                     df = var48;
+                     do_ = var48;
                      dn = true;
-                  } else if (var24 == 27) {
+                  } else if (var47 == 27) {
                      if (dC != null) {
                         dE = true;
                         dC.t = -dC.t;
@@ -5364,16 +5373,16 @@ public final class ClassF extends ClassD implements ClassC {
                   }
                   break;
                case 46:
-                  var24 = cY[dd++] & 255;
-                  var7 = cY[dd++] & 255;
-                  String var6 = "SetAnimBase(" + var24 + ", " + var7 + ");";
-                  System.out.println(var6);
-                  dl[var24] = var7;
+                  int var59 = cY[dd++] & 255;
+                  int var60 = cY[dd++] & 255;
+                  String var61 = "SetAnimBase(" + var59 + ", " + var60 + ");";
+                  System.out.println(var61);
+                  dl[var59] = var60;
             }
          } while (dd != dc);
 
-         String var63 = "--- END ---";
-         System.out.println(var63);
+         String var66 = "--- END ---";
+         System.out.println(var66);
       }
    }
 
@@ -5411,156 +5420,156 @@ public final class ClassF extends ClassD implements ClassC {
       dx = (0 - dt) / 7;
       du = 48;
       dv = 7;
-      var0 = dq;
+      int var2 = dq;
       StringBuffer var10000 = new StringBuffer().append("\\4");
-      int var8 = 217;
-      String var9 = var10000.append(ClassD.j(217).toUpperCase()).append(" \\1").append(ClassD.j(var0).toUpperCase()).toString();
+      short var3 = 217;
+      String var5 = var10000.append(ClassD.j(217).toUpperCase()).append(" \\1").append(ClassD.j(var2).toUpperCase()).toString();
       if (dp == 1 && (ClassG.ab & 1) != 0) {
          var10000 = new StringBuffer().append("\\4");
-         var8 = (short)218;
-         var9 = var10000.append(ClassD.j(218).toUpperCase()).append(" \\1").append(ClassD.j(var0).toUpperCase()).toString();
+         short var6 = 218;
+         var5 = var10000.append(ClassD.j(218).toUpperCase()).append(" \\1").append(ClassD.j(var2).toUpperCase()).toString();
       } else if (dp == 2) {
          var10000 = new StringBuffer().append("\\4");
-         var8 = (short)220;
-         var9 = var10000.append(ClassD.j(220).toUpperCase()).append(" \\1").append(ClassD.j(var0).toUpperCase()).toString();
+         short var8 = 220;
+         var5 = var10000.append(ClassD.j(220).toUpperCase()).append(" \\1").append(ClassD.j(var2).toUpperCase()).toString();
       } else if (dp == 3) {
          var10000 = new StringBuffer().append("\\4");
-         var8 = (short)219;
-         var9 = var10000.append(ClassD.j(219).toUpperCase()).append(" \\1").append(ClassD.j(var0).toUpperCase()).toString();
+         short var10 = 219;
+         var5 = var10000.append(ClassD.j(219).toUpperCase()).append(" \\1").append(ClassD.j(var2).toUpperCase()).toString();
       }
 
-      cc = var9;
+      cc = var5;
       cc = F[0].a(cc, ClassD.h() - 10);
-      var0 = 0;
-      var8 = 0;
-      int var2 = 0;
+      int var12 = 0;
+      int var21 = 0;
+      int var14 = 0;
 
       do {
-         var2++;
-         if ((var8 = cc.indexOf(10, var8)) >= 0 && var8 != cc.length() - 1) {
-            var8++;
+         var14++;
+         if ((var21 = cc.indexOf(10, var21)) >= 0 && var21 != cc.length() - 1) {
+            var21++;
          } else {
-            var8 = -1;
+            var21 = -1;
          }
-      } while (var8 >= 0);
+      } while (var21 >= 0);
 
-      int var17;
-      String[] var3 = new String[var17 = (var2 >> 1) + var2 % 2];
+      int var15;
+      String[] var16 = new String[var15 = (var14 >> 1) + var14 % 2];
 
-      for (int var4 = 0; var4 < var17; var4++) {
-         var3[var4] = "";
+      for (int var17 = 0; var17 < var15; var17++) {
+         var16[var17] = "";
       }
 
-      var8 = 0;
+      int var22 = 0;
 
-      for (int var18 = 0; var18 < var17; var18++) {
-         int var5 = 0;
+      for (int var19 = 0; var19 < var15; var19++) {
+         int var20 = 0;
 
          do {
-            var5++;
-            if ((var8 = cc.indexOf(10, var8)) >= 0 && var8 != cc.length() - 1) {
-               var3[var18] = var3[var18] + cc.substring(var0, var8) + '\n';
-               var0 = ++var8;
+            var20++;
+            if ((var22 = cc.indexOf(10, var22)) >= 0 && var22 != cc.length() - 1) {
+               var16[var19] = var16[var19] + cc.substring(var12, var22) + '\n';
+               var12 = ++var22;
             } else {
-               var8 = cc.length();
-               var3[var18] = var3[var18] + cc.substring(var0, var8);
-               var5 = 2;
+               var22 = cc.length();
+               var16[var19] = var16[var19] + cc.substring(var12, var22);
+               var20 = 2;
             }
-         } while (var5 >= 2);
+         } while (var20 >= 2);
       }
 
-      dB = var3;
+      dB = var16;
       dy = 0;
       dz = dB.length;
    }
 
    private static void a(Graphics var0, int var1, int var2, int var3, int var4, int var5) {
-      int var6 = 0;
-      var6 = var5;
-      byte var9 = 0;
-      int var7 = var0.getColor();
+      boolean var6 = false;
+      int var7 = var5;
+      boolean var8 = false;
+      int var9 = var0.getColor();
 
-      for (int var8 = 0; var8 < var4; var8++) {
-         var9 = 0;
-         if (var8 == 0 || var8 == var4 - 1) {
-            var9 = 5;
+      for (int var10 = 0; var10 < var4; var10++) {
+         byte var11 = 0;
+         if (var10 == 0 || var10 == var4 - 1) {
+            var11 = 5;
          }
 
-         if (var8 == 1 || var8 == var4 - 2) {
-            var9 = 3;
+         if (var10 == 1 || var10 == var4 - 2) {
+            var11 = 3;
          }
 
-         if (var8 == 2 || var8 == var4 - 3) {
-            var9 = 2;
+         if (var10 == 2 || var10 == var4 - 3) {
+            var11 = 2;
          }
 
-         if (var8 == 3 || var8 == var4 - 4) {
-            var9 = 1;
+         if (var10 == 3 || var10 == var4 - 4) {
+            var11 = 1;
          }
 
-         if (var8 == 4 || var8 == var4 - 5) {
-            var9 = 1;
+         if (var10 == 4 || var10 == var4 - 5) {
+            var11 = 1;
          }
 
-         if (var8 == 0) {
-            var0.setColor(var6);
-            var0.drawLine(var1 + var9, var2, var1 + var3 - var9, var2);
-         } else if (var8 == var4 - 1) {
-            var0.setColor(var6);
-            var0.drawLine(var1 + var9, var2 + var8, var1 + var3 - var9, var2 + var8);
+         if (var10 == 0) {
+            var0.setColor(var7);
+            var0.drawLine(var1 + var11, var2, var1 + var3 - var11, var2);
+         } else if (var10 == var4 - 1) {
+            var0.setColor(var7);
+            var0.drawLine(var1 + var11, var2 + var10, var1 + var3 - var11, var2 + var10);
          } else {
-            var0.setColor(var6);
-            var0.drawLine(var1 + var9, var2 + var8, var1 + var9 + 1, var2 + var8);
-            var0.drawLine(var1 + var9 + 2, var2 + var8, var1 + var3 - var9 - 2, var2 + var8);
-            var0.setColor(var6);
-            var0.drawLine(var1 + var3 - var9 - 1, var2 + var8, var1 + var3 - var9, var2 + var8);
+            var0.setColor(var7);
+            var0.drawLine(var1 + var11, var2 + var10, var1 + var11 + 1, var2 + var10);
+            var0.drawLine(var1 + var11 + 2, var2 + var10, var1 + var3 - var11 - 2, var2 + var10);
+            var0.setColor(var7);
+            var0.drawLine(var1 + var3 - var11 - 1, var2 + var10, var1 + var3 - var11, var2 + var10);
          }
       }
 
-      var0.setColor(var7);
+      var0.setColor(var9);
    }
 
    static void f(int var0, int var1) {
-      int[][] var4 = new int[][]{{-1, 0}, {-1, 0}, {-1, 0}};
-      int var2 = 0;
+      int[][] var2 = new int[][]{{-1, 0}, {-1, 0}, {-1, 0}};
+      int var3 = 0;
 
-      for (int var3 = 0; var3 < dM.length; var3++) {
-         if (dM[var3][0] != -1) {
-            var4[var2] = dM[var3];
-            var2++;
+      for (int var4 = 0; var4 < dM.length; var4++) {
+         if (dM[var4][0] != -1) {
+            var2[var3] = dM[var4];
+            var3++;
          }
       }
 
-      dM = var4;
-      if (var2 != dM.length) {
-         dM[var2][0] = var0;
-         dM[var2][1] = 3000;
+      dM = var2;
+      if (var3 != dM.length) {
+         dM[var3][0] = var0;
+         dM[var3][1] = 3000;
       } else {
-         var2 = 0;
+         int var5 = 0;
 
          for (int var6 = 1; var6 < dM.length; var6++) {
-            var4[var2] = dM[var6];
-            var2++;
+            var2[var5] = dM[var6];
+            var5++;
          }
 
-         var4[var2][0] = var0;
-         var4[var2][1] = 3000;
-         dM = var4;
+         var2[var5][0] = var0;
+         var2[var5][1] = 3000;
+         dM = var2;
       }
    }
 
    private static String b(long var0) {
-      long var3 = var0 / 1000L / 60L;
-      long var5 = var0 / 1000L - var3 * 60L;
-      long var7 = (var0 - var5 * 1000L - var3 * 60L * 1000L) / 10L;
-      String var9;
-      if (var5 < 10L) {
-         var9 = "0" + var5;
+      long var2 = var0 / 1000L / 60L;
+      long var4 = var0 / 1000L - var2 * 60L;
+      long var6 = (var0 - var4 * 1000L - var2 * 60L * 1000L) / 10L;
+      String var8;
+      if (var4 < 10L) {
+         var8 = "0" + var4;
       } else {
-         var9 = "" + var5;
+         var8 = "" + var4;
       }
 
-      return var3 + " : " + var9 + " : " + var7;
+      return var2 + " : " + var8 + " : " + var6;
    }
 
    private static String c(long var0) {

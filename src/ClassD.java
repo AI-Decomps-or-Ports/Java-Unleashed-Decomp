@@ -190,7 +190,7 @@ public abstract class ClassD extends Canvas implements Runnable {
 
                try {
                   Thread.sleep(Math.max(1L, s - (var1 - this.t)));
-               } catch (Exception var4) {
+               } catch (Exception var5) {
                }
 
                this.t = System.currentTimeMillis();
@@ -199,11 +199,11 @@ public abstract class ClassD extends Canvas implements Runnable {
 
                try {
                   Thread.sleep(1L);
-               } catch (Exception var3) {
+               } catch (Exception var4) {
                }
             }
          }
-      } catch (Exception var5) {
+      } catch (Exception var6) {
          l = -1;
       }
 
@@ -215,8 +215,8 @@ public abstract class ClassD extends Canvas implements Runnable {
    }
 
    public void paint(Graphics var1) {
-      var1 = var1;
-      this = this;
+      Graphics var2 = var1;
+      ClassD var3 = this;
       long var4 = System.currentTimeMillis() - n;
       n = System.currentTimeMillis();
       if (var4 > 4000 && n != 0L) {
@@ -227,15 +227,15 @@ public abstract class ClassD extends Canvas implements Runnable {
       if (!b_ && !r) {
          r = true;
 
-         for (int var2 = 0; var2 < 20; var2++) {
-            y[var2] = z[var2];
-            if (z[var2] != 0) {
-               if (z[var2] < 0) {
-                  z[var2] = 0;
-               } else if (z[var2] < 126) {
-                  z[var2]++;
-                  if (var2 >= 18) {
-                     z[var2] = (byte)(-z[var2]);
+         for (int var6 = 0; var6 < 20; var6++) {
+            y[var6] = z[var6];
+            if (z[var6] != 0) {
+               if (z[var6] < 0) {
+                  z[var6] = 0;
+               } else if (z[var6] < 126) {
+                  z[var6]++;
+                  if (var6 >= 18) {
+                     z[var6] = (byte)(-z[var6]);
                   }
                }
             }
@@ -254,10 +254,10 @@ public abstract class ClassD extends Canvas implements Runnable {
          f++;
 
          try {
-            k = var1;
-            a_ = var1;
-            this.a();
-         } catch (Exception var6) {
+            k = var2;
+            a_ = var2;
+            var3.a();
+         } catch (Exception var7) {
             l = -1;
          }
 
@@ -287,14 +287,14 @@ public abstract class ClassD extends Canvas implements Runnable {
    }
 
    public static void a(boolean var0, int var1, int var2) {
-      Object var4 = null;
-      Integer var6 = new Integer(var1);
+      Object var3 = null;
+      Integer var4 = new Integer(var1);
       Hashtable var5 = B;
-      if ((Integer)B.get(var6) != null) {
-         var5.remove(var6);
+      if ((Integer)B.get(var4) != null) {
+         var5.remove(var4);
       }
 
-      var5.put(var6, new Integer(var2));
+      var5.put(var4, new Integer(var2));
    }
 
    private static byte k(int var0) {
@@ -302,12 +302,13 @@ public abstract class ClassD extends Canvas implements Runnable {
          var0 = -var0;
       }
 
-      Integer var2 = new Integer(var0);
-      Integer var1;
-      if ((var1 = (Integer)B.get(var2)) != null) {
-         return var1.byteValue();
+      Integer var1 = new Integer(var0);
+      Integer var2;
+      if ((var2 = (Integer)B.get(var1)) != null) {
+         return var2.byteValue();
       } else {
-         return (var1 = (Integer)C.get(var2)) != null ? var1.byteValue() : 0;
+         Integer var3;
+         return (var3 = (Integer)C.get(var1)) != null ? var3.byteValue() : 0;
       }
    }
 
@@ -339,17 +340,18 @@ public abstract class ClassD extends Canvas implements Runnable {
          var0 = -var0;
       }
 
-      if ((var0 = var0 & J - 1) <= h) {
-         return F[var0];
-      } else if (var0 < i) {
-         var0 = i - var0;
-         return -F[var0];
-      } else if (var0 <= I) {
-         var0 -= i;
-         return -F[var0];
+      int var1;
+      if ((var1 = var0 & J - 1) <= h) {
+         return F[var1];
+      } else if (var1 < i) {
+         int var2 = i - var1;
+         return -F[var2];
+      } else if (var1 <= I) {
+         int var3 = var1 - i;
+         return -F[var3];
       } else {
-         var0 = J - var0;
-         return F[var0];
+         int var4 = J - var1;
+         return F[var4];
       }
    }
 
@@ -377,10 +379,10 @@ public abstract class ClassD extends Canvas implements Runnable {
          G = new int[D + 1];
 
          for (int var2 = 0; var2 < D + 1; var2++) {
-            int var3 = D;
+            int var4 = D;
             G[var2] = D > 0
-               ? (var2 > 0 ? a(0, h, var2 * D / var3) : (var2 == 0 ? 0 : a(I, J, var2 * D / var3)))
-               : (var3 == 0 ? (var2 > 0 ? h : (var2 == 0 ? 0 : I)) : (var2 > 0 ? a(h, i, var2 * D / var3) : (var2 == 0 ? i : a(i, I, var2 * D / var3))));
+               ? (var2 > 0 ? a(0, h, var2 * D / var4) : (var2 == 0 ? 0 : a(I, J, var2 * D / var4)))
+               : (var4 == 0 ? (var2 > 0 ? h : (var2 == 0 ? 0 : I)) : (var2 > 0 ? a(h, i, var2 * D / var4) : (var2 == 0 ? i : a(i, I, var2 * D / var4))));
          }
       }
 
@@ -393,40 +395,40 @@ public abstract class ClassD extends Canvas implements Runnable {
       } else if (var0 > 0) {
          if (var1 >= 0) {
             if (var0 >= var1) {
-               int var15 = var1 * D / var0;
-               return G[var15];
+               int var5 = var1 * D / var0;
+               return G[var5];
             } else {
-               int var14 = var0 * D / var1;
-               return h - G[var14];
+               int var6 = var0 * D / var1;
+               return h - G[var6];
             }
          } else {
-            var1 = -var1;
-            if (var0 >= var1) {
-               int var13 = var1 * D / var0;
-               return J - G[var13];
+            int var7 = -var1;
+            if (var0 >= var7) {
+               int var8 = var7 * D / var0;
+               return J - G[var8];
             } else {
-               int var12 = var0 * D / var1;
-               return I + G[var12];
+               int var9 = var0 * D / var7;
+               return I + G[var9];
             }
          }
       } else {
-         var0 = -var0;
+         int var10 = -var0;
          if (var1 >= 0) {
-            if (var0 >= var1) {
-               int var11 = var1 * D / var0;
+            if (var10 >= var1) {
+               int var11 = var1 * D / var10;
                return i - G[var11];
             } else {
-               int var10 = var0 * D / var1;
-               return h + G[var10];
+               int var12 = var10 * D / var1;
+               return h + G[var12];
             }
          } else {
-            var1 = -var1;
-            if (var0 >= var1) {
-               int var9 = var1 * D / var0;
-               return i + G[var9];
+            int var13 = -var1;
+            if (var10 >= var13) {
+               int var14 = var13 * D / var10;
+               return i + G[var14];
             } else {
-               int var8 = var0 * D / var1;
-               return I - G[var8];
+               int var15 = var10 * D / var13;
+               return I - G[var15];
             }
          }
       }
@@ -509,29 +511,29 @@ public abstract class ClassD extends Canvas implements Runnable {
          S = var1;
          g();
          if (S == 0) {
-            String var4 = L;
+            String var2 = L;
             L = null;
-            a(var4);
+            a(var2);
          } else {
             M = d(L + "." + S);
             p();
          }
       } else if (M == null) {
          if (S == 0) {
-            String var5 = L;
+            String var3 = L;
             L = null;
-            a(var5);
+            a(var3);
          } else {
             M = d(L + "." + S);
          }
       }
 
-      var0 -= R[S];
-      var1 = P[var0];
-      var0 = P[var0 + 1] - P[var0];
-      var1 = var1;
-      if (N != var1) {
-         if (N > var1) {
+      int var4 = var0 - R[S];
+      int var5 = P[var4];
+      int var6 = P[var4 + 1] - P[var4];
+      int var7 = var5;
+      if (N != var5) {
+         if (N > var5) {
             g();
             if (S == 0) {
                M = d(L);
@@ -539,26 +541,27 @@ public abstract class ClassD extends Canvas implements Runnable {
                M = d(L + "." + S);
             }
          } else {
-            var1 -= N;
+            var7 = var5 - N;
          }
 
-         o(var1);
+         o(var7);
       }
 
       T = false;
-      if (var0 > 0) {
+      if (var6 > 0) {
          j = q() & 0xFF;
-         var0--;
+         var6--;
       }
 
-      return var0;
+      return var6;
    }
 
    static byte[] e(int var0) {
-      var0 = n(var0);
-      B var1 = null;
-      a((byte[])(var1 = new byte[var0]), 0, ((Object[])var1).length);
-      return (byte[])var1;
+      int var1 = n(var0);
+      Object var2 = null;
+      byte[] var3;
+      a(var3 = new byte[var1], 0, var3.length);
+      return var3;
    }
 
    private static void o(int var0) {
@@ -595,17 +598,17 @@ public abstract class ClassD extends Canvas implements Runnable {
    }
 
    private static int a(byte[] var0, int var1, int var2) {
-      var1 = 0;
-      int var3 = var2;
-      int var4 = 0;
+      int var3 = 0;
+      int var4 = var2;
+      boolean var5 = false;
 
       try {
-         while (var3 > 0) {
-            var4 = M.read(var0, var1, var3);
-            var3 -= var4;
-            var1 += var4;
+         while (var4 > 0) {
+            int var6 = M.read(var0, var3, var4);
+            var4 -= var6;
+            var3 += var6;
          }
-      } catch (Exception var5) {
+      } catch (Exception var7) {
       }
 
       N += var2;
@@ -624,18 +627,18 @@ public abstract class ClassD extends Canvas implements Runnable {
       if (V == null) {
          InputStream var1 = M;
          M = d(var0);
-         int var5;
-         V = new byte[var5 = q()][];
+         int var2;
+         V = new byte[var2 = q()][];
 
-         for (int var2 = 0; var2 < var5; var2++) {
-            int var3 = q();
-            V[var2] = new byte[var3];
-            a(V[var2], 0, var3);
+         for (int var3 = 0; var3 < var2; var3++) {
+            int var4 = q();
+            V[var3] = new byte[var4];
+            a(V[var3], 0, var4);
          }
 
          try {
             M.close();
-         } catch (Exception var4) {
+         } catch (Exception var5) {
          }
 
          M = var1;
@@ -721,86 +724,88 @@ public abstract class ClassD extends Canvas implements Runnable {
          int var2;
          int var3 = (var2 = b(var0)) >> 4;
          int var4 = var2 & 7;
+         int var5;
          if ((var2 & 8) != 0) {
-            var2 = c(var0);
+            var5 = c(var0);
          } else {
-            var2 = b(var0);
+            var5 = b(var0);
          }
 
          switch (var4) {
             case 0:
-               byte[] var18 = new byte[var2];
+               byte[] var6 = new byte[var5];
 
-               for (int var13 = 0; var13 < var2; var13++) {
-                  var18[var13] = (byte)b(var0);
+               for (int var7 = 0; var7 < var5; var7++) {
+                  var6[var7] = (byte)b(var0);
                }
 
-               var1 = var18;
+               var1 = var6;
                break;
             case 1:
-               short[] var17 = new short[var2];
+               short[] var8 = new short[var5];
                if (var3 == 0) {
-                  for (int var12 = 0; var12 < var2; var12++) {
-                     var17[var12] = (byte)b(var0);
+                  for (int var9 = 0; var9 < var5; var9++) {
+                     var8[var9] = (byte)b(var0);
                   }
                } else {
-                  for (int var11 = 0; var11 < var2; var11++) {
-                     var17[var11] = (short)c(var0);
+                  for (int var10 = 0; var10 < var5; var10++) {
+                     var8[var10] = (short)c(var0);
                   }
                }
 
-               var1 = var17;
+               var1 = var8;
                break;
             case 2:
-               int[] var16 = new int[var2];
+               int[] var11 = new int[var5];
                if (var3 == 0) {
-                  for (int var10 = 0; var10 < var2; var10++) {
-                     var16[var10] = (byte)b(var0);
+                  for (int var12 = 0; var12 < var5; var12++) {
+                     var11[var12] = (byte)b(var0);
                   }
                } else if (var3 == 1) {
-                  for (int var9 = 0; var9 < var2; var9++) {
-                     var16[var9] = (short)c(var0);
+                  for (int var13 = 0; var13 < var5; var13++) {
+                     var11[var13] = (short)c(var0);
                   }
                } else {
-                  for (int var8 = 0; var8 < var2; var8++) {
-                     var16[var8] = d(var0);
+                  for (int var14 = 0; var14 < var5; var14++) {
+                     var11[var14] = d(var0);
                   }
                }
 
-               var1 = var16;
+               var1 = var11;
                break;
             default:
-               Object[] var15;
-               switch (var4 = var4 & 3) {
+               int var15;
+               Object[] var17;
+               switch (var15 = var4 & 3) {
                   case 0:
                      if (var3 == 2) {
-                        var15 = (Object[])(new byte[var2][]);
+                        var17 = (Object[])(new byte[var5][]);
                      } else {
-                        var15 = (Object[])(new byte[var2][][]);
+                        var17 = (Object[])(new byte[var5][][]);
                      }
                      break;
                   case 1:
                      if (var3 == 2) {
-                        var15 = (Object[])(new short[var2][]);
+                        var17 = (Object[])(new short[var5][]);
                      } else {
-                        var15 = (Object[])(new short[var2][][]);
+                        var17 = (Object[])(new short[var5][][]);
                      }
                      break;
                   default:
                      if (var3 == 2) {
-                        var15 = (Object[])(new int[var2][]);
+                        var17 = (Object[])(new int[var5][]);
                      } else {
-                        var15 = (Object[])(new int[var2][][]);
+                        var17 = (Object[])(new int[var5][][]);
                      }
                }
 
-               for (int var7 = 0; var7 < var2; var7++) {
-                  var15[var7] = a(var0);
+               for (int var23 = 0; var23 < var5; var23++) {
+                  var17[var23] = a(var0);
                }
 
-               var1 = var15;
+               var1 = var17;
          }
-      } catch (Exception var5) {
+      } catch (Exception var24) {
       }
 
       return var1;
@@ -824,17 +829,17 @@ public abstract class ClassD extends Canvas implements Runnable {
    }
 
    private static int a(InputStream var0, byte[] var1, int var2, int var3) {
-      var2 = 0;
-      int var4 = var3;
-      int var5 = 0;
+      int var4 = 0;
+      int var5 = var3;
+      boolean var6 = false;
 
       try {
-         while (var4 > 0) {
-            var5 = var0.read(var1, var2, var4);
-            var4 -= var5;
-            var2 += var5;
+         while (var5 > 0) {
+            int var7 = var0.read(var1, var4, var5);
+            var5 -= var7;
+            var4 += var7;
          }
-      } catch (Exception var6) {
+      } catch (Exception var8) {
       }
 
       W += var3;

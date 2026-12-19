@@ -133,17 +133,17 @@ class ClassA implements Runnable {
       if (m) {
          int var6 = w[var0];
          int var7 = x[var0];
-         var6 = n(var6 + var7);
+         int var8 = n(var6 + var7);
 
          for (int var9 = 0; var9 < var7; var9++) {
-            int var8 = n(var6 - var9 - 1);
-            var8 = c(var0, var8);
-            if (v[var8] == var1 && (var1 != 3 && var1 != 1 || v[var8 + 2] >= var3)) {
-               v[var8] = 0;
+            int var10 = n(var8 - var9 - 1);
+            int var11 = c(var0, var10);
+            if (v[var11] == var1 && (var1 != 3 && var1 != 1 || v[var11 + 2] >= var3)) {
+               v[var11] = 0;
             }
          }
 
-         int var12 = c(var0, var6);
+         int var12 = c(var0, var8);
          v[var12] = var1;
          v[var12 + 1] = var2;
          v[var12 + 2] = var3;
@@ -178,16 +178,16 @@ class ClassA implements Runnable {
    }
 
    static void a(String var0, int var1) {
-      boolean var3 = true;
+      boolean var2 = true;
       if (m && var1 >= 0) {
          ClassD.a(var0);
-         byte[] var8 = ClassD.e(var1);
-         boolean var5 = true;
-         var1 = ClassD.j;
-         byte[] var6 = var8;
+         byte[] var10000 = ClassD.e(var1);
+         boolean var6 = true;
+         int var8 = ClassD.j;
+         byte[] var9 = var10000;
          if (m) {
-            n[var1] = var6;
-            o[var1] = var1;
+            n[var1] = var9;
+            o[var1] = var8;
          }
       }
    }
@@ -238,12 +238,12 @@ class ClassA implements Runnable {
          l = var0;
 
          try {
-            for (int var2 = 0; var2 < k; var2++) {
-               if (p[var2] != null && p[var2] != null) {
-                  ((VolumeControl)p[var2].getControl("VolumeControl")).setLevel(t[var2] * l * 100 / 10000);
+            for (int var1 = 0; var1 < k; var1++) {
+               if (p[var1] != null && p[var1] != null) {
+                  ((VolumeControl)p[var1].getControl("VolumeControl")).setLevel(t[var1] * l * 100 / 10000);
                }
             }
-         } catch (Exception var1) {
+         } catch (Exception var2) {
          }
       }
    }
@@ -255,7 +255,7 @@ class ClassA implements Runnable {
                boolean var1;
                try {
                   var1 = h(var0);
-               } catch (Exception var7) {
+               } catch (Exception var13) {
                   var1 = false;
                }
 
@@ -276,23 +276,23 @@ class ClassA implements Runnable {
                      case 3:
                         o(var0);
                         if (s[var0] == 1 && p[var0] != null) {
-                           int var2 = d(var0, 1);
-                           int var3 = d(var0, 2);
-                           int var4 = d(var0, 4);
-                           int var5 = d(var0, 3);
-                           if (var4 == 0) {
+                           int var4 = d(var0, 1);
+                           int var5 = d(var0, 2);
+                           int var6 = d(var0, 4);
+                           int var7 = d(var0, 3);
+                           if (var6 == 0) {
                               p[var0].setLoopCount(-1);
                            } else {
-                              p[var0].setLoopCount(var4);
+                              p[var0].setLoopCount(var6);
                            }
 
-                           ((VolumeControl)p[var0].getControl("VolumeControl")).setLevel(var5 * l * 100 / 10000);
+                           ((VolumeControl)p[var0].getControl("VolumeControl")).setLevel(var7 * l * 100 / 10000);
                            p[var0].start();
                            s[var0] = 2;
-                           t[var0] = var5;
-                           u[var0] = var4;
-                           r[var0] = var3;
-                           q[var0] = var2;
+                           t[var0] = var7;
+                           u[var0] = var6;
+                           r[var0] = var5;
+                           q[var0] = var4;
                         }
                         break;
                      case 4:
@@ -314,7 +314,7 @@ class ClassA implements Runnable {
                            s[var0] = 2;
                         }
                   }
-               } catch (Exception var6) {
+               } catch (Exception var12) {
                }
 
                w[var0] = n(w[var0] + 1);
@@ -397,12 +397,12 @@ class ClassA implements Runnable {
          F[var0] = var4;
 
          try {
-            int var10 = A[0] % A[2];
-            int var12 = 1 + (var10 != 0 ? 1 : 0);
-            B[var0][6] = A[0] - var10 + var12 * A[2];
+            int var9 = A[0] % A[2];
+            int var10 = 1 + (var9 != 0 ? 1 : 0);
+            B[var0][6] = A[0] - var9 + var10 * A[2];
             int var11 = A[1] % A[5];
-            int var13 = 1 + (var11 != 0 ? 1 : 0);
-            B[var0][7] = A[1] - var11 + var13 * A[5];
+            int var12 = 1 + (var11 != 0 ? 1 : 0);
+            B[var0][7] = A[1] - var11 + var12 * A[5];
             if (0 == var0) {
                if (D[var0][0] == null || D[var0][0].getWidth() != B[var0][6] || D[var0][0].getHeight() != B[var0][7]) {
                   D[var0][0] = Image.createImage(B[var0][6], B[var0][7]);
@@ -414,7 +414,7 @@ class ClassA implements Runnable {
             }
 
             a(var0, 4, true);
-         } catch (Exception var9) {
+         } catch (Exception var13) {
          }
 
          B[var0][8] = -1;
@@ -450,145 +450,149 @@ class ClassA implements Runnable {
 
    static void a(Graphics var0, int var1, int var2, int var3) {
       if (y) {
-         var1 = 0;
          int var4 = 0;
          int var5 = 0;
          int var6 = 0;
+         int var7 = 0;
          if (var0 != null) {
-            var1 = var0.getClipX();
-            var4 = var0.getClipY();
-            var5 = var0.getClipWidth();
-            var6 = var0.getClipHeight();
+            var4 = var0.getClipX();
+            var5 = var0.getClipY();
+            var6 = var0.getClipWidth();
+            var7 = var0.getClipHeight();
          }
 
-         int var7 = A[0];
-         int var8 = A[1];
+         int var8 = A[0];
+         int var9 = A[1];
          if (var3 == -1) {
-            for (int var19 = 0; var19 < z; var19++) {
-               a(var0, 0, 0, var19);
+            for (int var10 = 0; var10 < z; var10++) {
+               a(var0, 0, 0, var10);
             }
          } else if (B[var3][0] == 1 && B[var3][1] == 1) {
-            int var9 = B[var3][12];
-            int var10 = B[var3][13];
+            int var13 = B[var3][12];
+            int var14 = B[var3][13];
             if (e(var3, 4)) {
-               int var15 = var9;
-               int var16 = var10;
-               if (var9 < 0) {
-                  var15 = var9 - A[2];
+               int var15 = var13;
+               int var16 = var14;
+               if (var13 < 0) {
+                  var15 = var13 - A[2];
                }
 
-               if (var10 < 0) {
-                  var16 = var10 - A[5];
+               if (var14 < 0) {
+                  var16 = var14 - A[5];
                }
 
-               int var11 = var15 / A[2];
-               int var12 = var16 / A[5];
-               int var13 = var11 + B[var3][6] / A[2] - 1;
-               int var14 = var12 + B[var3][7] / A[5] - 1;
-               if (B[var3][8] != var11 || B[var3][10] != var13) {
-                  if (B[var3][8] >= var11 && B[var3][10] >= var13) {
-                     if (B[var3][8] > var13) {
-                        var15 = var11;
-                        var16 = var13;
+               int var17 = var15 / A[2];
+               int var18 = var16 / A[5];
+               int var19 = var17 + B[var3][6] / A[2] - 1;
+               int var20 = var18 + B[var3][7] / A[5] - 1;
+               if (B[var3][8] != var17 || B[var3][10] != var19) {
+                  int var21;
+                  int var22;
+                  if (B[var3][8] >= var17 && B[var3][10] >= var19) {
+                     if (B[var3][8] > var19) {
+                        var21 = var17;
+                        var22 = var19;
                      } else {
-                        var15 = var11;
-                        var16 = B[var3][8] - 1;
+                        var21 = var17;
+                        var22 = B[var3][8] - 1;
                      }
-                  } else if (B[var3][10] < var11) {
-                     var15 = var11;
-                     var16 = var13;
+                  } else if (B[var3][10] < var17) {
+                     var21 = var17;
+                     var22 = var19;
                   } else {
-                     var15 = B[var3][10] + 1;
-                     var16 = var13;
+                     var21 = B[var3][10] + 1;
+                     var22 = var19;
                   }
 
-                  b(E[var3][0], var3, var15, var12, var16 - var15, var14 - var12, 0, 0);
-                  B[var3][8] = var11;
-                  B[var3][10] = var13;
+                  b(E[var3][0], var3, var21, var18, var22 - var21, var20 - var18, 0, 0);
+                  B[var3][8] = var17;
+                  B[var3][10] = var19;
                }
 
-               if (B[var3][9] != var12 || B[var3][11] != var14) {
-                  if (B[var3][9] >= var12 && B[var3][11] >= var14) {
-                     if (B[var3][9] > var14) {
-                        var15 = var12;
-                        var16 = var14;
+               if (B[var3][9] != var18 || B[var3][11] != var20) {
+                  int var23;
+                  int var24;
+                  if (B[var3][9] >= var18 && B[var3][11] >= var20) {
+                     if (B[var3][9] > var20) {
+                        var23 = var18;
+                        var24 = var20;
                      } else {
-                        var15 = var12;
-                        var16 = B[var3][9] - 1;
+                        var23 = var18;
+                        var24 = B[var3][9] - 1;
                      }
-                  } else if (B[var3][11] < var12) {
-                     var15 = var12;
-                     var16 = var14;
+                  } else if (B[var3][11] < var18) {
+                     var23 = var18;
+                     var24 = var20;
                   } else {
-                     var15 = B[var3][11] + 1;
-                     var16 = var14;
+                     var23 = B[var3][11] + 1;
+                     var24 = var20;
                   }
 
-                  b(E[var3][0], var3, var11, var15, var13 - var11, var16 - var15, 0, 0);
-                  B[var3][9] = var12;
-                  B[var3][11] = var14;
+                  b(E[var3][0], var3, var17, var23, var19 - var17, var24 - var23, 0, 0);
+                  B[var3][9] = var18;
+                  B[var3][11] = var20;
                }
 
                if (var0 != null) {
-                  while (var9 < 0) {
-                     var9 += B[var3][6];
+                  while (var13 < 0) {
+                     var13 += B[var3][6];
                   }
 
-                  while (var10 < 0) {
-                     var10 += B[var3][7];
+                  while (var14 < 0) {
+                     var14 += B[var3][7];
                   }
 
-                  var11 = var9 % B[var3][6];
-                  var12 = var10 % B[var3][7];
-                  var9 = (var9 + var7) % B[var3][6];
-                  var10 = (var10 + var8) % B[var3][7];
-                  if (var9 > var11) {
-                     if (var10 > var12) {
-                        a(var0, var3, var11, var12, var7, var8, 0, var2 + 0);
+                  int var25 = var13 % B[var3][6];
+                  int var26 = var14 % B[var3][7];
+                  int var27 = (var13 + var8) % B[var3][6];
+                  int var28 = (var14 + var9) % B[var3][7];
+                  if (var27 > var25) {
+                     if (var28 > var26) {
+                        a(var0, var3, var25, var26, var8, var9, 0, var2 + 0);
                      } else {
-                        a(var0, var3, var11, var12, var7, var8 - var10, 0, var2 + 0);
-                        a(var0, var3, var11, 0, var7, var10, 0, var8 - var10 + var2);
+                        a(var0, var3, var25, var26, var8, var9 - var28, 0, var2 + 0);
+                        a(var0, var3, var25, 0, var8, var28, 0, var9 - var28 + var2);
                      }
-                  } else if (var10 > var12) {
-                     a(var0, var3, var11, var12, var7 - var9, var8, 0, var2 + 0);
-                     a(var0, var3, 0, var12, var9, var8, var7 - var9, var2 + 0);
+                  } else if (var28 > var26) {
+                     a(var0, var3, var25, var26, var8 - var27, var9, 0, var2 + 0);
+                     a(var0, var3, 0, var26, var27, var9, var8 - var27, var2 + 0);
                   } else {
-                     a(var0, var3, var11, var12, var7 - var9, var8 - var10, 0, var2 + 0);
-                     a(var0, var3, var11, 0, var7 - var9, var10, 0, var8 - var10 + var2);
-                     a(var0, var3, 0, var12, var9, var8 - var10, var7 - var9, var2 + 0);
-                     a(var0, var3, 0, 0, var9, var10, var7 - var9, var8 - var10 + var2);
+                     a(var0, var3, var25, var26, var8 - var27, var9 - var28, 0, var2 + 0);
+                     a(var0, var3, var25, 0, var8 - var27, var28, 0, var9 - var28 + var2);
+                     a(var0, var3, 0, var26, var27, var9 - var28, var8 - var27, var2 + 0);
+                     a(var0, var3, 0, 0, var27, var28, var8 - var27, var9 - var28 + var2);
                   }
                }
             } else {
-               int var22 = var9;
-               int var25 = var10;
-               if (var9 < 0) {
-                  var22 = var9 - A[2];
+               int var29 = var13;
+               int var30 = var14;
+               if (var13 < 0) {
+                  var29 = var13 - A[2];
                }
 
-               if (var10 < 0) {
-                  var25 = var10 - A[5];
+               if (var14 < 0) {
+                  var30 = var14 - A[5];
                }
 
-               var22 /= A[2];
-               var25 /= A[5];
-               int var27;
-               if ((var27 = var7 / A[2]) * A[2] < var7) {
-                  var27++;
+               int var31 = var29 / A[2];
+               int var32 = var30 / A[5];
+               int var33;
+               if ((var33 = var8 / A[2]) * A[2] < var8) {
+                  var33++;
                }
 
-               int var28;
-               if ((var28 = var8 / A[5]) * A[5] < var8) {
-                  var28++;
+               int var34;
+               if ((var34 = var9 / A[5]) * A[5] < var9) {
+                  var34++;
                }
 
-               int var31 = var22 * A[2] - var9;
-               int var34 = var25 * A[5] - var10;
-               b(var0, var3, var22, var25, var27, var28, var31, var34 + var2);
+               int var35 = var31 * A[2] - var13;
+               int var36 = var32 * A[5] - var14;
+               b(var0, var3, var31, var32, var33, var34, var35, var36 + var2);
             }
 
             if (var0 != null) {
-               var0.setClip(var1, var4, var5, var6);
+               var0.setClip(var4, var5, var6, var7);
             }
          }
       }
@@ -609,19 +613,21 @@ class ClassA implements Runnable {
       byte[] var14 = C[var1][1];
       int var15 = A[2];
       int var16 = A[5];
+      int var17;
+      int var18;
       if (var8) {
-         var6 = var2 * A[2] % B[var1][6] + var6;
-         var7 = var3 * A[5] % B[var1][7] + var7;
-         if (var6 < 0) {
-            var6 += B[var1][6];
+         var17 = var2 * A[2] % B[var1][6] + var6;
+         var18 = var3 * A[5] % B[var1][7] + var7;
+         if (var17 < 0) {
+            var17 += B[var1][6];
          }
 
-         if (var7 < 0) {
-            var7 += B[var1][7];
+         if (var18 < 0) {
+            var18 += B[var1][7];
          }
       } else {
-         var6 = var6;
-         var7 = var7;
+         var17 = var6;
+         var18 = var7;
       }
 
       if (!var9) {
@@ -663,48 +669,49 @@ class ClassA implements Runnable {
       }
 
       while (var5-- >= 0) {
-         int var17 = var6;
-         int var18 = var4;
-         int var19 = var2;
+         int var19 = var17;
+         int var20 = var4;
+         int var21 = var2;
 
-         while (var18-- >= 0) {
-            int var20;
-            int var21;
-            if ((var20 = var19 + var3 * var11) < var13.length && (var21 = var13[var20] & 255) != 255) {
+         while (var20-- >= 0) {
+            int var22;
+            int var23;
+            if ((var22 = var21 + var3 * var11) < var13.length && (var23 = var13[var22] & 255) != 255) {
+               int var25;
                if (var14 == null) {
-                  var20 = 0;
+                  var25 = 0;
                } else {
-                  var20 = var14[var20] & 255;
+                  var25 = var14[var22] & 255;
                }
 
                if (F[var1].a() == 0) {
-                  F[var1].b(var0, var21, var17, var7, var20);
+                  F[var1].b(var0, var23, var19, var18, var25);
                } else {
-                  int var22 = var17;
-                  int var23 = var7;
-                  if ((var20 & 1) != 0) {
-                     var22 = var17 + A[2];
+                  int var26 = var19;
+                  int var27 = var18;
+                  if ((var25 & 1) != 0) {
+                     var26 = var19 + A[2];
                   }
 
-                  if ((var20 & 2) != 0) {
-                     var23 = var7 + A[5];
+                  if ((var25 & 2) != 0) {
+                     var27 = var18 + A[5];
                   }
 
-                  F[var1].a(var0, var21, var22, var23, var20);
+                  F[var1].a(var0, var23, var26, var27, var25);
                }
             }
 
-            if (++var19 >= var11) {
+            if (++var21 >= var11) {
                if (!var9) {
                   break;
                }
 
-               var19 = 0;
+               var21 = 0;
             }
 
-            var17 += var15;
-            if (var8 && var17 >= B[var1][6]) {
-               var17 = 0;
+            var19 += var15;
+            if (var8 && var19 >= B[var1][6]) {
+               var19 = 0;
             }
          }
 
@@ -716,9 +723,9 @@ class ClassA implements Runnable {
             var3 = 0;
          }
 
-         var7 += var16;
-         if (var8 && var7 >= B[var1][7]) {
-            var7 = 0;
+         var18 += var16;
+         if (var8 && var18 >= B[var1][7]) {
+            var18 = 0;
          }
       }
    }

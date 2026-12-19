@@ -24,6 +24,7 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.tree.ClassNode;
 
 /**
  * Renames classes, fields and methods in a JAR or a directory of classes using a {@link Mapping}.
@@ -37,6 +38,11 @@ public final class JarRemapper {
     private JarRemapper() {}
 
     public static void remap(Path inJar, Mapping mapping, Path outJar) throws IOException {
+        remap(inJar, mapping, outJar, false);
+    }
+
+    /** As {@link #remap(Path, Mapping, Path)}; with {@code splitLocals}, also runs {@link LocalSplitter}. */
+    public static void remap(Path inJar, Mapping mapping, Path outJar, boolean splitLocals) throws IOException {
         Map<String, byte[]> classes = new LinkedHashMap<>();
         Map<String, byte[]> others = new LinkedHashMap<>();
         Manifest manifest;
@@ -49,7 +55,7 @@ public final class JarRemapper {
                 }
             }
         }
-        Map<String, byte[]> renamed = remapAll(classes.values(), mapping);
+        Map<String, byte[]> renamed = remapAll(classes.values(), mapping, splitLocals);
         if (manifest != null) remapManifest(manifest, mapping);
         try (OutputStream os = Files.newOutputStream(outJar);
                 JarOutputStream jo = manifest != null ? new JarOutputStream(os, manifest) : new JarOutputStream(os)) {
@@ -63,7 +69,7 @@ public final class JarRemapper {
         try (Stream<Path> files = Files.walk(classesDir)) {
             for (Path p : files.filter(f -> f.toString().endsWith(".class")).toList()) classes.add(Files.readAllBytes(p));
         }
-        for (var e : remapAll(classes, mapping).entrySet()) {
+        for (var e : remapAll(classes, mapping, false).entrySet()) {
             Path target = outDir.resolve(e.getKey() + ".class");
             Files.createDirectories(target.getParent());
             Files.write(target, e.getValue());
@@ -76,7 +82,7 @@ public final class JarRemapper {
         jo.closeEntry();
     }
 
-    private static Map<String, byte[]> remapAll(Iterable<byte[]> classes, Mapping mapping) {
+    private static Map<String, byte[]> remapAll(Iterable<byte[]> classes, Mapping mapping, boolean splitLocals) {
         Map<String, List<String>> parents = new HashMap<>();
         for (byte[] b : classes) {
             ClassReader cr = new ClassReader(b);
@@ -89,9 +95,12 @@ public final class JarRemapper {
         Map<String, byte[]> out = new LinkedHashMap<>();
         for (byte[] b : classes) {
             ClassReader cr = new ClassReader(b);
-            ClassWriter cw = new ClassWriter(0);
-            cr.accept(new ClassRemapper(new DropNonStandardAttributes(cw), remapper), 0);
-            out.put(remapper.map(cr.getClassName()), cw.toByteArray());
+            ClassNode node = new ClassNode();
+            cr.accept(new ClassRemapper(new DropNonStandardAttributes(node), remapper), 0);
+            if (splitLocals) LocalSplitter.split(node);
+            ClassWriter cw = new ClassWriter(splitLocals ? ClassWriter.COMPUTE_MAXS : 0);
+            node.accept(cw);
+            out.put(node.name, cw.toByteArray());
         }
         return out;
     }

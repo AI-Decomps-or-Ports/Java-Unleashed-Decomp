@@ -174,14 +174,14 @@ final class ClassG extends ClassE {
             super.s[24] = 0;
             if (this.s()) {
                if (super.s[14] > 0) {
-                  int var10 = super.s[14];
+                  int var1 = super.s[14];
                   if (ClassF.o(ClassF.B)) {
                      ClassF.t(0);
                   } else {
                      ClassF.t(1);
                   }
 
-                  ClassE.y.s[14] = --var10;
+                  ClassE.y.s[14] = --var1;
                } else {
                   ClassF.u();
                }
@@ -201,16 +201,16 @@ final class ClassG extends ClassE {
                case 3:
                   if (super.F != null && super.F.a(this, false)) {
                      this.V();
-                     int var15;
-                     if ((var15 = this.b()) == 180) {
+                     int var3;
+                     if ((var3 = this.b()) == 180) {
                         super.u = super.t = 0;
                         if (this.s()) {
                            this.b(181, 0);
                         }
-                     } else if (var15 == 181) {
+                     } else if (var3 == 181) {
                         this.b(182, 128);
                         ClassF.a(3, 3, 7);
-                     } else if (var15 == 173) {
+                     } else if (var3 == 173) {
                         this.b(9, 46);
                      }
                   } else {
@@ -235,8 +235,8 @@ final class ClassG extends ClassE {
                         if (this.s()) {
                            this.i(16, 16);
                            this.b(173, 0);
-                           int var14 = 1792 * ClassD.c(super.s[23]) >> 8;
-                           super.t = Math.max(Math.abs(var14), 512);
+                           int var31 = 1792 * ClassD.c(super.s[23]) >> 8;
+                           super.t = Math.max(Math.abs(var31), 512);
                            if ((super.c & 1) != 0) {
                               super.t = -super.t;
                            }
@@ -273,36 +273,36 @@ final class ClassG extends ClassE {
                         break label1019;
                   }
                case 7:
-                  int var18 = ClassF.a(1028, false);
-                  int var31 = ClassF.a(2, false);
-                  boolean var38 = ClassF.a(8, false);
+                  boolean var24 = ClassF.a(1028, false);
+                  boolean var25 = ClassF.a(2, false);
+                  boolean var26 = ClassF.a(8, false);
                   if (super.F != null) {
                      super.F.b(this);
                   }
 
-                  if (var18 || var31 || var38) {
+                  if (var24 || var25 || var26) {
                      this.i(16, 1537);
                      super.s[4] = 0;
                      super.u -= 5600;
-                     if (var31) {
+                     if (var25) {
                         super.t -= 672;
                         super.c |= 1;
                      }
 
-                     if (var38) {
+                     if (var26) {
                         super.t += 672;
                         super.c &= -2;
                      }
 
-                     super.s[5] = var18 ? 1028 : (var31 ? 2 : 8);
-                     var18 = ClassE.y.d.a(81);
-                     int var44 = super.F.s[6] / 2275;
-                     var31 = var18 / 2 - 1;
-                     if (Math.abs(var44) >= var31) {
+                     super.s[5] = var24 ? 1028 : (var25 ? 2 : 8);
+                     int var27 = ClassE.y.d.a(81);
+                     int var28 = super.F.s[6] / 2275;
+                     int var29 = var27 / 2 - 1;
+                     if (Math.abs(var28) >= var29) {
                         super.c &= -2;
                         super.t = 1792;
                         super.u = -5600;
-                        if (var44 < 0) {
+                        if (var28 < 0) {
                            super.c |= 1;
                            super.t = -super.t;
                         }
@@ -327,15 +327,16 @@ final class ClassG extends ClassE {
                         if (super.t != 0) {
                            super.g = super.g + super.t;
                            super.g = super.g - super.t;
-                           int var12 = am.g;
+                           int var33 = am.g;
+                           int var34;
                            if (super.t > 0) {
-                              var12 += am.r[0];
+                              var34 = var33 + am.r[0];
                            } else {
-                              var12 += am.r[2];
+                              var34 = var33 + am.r[2];
                            }
 
-                           if (this.b(var12, am.h, 5120)) {
-                              super.g = var12;
+                           if (this.b(var34, am.h, 5120)) {
+                              super.g = var34;
                               if (super.t > 0) {
                                  super.g = super.g - super.r[2];
                               } else {
@@ -353,24 +354,24 @@ final class ClassG extends ClassE {
                         break label1019;
                   }
                case 16:
-                  int var2 = this.b();
+                  int var5 = this.b();
                   if (super.F != null && !super.F.a(this, true)) {
                      super.F = null;
                   }
 
-                  if (var2 == 180) {
+                  if (var5 == 180) {
                      super.u = super.t = 0;
                      if (this.s()) {
                         this.b(181, 0);
                         super.u = 4032;
                      }
                   } else {
-                     int var3;
-                     if ((var3 = ClassF.d(this)) >= 0 && (super.q & 32768) == 0) {
-                        ClassE.a(1073741824, 0, 165, super.g >> 8, ClassF.V[var3][1] >> 8, 30, 0);
+                     int var6;
+                     if ((var6 = ClassF.d(this)) >= 0 && (super.q & 32768) == 0) {
+                        ClassE.a(1073741824, 0, 165, super.g >> 8, ClassF.V[var6][1] >> 8, 30, 0);
                      }
 
-                     if (var3 >= 0) {
+                     if (var6 >= 0) {
                         super.q |= 32768;
                         this.aa();
                      } else {
@@ -378,15 +379,15 @@ final class ClassG extends ClassE {
                         super.s[20] = 20000;
                      }
 
-                     ClassE var4;
+                     ClassE var7;
                      if ((super.q & 1024) != 0
                         && v(2)
                         && ClassF.a(16416, false)
                         && this.b() == 6
-                        && (var4 = this.a(true, true)) != null
-                        && ClassE.c(super.g - var4.g, super.h - var4.h) <= 32768) {
-                        super.s[28] = var4.g;
-                        super.s[29] = var4.h;
+                        && (var7 = this.a(true, true)) != null
+                        && ClassE.c(super.g - var7.g, super.h - var7.h) <= 32768) {
+                        super.s[28] = var7.g;
+                        super.s[29] = var7.h;
                         super.q |= 2048;
                      } else {
                         if ((super.q & 2048) != 0) {
@@ -407,30 +408,31 @@ final class ClassG extends ClassE {
                         boolean var10000;
                         label993: {
                            if (v(4) && ClassF.a(16416, true)) {
-                              ClassG var27 = this;
-                              ClassE var7 = null;
-                              int var5 = 12288;
+                              ClassG var10 = this;
+                              ClassE var11 = null;
+                              int var12 = 12288;
                               ClassE.G[0] = 12288;
-                              int var16 = 0;
-                              boolean var6 = (super.c & 1) == 0;
+                              boolean var13 = false;
+                              boolean var14 = (super.c & 1) == 0;
 
-                              for (int var8 = 0; var8 < ClassF.N; var8++) {
-                                 ClassE var9;
-                                 if (((var9 = ClassF.M[var8]).v & 8192) != 0
-                                    && (var6 ? var9.g >= var27.g : var9.g <= var27.g)
-                                    && (var16 = ClassE.c(var27.g - var9.g, var27.h - var9.h)) <= 12288
-                                    && (var7 == null || var7 != null && var16 < var5)) {
-                                    var5 = var16;
-                                    var7 = var9;
-                                    ClassE.G[0] = var16;
+                              for (int var15 = 0; var15 < ClassF.N; var15++) {
+                                 ClassE var16;
+                                 int var17;
+                                 if (((var16 = ClassF.M[var15]).v & 8192) != 0
+                                    && (var14 ? var16.g >= var10.g : var16.g <= var10.g)
+                                    && (var17 = ClassE.c(var10.g - var16.g, var10.h - var16.h)) <= 12288
+                                    && (var11 == null || var11 != null && var17 < var12)) {
+                                    var12 = var17;
+                                    var11 = var16;
+                                    ClassE.G[0] = var17;
                                  }
                               }
 
-                              if (var7 != null) {
+                              if (var11 != null) {
                                  ClassE.y.b(248, 128);
                                  ClassE.y.i(5, 0);
-                                 ClassE.y.h = var7.h + 7936;
-                                 am = var7;
+                                 ClassE.y.h = var11.h + 7936;
+                                 am = var11;
                                  var10000 = true;
                                  break label993;
                               }
@@ -440,7 +442,7 @@ final class ClassG extends ClassE {
                         }
 
                         if (!var10000) {
-                           if (var2 != 180 && var2 != 181 && ClassF.a(16416, true) && v(1) && super.s[15] >= 20) {
+                           if (var5 != 180 && var5 != 181 && ClassF.a(16416, true) && v(1) && super.s[15] >= 20) {
                               super.s[15] = super.s[15] - 20;
                               this.b(180, 128);
                               super.u = super.t = 0;
@@ -459,12 +461,12 @@ final class ClassG extends ClassE {
                            } else {
                               if (((super.q & 64) == 0 || super.u > 0) && ((super.q & 128) == 0 || super.u < 0) && (super.q & 512) != 0) {
                                  if (ClassF.a(super.s[5], true) && !v(4)) {
-                                    short var28 = 280;
+                                    short var19 = 280;
                                     if ((super.q & 32768) != 0) {
-                                       var28 = 196;
+                                       var19 = 196;
                                     }
 
-                                    super.u -= var28;
+                                    super.u -= var19;
                                     if (super.u < -5376) {
                                        super.u = -5376;
                                     }
@@ -481,35 +483,35 @@ final class ClassG extends ClassE {
                                  this.I();
                               }
 
-                              int var29;
-                              int var37;
-                              if (this.s() && (var37 = x(var29 = this.b())) != var29) {
-                                 var29--;
-                                 switch (var37) {
+                              int var20;
+                              int var21;
+                              if (this.s() && (var21 = x(var20 = this.b())) != var20) {
+                                 var20--;
+                                 switch (var21) {
                                     case 2:
-                                       if (var29 < 17) {
-                                          var29 = 2;
+                                       if (var20 < 17) {
+                                          var20 = 2;
                                        }
                                        break;
                                     case 3:
-                                       if (var29 < 26) {
-                                          var29 = 3;
+                                       if (var20 < 26) {
+                                          var20 = 3;
                                        }
                                        break;
                                     case 4:
-                                       if (var29 < 35) {
-                                          var29 = 4;
+                                       if (var20 < 35) {
+                                          var20 = 4;
                                        }
                                     case 5:
                                     default:
                                        break;
                                     case 6:
-                                       if (var29 < 44) {
-                                          var29 = 6;
+                                       if (var20 < 44) {
+                                          var20 = 6;
                                        }
                                  }
 
-                                 this.b(var29, 14);
+                                 this.b(var20, 14);
                               }
 
                               if (super.u >= 0
@@ -619,51 +621,51 @@ final class ClassG extends ClassE {
                      super.U = 4480;
                   } else {
                      label1063: {
-                        boolean var35 = this.B(super.U);
+                        boolean var41 = this.B(super.U);
                         if (this.E()) {
-                           var35 = true;
+                           var41 = true;
                         }
 
-                        if (var35) {
-                           boolean var41 = (ClassE.f(super.P, super.Q) & 32768) != 0;
-                           boolean var23 = false;
-                           boolean var46 = false;
-                           var35 = (super.c & 1) == 0;
-                           boolean var48 = super.s[0] > 0;
-                           var23 = this.b(true);
-                           var46 = this.a(true);
-                           if (var23) {
-                              var23 = super.s[0] == 0 ? true : (var35 ? var48 : !var48);
-                              if (var41) {
-                                 var23 = !var23;
+                        if (var41) {
+                           boolean var42 = (ClassE.f(super.P, super.Q) & 32768) != 0;
+                           boolean var43 = false;
+                           boolean var44 = false;
+                           boolean var45 = (super.c & 1) == 0;
+                           boolean var46 = super.s[0] > 0;
+                           boolean var47 = this.b(true);
+                           boolean var48 = this.a(true);
+                           if (var47) {
+                              var47 = super.s[0] == 0 ? true : (var45 ? var46 : !var46);
+                              if (var42) {
+                                 var47 = !var47;
                               }
 
-                              var46 = !var23;
-                           } else if (var46 && super.q != 2) {
+                              var48 = !var47;
+                           } else if (var48 && super.q != 2) {
                               if (super.s[0] == 0) {
-                                 var23 = false;
-                              } else if (var35) {
-                                 var23 = !var48;
+                                 var47 = false;
+                              } else if (var45) {
+                                 var47 = !var46;
                               } else {
-                                 var23 = var48;
+                                 var47 = var46;
                               }
 
-                              if (var41) {
-                                 var23 = !var23;
+                              if (var42) {
+                                 var47 = !var47;
                               }
 
-                              var46 = !var23;
+                              var48 = !var47;
                            }
 
-                           if ((var23 || var46) && !var41) {
+                           if ((var47 || var48) && !var42) {
                               ClassE.g(super.P, super.Q);
                               if (ClassE.L != ClassE.M) {
-                                 var41 = ClassE.L > ClassE.M;
+                                 boolean var49 = ClassE.L > ClassE.M;
                                  ClassE.g(super.P, 0);
-                                 if (var41 != ClassE.L > ClassE.M || ClassE.L > ClassE.M) {
-                                    var41 = var23;
-                                    var23 = var46;
-                                    var46 = var41;
+                                 if (var49 != ClassE.L > ClassE.M || ClassE.L > ClassE.M) {
+                                    boolean var50 = var47;
+                                    var47 = var48;
+                                    var48 = var50;
                                  }
                               }
                            }
@@ -672,7 +674,7 @@ final class ClassG extends ClassE {
                               this.U();
                            }
 
-                           if (var23) {
+                           if (var47) {
                               if ((ClassE.f(super.P, super.Q) & 2048) != 0 && !this.E()) {
                                  super.U += 448;
                               } else if ((ClassE.f(super.P, super.Q) & 512) != 0) {
@@ -682,7 +684,7 @@ final class ClassG extends ClassE {
                               }
                            } else if (this.D() && (ClassE.f(super.P, super.Q) & 512) == 0) {
                               if (this.b() != 13 && this.b() != 12 && this.b() != 199 && this.b() != 200) {
-                                 if (var46) {
+                                 if (var48) {
                                     if (this.b() == 6) {
                                        super.U -= 784;
                                     } else if (this.E()) {
@@ -748,12 +750,12 @@ final class ClassG extends ClassE {
                         label827:
                         if (this.D()) {
                            if (this.b() != 0 && this.b() != 10 && this.b() != 11 && (super.U != 0 || (ClassE.f(super.P, super.Q) & 512) != 0)) {
-                              int var25 = super.V;
-                              if (super.u >= 0 && var25 > 0 && super.q != 2) {
-                                 var25 *= 6;
+                              int var51 = super.V;
+                              if (super.u >= 0 && var51 > 0 && super.q != 2) {
+                                 var51 *= 6;
                               }
 
-                              super.U += var25;
+                              super.U += var51;
                            }
 
                            if (super.U < 0) {
@@ -805,7 +807,7 @@ final class ClassG extends ClassE {
                               }
 
                               super.q = 0;
-                              boolean var26 = true;
+                              boolean var52 = true;
                               if (this.R()) {
                                  if (super.V < 0) {
                                     if (this.a(true)) {
@@ -822,7 +824,7 @@ final class ClassG extends ClassE {
                                     super.U = 896;
                                  }
 
-                                 var26 = false;
+                                 var52 = false;
                               } else if (this.b() != 11
                                  && this.b() != 10
                                  && this.b() != 0
@@ -850,7 +852,7 @@ final class ClassG extends ClassE {
                                  }
                               }
 
-                              if (var26) {
+                              if (var52) {
                                  super.T = this.a(super.P, super.Q, 0, 0, (super.c & 1) == 0);
                               }
                            }
@@ -876,50 +878,50 @@ final class ClassG extends ClassE {
                case 16:
                   label770: {
                      if ((super.q & 256) == 0) {
-                        short var20 = 512;
-                        short var33 = 1024;
-                        short var39 = 1280;
+                        short var54 = 512;
+                        short var55 = 1024;
+                        short var56 = 1280;
                         if ((super.q & 32768) != 0) {
-                           var20 = 409;
-                           var33 = 819;
-                           var39 = 1024;
+                           var54 = 409;
+                           var55 = 819;
+                           var56 = 1024;
                         }
 
                         if ((super.q & 1) != 0) {
-                           super.u += var33;
+                           super.u += var55;
                         } else if ((super.q & 2) != 0) {
-                           super.u += var39;
+                           super.u += var56;
                         } else {
                            if ((super.q & 16) != 0) {
-                              super.u += var20;
+                              super.u += var54;
                               break label770;
                            }
 
-                           super.u += var20;
+                           super.u += var54;
                         }
                      }
 
                      if ((super.q & 192) != 192) {
-                        int var34 = x(this.b());
-                        int var40 = 1792;
-                        if (var34 == 4) {
-                           var40 = 2139062143;
+                        int var57 = x(this.b());
+                        int var58 = 1792;
+                        if (var57 == 4) {
+                           var58 = 2139062143;
                         }
 
-                        short var21 = (super.c & 1) == 0 && ClassF.a(8776, true);
-                        boolean var45 = (super.c & 1) != 0 && ClassF.a(4242, true);
-                        if (((super.q & 64) == 0 || super.u > 0) && ((super.q & 128) == 0 || super.u < 0) && var34 != 181) {
-                           if (var21 || var45) {
-                              var21 = 768;
+                        boolean var59 = (super.c & 1) == 0 && ClassF.a(8776, true);
+                        boolean var60 = (super.c & 1) != 0 && ClassF.a(4242, true);
+                        if (((super.q & 64) == 0 || super.u > 0) && ((super.q & 128) == 0 || super.u < 0) && var57 != 181) {
+                           if (var59 || var60) {
+                              short var61 = 768;
                               if ((super.q & 16384) != 0 && super.u < 0) {
-                                 var21 = 128;
+                                 var61 = 128;
                               }
 
-                              this.a(var21, true, false, 1792);
+                              this.a(var61, true, false, 1792);
                            } else if (this.a(true)) {
-                              this.a(768, false, false, var40);
+                              this.a(768, false, false, var58);
                            } else if ((super.q & 516) == 0) {
-                              this.a(128, false, true, var40);
+                              this.a(128, false, true, var58);
                            }
                         }
 
@@ -930,23 +932,23 @@ final class ClassG extends ClassE {
                   }
             }
 
-            ClassG var1 = ClassE.y;
+            ClassG var62 = ClassE.y;
             if (ClassE.y.s[19] == 1) {
-               if (var1.g < ClassF.z[0] + 4096) {
-                  var1.g = ClassF.z[0] + 4096;
-               } else if (var1.g > ClassF.z[2] - 4096) {
-                  var1.g = ClassF.z[2] - 4096;
+               if (var62.g < ClassF.z[0] + 4096) {
+                  var62.g = ClassF.z[0] + 4096;
+               } else if (var62.g > ClassF.z[2] - 4096) {
+                  var62.g = ClassF.z[2] - 4096;
                }
 
-               if (var1.r[1] < ClassF.z[1]) {
-                  var1.h = var1.h + (ClassF.z[1] - var1.r[1]);
-               } else if (var1.r[3] > ClassF.z[3]) {
-                  var1.h = var1.h - (var1.r[3] - ClassF.z[3]);
+               if (var62.r[1] < ClassF.z[1]) {
+                  var62.h = var62.h + (ClassF.z[1] - var62.r[1]);
+               } else if (var62.r[3] > ClassF.z[3]) {
+                  var62.h = var62.h - (var62.r[3] - ClassF.z[3]);
                }
             }
 
             if (ClassF.y != null && ClassF.y.p == 1) {
-               ClassF.y.a(var1);
+               ClassF.y.a(var62);
             }
          }
       }
@@ -1116,9 +1118,9 @@ final class ClassG extends ClassE {
       } else {
          ClassE.g(super.P, super.Q);
          int var2 = Math.abs(ClassE.L - ClassE.M) >> 8;
-         int var1 = Math.abs(ClassE.N - ClassE.O) >> 8;
-         int var3;
-         return (var3 = ClassD.a(ClassD.a(var2, var1))) > 40 && var3 < 50;
+         int var3 = Math.abs(ClassE.N - ClassE.O) >> 8;
+         int var4;
+         return (var4 = ClassD.a(ClassD.a(var2, var3))) > 40 && var4 < 50;
       }
    }
 
@@ -1180,48 +1182,48 @@ final class ClassG extends ClassE {
          var1 = 0;
       }
 
-      boolean var3 = super.T;
-      int var2 = var1;
-      var1 = super.Q;
-      short var6 = super.P;
-      ClassE.g(super.P, var1);
-      int var10;
+      boolean var2 = super.T;
+      int var3 = var1;
+      short var4 = super.Q;
+      short var5 = super.P;
+      ClassE.g(super.P, var4);
+      int var10001;
       if (ClassE.N == ClassE.O) {
-         var10 = 0;
+         var10001 = 0;
       } else if (ClassE.L == ClassE.M) {
-         if (ClassE.N < ClassE.O ^ var3) {
-            var2 = -var1;
+         if (ClassE.N < ClassE.O ^ var2) {
+            var3 = -var1;
          }
 
-         var10 = var2;
+         var10001 = var3;
       } else {
-         int var4 = Math.abs(ClassE.L - ClassE.M);
-         int var5 = Math.abs(ClassE.N - ClassE.O);
-         var4 = ClassE.c(var4, var5);
-         var2 = var1 * (var5 >> 8) / (var4 >> 8);
-         switch (ClassE.e(var6, var1)) {
+         int var6 = Math.abs(ClassE.L - ClassE.M);
+         int var7 = Math.abs(ClassE.N - ClassE.O);
+         int var8 = ClassE.c(var6, var7);
+         int var9 = var1 * (var7 >> 8) / (var8 >> 8);
+         switch (ClassE.e(var5, var4)) {
             case 1:
             case 3:
-               if (ClassE.L < ClassE.M ^ var3) {
-                  var2 = -var2;
+               if (ClassE.L < ClassE.M ^ var2) {
+                  var9 = -var9;
                }
 
-               var10 = var2;
+               var10001 = var9;
                break;
             case 2:
             case 4:
-               if (ClassE.L > ClassE.M ^ var3) {
-                  var2 = -var2;
+               if (ClassE.L > ClassE.M ^ var2) {
+                  var9 = -var9;
                }
 
-               var10 = var2;
+               var10001 = var9;
                break;
             default:
-               var10 = var2;
+               var10001 = var9;
          }
       }
 
-      super.V = var10;
+      super.V = var10001;
    }
 
    public static int x(int var0) {
@@ -1251,8 +1253,8 @@ final class ClassG extends ClassE {
    }
 
    private void V() {
-      int var1 = ClassF.a(2304, true);
-      int var2 = ClassF.a(128, true);
+      boolean var1 = ClassF.a(2304, true);
+      boolean var2 = ClassF.a(128, true);
       boolean var3 = ClassF.a(512, true);
       if (this.b() < 0) {
          this.b(0, 0);
@@ -1284,7 +1286,7 @@ final class ClassG extends ClassE {
             || var4 == 160
             || var4 == 240
             || var4 == 239) {
-            short var7 = this.D();
+            boolean var7 = this.D();
             boolean var8 = ClassF.a(1028, false);
             boolean var9 = ClassF.a(2, false);
             boolean var10 = ClassF.a(8, false);
@@ -1304,8 +1306,8 @@ final class ClassG extends ClassE {
 
                if (var7 && (ClassE.f(super.P, super.Q) & 8192) == 0) {
                   super.s[4] = var4;
-                  short var19 = super.P;
-                  var7 = super.Q;
+                  short var11 = super.P;
+                  short var12 = super.Q;
                   if (this.E()) {
                      super.t = (super.c & 1) == 0 ? Math.abs(super.t) : -Math.abs(super.t);
                   }
@@ -1325,7 +1327,7 @@ final class ClassG extends ClassE {
                   }
 
                   if (!this.Q()) {
-                     ClassE.c(3584, var19, var7);
+                     ClassE.c(3584, var11, var12);
                      super.t = ClassE.G[0];
                      super.u = ClassE.G[1];
                   }
@@ -1363,9 +1365,9 @@ final class ClassG extends ClassE {
                   break label658;
                }
 
-               boolean var6 = (super.c & 1) == 0;
+               boolean var13 = (super.c & 1) == 0;
                super.s[5] = var8 ? 1028 : (var9 ? 2 : 8);
-               if (var6 && var9 || !var6 && var10) {
+               if (var13 && var9 || !var13 && var10) {
                   this.I();
                }
 
@@ -1442,26 +1444,26 @@ final class ClassG extends ClassE {
                   break label642;
                }
 
-               ClassE var21 = this.a(true, false);
-               if (!this.D() && var21 != null && var21.l == 65542 && ClassE.G[0] <= 21845) {
+               ClassE var17 = this.a(true, false);
+               if (!this.D() && var17 != null && var17.l == 65542 && ClassE.G[0] <= 21845) {
                   if (ClassE.G[0] <= 12288) {
                      this.d(true);
                      this.i(10, 1);
                      this.b(226, 0);
                   } else {
-                     ClassE.y.a(var21, 4, 226);
+                     ClassE.y.a(var17, 4, 226);
                   }
 
                   var10000 = true;
                   break label642;
                }
 
-               if (this.D() || var21 != null && (var21.v & 4202496) != 0) {
+               if (this.D() || var17 != null && (var17.v & 4202496) != 0) {
                   if (ClassE.z.p != 0) {
                      break label518;
                   }
 
-                  if (var21 == null || (var21.v & 4202496) == 0 || super.p != 0 || Math.abs(var21.h - super.h >> 8) >= 2) {
+                  if (var17 == null || (var17.v & 4202496) == 0 || super.p != 0 || Math.abs(var17.h - super.h >> 8) >= 2) {
                      this.b(178, 257);
                      var10000 = true;
                      break label642;
@@ -1477,44 +1479,46 @@ final class ClassG extends ClassE {
          }
 
          if (!var10000) {
-            if (((var4 = this.b()) == 0 || var4 == 2 || var4 == 3 || var4 == 4 || var4 == 10 || var4 == 11) && (var1 || var2 || var3)) {
+            int var18;
+            if (((var18 = this.b()) == 0 || var18 == 2 || var18 == 3 || var18 == 4 || var18 == 10 || var18 == 11) && (var1 || var2 || var3)) {
                super.s[8] = var1 ? 2304 : (var2 ? 128 : 512);
-               if (this.a(true) && var4 == 0) {
+               if (this.a(true) && var18 == 0) {
                   this.I();
                }
 
                if (v(8)) {
-                  if ((var4 == 2 || var4 == 3 || var4 == 4) && this.x() != 0) {
+                  if ((var18 == 2 || var18 == 3 || var18 == 4) && this.x() != 0) {
                      this.b(6, 14);
                   } else {
                      this.b(15, 142);
                   }
 
-                  if (var4 == 0 || var4 == 10 || var4 == 11) {
+                  if (var18 == 0 || var18 == 10 || var18 == 11) {
                      super.s[9] = 1;
                   }
 
                   return;
                }
 
-               if (var4 != 2 && var4 != 3 && var4 != 4) {
+               if (var18 != 2 && var18 != 3 && var18 != 4) {
                   this.b(15, 142);
                   return;
                }
             }
 
-            switch (var4) {
+            switch (var18) {
                case 2:
-                  boolean var12;
-                  if (!(var12 = this.a(true) && (!this.D() || (ClassE.f(super.P, super.Q) & 512) == 0))) {
+                  boolean var21;
+                  if (!(var21 = this.a(true) && (!this.D() || (ClassE.f(super.P, super.Q) & 512) == 0))) {
                      if (this.D()) {
-                        var12 = (var12 = super.q != 2) && super.U == 0;
+                        boolean var22;
+                        var21 = (var22 = super.q != 2) && super.U == 0;
                      } else {
-                        var12 = super.t == 0 && !this.b(true);
+                        var21 = super.t == 0 && !this.b(true);
                      }
                   }
 
-                  if (var12) {
+                  if (var21) {
                      this.b(0, 0);
                   }
                case 6:
@@ -1538,7 +1542,7 @@ final class ClassG extends ClassE {
                case 11:
                   if (this.D() && this.S()) {
                      this.b(this.y(10), 256);
-                  } else if (!this.D() && var4 == 10) {
+                  } else if (!this.D() && var18 == 10) {
                      if (this.a(false)) {
                         this.b(0, 0);
                      }
@@ -1566,7 +1570,7 @@ final class ClassG extends ClassE {
                case 13:
                case 200:
                   if (this.s()) {
-                     if (var4 == 200) {
+                     if (var18 == 200) {
                         this.I();
                      }
 
@@ -1575,16 +1579,16 @@ final class ClassG extends ClassE {
                   break;
                case 15:
                   if (!ClassF.a(super.s[8], true)) {
-                     var1 = this.c();
-                     var2 = super.u;
+                     int var19 = this.c();
+                     int var20 = super.u;
                      this.b(0, -1);
                      this.p();
                      super.u = -256;
                      this.v();
                      this.b(15, 128);
-                     this.b(var1);
+                     this.b(var19);
                      this.p();
-                     super.u = var2;
+                     super.u = var20;
                      if (super.H[1][0] == 0) {
                         this.b(0, 0);
                         if (this.D() && super.q == 2) {
@@ -1614,10 +1618,11 @@ final class ClassG extends ClassE {
                case 178:
                   ClassE.z.s[4] = 0;
                   if (!ClassF.a(16416, true)) {
-                     if ((var2 = this.ab()) == -1) {
+                     int var23;
+                     if ((var23 = this.ab()) == -1) {
                         this.b(197, 128);
                      } else {
-                        this.b(190 + ClassE.t(var2), 128);
+                        this.b(190 + ClassE.t(var23), 128);
                      }
                   } else if (this.s()) {
                      this.b(179, 0);
@@ -1626,10 +1631,11 @@ final class ClassG extends ClassE {
                case 179:
                   ClassE.z.s[4]++;
                   if (!ClassF.a(16416, true)) {
-                     if ((var2 = this.ab()) == -1) {
+                     int var24;
+                     if ((var24 = this.ab()) == -1) {
                         this.b(198, 128);
                      } else {
-                        this.b(190 + ClassE.t(var2), 128);
+                        this.b(190 + ClassE.t(var24), 128);
                      }
                   }
                   break;
@@ -1718,8 +1724,8 @@ final class ClassG extends ClassE {
 
             if (ClassF.d(this) >= 0) {
                if (Math.abs(this.x()) < 3360) {
-                  var1 = this.x() * 90 / 100;
-                  this.a(this.D() ? Math.abs(var1) : var1, (super.c & 1) == 0);
+                  int var25 = this.x() * 90 / 100;
+                  this.a(this.D() ? Math.abs(var25) : var25, (super.c & 1) == 0);
                }
 
                this.aa();
@@ -1825,51 +1831,53 @@ final class ClassG extends ClassE {
       if (super.p == 7) {
          return true;
       } else {
-         boolean var2 = this.u();
+         boolean var1 = this.u();
          if (super.p == 0) {
-            byte[] var1;
-            if ((var1 = super.H[2])[0] == 0) {
+            byte[] var2;
+            if ((var2 = super.H[2])[0] == 0) {
                if (ClassF.n(ClassF.B) && x(this.b()) == 182) {
                   return false;
                }
 
                this.i(16, 0);
-               int var8;
-               if ((var8 = x(this.b())) != 6 && var8 != 7) {
+               int var4;
+               if ((var4 = x(this.b())) != 6 && var4 != 7) {
                   this.b(9, 0);
                }
 
                return true;
             }
 
-            short var6 = 256;
+            short var5 = 256;
             if (super.l == 196608 && super.p == 0 && super.u == 0) {
-               var6 = 1024;
+               var5 = 1024;
             }
 
-            super.h = ((super.h + super.r[3] + var6 >> 8) / 16 << 8 << 4) - 256 - super.r[3];
+            super.h = ((super.h + super.r[3] + var5 >> 8) / 16 << 8 << 4) - 256 - super.r[3];
             if (v(2) && (this.b() == 2 || this.b() == 0)) {
-               int var3 = (var1 = super.H[2])[0] & 15;
+               byte[] var7;
+               int var9 = (var7 = super.H[2])[0] & 15;
                if (this.b(false)) {
-                  var3 = 0;
+                  var9 = 0;
                }
 
-               if (var3 >= 2) {
+               if (var9 >= 2) {
                   boolean var10000;
                   label61: {
-                     byte var5;
-                     if ((var5 = (var5 = var1[0]) & 15) >= 2) {
-                        byte var4;
-                        byte var9;
+                     byte var12;
+                     int var13;
+                     if ((var13 = (var12 = var7[0]) & 15) >= 2) {
+                        byte var14;
+                        byte var15;
                         if ((super.c & 1) == 0) {
-                           var4 = var1[var5];
-                           var9 = var1[var5 - 1];
+                           var14 = var7[var13];
+                           var15 = var7[var13 - 1];
                         } else {
-                           var4 = var1[1];
-                           var9 = var1[2];
+                           var14 = var7[1];
+                           var15 = var7[2];
                         }
 
-                        if (ClassE.o(var4) && ClassE.n(var9)) {
+                        if (ClassE.o(var14) && ClassE.n(var15)) {
                            if (super.l == 196608) {
                               this.b(10, 0);
                            }
@@ -1885,194 +1893,195 @@ final class ClassG extends ClassE {
                   if (var10000) {
                      this.b(10, 0);
                      var10000 = true;
-                     return var2;
+                     return var1;
                   }
                }
 
-               boolean var11 = false;
+               boolean var16 = false;
             }
          }
 
-         return var2;
+         return var1;
       }
    }
 
    public final int y(int var1) {
       ClassE.G[0] = super.c;
       if (super.P >= 0 && super.Q >= 0) {
-         if ((var1 = x(var1)) != 2
-            && var1 != 3
-            && var1 != 4
-            && var1 != 6
-            && var1 != 69
-            && var1 != 10
-            && var1 != 11
-            && var1 != 82
-            && var1 != 95
-            && var1 != 108
-            && var1 != 134
-            && var1 != 121
-            && var1 != 147) {
-            return var1;
+         int var2;
+         if ((var2 = x(var1)) != 2
+            && var2 != 3
+            && var2 != 4
+            && var2 != 6
+            && var2 != 69
+            && var2 != 10
+            && var2 != 11
+            && var2 != 82
+            && var2 != 95
+            && var2 != 108
+            && var2 != 134
+            && var2 != 121
+            && var2 != 147) {
+            return var2;
          } else {
             ClassE.g(super.P, super.Q);
-            int var2 = (ClassE.f(super.P, super.Q) & 32768) != 0;
-            boolean var3 = (ClassE.f(super.P, super.Q) & 256) != 0;
-            int var4 = (super.c & 1) == 0;
-            int var5 = Math.abs(ClassE.L - ClassE.M) >> 8;
-            int var6 = Math.abs(ClassE.N - ClassE.O) >> 8;
-            int var7 = 2;
-            int var8 = ClassE.e(super.P, super.Q);
-            if (var3) {
+            boolean var3 = (ClassE.f(super.P, super.Q) & 32768) != 0;
+            boolean var4 = (ClassE.f(super.P, super.Q) & 256) != 0;
+            boolean var5 = (super.c & 1) == 0;
+            int var6 = Math.abs(ClassE.L - ClassE.M) >> 8;
+            int var7 = Math.abs(ClassE.N - ClassE.O) >> 8;
+            int var8 = 2;
+            int var9 = ClassE.e(super.P, super.Q);
+            if (var4) {
                boolean var11 = (ClassE.f(super.P, super.Q) & 15) == 1;
                ClassE.g(super.P, super.Q);
-               var2 = ClassE.e(super.P, super.Q);
-               var3 = (super.c & 1) == 0;
-               var4 = Math.abs(ClassE.N - ClassE.O);
-               var5 = Math.min(ClassE.N, ClassE.O);
-               var6 = Math.max(ClassE.N, ClassE.O);
+               int var12 = ClassE.e(super.P, super.Q);
+               boolean var13 = (super.c & 1) == 0;
+               int var14 = Math.abs(ClassE.N - ClassE.O);
+               int var15 = Math.min(ClassE.N, ClassE.O);
+               int var16 = Math.max(ClassE.N, ClassE.O);
                boolean var17 = super.u >= 0;
                boolean var18 = this.P();
-               int var9 = 0;
-               switch (var2) {
+               int var19 = 0;
+               switch (var12) {
                   case 1:
                   case 3:
                      if (var11) {
                         if (var17) {
-                           if (!var3) {
+                           if (!var13) {
                               if (var18) {
-                                 var9 = 154 + Math.abs(super.h - var5) * 6 / var4;
+                                 var19 = 154 + Math.abs(super.h - var15) * 6 / var14;
                               } else {
-                                 var9 = 128 + Math.abs(super.h - var5) * 6 / var4;
+                                 var19 = 128 + Math.abs(super.h - var15) * 6 / var14;
                               }
                            } else if (var18) {
-                              var9 = 148 + Math.abs(super.h - var5) * 5 / var4;
+                              var19 = 148 + Math.abs(super.h - var15) * 5 / var14;
                            } else {
-                              var9 = 122 + Math.abs(super.h - var5) * 5 / var4;
+                              var19 = 122 + Math.abs(super.h - var15) * 5 / var14;
                            }
-                        } else if (!var3) {
+                        } else if (!var13) {
                            if (var18) {
-                              var9 = 135 + Math.abs(super.h - var6) * 6 / var4;
+                              var19 = 135 + Math.abs(super.h - var16) * 6 / var14;
                            } else {
-                              var9 = 109 + Math.abs(super.h - var6) * 6 / var4;
+                              var19 = 109 + Math.abs(super.h - var16) * 6 / var14;
                            }
                         } else if (var18) {
-                           var9 = 141 + Math.abs(super.h - var6) * 5 / var4;
+                           var19 = 141 + Math.abs(super.h - var16) * 5 / var14;
                         } else {
-                           var9 = 115 + Math.abs(super.h - var6) * 5 / var4;
+                           var19 = 115 + Math.abs(super.h - var16) * 5 / var14;
                         }
-                     } else if (!var3) {
+                     } else if (!var13) {
                         if (var18) {
-                           var9 = 83 + Math.abs(super.h - var6) * 6 / var4;
+                           var19 = 83 + Math.abs(super.h - var16) * 6 / var14;
                         } else {
-                           var9 = 96 + Math.abs(super.h - var6) * 6 / var4;
+                           var19 = 96 + Math.abs(super.h - var16) * 6 / var14;
                         }
                      } else if (var18) {
-                        var9 = 89 + Math.abs(super.h - var5) * 5 / var4;
+                        var19 = 89 + Math.abs(super.h - var15) * 5 / var14;
                      } else {
-                        var9 = 102 + Math.abs(super.h - var5) * 5 / var4;
+                        var19 = 102 + Math.abs(super.h - var15) * 5 / var14;
                      }
                      break;
                   case 2:
                   case 4:
                      if (var11) {
                         if (var17) {
-                           if (var3) {
+                           if (var13) {
                               if (var18) {
-                                 var9 = 154 + Math.abs(super.h - var5) * 6 / var4;
+                                 var19 = 154 + Math.abs(super.h - var15) * 6 / var14;
                               } else {
-                                 var9 = 128 + Math.abs(super.h - var5) * 6 / var4;
+                                 var19 = 128 + Math.abs(super.h - var15) * 6 / var14;
                               }
                            } else if (var18) {
-                              var9 = 148 + Math.abs(super.h - var5) * 5 / var4;
+                              var19 = 148 + Math.abs(super.h - var15) * 5 / var14;
                            } else {
-                              var9 = 122 + Math.abs(super.h - var5) * 5 / var4;
+                              var19 = 122 + Math.abs(super.h - var15) * 5 / var14;
                            }
-                        } else if (var3) {
+                        } else if (var13) {
                            if (var18) {
-                              var9 = 135 + Math.abs(super.h - var6) * 6 / var4;
+                              var19 = 135 + Math.abs(super.h - var16) * 6 / var14;
                            } else {
-                              var9 = 109 + Math.abs(super.h - var6) * 6 / var4;
+                              var19 = 109 + Math.abs(super.h - var16) * 6 / var14;
                            }
                         } else if (var18) {
-                           var9 = 141 + Math.abs(super.h - var6) * 5 / var4;
+                           var19 = 141 + Math.abs(super.h - var16) * 5 / var14;
                         } else {
-                           var9 = 115 + Math.abs(super.h - var6) * 5 / var4;
+                           var19 = 115 + Math.abs(super.h - var16) * 5 / var14;
                         }
-                     } else if (var3) {
+                     } else if (var13) {
                         if (var18) {
-                           var9 = 83 + Math.abs(super.h - var6) * 6 / var4;
+                           var19 = 83 + Math.abs(super.h - var16) * 6 / var14;
                         } else {
-                           var9 = 96 + Math.abs(super.h - var6) * 6 / var4;
+                           var19 = 96 + Math.abs(super.h - var16) * 6 / var14;
                         }
                      } else if (var18) {
-                        var9 = 89 + Math.abs(super.h - var5) * 5 / var4;
+                        var19 = 89 + Math.abs(super.h - var15) * 5 / var14;
                      } else {
-                        var9 = 102 + Math.abs(super.h - var5) * 5 / var4;
+                        var19 = 102 + Math.abs(super.h - var15) * 5 / var14;
                      }
                }
 
-               return var9;
+               return var19;
             } else {
-               if (var5 == 0) {
-                  var7 = 2;
-                  if (var2) {
-                     var7 = 7;
+               if (var6 == 0) {
+                  var8 = 2;
+                  if (var3) {
+                     var8 = 7;
                   }
                } else {
-                  if (var6 <= var5) {
-                     var7 = 0;
-                  } else if (var6 <= var5 << 1) {
-                     var7 = 1;
+                  if (var7 <= var6) {
+                     var8 = 0;
+                  } else if (var7 <= var6 << 1) {
+                     var8 = 1;
                   }
 
-                  if (var7 < 0) {
-                     var7 = 1 / 0;
+                  if (var8 < 0) {
+                     var8 = 1 / 0;
                   }
 
-                  switch (var8) {
+                  switch (var9) {
                      case 1:
                      case 3:
-                        if (var2) {
-                           var7 += 5;
+                        if (var3) {
+                           var8 += 5;
                         }
 
-                        var7 = 9 - var7;
+                        var8 = 9 - var8;
                         break;
                      case 2:
                      case 4:
-                        if (var2) {
-                           var7 += 5;
+                        if (var3) {
+                           var8 += 5;
                         }
                   }
                }
 
-               if (var1 != 10 && var1 != 11) {
-                  if (var7 != 0 && var7 != 9) {
-                     if (!var4) {
-                        var7 = 9 - var7;
+               if (var2 != 10 && var2 != 11) {
+                  if (var8 != 0 && var8 != 9) {
+                     if (!var5) {
+                        var8 = 9 - var8;
                      }
 
-                     switch (var1) {
+                     switch (var2) {
                         case 2:
-                           return var7 + 17 - 1;
+                           return var8 + 17 - 1;
                         case 3:
-                           return var7 + 26 - 1;
+                           return var8 + 26 - 1;
                         case 4:
                         case 6:
-                           return var7 + 35 - 1;
+                           return var8 + 35 - 1;
                         case 69:
-                           return var7 + 70 - 1;
+                           return var8 + 70 - 1;
                         default:
-                           return var1;
+                           return var2;
                      }
                   } else {
-                     return var1;
+                     return var2;
                   }
-               } else if (var4) {
-                  return var8 != 2 && var8 != 4 ? 10 : 11;
+               } else if (var5) {
+                  return var9 != 2 && var9 != 4 ? 10 : 11;
                } else {
-                  return var8 != 2 && var8 != 4 ? 11 : 10;
+                  return var9 != 2 && var9 != 4 ? 11 : 10;
                }
             }
          }
@@ -2087,27 +2096,25 @@ final class ClassG extends ClassE {
       } else if (super.p == 16 && super.u < 0 && this.b() != 6 && Math.abs(super.t) < 896) {
          return false;
       } else {
-         int var3 = -1;
-         int var4 = -1;
-         boolean var7 = (super.c & 1) == 0;
-         int var9 = super.g;
-         int var10 = super.h;
-         int var8 = ClassE.W;
+         int var1 = -1;
+         int var2 = -1;
+         boolean var3 = (super.c & 1) == 0;
+         int var4 = super.g;
+         int var5 = super.h;
+         int var6 = ClassE.W;
 
-         for (int var1 = 0; var1 < ClassE.K; var1++) {
-            int var5;
-            if (((var5 = ClassE.r(var1)) & 16384) != 16384 && ClassE.a(var9, var10, ClassE.J[var1][2], ClassE.J[var1][3], ClassE.J[var1][4], ClassE.J[var1][5])
-               )
-             {
-               boolean var6 = (ClassE.r(var1) & 2048) != 0;
-               if ((ClassE.r(var1) & 4096) == 0 || Math.abs(super.t / 3) >= Math.abs(super.u) && Math.abs(super.t) >= 3449) {
-                  boolean var13 = (var5 & 15) == 1;
+         for (int var7 = 0; var7 < ClassE.K; var7++) {
+            int var8;
+            if (((var8 = ClassE.r(var7)) & 16384) != 16384 && ClassE.a(var4, var5, ClassE.J[var7][2], ClassE.J[var7][3], ClassE.J[var7][4], ClassE.J[var7][5])) {
+               boolean var9 = (ClassE.r(var7) & 2048) != 0;
+               if ((ClassE.r(var7) & 4096) == 0 || Math.abs(super.t / 3) >= Math.abs(super.u) && Math.abs(super.t) >= 3449) {
+                  boolean var11 = (var8 & 15) == 1;
 
-                  for (int var2 = 0; var2 < ClassE.J[var1][1]; var2++) {
-                     int var11;
-                     if (((var11 = ClassE.f(var1, var2)) & 32768) == 0) {
-                        if (var6) {
-                           ClassE.g(var1, var2);
+                  for (int var12 = 0; var12 < ClassE.J[var7][1]; var12++) {
+                     int var13;
+                     if (((var13 = ClassE.f(var7, var12)) & 32768) == 0) {
+                        if (var9) {
+                           ClassE.g(var7, var12);
                            if (super.u > 0
                               && ClassE.a(
                                  super.g,
@@ -2121,25 +2128,25 @@ final class ClassG extends ClassE {
                               )) {
                               ClassE.G[0] = super.g;
                               ClassE.G[1] = ClassE.N;
-                              var3 = var1;
-                              var4 = var2;
+                              var1 = var7;
+                              var2 = var12;
                               break;
                            }
                         } else {
-                           if ((var11 & 256) != 0) {
-                              switch (ClassE.e(var1, var2)) {
+                           if ((var13 & 256) != 0) {
+                              switch (ClassE.e(var7, var12)) {
                                  case 1:
                                  case 3:
-                                    int var15 = Math.abs(super.g - ClassE.L) > Math.abs(super.g - ClassE.M) ? ClassE.L : ClassE.M;
-                                    if (var7 && super.g > var15) {
+                                    int var16 = Math.abs(super.g - ClassE.L) > Math.abs(super.g - ClassE.M) ? ClassE.L : ClassE.M;
+                                    if (var3 && super.g > var16) {
                                        continue;
                                     }
                                     break;
                                  case 2:
                                  case 4:
-                                    if (!var7) {
-                                       int var12 = Math.abs(super.g - ClassE.L) > Math.abs(super.g - ClassE.M) ? ClassE.L : ClassE.M;
-                                       if (super.g < var12) {
+                                    if (!var3) {
+                                       int var15 = Math.abs(super.g - ClassE.L) > Math.abs(super.g - ClassE.M) ? ClassE.L : ClassE.M;
+                                       if (super.g < var15) {
                                           continue;
                                        }
                                     }
@@ -2150,50 +2157,50 @@ final class ClassG extends ClassE {
                               }
                            }
 
-                           if ((!var13 || (var11 & 4096) != 0 || var8 < 0 || (ClassE.f(var1, var2) & 15) == var8 || ac >> 16 != var1)
-                              && (ac < 0 || ac != (var1 << 16 | var2))
-                              && ClassE.b(var9, var10, var1, var2, super.t, super.u)) {
-                              var3 = var1;
-                              var4 = var2;
+                           if ((!var11 || (var13 & 4096) != 0 || var6 < 0 || (ClassE.f(var7, var12) & 15) == var6 || ac >> 16 != var7)
+                              && (ac < 0 || ac != (var7 << 16 | var12))
+                              && ClassE.b(var4, var5, var7, var12, super.t, super.u)) {
+                              var1 = var7;
+                              var2 = var12;
                               break;
                            }
                         }
                      }
                   }
 
-                  if (var3 >= 0) {
+                  if (var1 >= 0) {
                      break;
                   }
                }
             }
          }
 
-         if (var3 >= 0) {
-            int var14 = super.p;
+         if (var1 >= 0) {
+            int var17 = super.p;
             ClassE.W = -1;
-            super.P = (short)var3;
-            super.Q = (short)var4;
+            super.P = (short)var1;
+            super.Q = (short)var2;
             super.g = ClassE.G[0];
             super.h = ClassE.G[1];
             super.T = (super.c & 1) == 0;
             this.a(super.P, super.Q, super.t, super.u, (super.c & 1) == 0);
             super.U = ClassE.G[0];
             this.H();
-            ClassE.g(var3, 0);
+            ClassE.g(var1, 0);
             if (ClassE.L > ClassE.M) {
                super.T = !super.T;
             }
 
-            boolean var16 = ClassE.L > ClassE.M;
-            ClassE.g(var3, var4);
-            if (var16 != ClassE.L > ClassE.M) {
+            boolean var18 = ClassE.L > ClassE.M;
+            ClassE.g(var1, var2);
+            if (var18 != ClassE.L > ClassE.M) {
                super.T = !super.T;
             }
 
-            var16 = false;
+            boolean var19 = false;
             if ((ClassE.r(super.P) & 8192) != 0) {
                super.T = this.h(super.P, super.Q);
-               var16 = true;
+               var19 = true;
             }
 
             if (this.R()) {
@@ -2207,7 +2214,7 @@ final class ClassG extends ClassE {
                   this.i(1, 0);
                }
 
-               if (var14 == 16 && !this.R() && !var16) {
+               if (var17 == 16 && !this.R() && !var19) {
                   this.X();
                }
             }
@@ -2340,7 +2347,7 @@ final class ClassG extends ClassE {
 
    public final void z(int var1) {
       if (super.p != 0 && !this.D()) {
-         var1 = this.b();
+         int var2 = this.b();
          super.h -= 4096;
          this.i(16, 0);
          this.b(9, 0);
@@ -2351,7 +2358,7 @@ final class ClassG extends ClassE {
             this.q();
          }
 
-         this.b(var1, 0);
+         this.b(var2, 0);
       }
    }
 
@@ -2472,24 +2479,24 @@ final class ClassG extends ClassE {
             var5 = 1;
          }
 
-         byte var11 = 0;
+         byte var6 = 0;
 
-         for (int var6 = 0; var6 < var5; var6++) {
-            short[] var7;
-            (var7 = new short[3])[0] = 0;
-            var7[1] = 8;
-            var7[2] = 10;
-            int var8 = 10 * ClassD.c((var11 << 8) / 360);
-            int var9 = 10 * ClassD.b((var11 << 8) / 360);
-            int var10;
+         for (int var7 = 0; var7 < var5; var7++) {
+            short[] var8;
+            (var8 = new short[3])[0] = 0;
+            var8[1] = 8;
+            var8[2] = 10;
+            int var9 = 10 * ClassD.c((var6 << 8) / 360);
+            int var10 = 10 * ClassD.b((var6 << 8) / 360);
+            int var11;
             if (var3 <= 0) {
-               var10 = var2 - 5120;
+               var11 = var2 - 5120;
             } else {
-               var10 = var2;
+               var11 = var2;
             }
 
             af = 1;
-            ClassE var12 = ClassE.a(65543, 6, var1 >> 8, var10 >> 8, var7);
+            ClassE var12 = ClassE.a(65543, 6, var1 >> 8, var11 >> 8, var8);
             if (var3 != 0) {
                var12.o = 29998;
             } else {
@@ -2500,15 +2507,15 @@ final class ClassG extends ClassE {
             var12.s[2] = 1;
             var12.I = 123;
             var12.c |= 1073741824;
-            var12.t = var8;
+            var12.t = var9;
             if (var5 == 1) {
-               var12.u = -var9;
+               var12.u = -var10;
             } else {
-               var12.u = var9;
+               var12.u = var10;
             }
 
             var12.m();
-            var11 += 120;
+            var6 += 120;
          }
 
          if (var3 <= 0) {
@@ -2530,8 +2537,8 @@ final class ClassG extends ClassE {
          if (super.s[17] % 2 == 0) {
             super.r();
             if (v(2) && ClassF.S && ClassF.a(16416, true)) {
-               this = ClassE.y;
-               ClassF.E[3].a(ClassD.a_, 0, ClassF.l % super.d.a(0), (super.g >> 8) - ClassF.s, (super.h >> 8) - ClassF.t, super.c, 0, 0);
+               ClassG var1 = ClassE.y;
+               ClassF.E[3].a(ClassD.a_, 0, ClassF.l % var1.d.a(0), (var1.g >> 8) - ClassF.s, (var1.h >> 8) - ClassF.t, var1.c, 0, 0);
             }
          }
       }
@@ -2599,17 +2606,17 @@ final class ClassG extends ClassE {
 
       int var10001 = ClassE.z.s[4];
       boolean var4 = false;
-      int var2 = var10001;
-      if (var2 > 6) {
-         var2 = 6;
+      int var5 = var10001;
+      if (var5 > 6) {
+         var5 = 6;
       }
 
       ClassE.z.b(0 + ClassE.t(var1), 0);
-      var2 = 14336 + var2 * 768;
+      int var7 = 14336 + var5 * 768;
       ClassE.z.c &= -2;
       ClassE.z.c = ClassE.z.c | super.c & 1;
-      ClassE.z.t = var2 * ClassD.c(var1) >> 8;
-      ClassE.z.u = -var2 * ClassD.b(var1) >> 8;
+      ClassE.z.t = var7 * ClassD.c(var1) >> 8;
+      ClassE.z.u = -var7 * ClassD.b(var1) >> 8;
       ClassE.z.s[3] = var1;
       ClassE.z.g = super.g;
       ClassE.z.h = super.h + super.r[3];
@@ -2624,31 +2631,31 @@ final class ClassG extends ClassE {
       ClassE var3 = null;
       int var4 = 32768;
       ClassE.G[0] = 32768;
-      int var5 = 0;
+      boolean var5 = false;
       boolean var6 = (super.c & 1) == 0;
       if (!var1) {
          var6 = !var6;
       }
 
-      for (int var9 = 0; var9 < ClassF.N; var9++) {
-         ClassE var7;
-         if (((var7 = ClassF.M[var9]).v & 262144) != 0
-            && (var2 ? var7.h - super.h >= 512 : var7.h - super.h <= 512)
-            && (var6 ? var7.g >= super.g : var7.g <= super.g)) {
-            var5 = ClassE.c(super.g - var7.g, super.h - var7.h);
-            int var8 = -9999;
+      for (int var7 = 0; var7 < ClassF.N; var7++) {
+         ClassE var8;
+         if (((var8 = ClassF.M[var7]).v & 262144) != 0
+            && (var2 ? var8.h - super.h >= 512 : var8.h - super.h <= 512)
+            && (var6 ? var8.g >= super.g : var8.g <= super.g)) {
+            int var9 = ClassE.c(super.g - var8.g, super.h - var8.h);
+            int var10 = -9999;
             if (ClassF.y != null) {
                if (var6) {
-                  var8 = ClassE.c(super.g - ClassF.y.r[2], 0);
+                  var10 = ClassE.c(super.g - ClassF.y.r[2], 0);
                } else {
-                  var8 = ClassE.c(super.g - ClassF.y.r[0], 0);
+                  var10 = ClassE.c(super.g - ClassF.y.r[0], 0);
                }
             }
 
-            if (var5 <= 32768 && (var8 == -9999 || var5 <= var8) && (var3 == null || var3 != null && var5 < var4)) {
-               var4 = var5;
-               var3 = var7;
-               ClassE.G[0] = var5;
+            if (var9 <= 32768 && (var10 == -9999 || var9 <= var10) && (var3 == null || var3 != null && var9 < var4)) {
+               var4 = var9;
+               var3 = var8;
+               ClassE.G[0] = var9;
             }
          }
       }
@@ -2675,17 +2682,17 @@ final class ClassG extends ClassE {
             ao = false;
          }
 
-         var1 = false;
-         boolean var2 = ao || ClassF.l - an < 3;
+         boolean var2 = false;
+         boolean var3 = ao || ClassF.l - an < 3;
          switch (this.b()) {
             case 226:
                this.a(512, true);
                super.s[27] = 2;
                if (this.s()) {
-                  if (var2) {
+                  if (var3) {
                      this.b(227, 0);
                   } else {
-                     var1 = true;
+                     var2 = true;
                   }
                }
                break;
@@ -2693,14 +2700,14 @@ final class ClassG extends ClassE {
                this.a(512, true);
                super.s[27] = 2;
                if (this.s()) {
-                  if (var2) {
+                  if (var3) {
                      if (this.a(true, false) != null && ClassD.f() % 2 == 0) {
                         this.b(229, 0);
                      } else {
                         this.b(228, 0);
                      }
                   } else {
-                     var1 = true;
+                     var2 = true;
                   }
                }
                break;
@@ -2709,17 +2716,17 @@ final class ClassG extends ClassE {
                this.a(512, true);
                super.s[27] = 5;
                if (this.s()) {
-                  var1 = true;
+                  var2 = true;
                }
                break;
             case 230:
                if (this.s()) {
                   this.ah = 0;
                   this.ai = 0;
-                  if (var2) {
+                  if (var3) {
                      this.b(231, 0);
                   } else {
-                     var1 = true;
+                     var2 = true;
                   }
                }
                break;
@@ -2727,10 +2734,10 @@ final class ClassG extends ClassE {
                if (this.s()) {
                   this.ah = 0;
                   this.ai = 0;
-                  if (var2) {
+                  if (var3) {
                      this.b(232, 0);
                   } else {
-                     var1 = true;
+                     var2 = true;
                   }
                }
                break;
@@ -2738,16 +2745,16 @@ final class ClassG extends ClassE {
                if (this.s()) {
                   this.ah = 0;
                   this.ai = 0;
-                  var1 = true;
+                  var2 = true;
                }
          }
 
-         if (var1) {
+         if (var2) {
             an = 0;
             ao = false;
          }
 
-         if (var1) {
+         if (var2) {
             if (this.ah == 11) {
                this.ah = 0;
                this.ai = 0;
