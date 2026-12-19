@@ -2,7 +2,7 @@ import javax.microedition.lcdui.Display;
 import javax.microedition.midlet.MIDlet;
 
 public final class GloftSOUN extends MIDlet {
-   private static ClassF b = null;
+   private static Game b = null;
    public static GloftSOUN a;
 
    public GloftSOUN() {
@@ -11,19 +11,19 @@ public final class GloftSOUN extends MIDlet {
 
    public final void startApp() {
       if (b == null) {
-         (b = new ClassF(this, Display.getDisplay(this))).b();
+         (b = new Game(this, Display.getDisplay(this))).b();
       }
 
       b.d();
    }
 
    public final void pauseApp() {
-      ClassD.c();
+      GameLib.c();
    }
 
    public final void destroyApp(boolean var1) {
       if (b != null) {
-         ClassD.e();
+         GameLib.e();
       }
    }
 }

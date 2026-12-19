@@ -7,7 +7,7 @@ import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 import javax.microedition.midlet.MIDlet;
 
-public abstract class ClassD extends Canvas implements Runnable {
+public abstract class GameLib extends Canvas implements Runnable {
    public static Graphics a_ = null;
    private static Graphics k = null;
    static boolean b_;
@@ -28,7 +28,7 @@ public abstract class ClassD extends Canvas implements Runnable {
    private static long w;
    private static int x;
    static int f;
-   static ClassD g;
+   static GameLib g;
    private static byte[] y;
    private static byte[] z;
    private static int A = -9999;
@@ -79,7 +79,7 @@ public abstract class ClassD extends Canvas implements Runnable {
 
    abstract void a();
 
-   public ClassD(Object var1, Object var2) {
+   public GameLib(Object var1, Object var2) {
       g = this;
       l = -1;
       r = true;
@@ -216,7 +216,7 @@ public abstract class ClassD extends Canvas implements Runnable {
 
    public void paint(Graphics var1) {
       Graphics var2 = var1;
-      ClassD var3 = this;
+      GameLib var3 = this;
       long var4 = System.currentTimeMillis() - n;
       n = System.currentTimeMillis();
       if (var4 > 4000 && n != 0L) {

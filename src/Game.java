@@ -2,7 +2,7 @@ import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.rms.RecordStore;
 
-public final class ClassF extends ClassD implements ClassC {
+public final class Game extends GameLib implements Constants {
    private static Display Z;
    public static int k;
    private static int aa;
@@ -24,7 +24,7 @@ public final class ClassF extends ClassD implements ClassC {
    public static int x;
    private static int ae;
    private static int af;
-   static ClassE y;
+   static Actor y;
    static int[] z = new int[4];
    static int[] A = new int[4];
    private static int ag;
@@ -118,20 +118,20 @@ public final class ClassF extends ClassD implements ClassC {
    private static boolean bN = false;
    private int bO;
    private static long bP = 0L;
-   private static ClassE bQ;
+   private static Actor bQ;
    private static int[][] bR = new int[][]{{-1}, {17}, {19}, {-1}, {21}, {23}, {25}, {27, 29}};
    private static int[] bS = new int[]{18, 20, 22, 24, 26, 28, 30};
    private static int bT;
    private static int bU;
    private static int bV;
    private static boolean bW;
-   public static ClassB[] E;
-   private static ClassB[] bX;
-   public static ClassB[] F;
-   private static ClassB bY;
-   private static ClassB bZ;
-   private static ClassB ca;
-   private static ClassB cb;
+   public static Sprite[] E;
+   private static Sprite[] bX;
+   public static Sprite[] F;
+   private static Sprite bY;
+   private static Sprite bZ;
+   private static Sprite ca;
+   private static Sprite cb;
    private static String cc;
    private static int cd;
    private static int ce;
@@ -139,7 +139,7 @@ public final class ClassF extends ClassD implements ClassC {
    private boolean cg;
    private static boolean ch = false;
    private static boolean ci = false;
-   private static ClassA[] cj;
+   private static Entity[] cj;
    private static byte[] ck;
    private static long cl;
    private static int cm;
@@ -147,8 +147,8 @@ public final class ClassF extends ClassD implements ClassC {
    private static int co = Integer.parseInt("/8".substring("/8".indexOf(47) + 1, "/8".length()));
    private static int[] cp = new int[]{0, 256, 1, 1, 513, 2, 258, 514};
    private static byte[][] cq;
-   public static ClassE[] G;
-   public static ClassE[] H;
+   public static Actor[] G;
+   public static Actor[] H;
    private static byte[] cr;
    public static short[][] I;
    private static byte[] cs;
@@ -158,9 +158,9 @@ public final class ClassF extends ClassD implements ClassC {
    private static int cv;
    public static int K;
    public static int L;
-   public static ClassE[] M = new ClassE[30];
+   public static Actor[] M = new Actor[30];
    public static int N;
-   private static ClassE[] cw = new ClassE[25];
+   private static Actor[] cw = new Actor[25];
    private static int cx;
    static int O;
    private static int[] cy;
@@ -210,7 +210,7 @@ public final class ClassF extends ClassD implements ClassC {
    private static int di;
    private static int dj;
    private static int dk;
-   static ClassE[] X;
+   static Actor[] X;
    private static int[] dl;
    private static boolean dm = false;
    private static boolean dn = false;
@@ -228,7 +228,7 @@ public final class ClassF extends ClassD implements ClassC {
    private static int dz = 0;
    private static String dA = "5 >>";
    private static String[] dB;
-   private static ClassE dC = null;
+   private static Actor dC = null;
    private static int dD = 0;
    private static boolean dE = false;
    private static int dF;
@@ -256,7 +256,7 @@ public final class ClassF extends ClassD implements ClassC {
       aq = -1;
 
       try {
-         if (ar >= 0 && ClassA.h(0)) {
+         if (ar >= 0 && Entity.h(0)) {
             aq = ar;
             as = true;
             if (ar == 2 || ar == 3) {
@@ -270,7 +270,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
 
       k(0);
-      ClassD.c();
+      GameLib.c();
    }
 
    public final void showNotify() {
@@ -281,7 +281,7 @@ public final class ClassF extends ClassD implements ClassC {
 
    static void o() {
       try {
-         if (!ClassA.h(0)) {
+         if (!Entity.h(0)) {
             if (G(B)) {
                a(0, 7, true);
                return;
@@ -326,15 +326,15 @@ public final class ClassF extends ClassD implements ClassC {
       aD = "-- LOAD SOUND ENGINE --";
 
       try {
-         System.out.println("s_snd_maxNbSoundSlot : " + ClassA.f);
-         ClassD.b("/0");
-         ClassA.c(10);
-         ClassA.g(al[3]);
-         System.out.println("s_snd_maxNbSoundSlot : " + ClassA.f);
+         System.out.println("s_snd_maxNbSoundSlot : " + Entity.f);
+         GameLib.b("/0");
+         Entity.c(10);
+         Entity.g(al[3]);
+         System.out.println("s_snd_maxNbSoundSlot : " + Entity.f);
 
          for (int var0 = 0; var0 < 10; var0++) {
             if (var0 != 7 && var0 != 8 && var0 != 4 && var0 != 9 && var0 != 6 && var0 != 5 && var0 != -1) {
-               ClassA.a("/3", var0);
+               Entity.a("/3", var0);
             }
          }
       } catch (Exception var2) {
@@ -354,7 +354,7 @@ public final class ClassF extends ClassD implements ClassC {
                   ap = -1L;
                }
 
-               ClassA.a(var0, var1, 1, 100, var1);
+               Entity.a(var0, var1, 1, 100, var1);
                ar = var1;
                return;
             } catch (Exception var5) {
@@ -366,26 +366,26 @@ public final class ClassF extends ClassD implements ClassC {
 
    static void k(int var0) {
       if (bs) {
-         ClassA.f(0);
+         Entity.f(0);
          ap = -1L;
       }
    }
 
    private static void w() {
       ap = -1L;
-      ClassA.h();
+      Entity.h();
    }
 
    static void l(int var0) {
       if (bs) {
-         ClassA.e(0);
+         Entity.e(0);
       }
    }
 
    private static boolean v(int var0) {
       if (bs) {
          try {
-            return ClassA.h(0);
+            return Entity.h(0);
          } catch (Exception var1) {
             return false;
          }
@@ -404,20 +404,20 @@ public final class ClassF extends ClassD implements ClassC {
          switch (k) {
             case 1:
                if (var1 == 0) {
-                  ClassB.e(2);
-                  ClassB.c(0, 40);
-                  ClassB.c(1, 50);
-                  ClassD.a("/1", 0, 1);
-                  ClassD.a("/1");
-                  ClassD.g();
-                  ClassD.c("UTF-8");
-                  E = new ClassB[64];
-                  F = new ClassB[1];
+                  Sprite.e(2);
+                  Sprite.c(0, 40);
+                  Sprite.c(1, 50);
+                  GameLib.a("/1", 0, 1);
+                  GameLib.a("/1");
+                  GameLib.g();
+                  GameLib.c("UTF-8");
+                  E = new Sprite[64];
+                  F = new Sprite[1];
                   boolean var4 = false;
                   bs = false;
                   this.by = 0;
                   bW = false;
-                  ClassD.a(5, 5);
+                  GameLib.a(5, 5);
                }
 
                if (var1 == 1) {
@@ -426,22 +426,22 @@ public final class ClassF extends ClassD implements ClassC {
                break;
             case 2:
                int var5 = var1;
-               ClassF var6 = this;
+               Game var6 = this;
 
                try {
                   if (var5 == 0) {
                      var6.bA = 0;
 
                      try {
-                        ClassD.a("/" + ClassD.i(0), 0);
+                        GameLib.a("/" + GameLib.i(0), 0);
                         short var8 = 202;
-                        bB = d(ClassD.j(202).toUpperCase());
-                        ClassD.a("/2");
+                        bB = d(GameLib.j(202).toUpperCase());
+                        GameLib.a("/2");
                         F[0] = a(0, 7, false, false);
                         F[0].g(0);
-                        short[] var10 = (short[])ClassD.f(1);
+                        short[] var10 = (short[])GameLib.f(1);
                         F[0].a(var10);
-                        ClassD.g();
+                        GameLib.g();
                      } catch (Exception var93) {
                         var93.printStackTrace();
                      }
@@ -450,16 +450,16 @@ public final class ClassF extends ClassD implements ClassC {
                   if (var5 == 1) {
                      switch (var6.bA) {
                         case 0:
-                           ClassD.a("/5");
+                           GameLib.a("/5");
                            bY = a(0, 1, true, true);
-                           ClassD.g();
+                           GameLib.g();
                            ch = true;
-                           ClassD.a("/1", 0, 1);
+                           GameLib.a("/1", 0, 1);
                            D();
                            bs = false;
                            break;
                         case 1:
-                           ClassD.a("/5");
+                           GameLib.a("/5");
                            if (ca == null) {
                               ca = a(3, 3, true, true);
                            }
@@ -469,7 +469,7 @@ public final class ClassF extends ClassD implements ClassC {
                               bZ = a(2, 1, true, true);
                            }
 
-                           ClassD.g();
+                           GameLib.g();
                            break;
                         case 3:
                            v();
@@ -485,21 +485,21 @@ public final class ClassF extends ClassD implements ClassC {
 
                   if (var5 == 2) {
                      if (ad < 4000) {
-                        ClassD.h(-1);
-                        ClassD.c(0, 0, ClassD.h(), ClassD.i());
-                        bY.a(ClassD.a_, 0, ClassD.h() - bY.b(0) >> 1, ClassD.i() - bY.c(0) >> 1, 0);
+                        GameLib.h(-1);
+                        GameLib.c(0, 0, GameLib.h(), GameLib.i());
+                        bY.a(GameLib.a_, 0, GameLib.h() - bY.b(0) >> 1, GameLib.i() - bY.c(0) >> 1, 0);
                      } else if (ad < 8000) {
-                        ClassD.h(-1);
-                        ClassD.c(0, 0, ClassD.h(), ClassD.i());
-                        bY.a(ClassD.a_, 1, ClassD.h() - bY.b(1) >> 1, ClassD.i() - bY.c(1) >> 1, 0);
+                        GameLib.h(-1);
+                        GameLib.c(0, 0, GameLib.h(), GameLib.i());
+                        bY.a(GameLib.a_, 1, GameLib.h() - bY.b(1) >> 1, GameLib.i() - bY.c(1) >> 1, 0);
                      } else if (ad < 12000 && F[0] != null) {
-                        ClassD.h(0);
-                        ClassD.c(0, 0, ClassD.h(), ClassD.i());
+                        GameLib.h(0);
+                        GameLib.c(0, 0, GameLib.h(), GameLib.i());
                         int var12 = F[0].e();
 
                         for (int var13 = 0; var13 < bB.length; var13++) {
                            F[0].i(5);
-                           F[0].a(ClassD.a_, bB[var13], ClassD.h() >> 1, 40 + var13 * (var12 + 8), 17);
+                           F[0].a(GameLib.a_, bB[var13], GameLib.h() >> 1, 40 + var13 * (var12 + 8), 17);
                         }
                      }
 
@@ -550,14 +550,14 @@ public final class ClassF extends ClassD implements ClassC {
 
                if (var1 == 2) {
                   if (cb != null && !bc) {
-                     cb.a(ClassD.a_, 0, 0, 88, 110, 0, 0, 0);
+                     cb.a(GameLib.a_, 0, 0, 88, 110, 0, 0, 0);
                   } else {
-                     cb.a(ClassD.a_, 1, 0, 88, 110, 0, 0, 0);
+                     cb.a(GameLib.a_, 1, 0, 88, 110, 0, 0, 0);
                   }
 
                   if (!bc && (System.currentTimeMillis() & 512L) != 0L) {
                      byte var39 = 63;
-                     this.a(0, 0, ClassD.j(63).toUpperCase(), ClassD.h() >> 1, ClassD.i() - 18, 3);
+                     this.a(0, 0, GameLib.j(63).toUpperCase(), GameLib.h() >> 1, GameLib.i() - 18, 3);
                   }
                }
                break;
@@ -628,10 +628,10 @@ public final class ClassF extends ClassD implements ClassC {
                         default:
                            break;
                         case 1:
-                           ClassD.a("/5");
+                           GameLib.a("/5");
                            cb = a(1, 3, true, true);
                            bZ = a(2, 1, false, false);
-                           ClassD.g();
+                           GameLib.g();
                      }
                   } else if (at == 1) {
                      this.Q();
@@ -649,8 +649,8 @@ public final class ClassF extends ClassD implements ClassC {
                }
 
                if (var1 == 2 && aB) {
-                  ClassD.a(0, 0, ClassD.h(), ClassD.i());
-                  if (aC && bC || ClassD.c) {
+                  GameLib.a(0, 0, GameLib.h(), GameLib.i());
+                  if (aC && bC || GameLib.c) {
                      N();
                   }
 
@@ -661,69 +661,69 @@ public final class ClassF extends ClassD implements ClassC {
                      }
 
                      if (ca == null) {
-                        ClassD.h(16777215);
-                        ClassD.d(21, 192, 134, 16);
-                        ClassD.h(9437184);
-                        ClassD.c(22, 193, var23 - 2, 14);
+                        GameLib.h(16777215);
+                        GameLib.d(21, 192, 134, 16);
+                        GameLib.h(9437184);
+                        GameLib.c(22, 193, var23 - 2, 14);
                      } else {
-                        if (aw == 1 && (bC || ClassD.c) && at != 0) {
+                        if (aw == 1 && (bC || GameLib.c) && at != 0) {
                            z(11857407);
-                           e(0, 18, ClassD.h(), 165);
-                           ca.a(ClassD.a_, 2, 0, ClassD.h() >> 1, (ClassD.i() >> 1) - 40, 0, 0, 0);
-                           ca.a(ClassD.a_, 3, 0, ClassD.h() >> 1, (ClassD.i() >> 1) - 10, 0, 0, 0);
+                           e(0, 18, GameLib.h(), 165);
+                           ca.a(GameLib.a_, 2, 0, GameLib.h() >> 1, (GameLib.i() >> 1) - 40, 0, 0, 0);
+                           ca.a(GameLib.a_, 3, 0, GameLib.h() >> 1, (GameLib.i() >> 1) - 10, 0, 0, 0);
                            F[0].i(4);
-                           ClassB var110 = F[0];
+                           Sprite var110 = F[0];
                            short var24 = 197;
-                           var110.a(ClassD.a_, ClassD.j(197).toUpperCase(), ClassD.h() >> 1, 25, 3);
+                           var110.a(GameLib.a_, GameLib.j(197).toUpperCase(), GameLib.h() >> 1, 25, 3);
                         }
 
                         if (at != 0) {
                            if (aw == 1) {
-                              ClassD.h(238075);
+                              GameLib.h(238075);
                            } else {
-                              ClassD.h(0);
+                              GameLib.h(0);
                            }
 
-                           ClassD.c(118, 172, 15, 8);
+                           GameLib.c(118, 172, 15, 8);
                            F[0].i(1);
-                           ClassB var111 = F[0];
+                           Sprite var111 = F[0];
                            byte var25 = 61;
-                           var111.a(ClassD.a_, ClassD.j(61).toUpperCase(), (ClassD.h() >> 1) - 10, 176, 3);
-                           F[0].a(ClassD.a_, "" + au * (100 / av), (ClassD.h() >> 1) + 40, 176, 3);
+                           var111.a(GameLib.a_, GameLib.j(61).toUpperCase(), (GameLib.h() >> 1) - 10, 176, 3);
+                           F[0].a(GameLib.a_, "" + au * (100 / av), (GameLib.h() >> 1) + 40, 176, 3);
                         }
 
-                        if (at == 1 && (bC || ClassD.c) && at != 0) {
+                        if (at == 1 && (bC || GameLib.c) && at != 0) {
                            switch (bE) {
                               case 0:
                                  int var27;
                                  byte var28;
                                  if (!n(B)) {
-                                    var27 = ClassD.d(ClassD.f()) % 4;
+                                    var27 = GameLib.d(GameLib.f()) % 4;
                                     var28 = 0;
                                  } else {
-                                    var27 = ClassD.d(ClassD.f()) % 4;
+                                    var27 = GameLib.d(GameLib.f()) % 4;
                                     var28 = 4;
                                  }
 
                                  int var29;
-                                 cc = ClassD.j(var29 = this.bD[var28 + var27]).toUpperCase();
-                                 cc = F[0].a(cc, ClassD.h() - 40);
+                                 cc = GameLib.j(var29 = this.bD[var28 + var27]).toUpperCase();
+                                 cc = F[0].a(cc, GameLib.h() - 40);
                                  F[0].a(cc);
                                  bE = 1;
                               default:
                                  F[0].i(4);
-                                 F[0].b(ClassD.a_, cc, ClassD.h() >> 1, (ClassD.i() >> 1) + 5 - 20, 3);
+                                 F[0].b(GameLib.a_, cc, GameLib.h() >> 1, (GameLib.i() >> 1) + 5 - 20, 3);
                            }
                         }
 
-                        if (bC || ClassD.c) {
-                           ca.a(ClassD.a_, 13, 0, ClassD.h() >> 1, 192, 0, 0, 0);
+                        if (bC || GameLib.c) {
+                           ca.a(GameLib.a_, 13, 0, GameLib.h() >> 1, 192, 0, 0, 0);
                            bC = false;
                         }
 
-                        ClassD.a(21, 184, var23, 16);
-                        ca.a(ClassD.a_, 14, 0, ClassD.h() >> 1, 192, 0, 0, 0);
-                        ClassD.a(0, 0, ClassD.h(), ClassD.i());
+                        GameLib.a(21, 184, var23, 16);
+                        ca.a(GameLib.a_, 14, 0, GameLib.h() >> 1, 192, 0, 0, 0);
+                        GameLib.a(0, 0, GameLib.h(), GameLib.i());
                      }
                   }
                }
@@ -781,7 +781,7 @@ public final class ClassF extends ClassD implements ClassC {
                      cf = 0L;
                      ce = 1;
                      if (bf == 64 && bh == 1) {
-                        ClassD.e();
+                        GameLib.e();
                         break;
                      }
 
@@ -835,18 +835,18 @@ public final class ClassF extends ClassD implements ClassC {
 
                if (var1 == 2) {
                   if (bd && bf == 64 && bh == 1) {
-                     ClassD.e();
-                  } else if (ch || ClassD.c) {
+                     GameLib.e();
+                  } else if (ch || GameLib.c) {
                      N();
                      if (!bc) {
-                        ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
+                        ca.a(GameLib.a_, 0, 0, GameLib.h() >> 1, 0, 0, 0, 0);
                         F[0].i(0);
-                        ClassB var109 = F[0];
+                        Sprite var109 = F[0];
                         byte var42 = 68;
-                        var109.a(ClassD.a_, ClassD.j(68).toUpperCase(), ClassD.h() >> 1, 8, 3);
-                        a(ClassD.a_, 114);
-                        ca.a(ClassD.a_, 1, 0, ClassD.h() >> 1, ClassD.i(), 0, 0, 0);
-                        ClassD.a(0, 0, ClassD.h(), ClassD.i());
+                        var109.a(GameLib.a_, GameLib.j(68).toUpperCase(), GameLib.h() >> 1, 8, 3);
+                        a(GameLib.a_, 114);
+                        ca.a(GameLib.a_, 1, 0, GameLib.h() >> 1, GameLib.i(), 0, 0, 0);
+                        GameLib.a(0, 0, GameLib.h(), GameLib.i());
                      }
 
                      ch = false;
@@ -879,13 +879,13 @@ public final class ClassF extends ClassD implements ClassC {
                         C();
                         aH[0] = 1;
                         byte var46 = 88;
-                        String var47 = ClassD.j(88).toUpperCase();
+                        String var47 = GameLib.j(88).toUpperCase();
                         be = 0;
                         bf = -1;
                         bg = var47;
                         cc = F[0].a(bg, 156);
                         F[0].a(cc);
-                        bj = ClassB.c();
+                        bj = Sprite.c();
                         ch = true;
                         bc = true;
                      }
@@ -939,11 +939,11 @@ public final class ClassF extends ClassD implements ClassC {
                   }
                }
 
-               if (var1 == 2 && (ch || ClassD.c)) {
+               if (var1 == 2 && (ch || GameLib.c)) {
                   N();
                   if (!bc) {
                      H();
-                     ClassD.a(0, 0, ClassD.h(), ClassD.i());
+                     GameLib.a(0, 0, GameLib.h(), GameLib.i());
                   }
 
                   ch = false;
@@ -976,10 +976,10 @@ public final class ClassF extends ClassD implements ClassC {
                   b(true);
                }
 
-               if (var1 == 2 && (ch || ClassD.c)) {
+               if (var1 == 2 && (ch || GameLib.c)) {
                   N();
                   B();
-                  ClassD.a(0, 0, ClassD.h(), ClassD.i());
+                  GameLib.a(0, 0, GameLib.h(), GameLib.i());
                   ch = false;
                }
                break;
@@ -1030,7 +1030,7 @@ public final class ClassF extends ClassD implements ClassC {
                      }
 
                      if (bf == 64 && bh == 1) {
-                        ClassD.e();
+                        GameLib.e();
                         break;
                      }
                   } else {
@@ -1081,7 +1081,7 @@ public final class ClassF extends ClassD implements ClassC {
                if (var1 == 2) {
                   if (bd) {
                      if (bf == 64 && bh == 1) {
-                        ClassD.e();
+                        GameLib.e();
                         break;
                      }
 
@@ -1090,28 +1090,28 @@ public final class ClassF extends ClassD implements ClassC {
                      }
                   }
 
-                  if (ch || ClassD.c || ci) {
+                  if (ch || GameLib.c || ci) {
                      if (ch) {
                         G();
                      }
 
                      b(41, 39, false);
                      if (!bc) {
-                        ClassD.a_.setColor(11857407);
-                        ClassD.c(20, 25, ClassD.h() - 40, ClassD.i() - 51);
-                        ClassD.a_.setColor(0);
-                        ClassD.c(0, 0, ClassD.h(), 16);
-                        ClassD.c(0, ClassD.i() - 16, ClassD.h(), 16);
-                        ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
+                        GameLib.a_.setColor(11857407);
+                        GameLib.c(20, 25, GameLib.h() - 40, GameLib.i() - 51);
+                        GameLib.a_.setColor(0);
+                        GameLib.c(0, 0, GameLib.h(), 16);
+                        GameLib.c(0, GameLib.i() - 16, GameLib.h(), 16);
+                        ca.a(GameLib.a_, 0, 0, GameLib.h() >> 1, 0, 0, 0, 0);
                         F[0].i(0);
-                        ClassB var108 = F[0];
+                        Sprite var108 = F[0];
                         byte var50 = 89;
-                        var108.a(ClassD.a_, ClassD.j(89).toUpperCase(), ClassD.h() >> 1, 8, 3);
-                        a(ClassD.a_, 114);
-                        ClassD.a(0, 0, ClassD.h(), ClassD.i());
+                        var108.a(GameLib.a_, GameLib.j(89).toUpperCase(), GameLib.h() >> 1, 8, 3);
+                        a(GameLib.a_, 114);
+                        GameLib.a(0, 0, GameLib.h(), GameLib.i());
                      } else {
-                        ClassD.a_.setColor(0);
-                        ClassD.c(0, 0, ClassD.h(), 16);
+                        GameLib.a_.setColor(0);
+                        GameLib.c(0, 0, GameLib.h(), 16);
                      }
 
                      ch = false;
@@ -1154,8 +1154,8 @@ public final class ClassF extends ClassD implements ClassC {
                      }
 
                      t = c(t, x, v);
-                     ClassA.a(0, s, t);
-                     ClassA.a(1, s, t);
+                     Entity.a(0, s, t);
+                     Entity.a(1, s, t);
                      z[0] = s << 8;
                      z[1] = t << 8;
                      z[2] = s + n << 8;
@@ -1166,11 +1166,11 @@ public final class ClassF extends ClassD implements ClassC {
                      A[3] = t + o + n * 70 / 100 << 8;
                      S();
                      int var33;
-                     if ((var33 = ClassD.f % P) == 0) {
+                     if ((var33 = GameLib.f % P) == 0) {
                         R();
                      }
 
-                     if (a(65536, false) || ClassD.c && !bW) {
+                     if (a(65536, false) || GameLib.c && !bW) {
                         bW = true;
                         r(-1);
                         w(11);
@@ -1223,22 +1223,22 @@ public final class ClassF extends ClassD implements ClassC {
                   }
                }
 
-               if (var1 == 2 && (ch || ClassD.c)) {
+               if (var1 == 2 && (ch || GameLib.c)) {
                   N();
-                  ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
+                  ca.a(GameLib.a_, 0, 0, GameLib.h() >> 1, 0, 0, 0, 0);
                   F[0].i(0);
-                  ClassB var107 = F[0];
+                  Sprite var107 = F[0];
                   byte var52 = 73;
-                  var107.a(ClassD.a_, ClassD.j(73).toUpperCase(), ClassD.h() >> 1, 8, 3);
+                  var107.a(GameLib.a_, GameLib.j(73).toUpperCase(), GameLib.h() >> 1, 8, 3);
                   F[0].i(4);
                   int var53;
-                  F[0].a(ClassD.a_, ClassD.j(var53 = 183 + bK).toUpperCase(), ClassD.h() >> 1, 24, 3);
+                  F[0].a(GameLib.a_, GameLib.j(var53 = 183 + bK).toUpperCase(), GameLib.h() >> 1, 24, 3);
                   F[0].i(0);
                   int var54;
-                  F[0].b(ClassD.a_, ClassD.j(var54 = 185 + bJ).toUpperCase(), ClassD.h() >> 1, 54, 17);
+                  F[0].b(GameLib.a_, GameLib.j(var54 = 185 + bJ).toUpperCase(), GameLib.h() >> 1, 54, 17);
                   String var55 = "( " + (bJ + 1) + " / " + 4 + " )";
                   F[0].i(4);
-                  F[0].a(ClassD.a_, var55, ClassD.h() >> 1, ClassD.i() - 20, 17);
+                  F[0].a(GameLib.a_, var55, GameLib.h() >> 1, GameLib.i() - 20, 17);
                }
                break;
             case 18:
@@ -1254,14 +1254,14 @@ public final class ClassF extends ClassD implements ClassC {
                      bk = (int)(5000L + (dK - br) / ((bq - br) / 10L) * 500L);
                   }
 
-                  if (ClassE.y.s[13] > 120) {
+                  if (Actor.y.s[13] > 120) {
                      bm = 5000;
-                  } else if (ClassE.y.s[13] > 100 && ClassE.y.s[13] <= 120) {
+                  } else if (Actor.y.s[13] > 100 && Actor.y.s[13] <= 120) {
                      bm = 4500;
-                  } else if (ClassE.y.s[13] > 90 && ClassE.y.s[13] <= 100) {
+                  } else if (Actor.y.s[13] > 90 && Actor.y.s[13] <= 100) {
                      bm = 4000;
                   } else {
-                     bm = 4000 - ((90 - ClassE.y.s[13]) / 10 + 1) * 500;
+                     bm = 4000 - ((90 - Actor.y.s[13]) / 10 + 1) * 500;
                   }
 
                   if (bm < 0) {
@@ -1315,43 +1315,43 @@ public final class ClassF extends ClassD implements ClassC {
                   b(true);
                }
 
-               if (var1 == 2 && (ch || ClassD.c)) {
+               if (var1 == 2 && (ch || GameLib.c)) {
                   G();
-                  int var59 = (int)(ClassD.h() * cf / 300L);
-                  ClassD.a(ClassD.h() - var59 >> 1, 0, var59, ClassD.i());
+                  int var59 = (int)(GameLib.h() * cf / 300L);
+                  GameLib.a(GameLib.h() - var59 >> 1, 0, var59, GameLib.i());
                   if (bL != 1) {
-                     ClassD.a_.setColor(0);
-                     ClassD.c(0, 0, ClassD.h(), 16);
-                     ClassD.c(0, ClassD.i() - 16, ClassD.h(), 16);
+                     GameLib.a_.setColor(0);
+                     GameLib.c(0, 0, GameLib.h(), 16);
+                     GameLib.c(0, GameLib.i() - 16, GameLib.h(), 16);
                      z(11857407);
                      e(0, 62, 176, 96);
-                     ca.a(ClassD.a_, 2, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-                     ca.a(ClassD.a_, 3, 0, ClassD.h() >> 1, (ClassD.i() >> 1) - 20, 0, 0, 0);
-                     ClassB var102 = F[0];
+                     ca.a(GameLib.a_, 2, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+                     ca.a(GameLib.a_, 3, 0, GameLib.h() >> 1, (GameLib.i() >> 1) - 20, 0, 0, 0);
+                     Sprite var102 = F[0];
                      short var60 = 155;
-                     var102.b(ClassD.a_, ClassD.j(155).toUpperCase(), ClassD.h() >> 1, 64, 3);
+                     var102.b(GameLib.a_, GameLib.j(155).toUpperCase(), GameLib.h() >> 1, 64, 3);
                      var102 = F[0];
                      short var61 = 156;
-                     var102.a(ClassD.a_, ClassD.j(156).toUpperCase(), 10, 90, 4);
+                     var102.a(GameLib.a_, GameLib.j(156).toUpperCase(), 10, 90, 4);
                      var102 = F[0];
                      short var62 = 157;
-                     var102.a(ClassD.a_, ClassD.j(157).toUpperCase(), 10, 106, 4);
+                     var102.a(GameLib.a_, GameLib.j(157).toUpperCase(), 10, 106, 4);
                      var102 = F[0];
                      short var63 = 158;
-                     var102.a(ClassD.a_, ClassD.j(158).toUpperCase(), 10, 122, 4);
+                     var102.a(GameLib.a_, GameLib.j(158).toUpperCase(), 10, 122, 4);
                      var102 = F[0];
                      short var64 = 159;
-                     var102.a(ClassD.a_, ClassD.j(159).toUpperCase(), 10, 138, 4);
-                     F[0].a(ClassD.a_, "" + bk, (ClassD.h() >> 1) + 20, 90, 4);
-                     F[0].a(ClassD.a_, "" + bl, (ClassD.h() >> 1) + 20, 106, 4);
-                     F[0].a(ClassD.a_, "" + bm, (ClassD.h() >> 1) + 20, 122, 4);
-                     F[0].a(ClassD.a_, "" + bn, (ClassD.h() >> 1) + 20, 138, 4);
+                     var102.a(GameLib.a_, GameLib.j(159).toUpperCase(), 10, 138, 4);
+                     F[0].a(GameLib.a_, "" + bk, (GameLib.h() >> 1) + 20, 90, 4);
+                     F[0].a(GameLib.a_, "" + bl, (GameLib.h() >> 1) + 20, 106, 4);
+                     F[0].a(GameLib.a_, "" + bm, (GameLib.h() >> 1) + 20, 122, 4);
+                     F[0].a(GameLib.a_, "" + bn, (GameLib.h() >> 1) + 20, 138, 4);
                      F[0].i(4);
-                     F[0].a(ClassD.a_, "" + bp[4 - bo], (ClassD.h() >> 1) + 20 + 50, 138, 4);
+                     F[0].a(GameLib.a_, "" + bp[4 - bo], (GameLib.h() >> 1) + 20 + 50, 138, 4);
                   }
 
-                  ClassD.h(0);
-                  ClassD.c(0, ClassD.i() - 20, ClassD.h(), 20);
+                  GameLib.h(0);
+                  GameLib.c(0, GameLib.i() - 20, GameLib.h(), 20);
                   ch = false;
                }
                break;
@@ -1364,9 +1364,9 @@ public final class ClassF extends ClassD implements ClassC {
                   aO = 2;
                   StringBuffer var99 = new StringBuffer();
                   short var67 = 160;
-                  var99 = var99.append(ClassD.j(160).toUpperCase()).append("       ");
+                  var99 = var99.append(GameLib.j(160).toUpperCase()).append("       ");
                   byte var68 = 93;
-                  String var101 = var99.append(ClassD.j(93).toUpperCase()).append("? ").toString();
+                  String var101 = var99.append(GameLib.j(93).toUpperCase()).append("? ").toString();
                   boolean var69 = false;
                   boolean var70 = false;
                   String var71 = var101;
@@ -1377,7 +1377,7 @@ public final class ClassF extends ClassD implements ClassC {
                   bh = 0;
                   cc = F[0].a(bg, 156);
                   F[0].a(cc);
-                  bj = ClassB.c();
+                  bj = Sprite.c();
                   ch = true;
                }
 
@@ -1405,7 +1405,7 @@ public final class ClassF extends ClassD implements ClassC {
                   b(true);
                }
 
-               if (var1 == 2 && (ch || ClassD.c)) {
+               if (var1 == 2 && (ch || GameLib.c)) {
                   G();
                   ch = false;
                }
@@ -1468,36 +1468,36 @@ public final class ClassF extends ClassD implements ClassC {
                   b(true);
                }
 
-               if (var1 == 2 && (ch || ClassD.c) && (!bd || bf != 95 || bh != 1)) {
+               if (var1 == 2 && (ch || GameLib.c) && (!bd || bf != 95 || bh != 1)) {
                   N();
                   if (!bc) {
                      N();
-                     ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
+                     ca.a(GameLib.a_, 0, 0, GameLib.h() >> 1, 0, 0, 0, 0);
                      short var76 = 204;
                      if (dW) {
                         var76 = 205;
                      }
 
-                     F[0].a(ClassD.a_, ClassD.j(var76).toUpperCase(), ClassD.h() >> 1, 8, 3);
+                     F[0].a(GameLib.a_, GameLib.j(var76).toUpperCase(), GameLib.h() >> 1, 8, 3);
                      F[0].i(1);
                      StringBuffer var97 = new StringBuffer();
                      short var78 = 206;
-                     String var79 = var97.append(ClassD.j(206).toUpperCase()).append("    ").append(c(bP)).toString();
-                     F[0].a(ClassD.a_, var79, ClassD.h() >> 1, 48, 3);
+                     String var79 = var97.append(GameLib.j(206).toUpperCase()).append("    ").append(c(bP)).toString();
+                     F[0].a(GameLib.a_, var79, GameLib.h() >> 1, 48, 3);
                      String var82;
                      if (!dW && this.bO >= 0) {
                         var97 = new StringBuffer();
                         short var80 = 207;
                         int var81;
-                        var82 = var97.append(ClassD.j(207).toUpperCase()).append("    ").append(ClassD.j(var81 = 209 + this.bO).toUpperCase()).toString();
+                        var82 = var97.append(GameLib.j(207).toUpperCase()).append("    ").append(GameLib.j(var81 = 209 + this.bO).toUpperCase()).toString();
                      } else {
                         short var83 = 222;
-                        var82 = ClassD.j(222).toUpperCase();
+                        var82 = GameLib.j(222).toUpperCase();
                      }
 
-                     F[0].a(ClassD.a_, var82, ClassD.h() >> 1, 78, 3);
-                     a(ClassD.a_, 152);
-                     ClassD.a(0, 0, ClassD.h(), ClassD.i());
+                     F[0].a(GameLib.a_, var82, GameLib.h() >> 1, 78, 3);
+                     a(GameLib.a_, 152);
+                     GameLib.a(0, 0, GameLib.h(), GameLib.i());
                   }
 
                   ch = false;
@@ -1506,13 +1506,13 @@ public final class ClassF extends ClassD implements ClassC {
             case 24:
                if (var1 == 0) {
                   int var86;
-                  cc = ClassD.j(var86 = 171 + B).toUpperCase();
-                  cc = F[0].a(cc, ClassD.h() - 10);
+                  cc = GameLib.j(var86 = 171 + B).toUpperCase();
+                  cc = F[0].a(cc, GameLib.h() - 10);
                   F[0].a(cc);
-                  cd = ClassB.c();
+                  cd = Sprite.c();
                   F[0].h(5);
                   b(-1, -1, false);
-                  au = ClassD.i() - 28;
+                  au = GameLib.i() - 28;
                   M();
                   ch = true;
                   C();
@@ -1533,11 +1533,11 @@ public final class ClassF extends ClassD implements ClassC {
                   if (au + cd > 28) {
                      au -= var87;
                   } else {
-                     au = ClassD.i() - 28;
+                     au = GameLib.i() - 28;
                   }
 
-                  if (cd <= ClassD.i() - 56) {
-                     au = ClassD.i() >> 1;
+                  if (cd <= GameLib.i() - 56) {
+                     au = GameLib.i() >> 1;
                   }
 
                   b(true);
@@ -1547,17 +1547,17 @@ public final class ClassF extends ClassD implements ClassC {
                   N();
                   if ((System.currentTimeMillis() & 512L) != 0L) {
                      byte var88 = 63;
-                     this.a(0, 0, ClassD.j(63).toUpperCase(), ClassD.h() >> 1, ClassD.i() - 18, 3);
+                     this.a(0, 0, GameLib.j(63).toUpperCase(), GameLib.h() >> 1, GameLib.i() - 18, 3);
                   }
 
-                  ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
+                  ca.a(GameLib.a_, 0, 0, GameLib.h() >> 1, 0, 0, 0, 0);
                   int var89;
-                  F[0].a(ClassD.a_, ClassD.j(var89 = aW[B]).toUpperCase(), ClassD.h() >> 1, 8, 3);
-                  ClassD.a(0, 28, ClassD.h(), ClassD.i() - 56);
+                  F[0].a(GameLib.a_, GameLib.j(var89 = aW[B]).toUpperCase(), GameLib.h() >> 1, 8, 3);
+                  GameLib.a(0, 28, GameLib.h(), GameLib.i() - 56);
                   F[0].i(4);
-                  int var10001 = ClassD.i() - 56;
-                  F[0].a(ClassD.a_, cc, ClassD.h() >> 1, au, 3);
-                  ClassD.a(0, 0, ClassD.h(), ClassD.i());
+                  int var10001 = GameLib.i() - 56;
+                  F[0].a(GameLib.a_, cc, GameLib.h() >> 1, au, 3);
+                  GameLib.a(0, 0, GameLib.h(), GameLib.i());
                }
                break;
             case 25:
@@ -1575,15 +1575,15 @@ public final class ClassF extends ClassD implements ClassC {
                }
 
                if (var1 == 2) {
-                  ClassD.a(0, 0, ClassD.h(), ClassD.i());
+                  GameLib.a(0, 0, GameLib.h(), GameLib.i());
                   if (cb != null) {
-                     cb.a(ClassD.a_, 1, 0, 88, 110, 0, 0, 0);
+                     cb.a(GameLib.a_, 1, 0, 88, 110, 0, 0, 0);
                   }
 
-                  ClassB var10000 = F[0];
+                  Sprite var10000 = F[0];
                   short var91 = 182;
-                  String var92 = var10000.a(ClassD.j(182).toUpperCase(), ClassD.h() - 40);
-                  F[0].b(ClassD.a_, var92, ClassD.h() >> 1, ClassD.i() >> 1, 3);
+                  String var92 = var10000.a(GameLib.j(182).toUpperCase(), GameLib.h() - 40);
+                  F[0].b(GameLib.a_, var92, GameLib.h() >> 1, GameLib.i() >> 1, 3);
                   if (a(32768, false)) {
                      dX = true;
                   }
@@ -1606,20 +1606,20 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   private static ClassB a(int var0, int var1, boolean var2, boolean var3) {
+   private static Sprite a(int var0, int var1, boolean var2, boolean var3) {
       return b(null, var0, var1, var2, var3);
    }
 
-   private static ClassB a(ClassB var0, int var1, int var2, boolean var3, boolean var4) {
+   private static Sprite a(Sprite var0, int var1, int var2, boolean var3, boolean var4) {
       return b(var0, var1, var2, var3, var4);
    }
 
-   private static ClassB b(ClassB var0, int var1, int var2, boolean var3, boolean var4) {
+   private static Sprite b(Sprite var0, int var1, int var2, boolean var3, boolean var4) {
       if (var0 == null) {
-         var0 = new ClassB();
+         var0 = new Sprite();
       }
 
-      byte[] var5 = ClassD.e(var1);
+      byte[] var5 = GameLib.e(var1);
       var0.a(var5, 0);
 
       for (int var6 = 0; var2 >> var6 != 0; var6++) {
@@ -1651,27 +1651,27 @@ public final class ClassF extends ClassD implements ClassC {
             F[0].i(0);
             if (aE != -1) {
                if (aE == -2) {
-                  ClassD.h(16777215);
-                  ClassD.a(0, ClassD.i() - 10 + 1, 10, ClassD.i() - 10 + 1, 5, ClassD.i() - 1);
+                  GameLib.h(16777215);
+                  GameLib.a(0, GameLib.i() - 10 + 1, 10, GameLib.i() - 10 + 1, 5, GameLib.i() - 1);
                } else {
                   if (ca != null && (k != 6 || bc)) {
-                     ca.a(var0, 4, 0, 0, ClassD.i(), 0, 0, 0);
+                     ca.a(var0, 4, 0, 0, GameLib.i(), 0, 0, 0);
                   }
 
-                  ClassB var10000 = F[0];
+                  Sprite var10000 = F[0];
                   int var1 = aE;
-                  var10000.a(var0, ClassD.j(aE).toUpperCase(), 4, ClassD.i() - 5, 36);
+                  var10000.a(var0, GameLib.j(aE).toUpperCase(), 4, GameLib.i() - 5, 36);
                }
             }
 
             if (aF != -1 && aF != -2) {
                if (ca != null && (k != 6 || bc)) {
-                  ca.a(var0, 5, 0, ClassD.h(), ClassD.i(), 0, 0, 0);
+                  ca.a(var0, 5, 0, GameLib.h(), GameLib.i(), 0, 0, 0);
                }
 
-               ClassB var3 = F[0];
+               Sprite var3 = F[0];
                int var2 = aF;
-               var3.a(var0, ClassD.j(aF).toUpperCase(), ClassD.h() - 4, ClassD.i() - 5, 40);
+               var3.a(var0, GameLib.j(aF).toUpperCase(), GameLib.h() - 4, GameLib.i() - 5, 40);
             }
          }
       }
@@ -1780,7 +1780,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
 
       if (ce > 0) {
-         cf = cf + ClassD.e;
+         cf = cf + GameLib.e;
          ch = true;
          if (cf > 300L) {
             cf = 300L;
@@ -1788,7 +1788,7 @@ public final class ClassF extends ClassD implements ClassC {
             return true;
          }
       } else if (ce < 0) {
-         cf = cf - ClassD.e;
+         cf = cf - GameLib.e;
          ch = true;
          if (cf <= 0L) {
             cf = 0L;
@@ -1815,14 +1815,14 @@ public final class ClassF extends ClassD implements ClassC {
 
    private static void a(Graphics var0, int var1) {
       if (aQ) {
-         bZ.a(var0, 17, 0, ClassD.h() >> 1, 30, 0, 0, 0);
-         bZ.a(var0, 15, 0, ClassD.h() >> 1, 188, 0, 0, 0);
+         bZ.a(var0, 17, 0, GameLib.h() >> 1, 30, 0, 0, 0);
+         bZ.a(var0, 15, 0, GameLib.h() >> 1, 188, 0, 0, 0);
          if (a(2304, false)) {
-            bZ.a(var0, 16, 0, ClassD.h() >> 1, 188, 0, 0, 0);
+            bZ.a(var0, 16, 0, GameLib.h() >> 1, 188, 0, 0, 0);
          }
 
          if (a(1028, false)) {
-            bZ.a(var0, 18, 0, ClassD.h() >> 1, 30, 0, 0, 0);
+            bZ.a(var0, 18, 0, GameLib.h() >> 1, 30, 0, 0, 0);
          }
       }
 
@@ -1834,11 +1834,11 @@ public final class ClassF extends ClassD implements ClassC {
          if ((var5 = (aL + var4) % aM) >= 0) {
             String var10000;
             if (aI != null) {
-               var10000 = ClassD.j(aJ[var5] & 268435455).toUpperCase();
+               var10000 = GameLib.j(aJ[var5] & 268435455).toUpperCase();
             } else {
                StringBuffer var13 = new StringBuffer();
                boolean var7 = false;
-               var10000 = var13.append(ClassD.j(0).toUpperCase()).append(" ").append(var5 + 1).toString();
+               var10000 = var13.append(GameLib.j(0).toUpperCase()).append(" ").append(var5 + 1).toString();
             }
 
             String var8 = var10000;
@@ -1878,12 +1878,12 @@ public final class ClassF extends ClassD implements ClassC {
                var11 = var9 + 1;
             }
 
-            ca.a(var0, var11, var10, ClassD.h() >> 1, var2 - 15, 0, 0, 0);
-            F[0].a(var0, var8.toUpperCase(), (ClassD.h() >> 1) - var3, var2 - 5, 3);
+            ca.a(var0, var11, var10, GameLib.h() >> 1, var2 - 15, 0, 0, 0);
+            F[0].a(var0, var8.toUpperCase(), (GameLib.h() >> 1) - var3, var2 - 5, 3);
             if (k == 10) {
-               ClassB var14 = F[0];
+               Sprite var14 = F[0];
                short var12 = 159;
-               var14.a(var0, ClassD.j(159).toUpperCase(), (ClassD.h() >> 1) + 15, var2 - 5, 3);
+               var14.a(var0, GameLib.j(159).toUpperCase(), (GameLib.h() >> 1) + 15, var2 - 5, 3);
                if (bw[y(var4)] != 0) {
                   if (var4 + aL != aK) {
                      F[0].i(4);
@@ -1891,10 +1891,10 @@ public final class ClassF extends ClassD implements ClassC {
                      F[0].i(0);
                   }
 
-                  F[0].a(var0, bp[4 - bw[y(var4)]], (ClassD.h() >> 1) + 40, var2 - 5, 3);
+                  F[0].a(var0, bp[4 - bw[y(var4)]], (GameLib.h() >> 1) + 40, var2 - 5, 3);
                }
             } else if (k == 21) {
-               F[0].a(var0, c(bx[y(var4 + aL) * 5]), (ClassD.h() >> 1) + 15, var2 - 5, 3);
+               F[0].a(var0, c(bx[y(var4 + aL) * 5]), (GameLib.h() >> 1) + 15, var2 - 5, 3);
             }
          }
 
@@ -1967,7 +1967,7 @@ public final class ClassF extends ClassD implements ClassC {
    private static void B() {
       int var0 = aS <= 2 && aS >= 0 ? aS : 2;
       z(11857407);
-      e(0, 58, ClassD.h(), 125);
+      e(0, 58, GameLib.h(), 125);
 
       for (int var1 = 0; var1 <= var0; var1++) {
          if (var1 != aR) {
@@ -1976,53 +1976,53 @@ public final class ClassF extends ClassD implements ClassC {
       }
 
       b(aR * 40, 36, aR);
-      ca.a(ClassD.a_, 2, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-      ca.a(ClassD.a_, 3, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+      ca.a(GameLib.a_, 2, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+      ca.a(GameLib.a_, 3, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
       F[0].i(0);
       int var2;
-      F[0].a(ClassD.a_, ClassD.j(var2 = 166 + aR).toUpperCase(), ClassD.h() >> 1, (ClassD.i() >> 1) - 46, 3);
-      a(ClassD.a_, (ClassD.i() >> 1) - -20);
+      F[0].a(GameLib.a_, GameLib.j(var2 = 166 + aR).toUpperCase(), GameLib.h() >> 1, (GameLib.i() >> 1) - 46, 3);
+      a(GameLib.a_, (GameLib.i() >> 1) - -20);
    }
 
    private static void b(int var0, int var1, int var2) {
-      ClassD.a_.setColor(aT[var2]);
-      ClassD.a_.fillRect(var0 + 1, var1 + 3, 43, 17);
-      ca.a(ClassD.a_, 12, 0, var0, var1, 0, 0, 0);
+      GameLib.a_.setColor(aT[var2]);
+      GameLib.a_.fillRect(var0 + 1, var1 + 3, 43, 17);
+      ca.a(GameLib.a_, 12, 0, var0, var1, 0, 0, 0);
       StringBuffer var10000 = new StringBuffer();
       short var3 = 161;
-      String var4 = var10000.append(ClassD.j(161).toUpperCase()).append(var2 + 1).toString();
+      String var4 = var10000.append(GameLib.j(161).toUpperCase()).append(var2 + 1).toString();
       F[0].i(0);
-      F[0].a(ClassD.a_, var4, var0 + 7, var1 + 8, 0);
+      F[0].a(GameLib.a_, var4, var0 + 7, var1 + 8, 0);
    }
 
    private static void c(int var0, int var1, boolean var2) {
       be = 1;
       bi = var2;
       bf = var0;
-      bg = ClassD.j(var0).toUpperCase();
+      bg = GameLib.j(var0).toUpperCase();
       bh = var1;
       cc = F[0].a(bg, 156);
       F[0].a(cc);
-      bj = ClassB.c();
+      bj = Sprite.c();
       ch = true;
    }
 
    private static void z(int var0) {
-      ClassD.a_.setColor(var0 & 16777215);
+      GameLib.a_.setColor(var0 & 16777215);
    }
 
    private static void e(int var0, int var1, int var2, int var3) {
-      int var4 = ClassD.k();
-      int var5 = ClassD.l();
-      int var6 = ClassD.m();
-      int var7 = ClassD.n();
-      ClassD.c(
+      int var4 = GameLib.k();
+      int var5 = GameLib.l();
+      int var6 = GameLib.m();
+      int var7 = GameLib.n();
+      GameLib.c(
          var0 > var4 ? var0 : var4,
          var1 > var5 ? var1 : var5,
          (var0 + var2 < var4 + var6 ? var0 + var2 : var4 + var6) - (var0 > var4 ? var0 : var4),
          (var1 + var3 < var5 + var7 ? var1 + var3 : var5 + var7) - (var1 > var5 ? var1 : var5)
       );
-      ClassD.a(var4, var5, var6, var7);
+      GameLib.a(var4, var5, var6, var7);
    }
 
    private static void C() {
@@ -2143,7 +2143,7 @@ public final class ClassF extends ClassD implements ClassC {
 
    private void a(int var1, int var2, String var3, int var4, int var5, int var6) {
       F[0].i(0);
-      F[0].a(ClassD.a_, var3, var4, var5, 3);
+      F[0].a(GameLib.a_, var3, var4, var5, 3);
    }
 
    private static void G() {
@@ -2153,16 +2153,16 @@ public final class ClassF extends ClassD implements ClassC {
 
       if (bz++ >= 3 || bz <= 1) {
          bz = -1;
-         ClassD.a(0, m, n, o);
+         GameLib.a(0, m, n, o);
 
          try {
             boolean var0 = false;
 
             for (int var1 = 0; var1 < cx; var1++) {
-               ClassE var2 = cw[var1];
+               Actor var2 = cw[var1];
                if (!var0 && var2.k > -10) {
-                  ClassA.a(ClassD.a_, 0, 16, 0);
-                  ClassA.a(ClassD.a_, 0, 16, 1);
+                  Entity.a(GameLib.a_, 0, 16, 0);
+                  Entity.a(GameLib.a_, 0, 16, 1);
                   var0 = true;
                }
 
@@ -2170,7 +2170,7 @@ public final class ClassF extends ClassD implements ClassC {
             }
 
             if (!var0) {
-               ClassA.a(ClassD.a_, 0, 16, 1);
+               Entity.a(GameLib.a_, 0, 16, 1);
             }
 
             if (s(1)) {
@@ -2187,9 +2187,9 @@ public final class ClassF extends ClassD implements ClassC {
 
                   for (int var12 = var6; var12 <= var8; var12++) {
                      int var15 = e((var9 + s) / 16, (var11 + t) / 16);
-                     ClassD.a_.setColor(1613039);
-                     ClassD.a_.drawRect(var9, var11, 16, 16);
-                     ClassD.a_.drawString("" + var15, var9 + 8, var11 + 8, 0);
+                     GameLib.a_.setColor(1613039);
+                     GameLib.a_.drawRect(var9, var11, 16, 16);
+                     GameLib.a_.drawString("" + var15, var9 + 8, var11 + 8, 0);
                      var11 += 16;
                   }
 
@@ -2201,27 +2201,27 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          if (s(1)) {
-            ClassE.a(ClassD.a_);
+            Actor.a(GameLib.a_);
          }
 
-         ClassD.a(0, 0, ClassD.h(), ClassD.i());
+         GameLib.a(0, 0, GameLib.h(), GameLib.i());
          if (!dr && k == 13) {
-            bZ.a(ClassD.a_, 14, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+            bZ.a(GameLib.a_, 14, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
             if (dR) {
-               ClassD.h(0);
-               ClassD.c(0, 0, ClassD.h(), m);
-               ClassD.c(0, m + o, ClassD.h(), ClassD.i() - m - o);
-               if (ClassE.A != null) {
-                  bZ.a(ClassD.a_, 5, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+               GameLib.h(0);
+               GameLib.c(0, 0, GameLib.h(), m);
+               GameLib.c(0, m + o, GameLib.h(), GameLib.i() - m - o);
+               if (Actor.A != null) {
+                  bZ.a(GameLib.a_, 5, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
                } else {
-                  bZ.a(ClassD.a_, 0, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+                  bZ.a(GameLib.a_, 0, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
                }
 
                dR = false;
             }
 
             if (k == 13) {
-               dK = dK + ClassD.e;
+               dK = dK + GameLib.e;
             }
 
             if (dK > 599000L) {
@@ -2229,95 +2229,95 @@ public final class ClassF extends ClassD implements ClassC {
             }
 
             dL = b(dK);
-            ClassD.h(5524879);
-            ClassD.c(70, 7, 45, 8);
-            F[0].a(ClassD.a_, dL, 70, 7, 0);
-            if (dQ != ClassE.y.s[14] || dV) {
-               ClassD.h(5524879);
-               ClassD.c(30, 5, 5, 8);
-               F[0].a(ClassD.a_, "" + ClassE.y.s[14], 30, 5, 0);
-               dQ = ClassE.y.s[14];
+            GameLib.h(5524879);
+            GameLib.c(70, 7, 45, 8);
+            F[0].a(GameLib.a_, dL, 70, 7, 0);
+            if (dQ != Actor.y.s[14] || dV) {
+               GameLib.h(5524879);
+               GameLib.c(30, 5, 5, 8);
+               F[0].a(GameLib.a_, "" + Actor.y.s[14], 30, 5, 0);
+               dQ = Actor.y.s[14];
             }
 
-            int var17 = Math.abs(ClassE.y.t >> 8);
-            int var18 = Math.abs(ClassE.y.u >> 8);
+            int var17 = Math.abs(Actor.y.t >> 8);
+            int var18 = Math.abs(Actor.y.u >> 8);
             int var19 = var17 * var17 + var18 * var18;
-            if (ClassE.A == null) {
+            if (Actor.A == null) {
                int var20;
                if ((var20 = var19 * 125 / 484) != dN || dV) {
-                  bZ.a(ClassD.a_, 10, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-                  ClassD.a_.setClip(38, 213, var20, 5);
-                  bZ.a(ClassD.a_, 1, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+                  bZ.a(GameLib.a_, 10, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+                  GameLib.a_.setClip(38, 213, var20, 5);
+                  bZ.a(GameLib.a_, 1, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
                   dN = var20;
                }
             } else if ((dU = var19 * 80 / 484) != dN || dV) {
-               bZ.a(ClassD.a_, 13, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-               ClassD.a_.setClip(38, 213, dU, 5);
-               bZ.a(ClassD.a_, 8, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+               bZ.a(GameLib.a_, 13, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+               GameLib.a_.setClip(38, 213, dU, 5);
+               bZ.a(GameLib.a_, 8, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
                dN = dU;
             }
 
-            if (ClassE.y.s[13] >= 999) {
-               ClassE.y.s[13] = 999;
+            if (Actor.y.s[13] >= 999) {
+               Actor.y.s[13] = 999;
             }
 
             int[] var21;
-            (var21 = new int[3])[0] = ClassE.y.s[13] % 10;
-            var21[1] = ClassE.y.s[13] / 10 % 10;
-            var21[2] = ClassE.y.s[13] / 100;
+            (var21 = new int[3])[0] = Actor.y.s[13] % 10;
+            var21[1] = Actor.y.s[13] / 10 % 10;
+            var21[2] = Actor.y.s[13] / 100;
             String var22 = "" + var21[2] + var21[1] + var21[0];
             if (!dO.equals(var22) || dV) {
-               ClassD.a_.setClip(17, ClassD.i() - 9, 25, 8);
-               bZ.a(ClassD.a_, 11, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+               GameLib.a_.setClip(17, GameLib.i() - 9, 25, 8);
+               bZ.a(GameLib.a_, 11, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
                F[0].i(0);
-               F[0].a(ClassD.a_, var22, 21, 212, 0);
+               F[0].a(GameLib.a_, var22, 21, 212, 0);
                dO = var22;
             }
 
-            if (ClassE.A != null) {
-               dU = 37 * ClassE.A.s[1] / 8;
+            if (Actor.A != null) {
+               dU = 37 * Actor.A.s[1] / 8;
                if (B == 7 && o(B)) {
-                  dU = 37 * ClassE.A.s[1] / 6;
+                  dU = 37 * Actor.A.s[1] / 6;
                }
 
                if (dU != dS || dV) {
-                  ClassD.a_.setClip(90, 207, 45, 5);
-                  bZ.a(ClassD.a_, 5, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-                  ClassD.a_.setClip(90 + (37 - dU), 207, 47, 5);
-                  bZ.a(ClassD.a_, 6, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+                  GameLib.a_.setClip(90, 207, 45, 5);
+                  bZ.a(GameLib.a_, 5, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+                  GameLib.a_.setClip(90 + (37 - dU), 207, 47, 5);
+                  bZ.a(GameLib.a_, 6, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
                   dS = dU;
                }
 
-               if ((dU = 37 * ClassE.y.s[15] / 100) != dT || dV) {
-                  ClassD.a_.setClip(42, 207, 45, 5);
-                  bZ.a(ClassD.a_, 5, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-                  ClassD.a_.setClip(42, 207, dU, 5);
-                  bZ.a(ClassD.a_, 7, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+               if ((dU = 37 * Actor.y.s[15] / 100) != dT || dV) {
+                  GameLib.a_.setClip(42, 207, 45, 5);
+                  bZ.a(GameLib.a_, 5, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+                  GameLib.a_.setClip(42, 207, dU, 5);
+                  bZ.a(GameLib.a_, 7, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
                   dT = dU;
                   dV = false;
                }
-            } else if ((dU = 122 * ClassE.y.s[15] / 100) != dP || dV) {
-               ClassD.a_.setClip(42, ClassD.i() - 13, 125, 5);
-               bZ.a(ClassD.a_, 12, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-               ClassD.a_.setClip(42, ClassD.i() - 13, dU, 5);
-               bZ.a(ClassD.a_, 2, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+            } else if ((dU = 122 * Actor.y.s[15] / 100) != dP || dV) {
+               GameLib.a_.setClip(42, GameLib.i() - 13, 125, 5);
+               bZ.a(GameLib.a_, 12, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+               GameLib.a_.setClip(42, GameLib.i() - 13, dU, 5);
+               bZ.a(GameLib.a_, 2, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
                dP = dU;
                dV = false;
             }
 
-            int var23 = 53 * ClassE.y.s[20] / 20000;
-            if (ClassE.y.s[20] < 20000) {
-               ClassD.a_.setClip(0, 18, 55, 31);
-               bZ.a(ClassD.a_, 3, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-               ClassD.a_.setClip(0, 18, var23, 31);
-               bZ.a(ClassD.a_, 4, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+            int var23 = 53 * Actor.y.s[20] / 20000;
+            if (Actor.y.s[20] < 20000) {
+               GameLib.a_.setClip(0, 18, 55, 31);
+               bZ.a(GameLib.a_, 3, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+               GameLib.a_.setClip(0, 18, var23, 31);
+               bZ.a(GameLib.a_, 4, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
             }
          }
 
          if (cI < cJ) {
             cG = cG == cK ? -cK : cK;
             cH = cH == cL ? -cL : cL;
-            cI = cI + ClassD.e;
+            cI = cI + GameLib.e;
          } else {
             cJ = 0;
             cG = 0;
@@ -2326,10 +2326,10 @@ public final class ClassF extends ClassD implements ClassC {
 
          if (dI != 0) {
             int var24 = dJ;
-            Graphics var25 = ClassD.a_;
+            Graphics var25 = GameLib.a_;
             byte var26 = 21;
-            Graphics var28 = ClassD.a_;
-            ClassD.a_.setClip(0, m, n, o);
+            Graphics var28 = GameLib.a_;
+            GameLib.a_.setClip(0, m, n, o);
             if (var24 != 0) {
                if (var24 == 100) {
                   int var29 = o;
@@ -2337,15 +2337,15 @@ public final class ClassF extends ClassD implements ClassC {
                   int var31 = m;
                   byte var32 = 0;
                   byte var33 = 21;
-                  ClassD.a_.setColor(var33);
-                  ClassD.c(var32, var31, var30, var29);
+                  GameLib.a_.setColor(var33);
+                  GameLib.c(var32, var31, var30, var29);
                } else {
                   int var34 = o;
                   int var35 = n;
                   int var36 = m;
                   byte var37 = 0;
                   byte var39 = 21;
-                  ClassD.a_.setClip(0, m, n, o);
+                  GameLib.a_.setClip(0, m, n, o);
                   z(var24 * 255 / 100 << 24 | var39 & 16777215);
                   e(var37, var36, var35, var34);
                }
@@ -2359,10 +2359,10 @@ public final class ClassF extends ClassD implements ClassC {
             case 1:
             case 4:
                b(-1, 154, true);
-               ClassD.a_.setColor(0);
-               ClassD.a_.setClip(0, 0, n, ClassD.i());
-               ClassD.a_.fillRect(0, 0, n, dH << 1);
-               ClassD.a_.fillRect(0, ClassD.i() - dH, n, dH << 1);
+               GameLib.a_.setColor(0);
+               GameLib.a_.setClip(0, 0, n, GameLib.i());
+               GameLib.a_.fillRect(0, 0, n, dH << 1);
+               GameLib.a_.fillRect(0, GameLib.i() - dH, n, dH << 1);
                break;
             case 2:
             case 5:
@@ -2372,10 +2372,10 @@ public final class ClassF extends ClassD implements ClassC {
                   dG = 0;
                }
 
-               ClassD.a_.setColor(0);
-               ClassD.a_.setClip(0, m, n, o);
-               ClassD.a_.fillRect(0, m, n, dF);
-               ClassD.a_.fillRect(0, m + o - dF, n, dF);
+               GameLib.a_.setColor(0);
+               GameLib.a_.setClip(0, m, n, o);
+               GameLib.a_.fillRect(0, m, n, dF);
+               GameLib.a_.fillRect(0, m + o - dF, n, dF);
                break;
             case 3:
             case 6:
@@ -2385,10 +2385,10 @@ public final class ClassF extends ClassD implements ClassC {
                   dG = 1;
                }
 
-               ClassD.a_.setColor(0);
-               ClassD.a_.setClip(0, m, n, o);
-               ClassD.a_.fillRect(0, m, n, dF);
-               ClassD.a_.fillRect(0, m + o - dF, n, dF);
+               GameLib.a_.setColor(0);
+               GameLib.a_.setClip(0, m, n, o);
+               GameLib.a_.fillRect(0, m, n, dF);
+               GameLib.a_.fillRect(0, m + o - dF, n, dF);
          }
 
          if (dr) {
@@ -2430,23 +2430,23 @@ public final class ClassF extends ClassD implements ClassC {
                int var41 = du;
                int var42 = var10001;
                int var43 = ds;
-               ClassD.a(ds, var42, var41, var40);
-               a(ClassD.a_, var43, var42, var41, var40, 255);
-               a(ClassD.a_, var43 + 1, var42 + 1, var41 - 3, var40 - 3, 0);
-               a(ClassD.a_, var43 + 2, var42 + 2, var41 - 5, var40 - 5, 16777215);
+               GameLib.a(ds, var42, var41, var40);
+               a(GameLib.a_, var43, var42, var41, var40, 255);
+               a(GameLib.a_, var43 + 1, var42 + 1, var41 - 3, var40 - 3, 0);
+               a(GameLib.a_, var43 + 2, var42 + 2, var41 - 5, var40 - 5, 16777215);
                if (ds == 0 && dt == 0) {
                   int var44 = F[0].d();
                   F[0].h(var44 + 2);
                   F[0].i(1);
-                  F[0].a(ClassD.a_, dB[dy], var43 + 6, var42 + 8, 20);
+                  F[0].a(GameLib.a_, dB[dy], var43 + 6, var42 + 8, 20);
                   F[0].h(var44);
                }
 
                if (l % 4 > 1) {
-                  F[0].a(ClassD.a_, dA, var43 + var41 - 3, var42 + var40 - 3, 40);
+                  F[0].a(GameLib.a_, dA, var43 + var41 - 3, var42 + var40 - 3, 40);
                }
 
-               ClassD.a(0, 0, ClassD.h(), ClassD.i());
+               GameLib.a(0, 0, GameLib.h(), GameLib.i());
             }
 
             dR = true;
@@ -2455,21 +2455,21 @@ public final class ClassF extends ClassD implements ClassC {
                return;
             }
 
-            bZ.a(ClassD.a_, 14, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+            bZ.a(GameLib.a_, 14, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
          }
       }
    }
 
    private static void H() {
-      ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
+      ca.a(GameLib.a_, 0, 0, GameLib.h() >> 1, 0, 0, 0, 0);
       F[0].i(0);
-      ClassB var10000 = F[0];
+      Sprite var10000 = F[0];
       byte var0 = 72;
-      var10000.a(ClassD.a_, ClassD.j(72).toUpperCase(), ClassD.h() >> 1, 8, 3);
+      var10000.a(GameLib.a_, GameLib.j(72).toUpperCase(), GameLib.h() >> 1, 8, 3);
       F[0].i(4);
       var10000 = F[0];
       byte var1 = 52;
-      var10000.a(ClassD.a_, ClassD.j(52).toUpperCase(), ClassD.h() >> 1, ClassC.a[0], 3);
+      var10000.a(GameLib.a_, GameLib.j(52).toUpperCase(), GameLib.h() >> 1, Constants.a[0], 3);
 
       for (int var2 = 0; var2 <= 1; var2++) {
          String var3 = null;
@@ -2477,19 +2477,19 @@ public final class ClassF extends ClassD implements ClassC {
             if (!bs) {
                StringBuffer var10 = new StringBuffer();
                byte var4 = 52;
-               StringBuffer var11 = var10.append(ClassD.j(52).toUpperCase()).append("  < ");
+               StringBuffer var11 = var10.append(GameLib.j(52).toUpperCase()).append("  < ");
                byte var5 = 60;
-               var3 = var11.append(ClassD.j(60).toUpperCase()).append(" >").toString();
+               var3 = var11.append(GameLib.j(60).toUpperCase()).append(" >").toString();
             } else {
                StringBuffer var12 = new StringBuffer();
                byte var6 = 52;
-               StringBuffer var13 = var12.append(ClassD.j(52).toUpperCase()).append("  < ");
+               StringBuffer var13 = var12.append(GameLib.j(52).toUpperCase()).append("  < ");
                byte var7 = 59;
-               var3 = var13.append(ClassD.j(59).toUpperCase()).append(" >").toString();
+               var3 = var13.append(GameLib.j(59).toUpperCase()).append(" >").toString();
             }
          } else if (var2 == 1) {
             byte var8 = 85;
-            var3 = ClassD.j(85).toUpperCase();
+            var3 = GameLib.j(85).toUpperCase();
             if (ay == 11 || !F()) {
                if (!F()) {
                   bG = 0;
@@ -2504,7 +2504,7 @@ public final class ClassF extends ClassD implements ClassC {
             F[0].i(1);
          }
 
-         F[0].a(ClassD.a_, var3, ClassD.h() >> 1, ClassC.b[var2], 3);
+         F[0].a(GameLib.a_, var3, GameLib.h() >> 1, Constants.b[var2], 3);
       }
    }
 
@@ -2542,8 +2542,8 @@ public final class ClassF extends ClassD implements ClassC {
    private void A(int var1) {
       if (var1 == 0) {
          short var2 = 136;
-         String var10000 = cc = ClassD.j(136).toUpperCase();
-         String var3 = ClassD.d.getAppProperty("MIDlet-Version");
+         String var10000 = cc = GameLib.j(136).toUpperCase();
+         String var3 = GameLib.d.getAppProperty("MIDlet-Version");
          String[] var5 = new String[]{var3};
          String var6 = var10000;
          String var7 = "";
@@ -2586,9 +2586,9 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          F[0].a(cc);
-         cd = ClassB.c();
+         cd = Sprite.c();
          F[0].h(5);
-         au = ClassD.i() - 28;
+         au = GameLib.i() - 28;
          ch = true;
          this.bH = false;
       }
@@ -2616,60 +2616,60 @@ public final class ClassF extends ClassD implements ClassC {
          if (au + cd + 400 > 28) {
             au -= var14;
          } else {
-            au = ClassD.i() - 28;
+            au = GameLib.i() - 28;
          }
 
          b(true);
       }
 
       if (var1 == 2) {
-         if (ch || ClassD.c) {
-            ClassD.a(0, 0, ClassD.h(), ClassD.i());
-            ClassD.h(0);
-            ClassD.c(0, 0, ClassD.h(), ClassD.i());
+         if (ch || GameLib.c) {
+            GameLib.a(0, 0, GameLib.h(), GameLib.i());
+            GameLib.h(0);
+            GameLib.c(0, 0, GameLib.h(), GameLib.i());
          }
 
          if (this.bH) {
-            ClassD.a(0, 28, ClassD.h(), ClassD.i() - 56);
-            ClassD.c(0, 28, ClassD.h(), ClassD.i() - 56);
+            GameLib.a(0, 28, GameLib.h(), GameLib.i() - 56);
+            GameLib.c(0, 28, GameLib.h(), GameLib.i() - 56);
             short var15 = 225;
-            cc = ClassD.j(225).toUpperCase();
-            cc = F[0].a(cc, ClassD.h() - 40);
+            cc = GameLib.j(225).toUpperCase();
+            cc = F[0].a(cc, GameLib.h() - 40);
             F[0].a(cc);
-            cd = ClassB.c();
+            cd = Sprite.c();
             F[0].i(0);
-            F[0].b(ClassD.a_, cc, ClassD.h() >> 1, (ClassD.i() - cd >> 1) - 5, 3);
+            F[0].b(GameLib.a_, cc, GameLib.h() >> 1, (GameLib.i() - cd >> 1) - 5, 3);
             short var16 = 226;
-            cc = ClassD.j(226).toUpperCase();
-            cc = F[0].a(cc, ClassD.h() - 40);
+            cc = GameLib.j(226).toUpperCase();
+            cc = F[0].a(cc, GameLib.h() - 40);
             F[0].a(cc);
-            cd = ClassB.c();
+            cd = Sprite.c();
             F[0].i(0);
-            F[0].b(ClassD.a_, cc, ClassD.h() >> 1, (ClassD.i() + cd >> 1) + 5, 3);
-            ClassD.a(0, 0, ClassD.h(), ClassD.i());
+            F[0].b(GameLib.a_, cc, GameLib.h() >> 1, (GameLib.i() + cd >> 1) + 5, 3);
+            GameLib.a(0, 0, GameLib.h(), GameLib.i());
             return;
          }
 
-         if (ch || ClassD.c) {
-            ClassB var23 = F[0];
+         if (ch || GameLib.c) {
+            Sprite var23 = F[0];
             byte var17 = 75;
-            var23.a(ClassD.a_, ClassD.j(75).toUpperCase(), ClassD.h() >> 1, 8, 3);
+            var23.a(GameLib.a_, GameLib.j(75).toUpperCase(), GameLib.h() >> 1, 8, 3);
          }
 
-         ClassD.a(0, 28, ClassD.h(), ClassD.i() - 56);
-         ClassD.c(0, 28, ClassD.h(), ClassD.i() - 56);
+         GameLib.a(0, 28, GameLib.h(), GameLib.i() - 56);
+         GameLib.c(0, 28, GameLib.h(), GameLib.i() - 56);
          int var18 = F[0].d();
          int var19 = F[0].e();
          if (bI != null) {
             for (int var20 = 0; var20 < bI.length; var20++) {
-               if (au + var20 * (var19 + var18) <= ClassD.i() - 28 && au + var20 * (var19 + var18) >= 28) {
+               if (au + var20 * (var19 + var18) <= GameLib.i() - 28 && au + var20 * (var19 + var18) >= 28) {
                   F[0].i(0);
-                  F[0].a(ClassD.a_, bI[var20], ClassD.h() >> 1, au + var20 * (var19 + var18), 17);
+                  F[0].a(GameLib.a_, bI[var20], GameLib.h() >> 1, au + var20 * (var19 + var18), 17);
                }
             }
          }
 
-         ClassD.a(0, 0, ClassD.h(), ClassD.i());
+         GameLib.a(0, 0, GameLib.h(), GameLib.i());
          ch = false;
       }
    }
@@ -2779,10 +2779,10 @@ public final class ClassF extends ClassD implements ClassC {
          b(true);
       }
 
-      if (var1 == 2 && (ch || ClassD.c)) {
+      if (var1 == 2 && (ch || GameLib.c)) {
          N();
          B();
-         ClassD.a(0, 0, ClassD.h(), ClassD.i());
+         GameLib.a(0, 0, GameLib.h(), GameLib.i());
          ch = false;
       }
    }
@@ -2807,23 +2807,23 @@ public final class ClassF extends ClassD implements ClassC {
          b(true);
       }
 
-      if (var0 == 2 && (ch || ClassD.c)) {
+      if (var0 == 2 && (ch || GameLib.c)) {
          N();
-         ca.a(ClassD.a_, 0, 0, ClassD.h() >> 1, 0, 0, 0, 0);
+         ca.a(GameLib.a_, 0, 0, GameLib.h() >> 1, 0, 0, 0, 0);
          int var1;
-         F[0].a(ClassD.a_, ClassD.j(var1 = aW[ah]).toUpperCase(), ClassD.h() >> 1, 8, 3);
+         F[0].a(GameLib.a_, GameLib.j(var1 = aW[ah]).toUpperCase(), GameLib.h() >> 1, 8, 3);
          int var2 = 48;
          F[0].i(4);
-         ClassB var10000 = F[0];
+         Sprite var10000 = F[0];
          short var3 = 208;
-         var10000.a(ClassD.a_, ClassD.j(208).toUpperCase(), ClassD.h() >> 1, 48, 3);
+         var10000.a(GameLib.a_, GameLib.j(208).toUpperCase(), GameLib.h() >> 1, 48, 3);
          var2 += 30;
 
          for (int var4 = 0; var4 < 5; var4++) {
             F[0].i(1);
             int var5;
-            F[0].a(ClassD.a_, ClassD.j(var5 = var4 + 209).toUpperCase(), (ClassD.h() >> 1) - 38, var2, 3);
-            F[0].a(ClassD.a_, c(bx[ah * 5 + var4]), (ClassD.h() >> 1) + 30, var2, 3);
+            F[0].a(GameLib.a_, GameLib.j(var5 = var4 + 209).toUpperCase(), (GameLib.h() >> 1) - 38, var2, 3);
+            F[0].a(GameLib.a_, c(bx[ah * 5 + var4]), (GameLib.h() >> 1) + 30, var2, 3);
             var2 += 20;
          }
 
@@ -2888,10 +2888,10 @@ public final class ClassF extends ClassD implements ClassC {
             M();
             b(-1, 43, false);
             if (bQ == null) {
-               bQ = new ClassE();
-               ClassD.a("/7");
+               bQ = new Actor();
+               GameLib.a("/7");
                bQ.d = a(6, 511, true, true);
-               ClassD.g();
+               GameLib.g();
             }
 
             bT = 3;
@@ -2970,33 +2970,33 @@ public final class ClassF extends ClassD implements ClassC {
                   }
             }
 
-            bQ.q(ClassD.e);
+            bQ.q(GameLib.e);
             b(true);
          }
 
          if (var1 == 2) {
             N();
             z(11857407);
-            e(0, 58, ClassD.h(), 125);
-            ca.a(ClassD.a_, 2, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
-            ca.a(ClassD.a_, 3, 0, ClassD.h() >> 1, ClassD.i() >> 1, 0, 0, 0);
+            e(0, 58, GameLib.h(), 125);
+            ca.a(GameLib.a_, 2, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
+            ca.a(GameLib.a_, 3, 0, GameLib.h() >> 1, GameLib.i() >> 1, 0, 0, 0);
             F[0].i(4);
-            ClassB var10000 = F[0];
+            Sprite var10000 = F[0];
             short var5 = 198;
-            var10000.a(ClassD.a_, ClassD.j(198).toUpperCase(), ClassD.h() >> 1, 65, 3);
+            var10000.a(GameLib.a_, GameLib.j(198).toUpperCase(), GameLib.h() >> 1, 65, 3);
             if (bT != 4) {
                for (int var6 = 0; var6 < bS.length; var6++) {
                   int var7 = 28 + var6 * 20;
                   if ((bt >> var6 & 1) == 0) {
-                     bQ.d.a(ClassD.a_, 31, 0, var7, 146, 0, 0, 0);
+                     bQ.d.a(GameLib.a_, 31, 0, var7, 146, 0, 0, 0);
                   } else {
-                     bQ.d.a(ClassD.a_, bS[var6], 0, var7, 146, 0, 0, 0);
+                     bQ.d.a(GameLib.a_, bS[var6], 0, var7, 146, 0, 0, 0);
                   }
                }
             }
 
             if (bT == 0) {
-               bQ.a(ClassD.h() >> 1, ClassD.i() >> 1);
+               bQ.a(GameLib.h() >> 1, GameLib.i() >> 1);
                bQ.f();
                return;
             }
@@ -3010,14 +3010,14 @@ public final class ClassF extends ClassD implements ClassC {
             if (bT == 2) {
                var10000 = F[0];
                short var8 = 199;
-               var10000.a(ClassD.a_, ClassD.j(199).toUpperCase(), ClassD.h() >> 1, (ClassD.i() >> 1) - 10, 3);
+               var10000.a(GameLib.a_, GameLib.j(199).toUpperCase(), GameLib.h() >> 1, (GameLib.i() >> 1) - 10, 3);
                return;
             }
 
             if (bT == 4) {
                var10000 = F[0];
                short var9 = 221;
-               var10000.a(ClassD.a_, ClassD.j(221).toUpperCase(), ClassD.h() >> 1, ClassD.i() >> 1, 3);
+               var10000.a(GameLib.a_, GameLib.j(221).toUpperCase(), GameLib.h() >> 1, GameLib.i() >> 1, 3);
             }
          }
       } catch (Exception var11) {
@@ -3025,17 +3025,17 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   ClassF(Object var1, Object var2) {
+   Game(Object var1, Object var2) {
       super(var1, var2);
       int[] var10000 = new int[]{167, 168, 169, 170, 242, 243, 244, 245};
       this.bH = false;
       this.bO = -1;
       this.cg = false;
-      ClassD.a(false, 50, 8);
-      ClassD.a(false, 52, 10);
-      ClassD.a(false, 54, 12);
-      ClassD.a(false, 56, 14);
-      ClassD.a(false, 53, 11);
+      GameLib.a(false, 50, 8);
+      GameLib.a(false, 52, 10);
+      GameLib.a(false, 54, 12);
+      GameLib.a(false, 56, 14);
+      GameLib.a(false, 53, 11);
       Z = Display.getDisplay(GloftSOUN.a);
       aa = -1;
       ab = false;
@@ -3059,13 +3059,13 @@ public final class ClassF extends ClassD implements ClassC {
             cM &= -16417;
          }
 
-         if (ClassG.ae > 0) {
-            ClassG.ae--;
+         if (Player.ae > 0) {
+            Player.ae--;
          }
 
-         if (ClassG.ae != 0) {
-            T = T & ~ClassG.ad;
-            U = U & ~ClassG.ad;
+         if (Player.ae != 0) {
+            T = T & ~Player.ad;
+            U = U & ~Player.ad;
          }
       }
 
@@ -3093,7 +3093,7 @@ public final class ClassF extends ClassD implements ClassC {
             bh = 2;
          }
 
-         if (ClassD.c) {
+         if (GameLib.c) {
             bh = 0;
             ch = true;
          }
@@ -3103,32 +3103,32 @@ public final class ClassF extends ClassD implements ClassC {
             this.x(2);
             ch = false;
             if (bc) {
-               Graphics var2 = ClassD.a_;
-               int var3 = ClassD.h();
-               ClassD.a(ClassD.h() - var3 >> 1, 0, var3, ClassD.i());
+               Graphics var2 = GameLib.a_;
+               int var3 = GameLib.h();
+               GameLib.a(GameLib.h() - var3 >> 1, 0, var3, GameLib.i());
                boolean var4 = false;
                int var5 = bj + 32;
                if (be == 0) {
                   z(11857407);
                   e(0, 110 - (var5 >> 1), 176, var5);
-                  ClassD.h(11857407);
-                  ClassD.d(0, 110 - (var5 >> 1), 176, var5);
-                  F[0].b(var2, cc, ClassD.h() >> 1, 110, 3);
+                  GameLib.h(11857407);
+                  GameLib.d(0, 110 - (var5 >> 1), 176, var5);
+                  F[0].b(var2, cc, GameLib.h() >> 1, 110, 3);
                } else if (be == 1) {
                   var5 += 92;
                   z(11857407);
                   e(0, 110 - (var5 >> 1), 176, var5);
-                  ClassD.h(11857407);
-                  ClassD.d(0, 110 - (var5 >> 1), 176, var5);
-                  ca.a(var2, 2, 0, ClassD.h() >> 1, ClassD.h() + 12 >> 1, 0, 0, 0);
-                  ca.a(var2, 3, 0, ClassD.h() >> 1, ClassD.h() + 12 >> 1, 0, 0, 0);
+                  GameLib.h(11857407);
+                  GameLib.d(0, 110 - (var5 >> 1), 176, var5);
+                  ca.a(var2, 2, 0, GameLib.h() >> 1, GameLib.h() + 12 >> 1, 0, 0, 0);
+                  ca.a(var2, 3, 0, GameLib.h() >> 1, GameLib.h() + 12 >> 1, 0, 0, 0);
                   F[0].i(4);
                   int var6 = 110 - (var5 >> 1) + 16 + (bj >> 1);
-                  F[0].b(var2, cc, ClassD.h() >> 1, var6 + 10, 17);
+                  F[0].b(var2, cc, GameLib.h() >> 1, var6 + 10, 17);
                   int var7 = var6 + ((bj >> 1) + 16 + 30 - 10);
-                  ClassB var10000 = F[0];
+                  Sprite var10000 = F[0];
                   byte var8 = 45;
-                  var10000.a(ClassD.j(45).toUpperCase());
+                  var10000.a(GameLib.j(45).toUpperCase());
                   byte var9 = 0;
                   byte var10 = 0;
                   if (aO == 3 && l % 2 == 1) {
@@ -3139,26 +3139,26 @@ public final class ClassF extends ClassD implements ClassC {
                      }
                   }
 
-                  ca.a(var2, bh == 1 ? 15 : 16, var9, ClassD.h() >> 1, var7, 0, 0, 0);
+                  ca.a(var2, bh == 1 ? 15 : 16, var9, GameLib.h() >> 1, var7, 0, 0, 0);
                   F[0].i(bh == 1 ? 1 : 0);
                   var10000 = F[0];
                   byte var11 = 45;
-                  var10000.a(var2, ClassD.j(45).toUpperCase(), ClassD.h() >> 1, var7 + 1, 3);
+                  var10000.a(var2, GameLib.j(45).toUpperCase(), GameLib.h() >> 1, var7 + 1, 3);
                   var7 += 30;
-                  ca.a(var2, bh == 0 ? 15 : 16, var10, ClassD.h() >> 1, var7, 0, 0, 0);
+                  ca.a(var2, bh == 0 ? 15 : 16, var10, GameLib.h() >> 1, var7, 0, 0, 0);
                   F[0].i(bh == 0 ? 1 : 0);
                   var10000 = F[0];
                   byte var12 = 46;
-                  var10000.a(var2, ClassD.j(46).toUpperCase(), ClassD.h() >> 1, var7 + 1, 3);
+                  var10000.a(var2, GameLib.j(46).toUpperCase(), GameLib.h() >> 1, var7 + 1, 3);
                }
 
                if (k == 11 || k == 19) {
-                  ClassD.a_.setColor(0);
-                  ClassD.c(0, ClassD.i() - 16, ClassD.h(), 16);
-                  ClassD.c(0, 0, ClassD.h(), 16);
+                  GameLib.a_.setColor(0);
+                  GameLib.c(0, GameLib.i() - 16, GameLib.h(), 16);
+                  GameLib.c(0, 0, GameLib.h(), 16);
                }
 
-               Graphics var13 = ClassD.a_;
+               Graphics var13 = GameLib.a_;
                int var14 = aE;
                int var15 = aF;
                boolean var16 = aG;
@@ -3187,7 +3187,7 @@ public final class ClassF extends ClassD implements ClassC {
          this.x(1);
          if (!bc) {
             this.x(2);
-            a(ClassD.a_);
+            a(GameLib.a_);
          }
       }
 
@@ -3200,10 +3200,10 @@ public final class ClassF extends ClassD implements ClassC {
       }
 
       l++;
-      ad = ad + ClassD.e;
+      ad = ad + GameLib.e;
 
       try {
-         ClassA.g();
+         Entity.g();
          if (ap != -1L && System.currentTimeMillis() - ap > ao[ar] * 1000) {
             l(0);
             Thread.currentThread();
@@ -3223,28 +3223,28 @@ public final class ClassF extends ClassD implements ClassC {
 
    private static void K() {
       if (E == null) {
-         E = new ClassB[64];
+         E = new Sprite[64];
 
          for (int var0 = 0; var0 < E.length; var0++) {
-            E[var0] = new ClassB();
+            E[var0] = new Sprite();
          }
       } else {
          for (int var1 = 0; var1 < E.length; var1++) {
             E[var1] = null;
-            E[var1] = new ClassB();
+            E[var1] = new Sprite();
          }
       }
    }
 
    private static void L() {
       V();
-      ClassB.f(1);
+      Sprite.f(1);
       bX = null;
       E = null;
-      ClassA.i(0);
-      ClassA.i(1);
-      ClassE.j();
-      ClassG.j();
+      Entity.i(0);
+      Entity.i(1);
+      Actor.j();
+      Player.j();
       r();
       bk = 0;
       bl = 0;
@@ -3259,18 +3259,18 @@ public final class ClassF extends ClassD implements ClassC {
 
    private static void M() {
       if (cb == null) {
-         ClassD.a("/5");
+         GameLib.a("/5");
          cb = a(1, 3, true, true);
-         ClassD.g();
+         GameLib.g();
       }
    }
 
    private static void N() {
       if (cb != null && aw != 0) {
-         cb.a(ClassD.a_, 1, 0, 88, 110, 0, 0, 0);
+         cb.a(GameLib.a_, 1, 0, 88, 110, 0, 0, 0);
       } else {
-         ClassD.h(0);
-         ClassD.c(0, 0, ClassD.h(), ClassD.i());
+         GameLib.h(0);
+         GameLib.c(0, 0, GameLib.h(), GameLib.i());
       }
    }
 
@@ -3288,8 +3288,8 @@ public final class ClassF extends ClassD implements ClassC {
          K();
       } else {
          if (au == 4) {
-            ClassA.i(0);
-            ClassA.i(1);
+            Entity.i(0);
+            Entity.i(1);
             bX = null;
          }
       }
@@ -3340,19 +3340,19 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          C();
-         ClassB.f(1);
+         Sprite.f(1);
          if (n(B)) {
-            ClassB.c(1, 25);
+            Sprite.c(1, 25);
          } else {
-            ClassB.c(1, 50);
+            Sprite.c(1, 50);
          }
       } else if (au == 2) {
-         ClassD.a("/3");
+         GameLib.a("/3");
 
          for (int var1 = 0; var1 < 10; var1++) {
             if (var1 == 7 || var1 == 8 || var1 == 4 || var1 == 9 || var1 == 6 || var1 == 5 || var1 == -1) {
                try {
-                  ClassA.d(var1);
+                  Entity.d(var1);
                } catch (Exception var7) {
                   var7.printStackTrace();
                }
@@ -3361,38 +3361,38 @@ public final class ClassF extends ClassD implements ClassC {
 
          try {
             if (G(B)) {
-               ClassA.a("/3", 7);
+               Entity.a("/3", 7);
             } else if (n(B)) {
-               ClassA.a("/3", 8);
+               Entity.a("/3", 8);
             } else if (H(B)) {
-               ClassA.a("/3", 4);
+               Entity.a("/3", 4);
             } else if (p(B)) {
-               ClassA.a("/3", 9);
+               Entity.a("/3", 9);
             } else if (I(B)) {
-               ClassA.a("/3", 6);
+               Entity.a("/3", 6);
             } else if (J(B)) {
-               ClassA.a("/3", 5);
+               Entity.a("/3", 5);
             }
          } catch (Exception var6) {
             var6.printStackTrace();
          }
 
-         ClassD.g();
+         GameLib.g();
       } else if (au == 7) {
          aD = "OPEN Level PACK --";
-         ClassD.a("/" + (cn + B));
-         ClassE.K = 0;
+         GameLib.a("/" + (cn + B));
+         Actor.K = 0;
       } else if (au == 10) {
-         a(ck = ClassD.e(8));
+         a(ck = GameLib.e(8));
          T();
       } else if (au == 11) {
-         cY = ClassD.e(9);
+         cY = GameLib.e(9);
       } else if (au == 12) {
          aD = "CLOSE Level PACK --";
-         ClassD.g();
+         GameLib.g();
       } else if (au == 13) {
          aD = "OPEN SPRITES PACK --";
-         ClassD.a("/7");
+         GameLib.a("/7");
          cm = 0;
       } else if (au >= 20 && au < 84) {
          aD = "SPRITES --" + cm;
@@ -3426,7 +3426,7 @@ public final class ClassF extends ClassD implements ClassC {
          cm++;
       } else if (au == 84) {
          aD = "CLOSE SPRITES PACK --";
-         ClassD.g();
+         GameLib.g();
       } else if (au == 98) {
          c(true);
          Y = false;
@@ -3438,17 +3438,17 @@ public final class ClassF extends ClassD implements ClassC {
       } else if (au == 99) {
          cE = 0;
          dK = 0L;
-         ClassG.O();
+         Player.O();
          q();
          bz = 0;
       } else if (au == 87) {
-         (bX = new ClassB[2])[1] = new ClassB();
-         bX[0] = new ClassB();
+         (bX = new Sprite[2])[1] = new Sprite();
+         bX[0] = new Sprite();
       } else if (au == 88) {
          aD = "Open TileSet PACK --";
          int var4 = B;
          int var5 = cp[var4] & 0xFF;
-         ClassD.a("/" + (co + var5));
+         GameLib.a("/" + (co + var5));
       } else {
          if (au != 89) {
             if (au == 90) {
@@ -3461,47 +3461,47 @@ public final class ClassF extends ClassD implements ClassC {
 
             if (au == 91) {
                aD = "Close TileSet PACK --";
-               ClassD.g();
+               GameLib.g();
                return;
             }
 
             if (au == 92) {
                aD = "OPEN Level PACK --";
-               ClassD.a("/" + (cn + B));
+               GameLib.a("/" + (cn + B));
                return;
             }
 
             if (au == 93) {
-               n = ClassD.h();
-               o = ClassD.i() - 32;
+               n = GameLib.h();
+               o = GameLib.i() - 32;
                m = 16;
-               cj = new ClassA[3];
-               ClassA.a(n, o, 16, 16);
-               (cq = new byte[6][])[0] = ClassD.e(0);
-               cq[1] = ClassD.e(1);
-               cq[2] = ClassD.e(2);
-               cq[3] = ClassD.e(3);
-               cq[4] = ClassD.e(4);
-               cq[5] = ClassD.e(5);
-               cD = ClassD.e(7);
+               cj = new Entity[3];
+               Entity.a(n, o, 16, 16);
+               (cq = new byte[6][])[0] = GameLib.e(0);
+               cq[1] = GameLib.e(1);
+               cq[2] = GameLib.e(2);
+               cq[3] = GameLib.e(3);
+               cq[4] = GameLib.e(4);
+               cq[5] = GameLib.e(5);
+               cD = GameLib.e(7);
                return;
             }
 
             if (au == 94) {
-               ClassD.g();
-               ClassD.j();
+               GameLib.g();
+               GameLib.j();
                return;
             }
 
             if (au == 95) {
-               cj[0] = new ClassA();
-               ClassA.a(0, cq[0], cq[1], cq[2], bX[0], 0, 16, 1, 1);
-               ClassA.a(0, 0, 0);
-               cj[1] = new ClassA();
-               ClassA.a(1, cq[3], cq[4], cq[5], bX[1], 0, 16, 0, 0);
-               ClassA.a(1, 0, 0);
-               p = ClassA.l(1) / 16;
-               q = ClassA.m(1) / 16;
+               cj[0] = new Entity();
+               Entity.a(0, cq[0], cq[1], cq[2], bX[0], 0, 16, 1, 1);
+               Entity.a(0, 0, 0);
+               cj[1] = new Entity();
+               Entity.a(1, cq[3], cq[4], cq[5], bX[1], 0, 16, 0, 0);
+               Entity.a(1, 0, 0);
+               p = Entity.l(1) / 16;
+               q = Entity.m(1) / 16;
                u = (p << 4) - n;
                v = (q << 4) - o;
                cq = null;
@@ -3518,7 +3518,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   static void a(ClassE var0) {
+   static void a(Actor var0) {
       if (K < 40) {
          G[K] = var0;
          cr[var0.w] = (byte)K;
@@ -3528,7 +3528,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   private static void e(ClassE var0) {
+   private static void e(Actor var0) {
       if (N < 29) {
          M[N] = var0;
          N++;
@@ -3537,7 +3537,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   static void b(ClassE var0) {
+   static void b(Actor var0) {
       if (var0 != null) {
          if (var0.o != -1 && cB < cC.length) {
             cC[cB++] = (short)var0.o;
@@ -3570,7 +3570,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   private static void f(ClassE var0) {
+   private static void f(Actor var0) {
       if (var0 != null) {
          short[][] var1 = I;
          if (var0.o > 20000) {
@@ -3588,12 +3588,12 @@ public final class ClassF extends ClassD implements ClassC {
             cr[var0.w] = -1;
             G[K - 1] = null;
             K--;
-            if (var0 == ClassE.A) {
-               ClassE.A = null;
+            if (var0 == Actor.A) {
+               Actor.A = null;
             }
 
-            if (var0 == ClassE.B) {
-               ClassE.B = null;
+            if (var0 == Actor.B) {
+               Actor.B = null;
             }
          }
       }
@@ -3606,16 +3606,16 @@ public final class ClassF extends ClassD implements ClassC {
          if (var1 >= K) {
             G[var1] = null;
          } else {
-            ClassE var2;
+            Actor var2;
             if ((var2 = G[var1]) == null) {
                System.out.println(" error ");
             }
 
             if (var2 != y
-               && var2 != ClassE.A
-               && var2 != ClassE.B
-               && var2 != ClassE.z
-               && var2 != ClassE.D
+               && var2 != Actor.A
+               && var2 != Actor.B
+               && var2 != Actor.z
+               && var2 != Actor.D
                && var2.l != 60
                && var2.l != 58
                && var2.l != 55
@@ -3625,11 +3625,11 @@ public final class ClassF extends ClassD implements ClassC {
                && (var2.l != 37 || var2.s[2] != 3)
                && (var2.l != 65543 || var2.s[2] != 1)
                && (var2.l != 45 || var2.Y <= 0)) {
-               if (ClassE.C != null) {
+               if (Actor.C != null) {
                   boolean var3 = false;
 
-                  for (int var4 = 0; var4 < ClassE.C.length; var4++) {
-                     if (var2 == ClassE.C[var4]) {
+                  for (int var4 = 0; var4 < Actor.C.length; var4++) {
+                     if (var2 == Actor.C[var4]) {
                         var3 = true;
                         break;
                      }
@@ -3641,7 +3641,7 @@ public final class ClassF extends ClassD implements ClassC {
                }
 
                int var5 = var2.g;
-               if (ClassE.y.g - var5 > n + 16 << 8 || ClassE.y.g - var5 < -(n + 16 << 8)) {
+               if (Actor.y.g - var5 > n + 16 << 8 || Actor.y.g - var5 < -(n + 16 << 8)) {
                   f(var2);
                }
             }
@@ -3651,16 +3651,16 @@ public final class ClassF extends ClassD implements ClassC {
 
    private static void a(byte[] var0) {
       try {
-         G = new ClassE[50];
-         H = new ClassE[40];
+         G = new Actor[50];
+         H = new Actor[40];
          cr = new byte[40];
          ct = new short[10][];
 
          for (int var1 = 0; var1 < 40; var1++) {
             if (var1 == 0) {
-               H[var1] = new ClassG();
+               H[var1] = new Player();
             } else {
-               H[var1] = new ClassE();
+               H[var1] = new Actor();
             }
 
             cr[var1] = -1;
@@ -3675,7 +3675,7 @@ public final class ClassF extends ClassD implements ClassC {
          K = 0;
          cv = 0;
          L = 0;
-         ClassE.aa = -1;
+         Actor.aa = -1;
          short var2 = 0;
          cO = null;
          cP = 0;
@@ -3761,7 +3761,7 @@ public final class ClassF extends ClassD implements ClassC {
       return -1;
    }
 
-   private static ClassE a(int var0, short[] var1) {
+   private static Actor a(int var0, short[] var1) {
       var1[0] = (short)(var1[0] | 2);
       int var2 = 2;
       var2++;
@@ -3780,7 +3780,7 @@ public final class ClassF extends ClassD implements ClassC {
          var8[var9] = var1[var2++];
       }
 
-      ClassE var10 = null;
+      Actor var10 = null;
       if (var3 == 106 && var0 != -1) {
          var1[0] = (short)(var1[0] & -3);
          return null;
@@ -3801,17 +3801,17 @@ public final class ClassF extends ClassD implements ClassC {
 
          if (var10 == null && (var1[0] & 4) == 0) {
             System.out.println(" error no available actor");
-            var10 = new ClassE();
+            var10 = new Actor();
          }
 
          switch (var3) {
             case 0:
             case 19:
-               (ClassE.y = (ClassG)var10).a(196608, var5, var6, var8[0] != 0, var3);
+               (Actor.y = (Player)var10).a(196608, var5, var6, var8[0] != 0, var3);
                break;
             case 1:
             case 37:
-               ClassE.a(var10, 65537, var3, var5, var6, var8);
+               Actor.a(var10, 65537, var3, var5, var6, var8);
                break;
             case 2:
             case 3:
@@ -3880,7 +3880,7 @@ public final class ClassF extends ClassD implements ClassC {
             default:
                return null;
             case 4:
-               ClassE.a(var10, 65542, var3, var5, var6, var8);
+               Actor.a(var10, 65542, var3, var5, var6, var8);
                break;
             case 5:
             case 7:
@@ -3894,9 +3894,9 @@ public final class ClassF extends ClassD implements ClassC {
             case 32:
             case 33:
                if (var3 == 7 && var8[1] == 3) {
-                  ClassE.a(var10, 52, var3, var5, var6, var8);
+                  Actor.a(var10, 52, var3, var5, var6, var8);
                } else {
-                  ClassE.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+                  Actor.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
                }
 
                if (var3 == 5 && var8[1] == 2) {
@@ -3904,15 +3904,15 @@ public final class ClassF extends ClassD implements ClassC {
                }
                break;
             case 6:
-               ClassE.a(var10, 65543, var3, var5, var6, var8);
+               Actor.a(var10, 65543, var3, var5, var6, var8);
                if (var10.s[7] > 0) {
                   for (int var14 = 0; var14 < var10.s[7]; var14++) {
                      short[] var15;
                      (var15 = new short[6])[0] = (short)(var10.c & 1);
                      var15[1] = (short)var10.s[0];
                      var15[2] = var10.k;
-                     ClassE var16;
-                     (var16 = ClassE.a(65543, 6, (var10.g >> 8) + (var14 + 1) * var10.s[8], (var10.h >> 8) + (var14 + 1) * var10.s[9], var15)).c = var10.c;
+                     Actor var16;
+                     (var16 = Actor.a(65543, 6, (var10.g >> 8) + (var14 + 1) * var10.s[8], (var10.h >> 8) + (var14 + 1) * var10.s[9], var15)).c = var10.c;
                      var16.p(var7);
                   }
 
@@ -3920,73 +3920,73 @@ public final class ClassF extends ClassD implements ClassC {
                }
                break;
             case 9:
-               ClassE.a(var10, 41, var3, var5, var6, var8);
+               Actor.a(var10, 41, var3, var5, var6, var8);
                break;
             case 10:
-               ClassE.a(var10, 42, var3, var5, var6, var8);
+               Actor.a(var10, 42, var3, var5, var6, var8);
                break;
             case 11:
                if (var8[1] != 20 && var8[1] != 21) {
-                  ClassE.a(var10, 65538, var3, var5, var6, var8);
+                  Actor.a(var10, 65538, var3, var5, var6, var8);
                   var10.v |= 495;
                } else {
-                  ClassE.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+                  Actor.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
                   var10.v |= 270336;
                }
                break;
             case 12:
-               ClassE.a(var10, 44, var3, var5, var6, var8);
+               Actor.a(var10, 44, var3, var5, var6, var8);
                break;
             case 13:
-               ClassE.a(var10, 45, var3, var5, var6, var8);
+               Actor.a(var10, 45, var3, var5, var6, var8);
                break;
             case 14:
-               ClassE.A = ClassE.a(var10, 65539, var3, var5, var6, var8);
+               Actor.A = Actor.a(var10, 65539, var3, var5, var6, var8);
                break;
             case 17:
-               ClassE.a(var10, 65547, var3, var5, var6, var8);
+               Actor.a(var10, 65547, var3, var5, var6, var8);
                break;
             case 20:
-               ClassE.a(var10, 48, var3, var5, var6, var8);
+               Actor.a(var10, 48, var3, var5, var6, var8);
                break;
             case 25:
-               ClassE.a(var10, 50, var3, var5, var6, var8);
+               Actor.a(var10, 50, var3, var5, var6, var8);
                break;
             case 26:
-               ClassE.a(var10, 51, var3, var5, var6, var8);
+               Actor.a(var10, 51, var3, var5, var6, var8);
                break;
             case 27:
-               ClassE.a(var10, 53, var3, var5, var6, var8);
+               Actor.a(var10, 53, var3, var5, var6, var8);
                var10.v |= 480;
                break;
             case 28:
-               ClassE.a(var10, 54, var3, var5, var6, var8);
+               Actor.a(var10, 54, var3, var5, var6, var8);
                break;
             case 30:
                if (var8[1] == 25) {
-                  ClassE.a(var10, 61, var3, var5, var6, var8);
+                  Actor.a(var10, 61, var3, var5, var6, var8);
                } else {
-                  (ClassE.A = ClassE.a(var10, 55, var3, var5, var6, var8)).y();
+                  (Actor.A = Actor.a(var10, 55, var3, var5, var6, var8)).y();
                }
                break;
             case 31:
-               ClassE.a(var10, 56, var3, var5, var6, var8);
+               Actor.a(var10, 56, var3, var5, var6, var8);
                break;
             case 34:
-               ClassE.a(var10, 62, var3, var5, var6, var8);
+               Actor.a(var10, 62, var3, var5, var6, var8);
                break;
             case 36:
-               ClassE.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+               Actor.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
                var10.v |= 524704;
                break;
             case 38:
-               ClassE.a(var10, 65545, var3, var5, var6, var8);
+               Actor.a(var10, 65545, var3, var5, var6, var8);
                break;
             case 39:
-               ClassE.a(var10, 65548, var3, var5, var6, var8);
+               Actor.a(var10, 65548, var3, var5, var6, var8);
                break;
             case 40:
-               ClassE.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+               Actor.a(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
                var10.v |= 270336;
                break;
             case 100:
@@ -3996,13 +3996,13 @@ public final class ClassF extends ClassD implements ClassC {
                a(new int[]{var4, 1, var7 & '\uffff', var5, var6, var8[0]});
                return null;
             case 102:
-               ClassE.a(var10, 37, -1, var5, var6, var8);
+               Actor.a(var10, 37, -1, var5, var6, var8);
                break;
             case 103:
-               ClassE.a(var10, 38, -1, var5, var6, var8);
+               Actor.a(var10, 38, -1, var5, var6, var8);
                break;
             case 104:
-               ClassE.a(var10, 39, -1, var5, var6, var8);
+               Actor.a(var10, 39, -1, var5, var6, var8);
                break;
             case 105:
                V[cR] = new int[4];
@@ -4013,7 +4013,7 @@ public final class ClassF extends ClassD implements ClassC {
                cR++;
                return null;
             case 106:
-               ClassE.a(var10, 40, var3, var5, var6, var8);
+               Actor.a(var10, 40, var3, var5, var6, var8);
          }
 
          var10.p(var7);
@@ -4055,7 +4055,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   private static void a(ClassE[] var0, ClassE var1, int var2, int var3) {
+   private static void a(Actor[] var0, Actor var1, int var2, int var3) {
       if (var2 >= 0 && var2 < var0.length) {
          for (int var4 = var3; var4 > var2; var4--) {
             var0[var4] = var0[var4 - 1];
@@ -4065,12 +4065,12 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   public static ClassE q(int var0) {
+   public static Actor q(int var0) {
       if (var0 < 0) {
          return null;
       } else {
          for (int var1 = 0; var1 < K; var1++) {
-            ClassE var2;
+            Actor var2;
             if ((var2 = G[var1]) != null && var2.m == var0) {
                return var2;
             }
@@ -4080,12 +4080,12 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   private static void g(ClassE var0) {
+   private static void g(Actor var0) {
       if (cx >= 24) {
          System.out.println("out of index: s_actorDrawList!");
       } else {
          for (int var1 = 0; var1 < cx; var1++) {
-            ClassE var2 = cw[var1];
+            Actor var2 = cw[var1];
             if (var0.k == var2.k ? var0.g >= var2.g : var0.k < var2.k) {
                a(cw, var0, var1, cx);
                cx++;
@@ -4098,7 +4098,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   public static boolean c(ClassE var0) {
+   public static boolean c(Actor var0) {
       if ((var0.c & 262144) != 0) {
          return false;
       } else if (var0.n == 0) {
@@ -4108,7 +4108,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
    }
 
-   private static boolean h(ClassE var0) {
+   private static boolean h(Actor var0) {
       if ((var0.c & 262144) != 0) {
          return false;
       } else if (var0.n == 0) {
@@ -4130,7 +4130,7 @@ public final class ClassF extends ClassD implements ClassC {
                r(-1);
             } else {
                for (int var0 = 39; var0 >= 0; var0--) {
-                  ClassE var1;
+                  Actor var1;
                   if ((var1 = X[var0]) != null) {
                      var1.l();
                      if (h(var1)) {
@@ -4142,7 +4142,7 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          int var2;
-         if ((var2 = ClassD.f % P) == 0) {
+         if ((var2 = GameLib.f % P) == 0) {
             if (cu > 0) {
                for (int var3 = 0; var3 < cu; var3++) {
                   short[] var4;
@@ -4151,10 +4151,10 @@ public final class ClassF extends ClassD implements ClassC {
                      int var6 = var4[5] << 8;
                      int var7 = var4[7] << 8;
                      int var8 = var4[8] << 8;
-                     if (ClassE.y.g < var5 + var7
-                        && ClassE.y.g > var5
-                        && ClassE.y.h < var6 + var8
-                        && ClassE.y.h > var6
+                     if (Actor.y.g < var5 + var7
+                        && Actor.y.g > var5
+                        && Actor.y.h < var6 + var8
+                        && Actor.y.h > var6
                         && (var4[0] & 4) == 0
                         && (var4[0] & 2) == 0) {
                         a(-1, var4);
@@ -4180,14 +4180,14 @@ public final class ClassF extends ClassD implements ClassC {
                   if (var16 != -1) {
                      int var20 = var18[4] << 8;
                      int var21 = var18[5] << 8;
-                     boolean var22 = var20 - ClassE.y.g > -(n << 8);
-                     if (ClassE.D != null) {
-                        int var23 = ClassE.y.g - (n << 8);
-                        var22 = var20 > (ClassE.D.s[0] < var23 ? ClassE.D.s[0] : var23);
+                     boolean var22 = var20 - Actor.y.g > -(n << 8);
+                     if (Actor.D != null) {
+                        int var23 = Actor.y.g - (n << 8);
+                        var22 = var20 > (Actor.D.s[0] < var23 ? Actor.D.s[0] : var23);
                      }
 
                      while (var22) {
-                        if (var18[2] != 106 && var21 - ClassE.y.h > -(o << 8) && var21 - ClassE.y.h < o << 8 && (var18[0] & 4) == 0 && (var18[0] & 2) == 0) {
+                        if (var18[2] != 106 && var21 - Actor.y.h > -(o << 8) && var21 - Actor.y.h < o << 8 && (var18[0] & 4) == 0 && (var18[0] & 2) == 0) {
                            a(var14, var18);
                            Object var24 = null;
                         }
@@ -4201,10 +4201,10 @@ public final class ClassF extends ClassD implements ClassC {
                            var21 = var18[5] << 8;
                         }
 
-                        var22 = var20 - ClassE.y.g > -(n << 8);
-                        if (ClassE.D != null) {
-                           int var25 = ClassE.y.g - (n << 8);
-                           var22 = var20 > (ClassE.D.s[0] < var25 ? ClassE.D.s[0] : var25);
+                        var22 = var20 - Actor.y.g > -(n << 8);
+                        if (Actor.D != null) {
+                           int var25 = Actor.y.g - (n << 8);
+                           var22 = var20 > (Actor.D.s[0] < var25 ? Actor.D.s[0] : var25);
                         }
                      }
 
@@ -4212,14 +4212,14 @@ public final class ClassF extends ClassD implements ClassC {
                      short[] var27;
                      int var28 = (var27 = var11[var16])[4] << 8;
                      int var29 = var27[5] << 8;
-                     boolean var30 = var28 - ClassE.y.g < n << 8;
-                     if (ClassE.D != null) {
-                        int var31 = ClassE.y.g + (n << 8);
-                        var30 = var28 < (ClassE.D.s[2] > var31 ? ClassE.D.s[2] : var31);
+                     boolean var30 = var28 - Actor.y.g < n << 8;
+                     if (Actor.D != null) {
+                        int var31 = Actor.y.g + (n << 8);
+                        var30 = var28 < (Actor.D.s[2] > var31 ? Actor.D.s[2] : var31);
                      }
 
                      while (var30) {
-                        if (var27[2] != 106 && var29 - ClassE.y.h > -(o << 8) && var29 - ClassE.y.h < o << 8 && (var27[0] & 4) == 0 && (var27[0] & 2) == 0) {
+                        if (var27[2] != 106 && var29 - Actor.y.h > -(o << 8) && var29 - Actor.y.h < o << 8 && (var27[0] & 4) == 0 && (var27[0] & 2) == 0) {
                            a(var26, var27);
                            Object var32 = null;
                         }
@@ -4233,20 +4233,20 @@ public final class ClassF extends ClassD implements ClassC {
                            var29 = var27[5] << 8;
                         }
 
-                        var30 = var28 - ClassE.y.g < n << 8;
-                        if (ClassE.D != null) {
-                           int var33 = ClassE.y.g + (n << 8);
-                           var30 = var28 < (ClassE.D.s[2] > var33 ? ClassE.D.s[2] : var33);
+                        var30 = var28 - Actor.y.g < n << 8;
+                        if (Actor.D != null) {
+                           int var33 = Actor.y.g + (n << 8);
+                           var30 = var28 < (Actor.D.s[2] > var33 ? Actor.D.s[2] : var33);
                         }
                      }
                      break;
                   }
 
                   int var19 = var18[4] << 8;
-                  if (ClassE.y.g - var19 > n << 8) {
+                  if (Actor.y.g - var19 > n << 8) {
                      var12 = var14;
                      var14 = (var14 + var13) / 2;
-                  } else if (ClassE.y.g - var19 < -(n << 8)) {
+                  } else if (Actor.y.g - var19 < -(n << 8)) {
                      var13 = var14;
                      var14 = (var12 + var14) / 2;
                   } else {
@@ -4263,9 +4263,9 @@ public final class ClassF extends ClassD implements ClassC {
                   if ((var35 = J[var34]) != null) {
                      int var36 = var35[4] << 8;
                      int var37 = var35[5] << 8;
-                     if (var36 - ClassE.y.g < n << 8
-                        && var37 - ClassE.y.h > -(o << 8)
-                        && var37 - ClassE.y.h < o << 8
+                     if (var36 - Actor.y.g < n << 8
+                        && var37 - Actor.y.h > -(o << 8)
+                        && var37 - Actor.y.h < o << 8
                         && (var35[0] & 4) == 0
                         && (var35[0] & 2) == 0) {
                         a(var34, var35);
@@ -4274,12 +4274,12 @@ public final class ClassF extends ClassD implements ClassC {
                }
             }
 
-            g(ClassE.y);
-            e(ClassE.y);
+            g(Actor.y);
+            e(Actor.y);
 
             for (int var38 = 0; var38 < K; var38++) {
-               ClassE var39;
-               if ((var39 = G[var38]) != null && var39 != ClassE.y) {
+               Actor var39;
+               if ((var39 = G[var38]) != null && var39 != Actor.y) {
                   var39.l();
                   if (var39.l == 1073741824 || var39.l == 49 || var39.l == 58 || var39.l == 37 && var39.s[2] == 3) {
                      var39.n |= 1;
@@ -4293,16 +4293,16 @@ public final class ClassF extends ClassD implements ClassC {
                   if ((var39.c & 262144) == 0
                      && (
                         c(var39)
-                           || var39 == ClassE.A
+                           || var39 == Actor.A
                            || var39 == y
-                           || var39 == ClassE.B
+                           || var39 == Actor.B
                            || var39.l == 40
                            || var39.l == 65543 && var39.s[2] == 1
                            || var39.l == 45 && var39.Y > 0
                      )) {
-                     if (var39 == ClassE.A
+                     if (var39 == Actor.A
                         || var39 == y
-                        || var39 == ClassE.B
+                        || var39 == Actor.B
                         || var39.l == 40
                         || var39.l == 65543 && var39.s[2] == 1
                         || var39.l == 45 && var39.Y > 0) {
@@ -4316,22 +4316,22 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          for (int var40 = 0; var40 < N; var40++) {
-            ClassE var41;
+            Actor var41;
             if ((var41 = M[var40]).l != Integer.MIN_VALUE) {
                var41.q();
             }
          }
 
          for (int var42 = 0; var42 < N; var42++) {
-            ClassE var43;
+            Actor var43;
             if ((var43 = M[var42]).l == Integer.MIN_VALUE) {
                var43.q();
             }
          }
 
          for (int var44 = 0; var44 < N; var44++) {
-            if ((M[var44] != ClassE.y || M[var44].p != 7) && M[var44].l != 42 && M[var44].l != 43 && M[var44].l != 47 && M[var44].l != 57) {
-               M[var44].q(ClassD.e);
+            if ((M[var44] != Actor.y || M[var44].p != 7) && M[var44].l != 42 && M[var44].l != 43 && M[var44].l != 47 && M[var44].l != 57) {
+               M[var44].q(GameLib.e);
             }
          }
 
@@ -4388,30 +4388,30 @@ public final class ClassF extends ClassD implements ClassC {
    private static void c(boolean var0) {
       byte var1 = 32;
       boolean var2 = false;
-      int var3 = ClassE.y.h;
+      int var3 = Actor.y.h;
       int var4;
       if (Q == 0) {
          Q = 0;
-         if (ClassE.z != null && ClassE.z.p != 0 && ClassD.d(ClassE.y.g - ClassE.z.g) > ClassD.h() / 5 << 8) {
-            var4 = ClassE.y.g / 5 + (ClassE.z.g << 2) / 5;
-            var3 = (ClassE.y.h >> 1) + (ClassE.z.h >> 1);
+         if (Actor.z != null && Actor.z.p != 0 && GameLib.d(Actor.y.g - Actor.z.g) > GameLib.h() / 5 << 8) {
+            var4 = Actor.y.g / 5 + (Actor.z.g << 2) / 5;
+            var3 = (Actor.y.h >> 1) + (Actor.z.h >> 1);
          } else {
-            var4 = ClassE.y.g;
+            var4 = Actor.y.g;
          }
       } else {
          a(0, 3, 4);
-         if ((R = R + ClassD.e) > 3 * ClassD.e) {
-            if (Q - ClassE.y.g < 0) {
-               Q = Q + ClassE.y.t + 6656;
+         if ((R = R + GameLib.e) > 3 * GameLib.e) {
+            if (Q - Actor.y.g < 0) {
+               Q = Q + Actor.y.t + 6656;
             }
 
-            if (Q - ClassE.y.g > 0) {
-               Q = Q + ClassE.y.t - 6656;
+            if (Q - Actor.y.g > 0) {
+               Q = Q + Actor.y.t - 6656;
             }
          }
 
-         var4 = ClassE.y.g;
-         if (Math.abs(Q - ClassE.y.g) <= 6656 && R > 3 * ClassD.e) {
+         var4 = Actor.y.g;
+         if (Math.abs(Q - Actor.y.g) <= 6656 && R > 3 * GameLib.e) {
             Q = 0;
          }
       }
@@ -4423,18 +4423,18 @@ public final class ClassF extends ClassD implements ClassC {
       }
 
       int var7;
-      if (ClassE.y.p == 2) {
-         if (ClassE.y.s[0] < 0) {
+      if (Actor.y.p == 2) {
+         if (Actor.y.s[0] < 0) {
             var1 = -32;
          }
 
-         var7 = var1 * ClassE.y.U / 5120;
+         var7 = var1 * Actor.y.U / 5120;
       } else {
-         if ((ClassE.y.c & 1) != 0) {
+         if ((Actor.y.c & 1) != 0) {
             var1 = -32;
          }
 
-         var7 = var1 * Math.abs(ClassE.y.t) / 5120;
+         var7 = var1 * Math.abs(Actor.y.t) / 5120;
       }
 
       if (cE != var7) {
@@ -4453,14 +4453,14 @@ public final class ClassF extends ClassD implements ClassC {
 
       int var8 = (var4 >> 8) - (n >> 1) + cE + cG;
       int var9 = (var3 >> 8) - (o << 1) / 3 + cH;
-      if (n(B) && (ClassE.y.b() == 239 || ClassE.y.b() == 240)) {
-         var9 += ClassE.y.r[3] - ClassE.y.r[1] >> 8;
+      if (n(B) && (Actor.y.b() == 239 || Actor.y.b() == 240)) {
+         var9 += Actor.y.r[3] - Actor.y.r[1] >> 8;
       }
 
       if ((
             n(B)
-               || o(B) && ClassE.A != null && ClassE.A.p != 15 && ClassE.A.p != 14 && ClassE.A.p != 16 && ClassE.A.p != 19 && ClassE.A.p != 28
-               || ClassE.X-- > 0
+               || o(B) && Actor.A != null && Actor.A.p != 15 && Actor.A.p != 14 && Actor.A.p != 16 && Actor.A.p != 19 && Actor.A.p != 28
+               || Actor.X-- > 0
          )
          && !var0) {
          int var10 = c(var8, w, u);
@@ -4491,7 +4491,7 @@ public final class ClassF extends ClassD implements ClassC {
 
    public static void a(int var0, int var1, int var2) {
       cI = 0;
-      cJ = var2 * ClassD.e;
+      cJ = var2 * GameLib.e;
       cK = var0;
       cL = var1;
    }
@@ -4669,9 +4669,9 @@ public final class ClassF extends ClassD implements ClassC {
             }
 
             int var8 = 6 + (var4 << 1) + (var4 - 1) + (var4 - 1);
-            ClassE.J[ClassE.K] = new int[var8];
+            Actor.J[Actor.K] = new int[var8];
             int[] var9;
-            (var9 = ClassE.J[ClassE.K])[0] = cO[var3][2];
+            (var9 = Actor.J[Actor.K])[0] = cO[var3][2];
             var9[1] = var4 - 1;
             int var10 = 6;
             int var11 = cO[var3][5];
@@ -4689,7 +4689,7 @@ public final class ClassF extends ClassD implements ClassC {
                   int var16 = cO[var13][4];
                   int var17 = cO[var14][3];
                   int var18 = cO[var14][4];
-                  var9[var10++] = ClassE.c(var15 - var17, var16 - var18) << 8;
+                  var9[var10++] = Actor.c(var15 - var17, var16 - var18) << 8;
                }
             }
 
@@ -4700,13 +4700,13 @@ public final class ClassF extends ClassD implements ClassC {
                   var19 = cO[var19][5];
                }
 
-               int var20 = ClassE.K;
+               int var20 = Actor.K;
                int[] var21;
-               (var21 = ClassE.J[var20])[2] = Integer.MAX_VALUE;
+               (var21 = Actor.J[var20])[2] = Integer.MAX_VALUE;
                var21[3] = Integer.MAX_VALUE;
                var21[4] = 0;
                var21[5] = 0;
-               int var22 = ClassE.s(var20);
+               int var22 = Actor.s(var20);
 
                for (byte var23 = 6; var23 < (var22 << 1) + 2 + 6; var23 += 2) {
                   int var24 = var21[var23];
@@ -4732,7 +4732,7 @@ public final class ClassF extends ClassD implements ClassC {
                var21[4] += 12288;
                var21[3] -= 12288;
                var21[5] += 12288;
-               ClassE.K++;
+               Actor.K++;
             }
          }
       }
@@ -4741,9 +4741,9 @@ public final class ClassF extends ClassD implements ClassC {
       cP = 0;
    }
 
-   static final int d(ClassE var0) {
+   static final int d(Actor var0) {
       for (int var1 = 0; var1 < cR; var1++) {
-         if (ClassE.a(var0.g, var0.h, V[var1])) {
+         if (Actor.a(var0.g, var0.h, V[var1])) {
             return var1;
          }
       }
@@ -4771,16 +4771,16 @@ public final class ClassF extends ClassD implements ClassC {
       }
 
       if (s(2)) {
-         Graphics var2 = ClassD.a_;
-         ClassD.a_.setColor(0);
+         Graphics var2 = GameLib.a_;
+         GameLib.a_.setColor(0);
          var2.fillRect(0, 0, n, 24);
          var2.setColor(16711680);
-         int var3 = Math.max(1, ClassD.e);
+         int var3 = Math.max(1, GameLib.e);
          var2.drawString("fps: " + (1000 / var3 + (1000 % var3 >= var3 / 2 ? 1 : 0)), 2, 2, 0);
       }
 
       if (s(3)) {
-         Graphics var4 = ClassD.a_;
+         Graphics var4 = GameLib.a_;
          long var5 = Runtime.getRuntime().totalMemory() / 1024L;
          long var7 = Runtime.getRuntime().freeMemory() / 1024L;
          var4.drawString("U:" + (var5 - var7) + " T:" + var5 + " F:" + var7, n - 2, 2, 24);
@@ -4793,7 +4793,7 @@ public final class ClassF extends ClassD implements ClassC {
 
    public static void q() {
       cA = B;
-      cz = ClassE.y.k();
+      cz = Actor.y.k();
 
       for (int var0 = 0; var0 < 360; var0++) {
          if (I[var0] != null && (I[var0][0] & 4) != 0) {
@@ -4825,9 +4825,9 @@ public final class ClassF extends ClassD implements ClassC {
    }
 
    private static void V() {
-      M = new ClassE[30];
+      M = new Actor[30];
       N = 0;
-      cw = new ClassE[25];
+      cw = new Actor[25];
       cx = 0;
       G = null;
       K = 0;
@@ -4850,7 +4850,7 @@ public final class ClassF extends ClassD implements ClassC {
       if (var0 == 0) {
          V();
          r();
-         ClassE.j();
+         Actor.j();
          a(ck);
          K(0);
          q();
@@ -4858,9 +4858,9 @@ public final class ClassF extends ClassD implements ClassC {
       } else if (var0 == 1) {
          int var1 = K;
 
-         while (G[var1 - 1] != ClassE.y) {
+         while (G[var1 - 1] != Actor.y) {
             try {
-               if (G[var1 - 1] == ClassE.z) {
+               if (G[var1 - 1] == Actor.z) {
                   var1--;
                } else {
                   f(G[var1 - 1]);
@@ -4873,19 +4873,19 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          y = null;
-         ClassE.D = null;
+         Actor.D = null;
          if (cA == B) {
-            if (ClassE.y != null && cz != null) {
-               ClassE.y.a(cz);
-               ClassE.y.s[20] = 20000;
-               ClassE.y.p = 0;
-               ClassE.y.q = 0;
-               ClassE.y.b(0, 0);
-               ClassE.y.H = new byte[3][8];
+            if (Actor.y != null && cz != null) {
+               Actor.y.a(cz);
+               Actor.y.s[20] = 20000;
+               Actor.y.p = 0;
+               Actor.y.q = 0;
+               Actor.y.b(0, 0);
+               Actor.y.H = new byte[3][8];
             }
 
-            if (ClassE.aa != -1) {
-               I[ClassE.aa][8] = 0;
+            if (Actor.aa != -1) {
+               I[Actor.aa][8] = 0;
             }
 
             for (int var3 = 0; var3 < 360; var3++) {
@@ -4919,7 +4919,7 @@ public final class ClassF extends ClassD implements ClassC {
       }
 
       S();
-      ClassG.O();
+      Player.O();
       c(true);
       P = 1;
       k(0);
@@ -4944,7 +4944,7 @@ public final class ClassF extends ClassD implements ClassC {
          da = 0;
          db = 1;
 
-         for (dc = ClassD.a(cY, db); da < var0; dc = ClassD.a(cY, db)) {
+         for (dc = GameLib.a(cY, db); da < var0; dc = GameLib.a(cY, db)) {
             da++;
             db = db + 2 + dc;
          }
@@ -4959,7 +4959,7 @@ public final class ClassF extends ClassD implements ClassC {
          di = 0;
          dj = 0;
          dk = 0;
-         X = new ClassE[40];
+         X = new Actor[40];
          dl = new int[32];
          dg = s << 8;
          dh = t << 8;
@@ -4991,9 +4991,9 @@ public final class ClassF extends ClassD implements ClassC {
          X();
 
          for (int var0 = 39; var0 >= 0; var0--) {
-            ClassE var1;
+            Actor var1;
             if ((var1 = X[var0]) != null) {
-               var1.q(ClassD.e);
+               var1.q(GameLib.e);
             }
          }
       } while (dd < dc && de != 0);
@@ -5017,9 +5017,9 @@ public final class ClassF extends ClassD implements ClassC {
          }
 
          for (int var0 = 0; var0 < 40; var0++) {
-            ClassE var1;
+            Actor var1;
             if ((var1 = X[var0]) != null && (var1.c & 536870912) == 0) {
-               var1.q(ClassD.e);
+               var1.q(GameLib.e);
                var1.B();
                if ((var1.c & 134217728) != 0 && var1.s()) {
                   var1.w();
@@ -5053,9 +5053,9 @@ public final class ClassF extends ClassD implements ClassC {
             de++;
             switch (var3) {
                case 11:
-                  short var4 = ClassD.a(cY, dd);
+                  short var4 = GameLib.a(cY, dd);
                   dd += 2;
-                  short var5 = ClassD.a(cY, dd);
+                  short var5 = GameLib.a(cY, dd);
                   dd += 2;
                   int var6 = cY[dd++] & 255;
                   String var7 = "Camera.MoveTo(" + var4 + ", " + var5 + ", " + var6 + ");";
@@ -5097,14 +5097,14 @@ public final class ClassF extends ClassD implements ClassC {
                   int var8 = cY[dd++] & 255;
                   int var9 = cY[dd++] & 255;
                   int var10 = cY[dd++] & 255;
-                  short var11 = ClassD.a(cY, dd);
+                  short var11 = GameLib.a(cY, dd);
                   dd += 2;
-                  short var12 = ClassD.a(cY, dd);
+                  short var12 = GameLib.a(cY, dd);
                   dd += 2;
                   int var13 = cY[dd++] & 255;
                   String var14 = "Sprite[" + var8 + "].New(" + var9 + ", " + var10 + ", " + var11 + ", " + var12 + ", " + var13 + ");";
                   System.out.println(var14);
-                  X[var8] = new ClassE(var10, var11, var12, var13);
+                  X[var8] = new Actor(var10, var11, var12, var13);
                   break;
                case 22:
                   int var15 = cY[dd++] & 255;
@@ -5114,7 +5114,7 @@ public final class ClassF extends ClassD implements ClassC {
                   break;
                case 23:
                   int var17 = cY[dd++] & 255;
-                  int var18 = ClassD.b(cY, dd);
+                  int var18 = GameLib.b(cY, dd);
                   dd += 4;
                   String var19 = "Sprite[" + var17 + "].AddFlags(0x" + Integer.toHexString(var18) + ");";
                   System.out.println(var19);
@@ -5122,7 +5122,7 @@ public final class ClassF extends ClassD implements ClassC {
                   break;
                case 24:
                   int var20 = cY[dd++] & 255;
-                  int var21 = ClassD.b(cY, dd);
+                  int var21 = GameLib.b(cY, dd);
                   dd += 4;
                   String var22 = "Sprite[" + var20 + "].RemoveFlags(0x" + Integer.toHexString(var21) + ");";
                   System.out.println(var22);
@@ -5173,9 +5173,9 @@ public final class ClassF extends ClassD implements ClassC {
                   break;
                case 30:
                   int var36 = cY[dd++] & 255;
-                  short var37 = ClassD.a(cY, dd);
+                  short var37 = GameLib.a(cY, dd);
                   dd += 2;
-                  short var38 = ClassD.a(cY, dd);
+                  short var38 = GameLib.a(cY, dd);
                   dd += 2;
                   String var39 = "Sprite[" + var36 + "].SetPos(" + var37 + ", " + var38 + ");";
                   System.out.println(var39);
@@ -5184,9 +5184,9 @@ public final class ClassF extends ClassD implements ClassC {
                   break;
                case 31:
                   int var62 = cY[dd++] & 255;
-                  short var63 = ClassD.a(cY, dd);
+                  short var63 = GameLib.a(cY, dd);
                   dd += 2;
-                  short var64 = ClassD.a(cY, dd);
+                  short var64 = GameLib.a(cY, dd);
                   dd += 2;
                   if (X[var62].s == null) {
                      X[var62].s = new int[2];
@@ -5228,32 +5228,32 @@ public final class ClassF extends ClassD implements ClassC {
                   if (var47 == 0) {
                      switch (var48) {
                         case 0:
-                           ClassG.ad = 0;
-                           ClassG.ae = 0;
+                           Player.ad = 0;
+                           Player.ae = 0;
                            break;
                         case 1:
-                           ClassG.ad = 294910;
-                           ClassG.ae = -1;
+                           Player.ad = 294910;
+                           Player.ae = -1;
                            r(-1);
-                           ClassE.y.a(0, true);
+                           Actor.y.a(0, true);
                            break;
                         case 2:
-                           ClassE.y.c &= -8388609;
+                           Actor.y.c &= -8388609;
                            break;
                         case 3:
-                           ClassE.y.c |= 8388608;
-                           ClassE.y.t = 0;
-                           ClassE.y.u = 0;
+                           Actor.y.c |= 8388608;
+                           Actor.y.t = 0;
+                           Actor.y.u = 0;
                            break;
                         case 4:
-                           ClassG.ad = 0;
-                           ClassE.y.c &= -8388609;
+                           Player.ad = 0;
+                           Actor.y.c &= -8388609;
                            break;
                         case 5:
-                           ClassE.y.M();
+                           Actor.y.M();
                            break;
                         case 6:
-                           ClassE.y.N();
+                           Actor.y.N();
                      }
                   } else if (var47 == 4) {
                      switch (var48) {
@@ -5292,12 +5292,12 @@ public final class ClassF extends ClassD implements ClassC {
                      b(-1, -1, true);
                      dV = true;
                      dR = true;
-                     ClassE var54;
+                     Actor var54;
                      if ((var54 = q(var48)) != null) {
                         var54.m();
                      }
                   } else if (var47 == 6) {
-                     ClassE var56;
+                     Actor var56;
                      if ((var56 = q(var48)) != null) {
                         var56.n();
                      }
@@ -5314,9 +5314,9 @@ public final class ClassF extends ClassD implements ClassC {
                      dR = true;
                      dV = true;
                   } else if (var47 == 10) {
-                     ClassG.A(var48);
+                     Player.A(var48);
                   } else if (var47 == 21) {
-                     ClassE.u(var48);
+                     Actor.u(var48);
                   } else if (var47 == 19) {
                      if (var48 == 0) {
                         cZ = false;
@@ -5327,12 +5327,12 @@ public final class ClassF extends ClassD implements ClassC {
                      }
                   } else if (var47 == 18) {
                      if (var48 == 0) {
-                        ClassE.y.s[19] = 1;
+                        Actor.y.s[19] = 1;
                      } else if (var48 == 1) {
-                        ClassE.y.s[19] = 0;
+                        Actor.y.s[19] = 0;
                      }
                   } else if (var47 == 7) {
-                     ClassE var58;
+                     Actor var58;
                      if ((var58 = q(var48)) != null) {
                         b(var58);
                      }
@@ -5347,7 +5347,7 @@ public final class ClassF extends ClassD implements ClassC {
                   } else if (var47 == 22) {
                      a(0, 3, var48);
                   } else if (var47 == 23) {
-                     ClassE.y.w(var48);
+                     Actor.y.w(var48);
                   } else if (var47 == 24) {
                      g(1, var48);
                   } else if (var47 == 25) {
@@ -5392,16 +5392,16 @@ public final class ClassF extends ClassD implements ClassC {
       dr = true;
       dE = false;
       if (dp < 3 && X[dp] != null) {
-         ds = (X[dp].g >> 8) - ClassA.j(1);
-         dt = (X[dp].h >> 8) - (ClassA.k(1) - m) - 7;
+         ds = (X[dp].g >> 8) - Entity.j(1);
+         dt = (X[dp].h >> 8) - (Entity.k(1) - m) - 7;
          if (ds > 88) {
             ds -= 48;
          }
       } else if (dp == 3) {
          if (dC == null) {
-            (dC = ClassE.a(68, 41, ClassE.y.g >> 8, (ClassE.y.h >> 8) - 20, null)).t = 512;
+            (dC = Actor.a(68, 41, Actor.y.g >> 8, (Actor.y.h >> 8) - 20, null)).t = 512;
             dC.u = -512;
-            dC.k = ClassE.y.k;
+            dC.k = Actor.y.k;
             dC.c |= -1073741824;
             dC.b(1, 6);
             dD = 0;
@@ -5409,8 +5409,8 @@ public final class ClassF extends ClassD implements ClassC {
             dD = 16;
          }
 
-         ds = (dC.g >> 8) - ClassA.j(1);
-         dt = (dC.h >> 8) - (ClassA.k(1) - m) - 7;
+         ds = (dC.g >> 8) - Entity.j(1);
+         dt = (dC.h >> 8) - (Entity.k(1) - m) - 7;
          if (ds > 88) {
             ds -= 48;
          }
@@ -5423,23 +5423,23 @@ public final class ClassF extends ClassD implements ClassC {
       int var2 = dq;
       StringBuffer var10000 = new StringBuffer().append("\\4");
       short var3 = 217;
-      String var5 = var10000.append(ClassD.j(217).toUpperCase()).append(" \\1").append(ClassD.j(var2).toUpperCase()).toString();
-      if (dp == 1 && (ClassG.ab & 1) != 0) {
+      String var5 = var10000.append(GameLib.j(217).toUpperCase()).append(" \\1").append(GameLib.j(var2).toUpperCase()).toString();
+      if (dp == 1 && (Player.ab & 1) != 0) {
          var10000 = new StringBuffer().append("\\4");
          short var6 = 218;
-         var5 = var10000.append(ClassD.j(218).toUpperCase()).append(" \\1").append(ClassD.j(var2).toUpperCase()).toString();
+         var5 = var10000.append(GameLib.j(218).toUpperCase()).append(" \\1").append(GameLib.j(var2).toUpperCase()).toString();
       } else if (dp == 2) {
          var10000 = new StringBuffer().append("\\4");
          short var8 = 220;
-         var5 = var10000.append(ClassD.j(220).toUpperCase()).append(" \\1").append(ClassD.j(var2).toUpperCase()).toString();
+         var5 = var10000.append(GameLib.j(220).toUpperCase()).append(" \\1").append(GameLib.j(var2).toUpperCase()).toString();
       } else if (dp == 3) {
          var10000 = new StringBuffer().append("\\4");
          short var10 = 219;
-         var5 = var10000.append(ClassD.j(219).toUpperCase()).append(" \\1").append(ClassD.j(var2).toUpperCase()).toString();
+         var5 = var10000.append(GameLib.j(219).toUpperCase()).append(" \\1").append(GameLib.j(var2).toUpperCase()).toString();
       }
 
       cc = var5;
-      cc = F[0].a(cc, ClassD.h() - 10);
+      cc = F[0].a(cc, GameLib.h() - 10);
       int var12 = 0;
       int var21 = 0;
       int var14 = 0;

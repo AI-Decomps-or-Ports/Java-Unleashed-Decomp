@@ -1,6 +1,6 @@
 import javax.microedition.lcdui.Graphics;
 
-public class ClassE extends ClassA {
+public class Actor extends Entity {
    int g;
    int h;
    int i;
@@ -22,17 +22,17 @@ public class ClassE extends ClassA {
    byte w = -1;
    short x = -1;
    private boolean ad;
-   static ClassG y;
-   static ClassE z;
-   static ClassE A;
-   static ClassE B;
-   static ClassE[] C;
-   static ClassE D;
+   static Player y;
+   static Actor z;
+   static Actor A;
+   static Actor B;
+   static Actor[] C;
+   static Actor D;
    private static int[] ae;
    private static boolean[] af;
-   public static ClassE E;
-   ClassE F;
-   private static ClassE ag;
+   public static Actor E;
+   Actor F;
+   private static Actor ag;
    static int[] G = new int[32];
    public byte[][] H;
    public int I;
@@ -200,7 +200,7 @@ public class ClassE extends ClassA {
 
    final void l() {
       this.n = 0;
-      if (y.g - this.g <= ClassF.n << 8 && y.g - this.g >= -(ClassF.n << 8)) {
+      if (y.g - this.g <= Game.n << 8 && y.g - this.g >= -(Game.n << 8)) {
          if (this.l == 44 && this.p == 0) {
             this.b(this.s[0], 0);
          }
@@ -208,7 +208,7 @@ public class ClassE extends ClassA {
          if (this.l != 37 && this.l != 38 && this.l != 40 && this.l != 39 && this.l != 43 && this.l != 57 && this.l != 47 && this.l != 48) {
             if (super.d != null) {
                try {
-                  super.d.a(ClassD.d(this.b(), 0), ClassD.d(this.o(), 0), super.d.d(super.d.b(ClassD.d(this.b(), 0), ClassD.d(this.o(), 0))) - 1, ah, super.c);
+                  super.d.a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1, ah, super.c);
                   ah[2] = ah[2] + ah[0];
                   ah[3] = ah[3] + ah[1];
                   ah[0] = this.g + (ah[0] << 8);
@@ -228,15 +228,15 @@ public class ClassE extends ClassA {
             }
          }
 
-         if (a(ah, ClassF.z)) {
+         if (a(ah, Game.z)) {
             this.n |= 1;
          }
 
-         if (a(this.g, this.h, ClassF.A)) {
+         if (a(this.g, this.h, Game.A)) {
             this.n |= 2;
          }
 
-         if ((this.l == 47 || this.l == 43 || this.l == 57 || this.l == 48 || this.l == 40) && a(ah, ClassF.A)) {
+         if ((this.l == 47 || this.l == 43 || this.l == 57 || this.l == 48 || this.l == 40) && a(ah, Game.A)) {
             this.n |= 2;
             if (this.l == 43 || this.l == 57) {
                this.n |= 1;
@@ -269,7 +269,7 @@ public class ClassE extends ClassA {
       return var0 <= var6 && var2 >= var4 && var1 <= var7 && var3 >= var5;
    }
 
-   private static boolean a(ClassE var0, ClassE var1) {
+   private static boolean a(Actor var0, Actor var1) {
       int var2 = 0;
       int var3 = 0;
       int var4 = 0;
@@ -314,11 +314,11 @@ public class ClassE extends ClassA {
       );
    }
 
-   private static boolean a(ClassE var0, int[] var1) {
+   private static boolean a(Actor var0, int[] var1) {
       return a(var0.r[0] + var0.g, var0.r[1] + var0.h, var0.r[2] + var0.g, var0.r[3] + var0.h, var1[0], var1[1], var1[2], var1[3]);
    }
 
-   private static boolean b(ClassE var0, ClassE var1) {
+   private static boolean b(Actor var0, Actor var1) {
       return a(var0.g, var0.h, var1.g + var1.r[0], var1.h + var1.r[1], var1.g + var1.r[2], var1.h + var1.r[3]);
    }
 
@@ -361,16 +361,16 @@ public class ClassE extends ClassA {
    }
 
    public boolean a(boolean var1) {
-      int var2 = var1 ? ClassF.T : ClassF.U;
+      int var2 = var1 ? Game.T : Game.U;
       return (super.c & 1) == 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
    }
 
    public boolean b(boolean var1) {
-      int var2 = var1 ? ClassF.T : ClassF.U;
+      int var2 = var1 ? Game.T : Game.U;
       return (super.c & 1) != 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
    }
 
-   ClassE() {
+   Actor() {
       this.r = new int[4];
       if ((this.l & 2097152) == 0) {
          super.c = 33554432;
@@ -379,13 +379,13 @@ public class ClassE extends ClassA {
       }
    }
 
-   static ClassE a(int var0, int var1, int var2, int var3, short[] var4) {
+   static Actor a(int var0, int var1, int var2, int var3, short[] var4) {
       try {
          int var5 = -1;
          short[] var6 = null;
          if (var4 != null) {
             (var6 = new short[var4.length + 5 + 2])[0] = 2;
-            var6[1] = (short)(20000 + (short)(ClassF.O++));
+            var6[1] = (short)(20000 + (short)(Game.O++));
             var6[2] = (short)var1;
             var6[3] = var6[1];
             var6[4] = (short)var2;
@@ -397,10 +397,10 @@ public class ClassE extends ClassA {
             }
 
             for (int var8 = 0; var8 < 30; var8++) {
-               if (ClassF.J[var8] == null) {
-                  ClassF.J[var8] = var6;
+               if (Game.J[var8] == null) {
+                  Game.J[var8] = var6;
                   var5 = var8;
-                  ClassF.L++;
+                  Game.L++;
                   break;
                }
             }
@@ -411,12 +411,12 @@ public class ClassE extends ClassA {
          }
 
          byte var9;
-         if ((var9 = ClassF.p()) == -1) {
+         if ((var9 = Game.p()) == -1) {
             System.out.println(" error when createDynamicActor no available actor can get");
             return null;
          } else {
-            ClassE var10;
-            (var10 = ClassF.H[var9]).i();
+            Actor var10;
+            (var10 = Game.H[var9]).i();
             var10.w = var9;
             var10.x = (short)var5;
             var10.g = var2 << 8;
@@ -429,7 +429,7 @@ public class ClassE extends ClassA {
             }
 
             var10.a(var4);
-            ClassF.a(var10);
+            Game.a(var10);
             return var10;
          }
       } catch (Exception var11) {
@@ -438,18 +438,18 @@ public class ClassE extends ClassA {
       }
    }
 
-   static ClassE a(ClassE var0, int var1, int var2, int var3, int var4, short[] var5) {
+   static Actor a(Actor var0, int var1, int var2, int var3, int var4, short[] var5) {
       var0.g = var3 << 8;
       var0.h = var4 << 8;
       var0.d = x(var2);
       var0.l = var1;
       var0.r = new int[4];
       var0.a(var5);
-      ClassF.a(var0);
+      Game.a(var0);
       return var0;
    }
 
-   ClassE(int var1, int var2, int var3, int var4) {
+   Actor(int var1, int var2, int var3, int var4) {
       this.r = new int[4];
       this.g = var2 << 8;
       this.h = var3 << 8;
@@ -486,13 +486,13 @@ public class ClassE extends ClassA {
          case 196608:
             this.H = new byte[3][8];
          default:
-            if (ClassG.af == 1) {
+            if (Player.af == 1) {
                this.H = new byte[3][8];
-               ClassG.af = 0;
+               Player.af = 0;
             }
 
             int[] var4 = var2;
-            ClassE var5 = this;
+            Actor var5 = this;
             switch (this.l) {
                case Integer.MIN_VALUE:
                case 41:
@@ -521,7 +521,7 @@ public class ClassE extends ClassA {
                   return;
                case 42:
                   int[] var10 = var2;
-                  ClassE var11 = this;
+                  Actor var11 = this;
                   this.s = new int[11];
 
                   for (int var12 = 0; var12 < var10.length; var12++) {
@@ -901,9 +901,9 @@ public class ClassE extends ClassA {
    final void n() {
       super.c &= -2097153;
       super.c &= -1073741825;
-      if (this.l == 40 && this.p == 1 && ClassF.y == this) {
-         ClassF.y.p = 0;
-         ClassF.y = null;
+      if (this.l == 40 && this.p == 1 && Game.y == this) {
+         Game.y.p = 0;
+         Game.y = null;
          this.A();
       }
    }
@@ -985,11 +985,11 @@ public class ClassE extends ClassA {
             && this.l != 55
             && this.l != 60
             && (this.v & 524288) == 0) {
-            super.d.a(ClassD.d(this.b(), 0), ClassD.d(this.o(), 0), super.d.d(super.d.b(ClassD.d(this.b(), 0), ClassD.d(this.o(), 0))) - 1, this.r, super.c);
+            super.d.a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1, this.r, super.c);
             this.r[2] = this.r[2] + this.r[0];
             this.r[3] = this.r[3] + this.r[1];
          } else {
-            super.d.a(ClassD.d(this.b(), 0), ClassD.d(this.o(), 0), 0, this.r, super.c);
+            super.d.a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), 0, this.r, super.c);
             this.r[2] = this.r[2] + this.r[0];
             this.r[3] = this.r[3] + this.r[1];
             this.r[0] = this.r[0] - -(this.i >> 8);
@@ -1010,7 +1010,7 @@ public class ClassE extends ClassA {
    private void w(int var1) {
       if (super.d != null) {
          this.F();
-         super.d.a(ClassD.d(this.b(), 0), ClassD.d(this.o(), 0), var1, this.r, super.c);
+         super.d.a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), var1, this.r, super.c);
          this.r[2] = this.r[2] + this.r[0];
          this.r[3] = this.r[3] + this.r[1];
          this.r[0] = this.r[0] - -(this.i >> 8);
@@ -1026,7 +1026,7 @@ public class ClassE extends ClassA {
 
    private void b(int[] var1) {
       if (super.d != null) {
-         super.d.a(var1, ClassD.d(this.b(), 0), ClassD.d(this.o(), 0), 0, 0, super.c);
+         super.d.a(var1, GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), 0, 0, super.c);
          var1[0] = this.g + (var1[0] << 8);
          var1[2] = this.g + (var1[2] << 8);
          var1[1] = this.h + (var1[1] << 8);
@@ -1034,8 +1034,8 @@ public class ClassE extends ClassA {
       }
    }
 
-   private static ClassB x(int var0) {
-      return var0 >= 0 && var0 <= 100 ? ClassF.E[var0] : null;
+   private static Sprite x(int var0) {
+      return var0 >= 0 && var0 <= 100 ? Game.E[var0] : null;
    }
 
    private void a(int var1, boolean var2, int var3) {
@@ -1085,7 +1085,7 @@ public class ClassE extends ClassA {
    }
 
    void q() {
-      if (ClassF.c(this)) {
+      if (Game.c(this)) {
          if (!this.t()) {
             switch (this.l) {
                case Integer.MIN_VALUE:
@@ -1121,7 +1121,7 @@ public class ClassE extends ClassA {
                case 49:
                case 1073741824:
                   if (this.s()) {
-                     ClassF.b(this);
+                     Game.b(this);
                   }
 
                   return;
@@ -1141,14 +1141,14 @@ public class ClassE extends ClassA {
                   this.H();
                   return;
                case 55:
-                  if (!ClassF.W) {
-                     ClassF.r = 11;
-                     if (ClassF.s * ClassF.r / ClassF.p > (ClassF.r << 4) - ClassF.n) {
-                        this.s[21] = 170 - ((ClassF.r << 4) - ClassF.n) + ClassF.s << 8;
-                        this.s[22] = 261 - ((ClassF.r << 4) - ClassF.n) + ClassF.s << 8;
+                  if (!Game.W) {
+                     Game.r = 11;
+                     if (Game.s * Game.r / Game.p > (Game.r << 4) - Game.n) {
+                        this.s[21] = 170 - ((Game.r << 4) - Game.n) + Game.s << 8;
+                        this.s[22] = 261 - ((Game.r << 4) - Game.n) + Game.s << 8;
                      } else {
-                        this.s[21] = 170 - ClassF.s * ClassF.r / ClassF.p + ClassF.s << 8;
-                        this.s[22] = 261 - ClassF.s * ClassF.r / ClassF.p + ClassF.s << 8;
+                        this.s[21] = 170 - Game.s * Game.r / Game.p + Game.s << 8;
+                        this.s[22] = 261 - Game.s * Game.r / Game.p + Game.s << 8;
                      }
 
                      switch (this.p) {
@@ -1197,7 +1197,7 @@ public class ClassE extends ClassA {
                                  break;
                               case 17:
                                  if (this.s[15] <= 24) {
-                                    this.s[16] = y.g - (ClassF.s << 8) - (y.t << 1) >> 8;
+                                    this.s[16] = y.g - (Game.s << 8) - (y.t << 1) >> 8;
                                     this.s[17] = y.h - 6400 >> 8;
                                     if (this.s[15] % 8 == 0 && this.s[15] != 0) {
                                        ae[(this.s[15] / 8 - 1) * 3] = y.g;
@@ -1230,7 +1230,7 @@ public class ClassE extends ClassA {
                            break;
                         case 12:
                            if (B.b() == 57 && B.s()) {
-                              ClassF.t();
+                              Game.t();
                            }
                            break;
                         case 13:
@@ -1249,12 +1249,12 @@ public class ClassE extends ClassA {
 
                            this.h = this.h + this.u;
                            this.g = this.g + this.t;
-                           if (this.g < ClassF.z[0]) {
-                              this.g = ClassF.z[0];
+                           if (this.g < Game.z[0]) {
+                              this.g = Game.z[0];
                            }
 
                            if (this.o() == 4) {
-                              ClassF.a(3, 3, 3);
+                              Game.a(3, 3, 3);
                            }
 
                            if (a(this, y)) {
@@ -1267,7 +1267,7 @@ public class ClassE extends ClassA {
                               this.t = 0;
                               B.g = 205824;
                               B.t = 0;
-                              if (ClassF.y != null) {
+                              if (Game.y != null) {
                                  this.p = 13;
                                  this.s[10] = 1;
                               }
@@ -1288,21 +1288,21 @@ public class ClassE extends ClassA {
                         case 28:
                            this.g = (this.s[21] + this.s[22]) / 2;
                            this.h = 35840;
-                           if (ClassF.l % 5 == 0 && this.s[24] < 512000) {
+                           if (Game.l % 5 == 0 && this.s[24] < 512000) {
                               short[] var25;
                               (var25 = new short[2])[0] = 18;
                               var25[1] = -1;
-                              ClassE var26;
+                              Actor var26;
                               (var26 = a(58, 30, this.s[24] >> 8, 0, var25)).m();
                               var26.I = 82;
                            }
 
                            this.s[24] = this.s[24] + 1638;
-                           if (y.t == 0 && this.s[24] < ClassF.z[0]) {
-                              this.s[24] = ClassF.z[0];
+                           if (y.t == 0 && this.s[24] < Game.z[0]) {
+                              this.s[24] = Game.z[0];
                            }
 
-                           if (ClassF.y != null) {
+                           if (Game.y != null) {
                               this.p = 13;
                               this.s[10] = 1;
                            }
@@ -1340,7 +1340,7 @@ public class ClassE extends ClassA {
                   this.am();
                   return;
                case 65537:
-                  ClassE var1 = this;
+                  Actor var1 = this;
                   if (this.s[6] == 1) {
                      this.b(this.s[0], 0);
                      this.s[6] = 0;
@@ -1350,9 +1350,9 @@ public class ClassE extends ClassA {
                   if (super.d != null) {
                      super.d
                         .a(
-                           ClassD.d(this.b(), 0),
-                           ClassD.d(this.o(), 0),
-                           super.d.d(super.d.b(ClassD.d(this.b(), 0), ClassD.d(this.o(), 0))) - 1,
+                           GameLib.d(this.b(), 0),
+                           GameLib.d(this.o(), 0),
+                           super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1,
                            this.r,
                            super.c
                         );
@@ -1368,7 +1368,7 @@ public class ClassE extends ClassA {
                   int var4 = (this.r[1] + this.r[3]) / 2;
                   if (a(y, this)) {
                      if (this.s[7] == 1) {
-                        int var5 = super.d.d(super.d.b(ClassD.d(this.b(), 0), ClassD.d(this.o(), 0)));
+                        int var5 = super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0)));
 
                         for (int var6 = 0; var6 < var5; var6++) {
                            var1.w(var6);
@@ -1444,7 +1444,7 @@ public class ClassE extends ClassA {
                                        y.I();
                                     }
 
-                                    if (ClassG.ac == -1) {
+                                    if (Player.ac == -1) {
                                        y.z(4096);
                                     }
 
@@ -1500,9 +1500,9 @@ public class ClassE extends ClassA {
                               y.u = var1.s[2] << 8;
                               if (y.u == 0) {
                                  if (y.t > 0) {
-                                    ClassF.r(4242);
+                                    Game.r(4242);
                                  } else if (y.t < 0) {
-                                    ClassF.r(8776);
+                                    Game.r(8776);
                                  }
                               }
 
@@ -1527,12 +1527,12 @@ public class ClassE extends ClassA {
                               y.b(var1.s[3], 6);
                               var1.b(var1.s[4], 4096);
                               var1.s[7] = 0;
-                              ClassG.ac = -1;
-                              ClassF.a(1, -1, false);
+                              Player.ac = -1;
+                              Game.a(1, -1, false);
                               if (y.F != null && y.F.l == 45) {
                                  y.F.b(2, 0);
                                  y.F.p = 8;
-                                 ClassG.O();
+                                 Player.O();
                                  y.F = null;
                               }
                               break;
@@ -1579,12 +1579,12 @@ public class ClassE extends ClassA {
 
                            label571: {
                               if ((super.c & 1) == 0) {
-                                 if (this.g <= ClassF.z[2]) {
+                                 if (this.g <= Game.z[2]) {
                                     break label571;
                                  }
 
                                  super.c ^= 1;
-                              } else if (this.g < ClassF.z[0]) {
+                              } else if (this.g < Game.z[0]) {
                                  super.c ^= 1;
                                  break label571;
                               }
@@ -1647,19 +1647,19 @@ public class ClassE extends ClassA {
                                  }
 
                                  if (this.s[29] == 0) {
-                                    this.s[16] = ClassF.y.r[0] >> 8;
-                                    this.s[17] = (ClassF.y.r[1] >> 8) + 178 - 60;
+                                    this.s[16] = Game.y.r[0] >> 8;
+                                    this.s[17] = (Game.y.r[1] >> 8) + 178 - 60;
                                     if (this.s[25] == 1) {
-                                       this.s[17] = (ClassF.y.r[1] >> 8) + 178 - 48;
+                                       this.s[17] = (Game.y.r[1] >> 8) + 178 - 48;
                                     }
 
                                     this.s[18] = -1;
                                     this.s[19] = -1;
                                  } else {
-                                    this.s[16] = ClassF.y.r[2] >> 8;
-                                    this.s[17] = (ClassF.y.r[1] >> 8) + 178 - 60;
+                                    this.s[16] = Game.y.r[2] >> 8;
+                                    this.s[17] = (Game.y.r[1] >> 8) + 178 - 60;
                                     if (this.s[25] == 1) {
-                                       this.s[17] = (ClassF.y.r[1] >> 8) + 178 - 48;
+                                       this.s[17] = (Game.y.r[1] >> 8) + 178 - 48;
                                     }
 
                                     this.s[18] = -1;
@@ -1675,19 +1675,19 @@ public class ClassE extends ClassA {
                                  switch (this.s[20]) {
                                     case 1:
                                        this.s[17] = this.s[17] + 6;
-                                       if (this.s[17] == (ClassF.y.r[1] >> 8) + 178) {
+                                       if (this.s[17] == (Game.y.r[1] >> 8) + 178) {
                                           this.s[20] = 2;
                                        }
                                        break;
                                     case 2:
                                        if (this.s[29] == 0) {
                                           this.s[16] = this.s[16] + 10;
-                                          if (this.s[16] >= (ClassF.y.r[0] >> 8) + ClassF.y.s[5] * 3 / 4) {
+                                          if (this.s[16] >= (Game.y.r[0] >> 8) + Game.y.s[5] * 3 / 4) {
                                              this.p = 5;
                                           }
                                        } else {
                                           this.s[16] = this.s[16] - 10;
-                                          if (this.s[16] <= (ClassF.y.r[0] >> 8) + ClassF.y.s[5] / 4) {
+                                          if (this.s[16] <= (Game.y.r[0] >> 8) + Game.y.s[5] / 4) {
                                              this.p = 5;
                                           }
                                        }
@@ -1697,47 +1697,47 @@ public class ClassE extends ClassA {
                                     case 1:
                                        if (this.s[29] == 0) {
                                           this.s[16] = this.s[16] + 10;
-                                          if (this.s[16] >= (ClassF.y.r[0] >> 8) + 48) {
+                                          if (this.s[16] >= (Game.y.r[0] >> 8) + 48) {
                                              this.s[20] = 2;
                                           }
                                        } else if (this.s[29] == 1) {
                                           this.s[16] = this.s[16] - 10;
-                                          if (this.s[16] <= (ClassF.y.r[2] >> 8) - 42) {
+                                          if (this.s[16] <= (Game.y.r[2] >> 8) - 42) {
                                              this.s[20] = 2;
                                           }
                                        }
                                        break;
                                     case 2:
                                        this.s[17] = this.s[17] + 6;
-                                       if (this.s[17] >= (ClassF.y.r[1] >> 8) + 178) {
+                                       if (this.s[17] >= (Game.y.r[1] >> 8) + 178) {
                                           this.s[20] = 3;
                                        }
                                        break;
                                     case 3:
                                        if (this.s[29] == 0) {
                                           this.s[16] = this.s[16] + 10;
-                                          if (this.s[16] >= (ClassF.y.r[0] + ClassF.y.r[2] >> 8) / 2) {
+                                          if (this.s[16] >= (Game.y.r[0] + Game.y.r[2] >> 8) / 2) {
                                              this.s[20] = 4;
-                                             this.s[18] = ClassF.y.r[2] >> 8;
-                                             this.s[19] = (ClassF.y.r[1] >> 8) + 178 - 48;
+                                             this.s[18] = Game.y.r[2] >> 8;
+                                             this.s[19] = (Game.y.r[1] >> 8) + 178 - 48;
                                           }
                                        } else if (this.s[29] == 1) {
                                           this.s[16] = this.s[16] - 10;
-                                          if (this.s[16] <= (ClassF.y.r[0] + ClassF.y.r[2] >> 8) / 2) {
+                                          if (this.s[16] <= (Game.y.r[0] + Game.y.r[2] >> 8) / 2) {
                                              this.s[20] = 4;
-                                             this.s[18] = ClassF.y.r[0] >> 8;
-                                             this.s[19] = (ClassF.y.r[1] >> 8) + 178 - 48;
+                                             this.s[18] = Game.y.r[0] >> 8;
+                                             this.s[19] = (Game.y.r[1] >> 8) + 178 - 48;
                                           }
                                        }
                                        break;
                                     case 4:
                                        if (this.s[29] == 0) {
                                           this.s[18] = this.s[18] - 10;
-                                          if (this.s[18] <= (ClassF.y.r[2] >> 8) - 48) {
+                                          if (this.s[18] <= (Game.y.r[2] >> 8) - 48) {
                                              this.s[20] = 5;
                                           }
 
-                                          if (this.s[16] <= (ClassF.y.r[0] + ClassF.y.r[2] >> 8) / 2 + 20) {
+                                          if (this.s[16] <= (Game.y.r[0] + Game.y.r[2] >> 8) / 2 + 20) {
                                              if (this.s[16] != -1) {
                                                 this.s[16] = this.s[16] + 10;
                                              }
@@ -1746,11 +1746,11 @@ public class ClassE extends ClassA {
                                           }
                                        } else if (this.s[29] == 1) {
                                           this.s[18] = this.s[18] + 10;
-                                          if (this.s[18] >= (ClassF.y.r[0] >> 8) + 42) {
+                                          if (this.s[18] >= (Game.y.r[0] >> 8) + 42) {
                                              this.s[20] = 5;
                                           }
 
-                                          if (this.s[16] >= (ClassF.y.r[0] + ClassF.y.r[2] >> 8) / 2 - 20) {
+                                          if (this.s[16] >= (Game.y.r[0] + Game.y.r[2] >> 8) / 2 - 20) {
                                              if (this.s[16] != -1) {
                                                 this.s[16] = this.s[16] - 10;
                                              }
@@ -1761,19 +1761,19 @@ public class ClassE extends ClassA {
                                        break;
                                     case 5:
                                        this.s[19] = this.s[19] + 6;
-                                       if (this.s[19] >= (ClassF.y.r[1] >> 8) + 178) {
+                                       if (this.s[19] >= (Game.y.r[1] >> 8) + 178) {
                                           this.s[20] = 6;
                                        }
                                        break;
                                     case 6:
                                        if (this.s[29] == 0) {
                                           this.s[18] = this.s[18] - 10;
-                                          if (this.s[18] <= (ClassF.y.r[0] + ClassF.y.r[2] >> 8) / 2 - 48) {
+                                          if (this.s[18] <= (Game.y.r[0] + Game.y.r[2] >> 8) / 2 - 48) {
                                              this.p = 5;
                                           }
                                        } else if (this.s[29] == 1) {
                                           this.s[18] = this.s[18] + 10;
-                                          if (this.s[18] >= (ClassF.y.r[0] + ClassF.y.r[2] >> 8) / 2 + 42) {
+                                          if (this.s[18] >= (Game.y.r[0] + Game.y.r[2] >> 8) / 2 + 42) {
                                              this.p = 5;
                                           }
                                        }
@@ -1820,7 +1820,7 @@ public class ClassE extends ClassA {
                               this.u = var17 * 1536 / c(var16, var17);
                            }
 
-                           if (this.h > ClassF.y.r[1] + 12800) {
+                           if (this.h > Game.y.r[1] + 12800) {
                               this.u = 0;
                            }
                         }
@@ -1908,7 +1908,7 @@ public class ClassE extends ClassA {
                                  y.t = -y.t;
                               }
 
-                              if (this.h <= ClassF.y.r[1] + 11520) {
+                              if (this.h <= Game.y.r[1] + 11520) {
                                  this.p = 13;
                                  this.s[10] = 27;
                               }
@@ -1919,7 +1919,7 @@ public class ClassE extends ClassA {
                         }
                      case 12:
                         if (this.b() == 13 && this.s()) {
-                           ClassF.t();
+                           Game.t();
                         }
 
                         return;
@@ -1987,7 +1987,7 @@ public class ClassE extends ClassA {
                               }
                         }
 
-                        if (ClassF.y != null) {
+                        if (Game.y != null) {
                            this.p = 13;
                            this.s[10] = 1;
                            return;
@@ -2019,10 +2019,10 @@ public class ClassE extends ClassA {
                      case 37:
                      case 38:
                      case 39:
-                        ClassE var19 = this;
+                        Actor var19 = this;
                         switch (this.p) {
                            case 35:
-                              ClassE var20 = this;
+                              Actor var20 = this;
                               this.h = this.h + this.u;
                               this.g = this.g + this.t;
                               if (this.g > y.g + 3840) {
@@ -2164,34 +2164,34 @@ public class ClassE extends ClassA {
       if (super.d != null || this.l == 43 || this.l == 47 || this.l == 57) {
          if ((super.c & 8388608) == 0) {
             if ((super.c & 262144) == 0) {
-               if (this.l != 55 || !ClassF.W) {
-                  if ((this.l != 65543 || this.s[2] != 1 || ClassF.l % 2 != 1 || this.s[3] < y.s[22] * 3 / 5)
-                     && (this.l != 65542 || this.b() != 9 && this.b() != 7 || ClassF.l % 2 != 1)) {
+               if (this.l != 55 || !Game.W) {
+                  if ((this.l != 65543 || this.s[2] != 1 || Game.l % 2 != 1 || this.s[3] < y.s[22] * 3 / 5)
+                     && (this.l != 65542 || this.b() != 9 && this.b() != 7 || Game.l % 2 != 1)) {
                      if (this.l == 42) {
-                        Graphics var1 = ClassD.a_;
-                        ClassE var2 = this;
-                        int var3 = (this.g >> 8) - ClassF.s;
-                        int var4 = (this.h >> 8) - (ClassF.t - ClassF.m);
+                        Graphics var1 = GameLib.a_;
+                        Actor var2 = this;
+                        int var3 = (this.g >> 8) - Game.s;
+                        int var4 = (this.h >> 8) - (Game.t - Game.m);
                         int var5 = this.s[6];
-                        int var6 = 2304 * ClassD.b(var5 >> 8) >> 8;
-                        int var7 = 2304 * ClassD.c(var5 >> 8) >> 8;
+                        int var6 = 2304 * GameLib.b(var5 >> 8) >> 8;
+                        int var7 = 2304 * GameLib.c(var5 >> 8) >> 8;
                         int var8 = this.s[3] - 1;
                         int var9 = var3 << 8;
                         int var10 = var4 << 8;
                         super.d.i(this.s[4]);
-                        super.d.a(var1, this.s[0], (ClassF.k != 13 ? 1 : ClassF.l) % super.d.a(this.s[0]), var3, var4, super.c, 0, 0);
+                        super.d.a(var1, this.s[0], (Game.k != 13 ? 1 : Game.l) % super.d.a(this.s[0]), var3, var4, super.c, 0, 0);
                         var10 += 2304;
 
                         for (int var11 = 1; var11 <= var8; var11++) {
                            var2.d.a(var1, 1, 0, var9 >> 8, var10 >> 8, 0, 0, 0);
                            int var12;
-                           var9 = (var12 = var9 + var6) - (var6 * ClassD.c((var11 - 1 << 7) / var8) >> 10);
+                           var9 = (var12 = var9 + var6) - (var6 * GameLib.c((var11 - 1 << 7) / var8) >> 10);
                            int var13;
-                           var10 = (var13 = var10 + var7) + (var7 * ClassD.c((var11 - 1 << 7) / var8) >> 10);
+                           var10 = (var13 = var10 + var7) + (var7 * GameLib.c((var11 - 1 << 7) / var8) >> 10);
                         }
                      } else {
-                        int var14 = (this.g >> 8) - ClassA.j(1);
-                        int var15 = (this.h >> 8) - (ClassA.k(1) - ClassF.m);
+                        int var14 = (this.g >> 8) - Entity.j(1);
+                        int var15 = (this.h >> 8) - (Entity.k(1) - Game.m);
                         if (this.l != 65543 || this.s[5] != 1) {
                            this.a(var14, var15);
                         }
@@ -2212,14 +2212,14 @@ public class ClassE extends ClassA {
                            }
 
                            if (super.d != null) {
-                              super.d.a(ClassD.a_, 2, 0, this.s[8], this.s[9], 0, 0, 0);
+                              super.d.a(GameLib.a_, 2, 0, this.s[8], this.s[9], 0, 0, 0);
                            }
 
                            int var17 = this.s[7] % 10;
                            int var18 = this.s[7] / 10;
-                           if (ClassF.E[22] != null) {
-                              ClassF.E[22].a(ClassD.a_, var17 + 12, 0, this.s[8] + 9, this.s[9] + 13, 0, 0, 0);
-                              ClassF.E[22].a(ClassD.a_, var18 + 12, 0, this.s[8] - 9, this.s[9] + 13, 0, 0, 0);
+                           if (Game.E[22] != null) {
+                              Game.E[22].a(GameLib.a_, var17 + 12, 0, this.s[8] + 9, this.s[9] + 13, 0, 0, 0);
+                              Game.E[22].a(GameLib.a_, var18 + 12, 0, this.s[8] - 9, this.s[9] + 13, 0, 0, 0);
                            }
 
                            if (this.s[15] == 1) {
@@ -2238,7 +2238,7 @@ public class ClassE extends ClassA {
                                  var20 = y.a - this.s[12] >> 2;
                               }
 
-                              super.d.a(ClassD.a_, 3, var19, this.s[12] + var20, this.s[13], 0, 0, 0);
+                              super.d.a(GameLib.a_, 3, var19, this.s[12] + var20, this.s[13], 0, 0, 0);
                               this.s[14]++;
                               if (this.s[14] >= 6) {
                                  this.s[14] = 0;
@@ -2248,11 +2248,11 @@ public class ClassE extends ClassA {
 
                         if (this.l != 48 || this.p != 0 && this.p != 3) {
                            if (this.l == 196608 && z != null && z.p != 0) {
-                              int var22 = (z.g >> 8) - ClassA.j(1);
-                              int var23 = (z.h >> 8) - (ClassA.k(1) - ClassF.m);
+                              int var22 = (z.g >> 8) - Entity.j(1);
+                              int var23 = (z.h >> 8) - (Entity.k(1) - Game.m);
                               z.a(var22, var23);
                               int var25;
-                              if ((var25 = t(ClassD.a(Math.abs(y.g - z.g), Math.abs(z.h - y.h)))) > 6) {
+                              if ((var25 = t(GameLib.a(Math.abs(y.g - z.g), Math.abs(z.h - y.h)))) > 6) {
                                  var25 = 6;
                               }
 
@@ -2268,8 +2268,8 @@ public class ClassE extends ClassA {
                               }
 
                               int var28 = y.b - (y.r[3] - y.r[1] >> 8);
-                              ClassD.a_.setColor(1613039);
-                              ClassD.a(
+                              GameLib.a_.setColor(1613039);
+                              GameLib.a(
                                  var27 + var26 * am[var25][0],
                                  var28 + am[var25][1],
                                  z.a + var26 * an[var25 << 1][0],
@@ -2277,8 +2277,8 @@ public class ClassE extends ClassA {
                                  z.a + var26 * an[(var25 << 1) + 1][0],
                                  z.b + an[(var25 << 1) + 1][1]
                               );
-                              ClassD.a_.setColor(8421504);
-                              ClassD.a(
+                              GameLib.a_.setColor(8421504);
+                              GameLib.a(
                                  var27 + var26 * am[var25][0],
                                  var28 + am[var25][1],
                                  z.a + var26 * ao[var25 << 1][0],
@@ -2292,128 +2292,128 @@ public class ClassE extends ClassA {
                               && (
                                  A.p == 23 || A.p == 24 || A.p == 25 || A.p == 26 || A.p == 14 || A.p == 15 || A.p == 16 || A.p == 29 || A.p == 30 || A.p == 31
                               )) {
-                              ClassF.E[30].a(ClassD.a_, 34, 0, (A.s[21] >> 8) - ClassF.s + 63, 175, 0, 0, 0);
+                              Game.E[30].a(GameLib.a_, 34, 0, (A.s[21] >> 8) - Game.s + 63, 175, 0, 0, 0);
                            }
 
                            this.f();
                            if (this.l == 45 && this.p == 4) {
                               int var29 = (this.s[0] - this.s[3] / 2 + 1) / 3;
-                              ClassF.F[0].a(ClassD.a_, "" + var29, super.a - 5, super.b - 45, 0);
+                              Game.F[0].a(GameLib.a_, "" + var29, super.a - 5, super.b - 45, 0);
                            } else if (this.l == 65542 && (this.p == 256 || this.p == 512) && this.s[18] >= 1) {
-                              ClassF.F[0].a(ClassD.a_, "" + this.s[18], super.a - 5, (this.r[1] >> 8) + super.b - 20, 0);
+                              Game.F[0].a(GameLib.a_, "" + this.s[18], super.a - 5, (this.r[1] >> 8) + super.b - 20, 0);
                            } else if (this.l == 65539 && this.p == 4) {
                               if (this.s[16] != -1) {
-                                 ClassD.h(16711680);
-                                 ClassD.b((this.s[5] >> 8) - ClassF.s, (this.s[6] >> 8) - ClassF.t, this.s[16] - ClassF.s, this.s[17] - ClassF.t);
-                                 ClassD.b((this.s[5] >> 8) - ClassF.s + 1, (this.s[6] >> 8) - ClassF.t, this.s[16] - ClassF.s + 1, this.s[17] - ClassF.t);
+                                 GameLib.h(16711680);
+                                 GameLib.b((this.s[5] >> 8) - Game.s, (this.s[6] >> 8) - Game.t, this.s[16] - Game.s, this.s[17] - Game.t);
+                                 GameLib.b((this.s[5] >> 8) - Game.s + 1, (this.s[6] >> 8) - Game.t, this.s[16] - Game.s + 1, this.s[17] - Game.t);
                               }
 
                               if (this.s[25] == 0) {
-                                 ClassF.E[14].a(ClassD.a_, 28, ClassF.l % 3, this.s[16] - ClassF.s, this.s[17] - ClassF.t, 0, 0, 0);
+                                 Game.E[14].a(GameLib.a_, 28, Game.l % 3, this.s[16] - Game.s, this.s[17] - Game.t, 0, 0, 0);
                               } else if (this.s[25] == 1) {
-                                 ClassF.E[14].a(ClassD.a_, 27, ClassF.l % 3, this.s[16] - ClassF.s, this.s[17] - ClassF.t, 0, 0, 0);
+                                 Game.E[14].a(GameLib.a_, 27, Game.l % 3, this.s[16] - Game.s, this.s[17] - Game.t, 0, 0, 0);
                               }
 
                               if (this.s[25] == 1 && this.s[18] != -1) {
-                                 ClassD.h(16711680);
-                                 ClassD.b((this.s[5] >> 8) - ClassF.s, (this.s[6] >> 8) - ClassF.t, this.s[18] - ClassF.s, this.s[19] - ClassF.t);
-                                 ClassD.b((this.s[5] >> 8) - ClassF.s + 1, (this.s[6] >> 8) - ClassF.t, this.s[18] - ClassF.s + 1, this.s[19] - ClassF.t);
-                                 ClassF.E[14].a(ClassD.a_, 27, ClassF.l % 3, this.s[18] - ClassF.s, this.s[19] - ClassF.t, 0, 0, 0);
+                                 GameLib.h(16711680);
+                                 GameLib.b((this.s[5] >> 8) - Game.s, (this.s[6] >> 8) - Game.t, this.s[18] - Game.s, this.s[19] - Game.t);
+                                 GameLib.b((this.s[5] >> 8) - Game.s + 1, (this.s[6] >> 8) - Game.t, this.s[18] - Game.s + 1, this.s[19] - Game.t);
+                                 Game.E[14].a(GameLib.a_, 27, Game.l % 3, this.s[18] - Game.s, this.s[19] - Game.t, 0, 0, 0);
                               }
                            } else if (this.l == 65539 && this.p == 16 && y.h <= 45568) {
                               if (this.s[12] >= 0) {
                                  int var30 = this.g < 0 ? 10 : 230;
-                                 ClassF.E[22].a(ClassD.a_, 35, this.s[12], var30, 140, 0, 0, 0);
+                                 Game.E[22].a(GameLib.a_, 35, this.s[12], var30, 140, 0, 0, 0);
                               }
                            } else if (this.l == 65539 && (this.p == 7 || this.p == 8 || this.p == 9 || this.p == 11 || this.p == 10 || this.p == 6)) {
                               if (this.p == 9) {
-                                 ClassF.E[22].a(ClassD.a_, 32, this.s[11] % 4, super.a, super.b - 20, 0, 0, 0);
+                                 Game.E[22].a(GameLib.a_, 32, this.s[11] % 4, super.a, super.b - 20, 0, 0, 0);
                               }
 
-                              ClassF.E[14].a(ClassD.a_, 15, this.s[11] % 18, super.a, this.p == 6 ? super.b : 50, 0, 0, 0);
+                              Game.E[14].a(GameLib.a_, 15, this.s[11] % 18, super.a, this.p == 6 ? super.b : 50, 0, 0, 0);
                               this.s[11]++;
                            }
 
                            if (this.l == 65539 && (this.p == 36 || this.p == 38)) {
                               for (int var31 = 0; var31 < 7; var31++) {
-                                 ClassF.E[14].a(ClassD.a_, 16, ClassF.l % 3, (ae[var31] >> 8) - ClassF.s, (ae[7] >> 8) - ClassF.t, 0, 0, 0);
+                                 Game.E[14].a(GameLib.a_, 16, Game.l % 3, (ae[var31] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                               }
                            }
 
                            if (this.l == 65539 && (this.p == 37 || this.p == 38 && y.s[17] == 50)) {
-                              ClassD.h(16711680);
-                              y.s[20] = 20000 - ClassD.e;
+                              GameLib.h(16711680);
+                              y.s[20] = 20000 - GameLib.e;
 
                               for (int var32 = 0; var32 < 7; var32++) {
                                  if (af[var32]) {
                                     if (var32 != 0 && var32 != 6 && this.s[11] % 38 >= 0 && this.s[11] % 38 <= 18) {
-                                       ClassF.E[14].a(ClassD.a_, 30, ClassF.l % 3, (ae[var32] >> 8) - ClassF.s, (ae[7] >> 8) - ClassF.t, 0, 0, 0);
+                                       Game.E[14].a(GameLib.a_, 30, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                     } else {
-                                       ClassD.b(
-                                          (ae[var32] >> 8) - ClassF.s,
-                                          (ae[7] >> 8) - ClassF.t,
-                                          (ae[var32] >> 8) - ClassF.s,
-                                          (ClassF.y.r[1] >> 8) + 178 - ClassF.t
+                                       GameLib.b(
+                                          (ae[var32] >> 8) - Game.s,
+                                          (ae[7] >> 8) - Game.t,
+                                          (ae[var32] >> 8) - Game.s,
+                                          (Game.y.r[1] >> 8) + 178 - Game.t
                                        );
-                                       ClassD.b(
-                                          (ae[var32] >> 8) - ClassF.s + 1,
-                                          (ae[7] >> 8) - ClassF.t,
-                                          (ae[var32] >> 8) - ClassF.s + 1,
-                                          (ClassF.y.r[1] >> 8) + 178 - ClassF.t
+                                       GameLib.b(
+                                          (ae[var32] >> 8) - Game.s + 1,
+                                          (ae[7] >> 8) - Game.t,
+                                          (ae[var32] >> 8) - Game.s + 1,
+                                          (Game.y.r[1] >> 8) + 178 - Game.t
                                        );
-                                       ClassF.E[14].a(ClassD.a_, 30, 0, (ae[var32] >> 8) - ClassF.s, (ae[7] >> 8) - ClassF.t, 0, 0, 0);
-                                       ClassF.E[14].a(ClassD.a_, 27, ClassF.l % 3, (ae[var32] >> 8) - ClassF.s, (ClassF.y.r[1] >> 8) + 178 - ClassF.t, 0, 0, 0);
+                                       Game.E[14].a(GameLib.a_, 30, 0, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
+                                       Game.E[14].a(GameLib.a_, 27, Game.l % 3, (ae[var32] >> 8) - Game.s, (Game.y.r[1] >> 8) + 178 - Game.t, 0, 0, 0);
                                     }
                                  } else {
-                                    ClassF.E[14].a(ClassD.a_, 16, ClassF.l % 3, (ae[var32] >> 8) - ClassF.s, (ae[7] >> 8) - ClassF.t, 0, 0, 0);
+                                    Game.E[14].a(GameLib.a_, 16, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                  }
                               }
                            }
 
                            if (this.l == 65539 && this.p == 39) {
                               for (int var33 = 0; var33 < 7; var33++) {
-                                 if (ClassF.l % 2 != 0) {
-                                    ClassF.E[14].a(ClassD.a_, 16, 0, (ae[var33] >> 8) - ClassF.s, (ae[7] >> 8) - ClassF.t, 0, 0, 0);
+                                 if (Game.l % 2 != 0) {
+                                    Game.E[14].a(GameLib.a_, 16, 0, (ae[var33] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                  }
                               }
                            }
 
                            if (this.l == 196608 && A != null && A.p == 17) {
-                              ClassF.E[35].a(ClassD.a_, 0, A.s[15] % 5, A.s[16] - ClassF.s, A.s[17] - ClassF.t, 0, 0, 0);
+                              Game.E[35].a(GameLib.a_, 0, A.s[15] % 5, A.s[16] - Game.s, A.s[17] - Game.t, 0, 0, 0);
                            }
 
                            if (this.l == 55 && this.p == 21) {
-                              ClassF.E[30].a(ClassD.a_, 27, 0, this.s[7] - ClassF.s, this.s[8], 0, 0, 0);
+                              Game.E[30].a(GameLib.a_, 27, 0, this.s[7] - Game.s, this.s[8], 0, 0, 0);
                            }
 
                            if (this.l == 55 && this.p == 22) {
-                              ClassF.E[30].a(ClassD.a_, 9, 0, this.s[7] - ClassF.s, this.s[8], this.s[25] == 0 ? 0 : 1, 0, 0);
+                              Game.E[30].a(GameLib.a_, 9, 0, this.s[7] - Game.s, this.s[8], this.s[25] == 0 ? 0 : 1, 0, 0);
                            }
 
-                           if (this.l == 196608 && ClassF.p(ClassF.B) && (A.p == 17 || A.p == 4)) {
+                           if (this.l == 196608 && Game.p(Game.B) && (A.p == 17 || A.p == 4)) {
                               for (int var34 = 0; var34 < 3; var34++) {
                                  if (ae[var34 * 3] != 0) {
                                     if (ae[var34 * 3 + 2] >= 0) {
-                                       ClassF.E[35]
+                                       Game.E[35]
                                           .a(
-                                             ClassD.a_,
+                                             GameLib.a_,
                                              1,
                                              ae[var34 * 3 + 2],
-                                             ae[var34 * 3] - (ClassF.s << 8) >> 8,
-                                             ae[var34 * 3 + 1] - (ClassF.t << 8) >> 8,
+                                             ae[var34 * 3] - (Game.s << 8) >> 8,
+                                             ae[var34 * 3 + 1] - (Game.t << 8) >> 8,
                                              0,
                                              0,
                                              0
                                           );
                                        ae[var34 * 3 + 2]--;
                                     } else {
-                                       ClassF.E[35].a(ClassD.a_, 2, 0, ae[var34 * 3] - (ClassF.s << 8) >> 8, ae[var34 * 3 + 1] - (ClassF.s << 8) >> 8, 0, 0, 0);
+                                       Game.E[35].a(GameLib.a_, 2, 0, ae[var34 * 3] - (Game.s << 8) >> 8, ae[var34 * 3 + 1] - (Game.s << 8) >> 8, 0, 0, 0);
                                     }
                                  }
                               }
                            }
 
-                           if (ClassF.s(1)
+                           if (Game.s(1)
                               && (
                                  this.l == 196608
                                     || this.l == 65545
@@ -2431,19 +2431,19 @@ public class ClassE extends ClassA {
                                     || this.l == 60
                               )) {
                               this.p();
-                              ClassD.a_.setColor(16711680);
-                              ClassD.a_
+                              GameLib.a_.setColor(16711680);
+                              GameLib.a_
                                  .drawRect(
-                                    (this.r[0] + this.g >> 8) - ClassF.s,
-                                    (this.r[1] + this.h >> 8) - (ClassF.t - ClassF.m),
+                                    (this.r[0] + this.g >> 8) - Game.s,
+                                    (this.r[1] + this.h >> 8) - (Game.t - Game.m),
                                     this.r[2] - this.r[0] >> 8,
                                     this.r[3] - this.r[1] >> 8
                                  );
-                              ClassD.a_.drawRect((this.g >> 8) - ClassF.s, (this.h >> 8) - (ClassF.t - ClassF.m), 1, 1);
+                              GameLib.a_.drawRect((this.g >> 8) - Game.s, (this.h >> 8) - (Game.t - Game.m), 1, 1);
                               if (this.l == 65545 || this.l == 65542 || this.l == 43 || this.l == 47 || this.l == 53 || this.l == 57) {
-                                 ClassD.a_.setColor(16711680);
-                                 ClassD.a_
-                                    .drawRect((this.s[0] >> 8) - ClassF.s, (this.s[1] >> 8) - ClassF.t, this.s[2] - this.s[0] >> 8, this.s[3] - this.s[1] >> 8);
+                                 GameLib.a_.setColor(16711680);
+                                 GameLib.a_
+                                    .drawRect((this.s[0] >> 8) - Game.s, (this.s[1] >> 8) - Game.t, this.s[2] - this.s[0] >> 8, this.s[3] - this.s[1] >> 8);
                               }
                            }
                         }
@@ -2456,7 +2456,7 @@ public class ClassE extends ClassA {
    }
 
    public static void a(Graphics var0) {
-      var0.setClip(0, ClassF.m, ClassF.n, ClassF.o);
+      var0.setClip(0, Game.m, Game.n, Game.o);
 
       for (int var1 = 0; var1 < K; var1++) {
          for (int var2 = 0; var2 < J[var1][1]; var2++) {
@@ -2465,18 +2465,18 @@ public class ClassE extends ClassA {
             int var4 = N >> 8;
             int var5 = M >> 8;
             int var6 = O >> 8;
-            int var7 = ClassF.s;
-            int var8 = ClassF.t;
+            int var7 = Game.s;
+            int var8 = Game.t;
             int var9 = var3 - var7;
             int var10 = var5 - var7;
             int var11 = var4 - var8;
             int var12 = var6 - var8;
             var0.setColor(16711680);
-            var0.drawLine(var9, var11 - 1 + ClassF.m, var10, var12 - 1 + ClassF.m);
+            var0.drawLine(var9, var11 - 1 + Game.m, var10, var12 - 1 + Game.m);
             var0.setColor(16776960);
-            var0.drawLine(var9, var11 + ClassF.m, var10, var12 + ClassF.m);
+            var0.drawLine(var9, var11 + Game.m, var10, var12 + Game.m);
             var0.setColor(255);
-            var0.drawLine(var9, var11 + 1 + ClassF.m, var10, var12 + 1 + ClassF.m);
+            var0.drawLine(var9, var11 + 1 + Game.m, var10, var12 + 1 + Game.m);
          }
       }
    }
@@ -2551,7 +2551,7 @@ public class ClassE extends ClassA {
       switch (this.l) {
          case 196608:
             if ((var2 & 256) == 0 && y.D()) {
-               if ((var1 == 0 || var1 == 10 || var1 == 11) && ClassG.x(this.b()) != this.b()) {
+               if ((var1 == 0 || var1 == 10 || var1 == 11) && Player.x(this.b()) != this.b()) {
                   return;
                } else {
                   var1 = y.y(var1);
@@ -2607,22 +2607,22 @@ public class ClassE extends ClassA {
 
    public final boolean t() {
       if ((this.v & 1073741824) != 0 && this.ad) {
-         ClassF.b(this);
+         Game.b(this);
          return true;
       } else {
          if ((this.v & 262144) != 0 || (this.v & 1048576) != 0 || (this.v & 2097152) != 0) {
-            ClassE var2 = this;
+            Actor var2 = this;
             int var3 = 0;
 
             boolean var10000;
             while (true) {
-               if (var3 >= ClassF.N) {
+               if (var3 >= Game.N) {
                   var10000 = false;
                   break;
                }
 
                label235: {
-                  ClassE var4 = ClassF.M[var3];
+                  Actor var4 = Game.M[var3];
                   if ((var2.v & 262144) != 0 && var4.l == 65547) {
                      if (var4.p == 0 || var4.p == 3) {
                         break label235;
@@ -2668,7 +2668,7 @@ public class ClassE extends ClassA {
          if ((this.v & 495) != 0) {
             boolean var16;
             label248: {
-               ClassG var5 = y;
+               Player var5 = y;
                int var6 = this.v;
                if ((var5.c & 8388608) == 0 && this != var5 && (this.r[1] > 0 || this.l != 45)) {
                   if (this.r[2] <= this.r[0] || this.r[3] <= this.r[1]) {
@@ -2687,7 +2687,7 @@ public class ClassE extends ClassA {
                      if (y.p == 3 && y.F == this || var9 != 0) {
                         if ((this.v & 524288) != 0) {
                            y.a(this, 0);
-                           ClassF.a(1, -1, false);
+                           Game.a(1, -1, false);
                         }
 
                         switch (this.l) {
@@ -2933,7 +2933,7 @@ public class ClassE extends ClassA {
       }
    }
 
-   private void c(ClassE var1) {
+   private void c(Actor var1) {
       this.P = var1.P;
       this.Q = var1.Q;
       this.T = var1.T;
@@ -2949,7 +2949,7 @@ public class ClassE extends ClassA {
       }
    }
 
-   private int b(ClassE var1, int var2) {
+   private int b(Actor var1, int var2) {
       boolean var3 = false;
       boolean var4 = false;
       byte var5 = 0;
@@ -3101,7 +3101,7 @@ public class ClassE extends ClassA {
       }
    }
 
-   public final boolean a(ClassE var1, boolean var2) {
+   public final boolean a(Actor var1, boolean var2) {
       var1.y(0);
       this.y(4);
       if (var2) {
@@ -3113,7 +3113,7 @@ public class ClassE extends ClassA {
       return a(G, 0, G, 4);
    }
 
-   private boolean b(ClassE var1, boolean var2) {
+   private boolean b(Actor var1, boolean var2) {
       var1.y(0);
       this.y(4);
       return a(G, 0, G, 4);
@@ -3169,7 +3169,7 @@ public class ClassE extends ClassA {
                }
 
                for (int var12 = var10; var12 < var11; var12++) {
-                  int var13 = ClassF.e(var12, var9);
+                  int var13 = Game.e(var12, var9);
                   if (var5 + 1 >= 8) {
                      var5 = 1 / 0;
                   }
@@ -3219,7 +3219,7 @@ public class ClassE extends ClassA {
                }
 
                for (int var21 = var19; var21 < var20; var21++) {
-                  int var22 = ClassF.e(var21, var18);
+                  int var22 = Game.e(var21, var18);
                   this.H[1][++var15] = (byte)var22;
                   if (var22 != 0) {
                      var16 = false;
@@ -3259,7 +3259,7 @@ public class ClassE extends ClassA {
                }
 
                for (int var31 = var29; var31 < var30; var31++) {
-                  int var32 = ClassF.e(var27, var31);
+                  int var32 = Game.e(var27, var31);
                   if (var24 + 1 >= 8) {
                      var24 = 1 / 0;
                   }
@@ -3325,9 +3325,9 @@ public class ClassE extends ClassA {
             if (this.l == 196608) {
                if (y.L()) {
                   var8 = -1;
-                  ClassG.ac = -1;
+                  Player.ac = -1;
                } else {
-                  ClassG.ac |= 65535;
+                  Player.ac |= 65535;
                }
 
                if (var8 < 0) {
@@ -4090,16 +4090,16 @@ public class ClassE extends ClassA {
             this.p = 2;
             return;
          case 2:
-            if (ClassF.o(ClassF.B)) {
+            if (Game.o(Game.B)) {
                this.Y++;
             }
 
             if (a(this, y)) {
                y.a(this, 3);
                return;
-            } else if (ClassF.o(ClassF.B) && this.Y > 25) {
+            } else if (Game.o(Game.B) && this.Y > 25) {
                this.Y = 0;
-               ClassF.b(this);
+               Game.b(this);
             }
       }
    }
@@ -4112,7 +4112,7 @@ public class ClassE extends ClassA {
             this.v |= 262144;
             return;
          case 1:
-            ((ClassE)y).b(G);
+            ((Actor)y).b(G);
             this.y(4);
             if (a(G, 0, G, 4) && (ag() || this.S())) {
                this.a(y, 0);
@@ -4128,7 +4128,7 @@ public class ClassE extends ClassA {
                this.p = 3;
                this.b(6, 0);
                if (A != null) {
-                  ClassF.b(this);
+                  Game.b(this);
                   return;
                }
             }
@@ -4136,7 +4136,7 @@ public class ClassE extends ClassA {
          default:
             break;
          case 3:
-            if (!a(this.g, this.h, ClassF.A)) {
+            if (!a(this.g, this.h, Game.A)) {
                this.p = 0;
             }
       }
@@ -4183,7 +4183,7 @@ public class ClassE extends ClassA {
                   if (A.p == 32 && a(this, A) && A.u != 0) {
                      A.t = 0;
                      A.u = 0;
-                     ClassF.b(ClassF.y);
+                     Game.b(Game.y);
                      A.b(12, 128);
                   }
 
@@ -4219,19 +4219,19 @@ public class ClassE extends ClassA {
             this.u = 0;
             this.t = 2560;
             this.s[2] = 0;
-            this.h = ClassF.y.r[1] + 11520;
+            this.h = Game.y.r[1] + 11520;
             return;
          case 2:
             this.b(3, 0);
-            this.s[7] = (ClassF.y.r[0] + ClassF.y.r[2]) / 2;
-            this.s[8] = ClassF.y.r[1] + 11520;
-            this.h = ClassF.y.r[1] + 11520;
+            this.s[7] = (Game.y.r[0] + Game.y.r[2]) / 2;
+            this.s[8] = Game.y.r[1] + 11520;
+            this.h = Game.y.r[1] + 11520;
             return;
          case 6:
             this.b(31, 0);
             this.s[9] = 0;
             this.s[11] = 0;
-            this.h = ClassF.y.r[1] + 11520;
+            this.h = Game.y.r[1] + 11520;
             this.t = 0;
             this.u = 0;
             return;
@@ -4249,7 +4249,7 @@ public class ClassE extends ClassA {
                      super.c ^= 1;
                   }
 
-                  ClassF.b(ClassF.y);
+                  Game.b(Game.y);
                   this.s[25] = 1;
                   this.s[23] = 0;
                   X = 10;
@@ -4311,7 +4311,7 @@ public class ClassE extends ClassA {
             var15 = var11;
          } else {
             int var16;
-            if ((var16 = ClassD.c(var1 - var3, var0 - var2)) == 0) {
+            if ((var16 = GameLib.c(var1 - var3, var0 - var2)) == 0) {
                if (var3 < var5 || var3 > var11) {
                   return 0;
                }
@@ -4321,19 +4321,19 @@ public class ClassE extends ClassA {
                var14 = var9;
                var15 = var3;
             } else {
-               int var17 = -ClassD.b(var16, var2) + var3;
+               int var17 = -GameLib.b(var16, var2) + var3;
                var12 = var4;
-               if ((var13 = ClassD.b(var16, var4) + var17) < var5 || var13 > var11) {
+               if ((var13 = GameLib.b(var16, var4) + var17) < var5 || var13 > var11) {
                   var13 = var13 < var5 ? var5 : var11;
-                  if ((var12 = ClassD.c(var17 - var13, -var16)) < var4 || var12 > var9) {
+                  if ((var12 = GameLib.c(var17 - var13, -var16)) < var4 || var12 > var9) {
                      return 0;
                   }
                }
 
                var14 = var9;
-               if ((var15 = ClassD.b(var16, var9) + var17) < var5 || var15 > var11) {
+               if ((var15 = GameLib.b(var16, var9) + var17) < var5 || var15 > var11) {
                   var15 = var15 < var5 ? var5 : var11;
-                  if ((var14 = ClassD.c(var17 - var15, -var16)) < var4 || var14 > var9) {
+                  if ((var14 = GameLib.c(var17 - var15, -var16)) < var4 || var14 > var9) {
                      return 0;
                   }
                }
@@ -4387,15 +4387,15 @@ public class ClassE extends ClassA {
          case 27:
             if (this.s[25] == 0 && this.s[1] == 1) {
                this.p = 28;
-               this.s[24] = ClassF.s << 8;
-               ClassF.b(ClassF.y);
+               this.s[24] = Game.s << 8;
+               Game.b(Game.y);
                this.b(3, 0);
                B.p = 1;
                B.s[1] = -1;
                if (C != null) {
                   for (int var2 = 0; var2 < 2; var2++) {
                      C[var2].p = 2;
-                     ClassF.b(C[var2]);
+                     Game.b(C[var2]);
                   }
 
                   C = null;
@@ -4439,7 +4439,7 @@ public class ClassE extends ClassA {
             this.g = (this.s[21] + this.s[22]) / 2;
             if (this.b() != var2) {
                this.s[7] = this.s[7] - 12;
-               if (this.s[7] < (ClassF.z[0] >> 8) - 30) {
+               if (this.s[7] < (Game.z[0] >> 8) - 30) {
                   this.b(var2, 128);
                }
             }
@@ -4464,13 +4464,13 @@ public class ClassE extends ClassA {
                this.s[7] = this.s[7] + 12;
             }
 
-            if (this.s[7] >= (ClassF.z[0] >> 8) - 30 && this.s[7] <= (ClassF.z[2] >> 8) + 30) {
+            if (this.s[7] >= (Game.z[0] >> 8) - 30 && this.s[7] <= (Game.z[2] >> 8) + 30) {
                break;
             }
 
             this.p = 23;
             this.b(10, 0);
-            this.g = ClassF.z[0] - 7680;
+            this.g = Game.z[0] - 7680;
             this.h = this.s[1] > 1 ? 29696 : 25600;
             this.t = 3481;
             this.s[9] = 0;
@@ -4482,7 +4482,7 @@ public class ClassE extends ClassA {
             }
 
             B.b(var5, 0);
-            B.g = ClassF.z[0] - 30720;
+            B.g = Game.z[0] - 30720;
             int var10001 = this.s[1];
             boolean var10002 = true;
             B.h = 30720;
@@ -4531,8 +4531,8 @@ public class ClassE extends ClassA {
                this.b(11, 128);
                this.t = 0;
                this.u = 0;
-               ClassF.a(3, 3, 3);
-               ClassF.a(1, -1, false);
+               Game.a(3, 3, 3);
+               Game.a(1, -1, false);
                if (this.s[1] > 1) {
                   if (B.g < this.g - 17920) {
                      B.t = (this.g - 17920 - B.g << 9) / (this.s[1] > 1 ? 29696 : 25600 - B.h);
@@ -4551,14 +4551,14 @@ public class ClassE extends ClassA {
             break;
          case 25:
             if (this.b() == 11 && this.ad) {
-               C = new ClassE[2];
+               C = new Actor[2];
 
                for (int var10 = 0; var10 < 2; var10++) {
                   short[] var11;
                   (var11 = new short[2])[0] = (short)(var10 + 13);
                   var11[1] = (short)var10;
                   int var12 = A.g;
-                  ClassE var13;
+                  Actor var13;
                   (var13 = a(59, 30, var12 >> 8, 225, var11)).m();
                   var13.c |= 8388608;
                   var13.c |= 1073741824;
@@ -4602,9 +4602,9 @@ public class ClassE extends ClassA {
             boolean var16 = false;
             boolean var17;
             if (this.s[1] == 1 && this.s[25] == 0) {
-               var17 = a(B, ClassF.z);
+               var17 = a(B, Game.z);
             } else {
-               var17 = a(this, ClassF.z);
+               var17 = a(this, Game.z);
             }
 
             if (!var17) {
@@ -4634,7 +4634,7 @@ public class ClassE extends ClassA {
             }
 
             if (B.b() == 56) {
-               ClassE var18 = B;
+               Actor var18 = B;
                if (B.ad) {
                   B.b(50, 0);
                }
@@ -4676,7 +4676,7 @@ public class ClassE extends ClassA {
                this.u = 0;
             }
 
-            if (!a(this, ClassF.z)) {
+            if (!a(this, Game.z)) {
                this.p = 13;
                this.s[10] = 27;
                this.b(35, 0);
@@ -4732,7 +4732,7 @@ public class ClassE extends ClassA {
             this.t = 0;
             this.u = 3481;
             this.p = 8;
-            ClassF.a(1, -1, false);
+            Game.a(1, -1, false);
             return;
          case 8:
             this.h = this.h + this.u;
@@ -4771,7 +4771,7 @@ public class ClassE extends ClassA {
             break;
          case 32:
             if (this.s[1] == -1) {
-               ClassF.b(this);
+               Game.b(this);
                return;
             }
 
@@ -4792,7 +4792,7 @@ public class ClassE extends ClassA {
                A.p = 5;
 
                for (int var5 = 0; var5 < 3; var5++) {
-                  ClassF.b(C[var5]);
+                  Game.b(C[var5]);
                }
 
                C = null;
@@ -4801,14 +4801,14 @@ public class ClassE extends ClassA {
    }
 
    private static void O() {
-      C = new ClassE[3];
+      C = new Actor[3];
 
       for (int var0 = 0; var0 < 3; var0++) {
          short[] var1;
          (var1 = new short[2])[0] = 18;
          var1[1] = (short)var0;
          int var2 = ae[var0 * 3];
-         ClassE var3;
+         Actor var3;
          (var3 = a(58, 30, var2 >> 8, -10, var1)).I = 4;
          var3.m();
          var3.c |= 1073741824;
@@ -4846,11 +4846,11 @@ public class ClassE extends ClassA {
                return;
             }
 
-            if (ClassF.y == null) {
+            if (Game.y == null) {
                return;
             }
 
-            if (!a(this, ClassF.y.r)) {
+            if (!a(this, Game.y.r)) {
                this.p = 32;
                return;
             }
@@ -4861,7 +4861,7 @@ public class ClassE extends ClassA {
             this.t = 0;
             this.u = 0;
             this.Y = 0;
-            ClassF.b(this);
+            Game.b(this);
       }
    }
 
@@ -4968,7 +4968,7 @@ public class ClassE extends ClassA {
          short[] var1;
          (var1 = new short[2])[0] = 15;
          var1[1] = -1;
-         ClassE var2;
+         Actor var2;
          (var2 = a(60, 30, 0, 0, var1)).m();
          var2.c |= 8388608;
          var2.c |= 1073741824;
@@ -5008,15 +5008,15 @@ public class ClassE extends ClassA {
          var1 = (super.c & 1) == 0;
          var2 = this.g;
          if (y.p == 10 && y.q == 1) {
-            ClassG var5 = y;
+            Player var5 = y;
             if ((y.c & 1) != 0 && this.g < var5.g || (var5.c & 1) == 0 && this.g > var5.g) {
                boolean var10000;
                label262: {
-                  ((ClassE)y).b(G);
+                  ((Actor)y).b(G);
                   this.y(4);
                   boolean var7 = (y.c & 1) == 0;
                   if ((this.v & 262144) != 0) {
-                     if (ClassD.d(this.h - y.h) > 12288) {
+                     if (GameLib.d(this.h - y.h) > 12288) {
                         var10000 = false;
                         break label262;
                      }
@@ -5146,7 +5146,7 @@ public class ClassE extends ClassA {
             this.g = this.g + this.t;
             this.h = this.h - this.u;
             if (this.ad) {
-               ClassF.D++;
+               Game.D++;
                this.b(this.s[13], 0);
                this.p = 32;
                return;
@@ -5155,17 +5155,17 @@ public class ClassE extends ClassA {
          case 32:
             if (this.o() == this.d() - 1) {
                if (this.s[21] > 0) {
-                  ClassF.k(0);
-                  ClassF.l(0);
-                  ClassF.o();
+                  Game.k(0);
+                  Game.l(0);
+                  Game.o();
                }
 
-               ClassF.b(this);
+               Game.b(this);
                return;
             }
             break;
          case 64:
-            if (ClassD.d(this.h - this.s[7]) <= ClassD.d(this.u)) {
+            if (GameLib.d(this.h - this.s[7]) <= GameLib.d(this.u)) {
                this.g = this.s[6];
                this.h = this.s[7];
                this.p = 1;
@@ -5229,7 +5229,7 @@ public class ClassE extends ClassA {
                }
 
                this.g = this.g + this.t;
-               ClassF.a(3, 2, 5);
+               Game.a(3, 2, 5);
             }
 
             this.v |= 262144;
@@ -5240,7 +5240,7 @@ public class ClassE extends ClassA {
                }
 
                this.s[18] = 0;
-               ClassF.D++;
+               Game.D++;
                this.b(this.s[13], 0);
                this.p = 32;
                return;
@@ -5249,9 +5249,9 @@ public class ClassE extends ClassA {
          case 1024:
             this.p = 1;
             if (this.s[21] > 0) {
-               ClassF.k(0);
-               ClassF.l(0);
-               ClassF.a(0, 4, true);
+               Game.k(0);
+               Game.l(0);
+               Game.a(0, 4, true);
                return;
             }
             break;
@@ -5264,7 +5264,7 @@ public class ClassE extends ClassA {
 
    private void U() {
       if (this.s[2] == 1) {
-         this.s[3] = this.s[3] + ClassD.e;
+         this.s[3] = this.s[3] + GameLib.e;
       }
 
       switch (this.p) {
@@ -5320,27 +5320,27 @@ public class ClassE extends ClassA {
                this.G();
                this.v();
                this.u();
-               if (this.s[3] < 8 * ClassD.e) {
+               if (this.s[3] < 8 * GameLib.e) {
                   return;
                }
 
                if (this.s[3] >= y.s[22]) {
-                  ClassF.b(this);
+                  Game.b(this);
                   return;
                }
             }
 
             if (this.s[1] == 1) {
-               if (ClassD.d(y.g - this.g) < y.s[21] && ClassD.d(y.h - this.h) < y.s[21]) {
+               if (GameLib.d(y.g - this.g) < y.s[21] && GameLib.d(y.h - this.h) < y.s[21]) {
                   this.s[6] = 1;
                }
 
                if (this.s[6] == 1) {
-                  int var1 = ClassD.d(y.g - this.g) / 3;
-                  int var2 = ClassD.d(y.h - this.h) / 3;
-                  if (ClassD.d(y.g - this.g) < 2560 || ClassD.d(y.h - this.h) < 2560) {
-                     var1 = ClassD.d(y.g - this.g);
-                     var2 = ClassD.d(y.h - this.h);
+                  int var1 = GameLib.d(y.g - this.g) / 3;
+                  int var2 = GameLib.d(y.h - this.h) / 3;
+                  if (GameLib.d(y.g - this.g) < 2560 || GameLib.d(y.h - this.h) < 2560) {
+                     var1 = GameLib.d(y.g - this.g);
+                     var2 = GameLib.d(y.h - this.h);
                   }
 
                   if (y.g < this.g) {
@@ -5368,15 +5368,15 @@ public class ClassE extends ClassA {
             break;
          case 4:
             if (this.o() == this.d() - 1) {
-               ClassF.b(this);
+               Game.b(this);
                return;
             }
             break;
          case 8:
             if (this.s[1] != 1) {
                if (super.b - this.u < 55) {
-                  ClassF.f(this.s[0], 3000);
-                  ClassF.b(this);
+                  Game.f(this.s[0], 3000);
+                  Game.b(this);
                   return;
                }
 
@@ -5391,7 +5391,7 @@ public class ClassE extends ClassA {
       (var1 = new short[3])[0] = 0;
       var1[1] = var0;
       var1[2] = 10;
-      ClassE var2;
+      Actor var2;
       (var2 = a(65543, 6, y.g >> 8, y.h >> 8, var1)).a = y.a;
       var2.b = y.b - 35;
       var2.t = var2.a - 10 >> 2;
@@ -5449,21 +5449,21 @@ public class ClassE extends ClassA {
             break;
          case 4:
             if (this.o() == this.d() - 1) {
-               ClassF.b(this);
+               Game.b(this);
             }
       }
    }
 
    private void e(boolean var1) {
-      ClassE[] var2 = new ClassE[3];
-      ClassE[] var3 = new ClassE[3];
+      Actor[] var2 = new Actor[3];
+      Actor[] var3 = new Actor[3];
 
       for (int var4 = 0; var4 < 3; var4++) {
-         var2[var4] = ClassF.q(this.s[var4 + 3]);
+         var2[var4] = Game.q(this.s[var4 + 3]);
       }
 
       for (int var5 = 0; var5 < 3; var5++) {
-         var3[var5] = ClassF.q(this.s[var5 + 6]);
+         var3[var5] = Game.q(this.s[var5 + 6]);
       }
 
       boolean var6 = false;
@@ -5487,9 +5487,9 @@ public class ClassE extends ClassA {
                   if (var1) {
                      if (this.s[var8 + 6] >= 0) {
                         if (this.s[2] == 0) {
-                           ClassF.u(this.s[var8 + 6]);
+                           Game.u(this.s[var8 + 6]);
                         } else if (this.s[2] == 1) {
-                           ClassF.s();
+                           Game.s();
                         }
                         break;
                      }
@@ -5503,25 +5503,25 @@ public class ClassE extends ClassA {
                }
                break;
             case 2:
-               ClassF.b(this);
-               ClassF.q();
+               Game.b(this);
+               Game.q();
                return;
             case 3:
-               ClassF.t();
+               Game.t();
          }
 
          if (this.s[2] != 1 && this.s[2] != 0 || var1) {
-            ClassF.b(this);
+            Game.b(this);
          }
       }
    }
 
    private void W() {
-      ClassE[] var1 = new ClassE[3];
-      ClassE[] var2 = new ClassE[3];
+      Actor[] var1 = new Actor[3];
+      Actor[] var2 = new Actor[3];
 
       for (int var3 = 0; var3 < 3; var3++) {
-         var1[var3] = ClassF.q(this.s[var3 + 1]);
+         var1[var3] = Game.q(this.s[var3 + 1]);
       }
 
       boolean var4 = false;
@@ -5561,7 +5561,7 @@ public class ClassE extends ClassA {
       if (var4) {
          if (var6) {
             for (int var9 = 0; var9 < 3; var9++) {
-               var2[var9] = ClassF.q(this.s[var9 + 4]);
+               var2[var9] = Game.q(this.s[var9 + 4]);
                if (var2[var9] != null) {
                   if (var5) {
                      var2[var9].m();
@@ -5574,11 +5574,11 @@ public class ClassE extends ClassA {
             for (int var10 = 0; var10 < 3; var10++) {
                if (this.s[var10 + 4] >= 0) {
                   if (var5) {
-                     ClassF.u(this.s[var10 + 4]);
+                     Game.u(this.s[var10 + 4]);
                      return;
                   }
 
-                  ClassF.s();
+                  Game.s();
                   return;
                }
             }
@@ -5593,31 +5593,31 @@ public class ClassE extends ClassA {
    public final void A() {
       int var1;
       if (((var1 = this.s[2]) & 1) != 0) {
-         ClassF.w = 0;
+         Game.w = 0;
       }
 
       if ((var1 & 4) != 0) {
-         ClassF.u = (ClassF.p << 4) - ClassF.n;
+         Game.u = (Game.p << 4) - Game.n;
       }
 
       if ((var1 & 2) != 0) {
-         ClassF.x = 0;
+         Game.x = 0;
       }
 
       if ((var1 & 8) != 0) {
-         ClassF.v = (ClassF.q << 4) - ClassF.o;
+         Game.v = (Game.q << 4) - Game.o;
       }
    }
 
-   public final void a(ClassE var1) {
+   public final void a(Actor var1) {
       int var2;
-      if (((var2 = this.s[2]) & 1) != 0 && var1.g < (ClassF.w << 8) + 6144) {
-         var1.g = (ClassF.w << 8) + 6144;
+      if (((var2 = this.s[2]) & 1) != 0 && var1.g < (Game.w << 8) + 6144) {
+         var1.g = (Game.w << 8) + 6144;
          var1.t = 0;
       }
 
-      if ((var2 & 4) != 0 && var1.g > (ClassF.u + ClassF.n << 8) - 6144) {
-         var1.g = (ClassF.u + ClassF.n << 8) - 6144;
+      if ((var2 & 4) != 0 && var1.g > (Game.u + Game.n << 8) - 6144) {
+         var1.g = (Game.u + Game.n << 8) - 6144;
          var1.t = 0;
       }
    }
@@ -5626,33 +5626,33 @@ public class ClassE extends ClassA {
       if (this.p == 0) {
          if (this.D()) {
             this.p = 1;
-            if (ClassF.y != this) {
-               ClassF.r();
+            if (Game.y != this) {
+               Game.r();
             }
 
-            ClassF.y = this;
+            Game.y = this;
             int var2;
             if (((var2 = this.s[2]) & 1) != 0) {
-               ClassF.w = this.g >> 8;
+               Game.w = this.g >> 8;
             }
 
             if ((var2 & 4) != 0) {
-               ClassF.u = (this.g >> 8) + this.s[0] - ClassF.n;
+               Game.u = (this.g >> 8) + this.s[0] - Game.n;
             }
 
             if ((var2 & 2) != 0) {
-               ClassF.x = this.h >> 8;
+               Game.x = this.h >> 8;
             }
 
             if ((var2 & 8) != 0) {
-               ClassF.v = (this.h >> 8) + this.s[1] - ClassF.o;
+               Game.v = (this.h >> 8) + this.s[1] - Game.o;
             }
 
             return;
          }
       } else if (this.p == 1 && !this.D()) {
-         if (ClassF.y == this) {
-            ClassF.r();
+         if (Game.y == this) {
+            Game.r();
          }
 
          this.A();
@@ -5666,17 +5666,17 @@ public class ClassE extends ClassA {
 
    private void Z() {
       this.Y();
-      if (ClassF.s * ClassF.r / ClassF.p > (ClassF.r << 4) - ClassF.n) {
-         this.g = this.s[2] - ((ClassF.r << 4) - ClassF.n) + ClassF.s << 8;
-         this.h = this.s[3] - 0 / ClassF.q + ClassF.t << 8;
+      if (Game.s * Game.r / Game.p > (Game.r << 4) - Game.n) {
+         this.g = this.s[2] - ((Game.r << 4) - Game.n) + Game.s << 8;
+         this.h = this.s[3] - 0 / Game.q + Game.t << 8;
       } else {
-         this.g = this.s[2] - ClassF.s * ClassF.r / ClassF.p + ClassF.s << 8;
-         this.h = this.s[3] - 0 / ClassF.q + ClassF.t << 8;
+         this.g = this.s[2] - Game.s * Game.r / Game.p + Game.s << 8;
+         this.h = this.s[3] - 0 / Game.q + Game.t << 8;
       }
    }
 
-   public static ClassE a(int var0, int var1, int var2, int var3, int var4, int var5, int var6) {
-      ClassE var7;
+   public static Actor a(int var0, int var1, int var2, int var3, int var4, int var5, int var6) {
+      Actor var7;
       (var7 = a(var0, var1, var3, var4, null)).k = (byte)var5;
       var7.c |= -1073741824 | var6;
       var7.b(var2, 128);
@@ -5709,7 +5709,7 @@ public class ClassE extends ClassA {
             }
             break;
          case 2:
-            if (!a(this, ClassF.z)) {
+            if (!a(this, Game.z)) {
                this.b(this.s[1], 128);
                this.p = 0;
             }
@@ -5733,9 +5733,9 @@ public class ClassE extends ClassA {
          this.s[6] = 2275 * (var1 / 2);
       }
 
-      if (this.p == 0 && y.F != this && y.p != 7 && ClassG.v(2) && y.p != 20) {
+      if (this.p == 0 && y.F != this && y.p != 7 && Player.v(2) && y.p != 20) {
          this.s[7] = this.s[3] - 1;
-         ClassG var2 = y;
+         Player var2 = y;
          int var10000;
          if (var2.h < this.h) {
             var10000 = -1;
@@ -5759,8 +5759,8 @@ public class ClassE extends ClassA {
 
                int var5 = 2304 * this.s[7];
                int var6 = this.s[6] >> 8;
-               int var7 = var5 * ClassD.b(var6) >> 8;
-               int var8 = var5 * ClassD.c(var6) >> 8;
+               int var7 = var5 * GameLib.b(var6) >> 8;
+               int var8 = var5 * GameLib.c(var6) >> 8;
                if (var7 > 0) {
                   this.r[0] = this.g - 1024;
                   this.r[2] = this.g + var7 + 1024;
@@ -5774,7 +5774,7 @@ public class ClassE extends ClassA {
                if (!a(G, this.r)) {
                   var10000 = -1;
                } else {
-                  int var9 = 2304 * ClassD.c(var6) >> 8;
+                  int var9 = 2304 * GameLib.c(var6) >> 8;
                   int var10;
                   if ((var10 = (var2.h - this.h) / var9) < 0) {
                      var10 = 0;
@@ -5841,12 +5841,12 @@ public class ClassE extends ClassA {
       y.b(var3);
    }
 
-   public final void b(ClassE var1) {
-      if (!ClassF.s(0)) {
+   public final void b(Actor var1) {
+      if (!Game.s(0)) {
          int var2 = this.s[7] * 2304;
          int var3 = this.s[6] >> 8;
-         int var4 = var2 * ClassD.b(var3) >> 8;
-         int var5 = var2 * ClassD.c(var3) >> 8;
+         int var4 = var2 * GameLib.b(var3) >> 8;
+         int var5 = var2 * GameLib.c(var3) >> 8;
          var1.g = this.g + var4;
          var1.h = this.h + var5;
       }
@@ -5914,13 +5914,13 @@ public class ClassE extends ClassA {
             }
             break;
          case 3:
-            if (this.ad || this.g < ClassF.z[0] + 16640 || this.g > ClassF.z[2] - 16640) {
+            if (this.ad || this.g < Game.z[0] + 16640 || this.g > Game.z[2] - 16640) {
                if (y.F == this) {
                   y.F = null;
                }
 
                a(49, 21, 0, this.g >> 8, this.h >> 8, 30, 0);
-               ClassF.b(this);
+               Game.b(this);
             }
       }
 
@@ -5942,7 +5942,7 @@ public class ClassE extends ClassA {
                this.p = 4;
                y.F = this;
                y.p = 3;
-               ClassG.j(293872, -1);
+               Player.j(293872, -1);
                y.t = 0;
                y.u = 0;
                y.g = this.g;
@@ -5959,10 +5959,10 @@ public class ClassE extends ClassA {
 
             this.s[3]++;
             y.s[20] = 20000;
-            if (this.s[3] / 2 >= this.s[0] || ClassF.a(1038, true)) {
+            if (this.s[3] / 2 >= this.s[0] || Game.a(1038, true)) {
                this.b(2, 0);
                this.p = 8;
-               ClassG.O();
+               Player.O();
                y.F = null;
                return;
             }
@@ -5991,7 +5991,7 @@ public class ClassE extends ClassA {
       }
    }
 
-   private void d(ClassE var1) {
+   private void d(Actor var1) {
       this.p = 3;
       if (var1.l == 42) {
          this.p = 4;
@@ -6009,7 +6009,7 @@ public class ClassE extends ClassA {
       y.s[23] = this.s[3];
    }
 
-   private void e(ClassE var1) {
+   private void e(Actor var1) {
       boolean var2 = false;
       switch (this.p) {
          case 0:
@@ -6039,8 +6039,8 @@ public class ClassE extends ClassA {
             }
 
             if (this.t == 0 && this.u == 0
-               || this.t > 0 && this.g + this.r[2] + this.t >= ClassF.z[2]
-               || this.t < 0 && this.g + this.r[0] + this.t <= ClassF.z[0]) {
+               || this.t > 0 && this.g + this.r[2] + this.t >= Game.z[2]
+               || this.t < 0 && this.g + this.r[0] + this.t <= Game.z[0]) {
                var2 = true;
             }
 
@@ -6059,8 +6059,8 @@ public class ClassE extends ClassA {
                   return;
                }
 
-               int var3 = 4096 * ClassD.c(this.s[3]) >> 8;
-               int var4 = 4096 * ClassD.b(this.s[3]) >> 8;
+               int var3 = 4096 * GameLib.c(this.s[3]) >> 8;
+               int var4 = 4096 * GameLib.b(this.s[3]) >> 8;
                this.a(Math.abs(var3), false, true, 2139062143);
                this.a(-Math.abs(var4), true, 2139062143);
                return;
@@ -6101,7 +6101,7 @@ public class ClassE extends ClassA {
                   this.F.p = 1;
                   this.F.b(y);
                   this.F.s[9] = (y.c & 1) == 0 ? 0 : 1;
-                  this.F.s[6] = ((y.c & 1) == 0 ? -1 : 1) * (Math.abs(this.s[3]) % ClassD.h);
+                  this.F.s[6] = ((y.c & 1) == 0 ? -1 : 1) * (Math.abs(this.s[3]) % GameLib.h);
                   this.F.s[6] = this.F.s[6] << 8;
                   y.p = 7;
                   y.b(81, 0);
@@ -6119,21 +6119,21 @@ public class ClassE extends ClassA {
 
    static int t(int var0) {
       int var1 = Math.abs(var0);
-      if (var0 > ClassD.h) {
-         var1 = ClassD.i - var1;
+      if (var0 > GameLib.h) {
+         var1 = GameLib.i - var1;
       }
 
       int var2;
-      return (var2 = var1 * 12 / ClassD.h) / 2 + var2 % 2;
+      return (var2 = var1 * 12 / GameLib.h) / 2 + var2 % 2;
    }
 
    private void ae() {
       if (a(y, this.s)) {
          this.s[7] = 0;
 
-         for (int var1 = 0; var1 < ClassF.K; var1++) {
-            ClassE var2;
-            if ((var2 = ClassF.G[var1]).l == 65542 && var2.s[16] == this.m) {
+         for (int var1 = 0; var1 < Game.K; var1++) {
+            Actor var2;
+            if ((var2 = Game.G[var1]).l == 65542 && var2.s[16] == this.m) {
                this.s[7]++;
             }
          }
@@ -6153,9 +6153,9 @@ public class ClassE extends ClassA {
                return;
             }
 
-            for (int var3 = 0; var3 < ClassF.K; var3++) {
-               ClassE var4;
-               if ((var4 = ClassF.G[var3]).l == 65542 && var4.s[16] == this.m && var4.s[17] == this.s[4]) {
+            for (int var3 = 0; var3 < Game.K; var3++) {
+               Actor var4;
+               if ((var4 = Game.G[var3]).l == 65542 && var4.s[16] == this.m && var4.s[17] == this.s[4]) {
                   if (var4.s[17] == this.s[4]) {
                      this.s[6] = 1;
                   }
@@ -6208,7 +6208,7 @@ public class ClassE extends ClassA {
          case 3:
             this.s[13] = this.s[13] - 8;
             if (this.s[13] <= 0 || this.s[15] != 1) {
-               ClassF.b(this);
+               Game.b(this);
                ag = null;
                D = null;
             }
@@ -6249,8 +6249,8 @@ public class ClassE extends ClassA {
             }
             break;
          case 2:
-            if (a(this.g, this.h, ClassF.A)) {
-               ClassF.a(1, 1, 3);
+            if (a(this.g, this.h, Game.A)) {
+               Game.a(1, 1, 3);
             }
 
             if ((super.c & 1) != 0) {
@@ -6260,7 +6260,7 @@ public class ClassE extends ClassA {
             }
 
             this.u += 768;
-            if (a(this.g, this.h, ClassF.z)) {
+            if (a(this.g, this.h, Game.z)) {
                if (this.t > 1241) {
                   this.t = 1241;
                } else if (this.t < -1241) {
@@ -6272,7 +6272,7 @@ public class ClassE extends ClassA {
                this.t = -3226;
             }
 
-            if (ClassD.d(this.t) > 620) {
+            if (GameLib.d(this.t) > 620) {
                this.b(4, 6);
             }
 
@@ -6313,7 +6313,7 @@ public class ClassE extends ClassA {
       }
    }
 
-   void a(ClassE var1, int var2) {
+   void a(Actor var1, int var2) {
       switch (this.l) {
          case 47:
             this.s[12]--;
@@ -6354,12 +6354,12 @@ public class ClassE extends ClassA {
             return;
          case 65538:
             if (var2 != 1 && var2 != 0) {
-               ClassF.a(3, 3, 7);
-               ClassF.m(300);
+               Game.a(3, 3, 7);
+               Game.m(300);
             } else {
                this.b(this.s[1] + 1, 128);
-               ClassF.a(3, 3, 7);
-               ClassF.m(300);
+               Game.a(3, 3, 7);
+               Game.m(300);
                this.v &= -262145;
             }
 
@@ -6422,14 +6422,14 @@ public class ClassE extends ClassA {
                               if (this.g > G[0] + 256) {
                                  do {
                                     this.g -= 1536;
-                                 } while (ClassF.e((this.g + this.r[0]) / 4096, var5) != 1 && this.g >= G[0] + 256);
+                                 } while (Game.e((this.g + this.r[0]) / 4096, var5) != 1 && this.g >= G[0] + 256);
 
                                  this.g += 1536;
                               }
                            } else if (this.g < G[2] - 256) {
                               do {
                                  this.g += 1536;
-                              } while (ClassF.e((this.g + this.r[2]) / 4096, var5) != 1 && this.g <= G[2] - 256);
+                              } while (Game.e((this.g + this.r[2]) / 4096, var5) != 1 && this.g <= G[2] - 256);
 
                               this.g -= 1536;
                            }
@@ -6455,7 +6455,7 @@ public class ClassE extends ClassA {
                      }
 
                      if (y.b() == 197) {
-                        ClassF.a(3, 3, 7);
+                        Game.a(3, 3, 7);
                         if (this.s[15] == 9) {
                            this.s[15] = 10;
                         } else if (this.s[15] == 7) {
@@ -6502,7 +6502,7 @@ public class ClassE extends ClassA {
                }
 
                this.B(var2);
-               ClassF.a(1, -1, false);
+               Game.a(1, -1, false);
                return;
             }
 
@@ -6516,7 +6516,7 @@ public class ClassE extends ClassA {
                   }
 
                   if (this.o == 29999) {
-                     y.s[13] = y.s[13] + ClassG.ag;
+                     y.s[13] = y.s[13] + Player.ag;
                   } else if (this.o == 29998) {
                      y.s[13] = y.s[13] + 5;
                   } else {
@@ -6561,22 +6561,22 @@ public class ClassE extends ClassA {
                   this.b(11, 0);
                   a((short)12);
                   y.s[25] = 200;
-                  ClassF.k(0);
-                  ClassF.l(0);
-                  ClassF.a(0, -1, false);
+                  Game.k(0);
+                  Game.l(0);
+                  Game.a(0, -1, false);
                   break;
                case 16:
                   this.b(7, 0);
                   a((short)16);
                   y.s[24] = 1;
-                  ClassF.a(1, -1, false);
+                  Game.a(1, -1, false);
                   break;
                case 32:
                   this.b(14, 0);
                   a((short)15);
-                  ClassF.k(0);
-                  ClassF.l(0);
-                  ClassF.a(0, -1, false);
+                  Game.k(0);
+                  Game.l(0);
+                  Game.a(0, -1, false);
                   y.s[14]++;
                   if (y.s[14] > 99) {
                      y.s[14] = 99;
@@ -6585,7 +6585,7 @@ public class ClassE extends ClassA {
 
             this.p = 4;
             if (this.s[1] != 1) {
-               ClassF.C++;
+               Game.C++;
                return;
             }
 
@@ -6595,8 +6595,8 @@ public class ClassE extends ClassA {
             this.t = var1.t;
             this.s[4] = 1;
             this.p = 2;
-            ClassF.D++;
-            ClassF.a(1, -1, false);
+            Game.D++;
+            Game.a(1, -1, false);
             return;
          default:
             return;
@@ -6638,7 +6638,7 @@ public class ClassE extends ClassA {
             break;
          case 1:
             if (this.ad) {
-               ClassF.a(1, -1, false);
+               Game.a(1, -1, false);
                Z = 1;
                y.d(this.g, this.h, 10);
                this.p = 2;
@@ -6646,7 +6646,7 @@ public class ClassE extends ClassA {
             }
             break;
          case 2:
-            ClassF.b(this);
+            Game.b(this);
       }
    }
 
@@ -6657,7 +6657,7 @@ public class ClassE extends ClassA {
             if (a(this, y)) {
                this.b(this.s[1] + 1, 128);
                this.p = 1;
-               ClassF.q();
+               Game.q();
                return;
             }
             break;
@@ -6665,7 +6665,7 @@ public class ClassE extends ClassA {
             if (this.ad) {
                this.b(this.s[1] + 2, 128);
                this.p = 2;
-               ClassF.I[this.x][8] = (short)(this.s[1] + 2);
+               Game.I[this.x][8] = (short)(this.s[1] + 2);
                aa = this.x;
                return;
             }
@@ -6742,7 +6742,7 @@ public class ClassE extends ClassA {
          var8[3] = this.s[3];
          if (a(y.g, y.h - 3840, var7) && var7[2] - var7[0] <= 2560 || a(y.g, y.h - 3840, var8) && var8[2] - var8[0] <= 2560) {
             y.b(80, 128);
-            ClassF.a(1, -1, false);
+            Game.a(1, -1, false);
             y.i(20, 0);
             y.F = null;
             return;
@@ -6758,7 +6758,7 @@ public class ClassE extends ClassA {
          var8[3] = this.s[3];
          if (a(y, var7) && var7[3] - var7[1] <= 7680 || a(y, var8) && var8[3] - var8[1] <= 7680) {
             y.b(80, 128);
-            ClassF.a(1, -1, false);
+            Game.a(1, -1, false);
             y.i(20, 0);
             y.F = null;
          }
@@ -6766,8 +6766,8 @@ public class ClassE extends ClassA {
    }
 
    static void u(int var0) {
-      A.g = ClassF.X[var0].g;
-      A.h = ClassF.X[var0].h;
+      A.g = Game.X[var0].g;
+      A.h = Game.X[var0].h;
       A.p = 13;
       A.s[10] = 1;
    }
@@ -6780,10 +6780,10 @@ public class ClassE extends ClassA {
             return;
          case 1:
             if (this.ad) {
-               if (ClassF.E[4] != null) {
+               if (Game.E[4] != null) {
                   short[] var2;
                   (var2 = new short[1])[0] = (short)(this.h >> 8);
-                  a(64, 4, this.g >> 8, ClassF.z[1] >> 8, var2).m();
+                  a(64, 4, this.g >> 8, Game.z[1] >> 8, var2).m();
                }
 
                this.s[0]--;
@@ -6793,7 +6793,7 @@ public class ClassE extends ClassA {
                   this.p = 0;
                   return;
                } else {
-                  ClassF.b(this);
+                  Game.b(this);
                }
             }
       }
@@ -6809,7 +6809,7 @@ public class ClassE extends ClassA {
             this.h += 6144;
             if (a(this, y) || this.h >= this.s[0] << 8) {
                a(49, 21, 0, this.g >> 8, this.h >> 8, 30, 0);
-               ClassF.b(this);
+               Game.b(this);
             }
       }
    }
@@ -6847,13 +6847,13 @@ public class ClassE extends ClassA {
             break;
          case 3:
             this.g = this.g + this.t;
-            if (!a(this.g, this.h, ClassF.z) || this.u()) {
+            if (!a(this.g, this.h, Game.z) || this.u()) {
                this.p = 4;
                return;
             }
             break;
          case 4:
-            ClassF.b(this);
+            Game.b(this);
             break;
          case 5:
             return;

@@ -1,4 +1,4 @@
-final class ClassG extends ClassE {
+final class Player extends Actor {
    private int ah;
    private int ai;
    private int aj;
@@ -7,8 +7,8 @@ final class ClassG extends ClassE {
    static int ac = -1;
    static int ad;
    static int ae;
-   private static ClassE al;
-   private static ClassE am;
+   private static Actor al;
+   private static Actor am;
    public static int af = 0;
    public static int ag = 0;
    private static int an;
@@ -59,11 +59,11 @@ final class ClassG extends ClassE {
       super.s[20] = 20000;
       super.s[21] = 7680;
       super.s[22] = 5000;
-      if (ClassE.E == null) {
-         ClassE.E = new ClassE();
+      if (Actor.E == null) {
+         Actor.E = new Actor();
       }
 
-      ClassF.a(this);
+      Game.a(this);
       this.m();
       if (var5 == 0) {
          ab = 10;
@@ -79,11 +79,11 @@ final class ClassG extends ClassE {
    }
 
    private boolean P() {
-      return super.P < 0 ? false : this.D() && (ClassE.f(super.P, super.Q) & 512) != 0;
+      return super.P < 0 ? false : this.D() && (Actor.f(super.P, super.Q) & 512) != 0;
    }
 
    final boolean E() {
-      return (ClassE.f(super.P, super.Q) & 256) != 0;
+      return (Actor.f(super.P, super.Q) & 256) != 0;
    }
 
    final boolean F() {
@@ -94,11 +94,11 @@ final class ClassG extends ClassE {
          var1--;
       }
 
-      return var1 >= 0 && var1 < ClassE.s(super.P) ? (ClassE.f(super.P, var1) & 256) != 0 : false;
+      return var1 >= 0 && var1 < Actor.s(super.P) ? (Actor.f(super.P, var1) & 256) != 0 : false;
    }
 
    private boolean Q() {
-      return this.D() && (ClassE.r(super.P) & 2048) != 0;
+      return this.D() && (Actor.r(super.P) & 2048) != 0;
    }
 
    public final void G() {
@@ -106,7 +106,7 @@ final class ClassG extends ClassE {
       this.d(super.U, 0);
       if (var1 == (super.P << 16) + super.Q) {
          this.b(this.y(this.b()), 14);
-         super.c = ClassE.G[0];
+         super.c = Actor.G[0];
       }
    }
 
@@ -131,20 +131,20 @@ final class ClassG extends ClassE {
       super.R = super.g;
       super.S = super.h;
       al = null;
-      if (ClassF.s(0)) {
-         if (ClassF.a(4112, true)) {
+      if (Game.s(0)) {
+         if (Game.a(4112, true)) {
             super.g -= 4096;
          }
 
-         if (ClassF.a(8256, true)) {
+         if (Game.a(8256, true)) {
             super.g += 4096;
          }
 
-         if (ClassF.a(1028, true)) {
+         if (Game.a(1028, true)) {
             super.h -= 4096;
          }
 
-         if (ClassF.a(2304, true)) {
+         if (Game.a(2304, true)) {
             super.h += 4096;
          }
 
@@ -156,15 +156,15 @@ final class ClassG extends ClassE {
       } else {
          super.k = 20;
          if ((ak & 1) != 0) {
-            if (ClassF.a(8, true) && (super.c & 1) == 0 || ClassF.a(2, true) && (super.c & 1) != 0) {
+            if (Game.a(8, true) && (super.c & 1) == 0 || Game.a(2, true) && (super.c & 1) != 0) {
                if ((super.c & 1) == 0) {
-                  ClassF.T |= 8192;
+                  Game.T |= 8192;
                } else {
-                  ClassF.T |= 4096;
+                  Game.T |= 4096;
                }
             } else {
                ak &= -2;
-               ClassF.T &= -4097;
+               Game.T &= -4097;
             }
          }
 
@@ -175,15 +175,15 @@ final class ClassG extends ClassE {
             if (this.s()) {
                if (super.s[14] > 0) {
                   int var1 = super.s[14];
-                  if (ClassF.o(ClassF.B)) {
-                     ClassF.t(0);
+                  if (Game.o(Game.B)) {
+                     Game.t(0);
                   } else {
-                     ClassF.t(1);
+                     Game.t(1);
                   }
 
-                  ClassE.y.s[14] = --var1;
+                  Actor.y.s[14] = --var1;
                } else {
-                  ClassF.u();
+                  Game.u();
                }
             }
          } else if (!this.Y()) {
@@ -209,7 +209,7 @@ final class ClassG extends ClassE {
                         }
                      } else if (var3 == 181) {
                         this.b(182, 128);
-                        ClassF.a(3, 3, 7);
+                        Game.a(3, 3, 7);
                      } else if (var3 == 173) {
                         this.b(9, 46);
                      }
@@ -235,7 +235,7 @@ final class ClassG extends ClassE {
                         if (this.s()) {
                            this.i(16, 16);
                            this.b(173, 0);
-                           int var31 = 1792 * ClassD.c(super.s[23]) >> 8;
+                           int var31 = 1792 * GameLib.c(super.s[23]) >> 8;
                            super.t = Math.max(Math.abs(var31), 512);
                            if ((super.c & 1) != 0) {
                               super.t = -super.t;
@@ -253,7 +253,7 @@ final class ClassG extends ClassE {
                               super.F.b(this);
                               super.F.s[9] = (super.c & 1) == 0 ? 0 : 1;
                               super.F.s[6] = ((super.c & 1) == 0 ? -1 : 1)
-                                 * (ClassD.h - ClassD.a(Math.abs(super.g - am.g), Math.abs(am.h - super.h)) % ClassD.h);
+                                 * (GameLib.h - GameLib.a(Math.abs(super.g - am.g), Math.abs(am.h - super.h)) % GameLib.h);
                               super.F.s[6] = super.F.s[6] << 8;
                               super.p = 7;
                               this.b(81, 0);
@@ -262,9 +262,9 @@ final class ClassG extends ClassE {
                               super.g = am.g;
                               super.h = am.h;
                               super.t = 896;
-                              super.s[23] = ClassD.h / 2;
-                              ClassE.y.i(5, 0);
-                              ClassE.y.b(176, 128);
+                              super.s[23] = GameLib.h / 2;
+                              Actor.y.i(5, 0);
+                              Actor.y.b(176, 128);
                            }
 
                            am = null;
@@ -273,9 +273,9 @@ final class ClassG extends ClassE {
                         break label1019;
                   }
                case 7:
-                  boolean var24 = ClassF.a(1028, false);
-                  boolean var25 = ClassF.a(2, false);
-                  boolean var26 = ClassF.a(8, false);
+                  boolean var24 = Game.a(1028, false);
+                  boolean var25 = Game.a(2, false);
+                  boolean var26 = Game.a(8, false);
                   if (super.F != null) {
                      super.F.b(this);
                   }
@@ -295,7 +295,7 @@ final class ClassG extends ClassE {
                      }
 
                      super.s[5] = var24 ? 1028 : (var25 ? 2 : 8);
-                     int var27 = ClassE.y.d.a(81);
+                     int var27 = Actor.y.d.a(81);
                      int var28 = super.F.s[6] / 2275;
                      int var29 = var27 / 2 - 1;
                      if (Math.abs(var28) >= var29) {
@@ -367,8 +367,8 @@ final class ClassG extends ClassE {
                      }
                   } else {
                      int var6;
-                     if ((var6 = ClassF.d(this)) >= 0 && (super.q & 32768) == 0) {
-                        ClassE.a(1073741824, 0, 165, super.g >> 8, ClassF.V[var6][1] >> 8, 30, 0);
+                     if ((var6 = Game.d(this)) >= 0 && (super.q & 32768) == 0) {
+                        Actor.a(1073741824, 0, 165, super.g >> 8, Game.V[var6][1] >> 8, 30, 0);
                      }
 
                      if (var6 >= 0) {
@@ -379,13 +379,13 @@ final class ClassG extends ClassE {
                         super.s[20] = 20000;
                      }
 
-                     ClassE var7;
+                     Actor var7;
                      if ((super.q & 1024) != 0
                         && v(2)
-                        && ClassF.a(16416, false)
+                        && Game.a(16416, false)
                         && this.b() == 6
                         && (var7 = this.a(true, true)) != null
-                        && ClassE.c(super.g - var7.g, super.h - var7.h) <= 32768) {
+                        && Actor.c(super.g - var7.g, super.h - var7.h) <= 32768) {
                         super.s[28] = var7.g;
                         super.s[29] = var7.h;
                         super.q |= 2048;
@@ -407,31 +407,31 @@ final class ClassG extends ClassE {
 
                         boolean var10000;
                         label993: {
-                           if (v(4) && ClassF.a(16416, true)) {
-                              ClassG var10 = this;
-                              ClassE var11 = null;
+                           if (v(4) && Game.a(16416, true)) {
+                              Player var10 = this;
+                              Actor var11 = null;
                               int var12 = 12288;
-                              ClassE.G[0] = 12288;
+                              Actor.G[0] = 12288;
                               boolean var13 = false;
                               boolean var14 = (super.c & 1) == 0;
 
-                              for (int var15 = 0; var15 < ClassF.N; var15++) {
-                                 ClassE var16;
+                              for (int var15 = 0; var15 < Game.N; var15++) {
+                                 Actor var16;
                                  int var17;
-                                 if (((var16 = ClassF.M[var15]).v & 8192) != 0
+                                 if (((var16 = Game.M[var15]).v & 8192) != 0
                                     && (var14 ? var16.g >= var10.g : var16.g <= var10.g)
-                                    && (var17 = ClassE.c(var10.g - var16.g, var10.h - var16.h)) <= 12288
+                                    && (var17 = Actor.c(var10.g - var16.g, var10.h - var16.h)) <= 12288
                                     && (var11 == null || var11 != null && var17 < var12)) {
                                     var12 = var17;
                                     var11 = var16;
-                                    ClassE.G[0] = var17;
+                                    Actor.G[0] = var17;
                                  }
                               }
 
                               if (var11 != null) {
-                                 ClassE.y.b(248, 128);
-                                 ClassE.y.i(5, 0);
-                                 ClassE.y.h = var11.h + 7936;
+                                 Actor.y.b(248, 128);
+                                 Actor.y.i(5, 0);
+                                 Actor.y.h = var11.h + 7936;
                                  am = var11;
                                  var10000 = true;
                                  break label993;
@@ -442,7 +442,7 @@ final class ClassG extends ClassE {
                         }
 
                         if (!var10000) {
-                           if (var5 != 180 && var5 != 181 && ClassF.a(16416, true) && v(1) && super.s[15] >= 20) {
+                           if (var5 != 180 && var5 != 181 && Game.a(16416, true) && v(1) && super.s[15] >= 20) {
                               super.s[15] = super.s[15] - 20;
                               this.b(180, 128);
                               super.u = super.t = 0;
@@ -455,12 +455,12 @@ final class ClassG extends ClassE {
                               }
 
                               super.h = ((super.h + super.r[3] + 256) / 4096 << 12) - 256 - super.r[3];
-                              if (ClassF.a(2304, true)) {
+                              if (Game.a(2304, true)) {
                                  this.b(15, 128);
                               }
                            } else {
                               if (((super.q & 64) == 0 || super.u > 0) && ((super.q & 128) == 0 || super.u < 0) && (super.q & 512) != 0) {
-                                 if (ClassF.a(super.s[5], true) && !v(4)) {
+                                 if (Game.a(super.s[5], true) && !v(4)) {
                                     short var19 = 280;
                                     if ((super.q & 32768) != 0) {
                                        var19 = 196;
@@ -479,7 +479,7 @@ final class ClassG extends ClassE {
                                  super.c |= 4096;
                               }
 
-                              if ((this.a(false) || (super.c & 1) == 0 && ClassF.a(2, true) || (super.c & 1) != 0 && ClassF.a(8, true)) && this.b() != 6) {
+                              if ((this.a(false) || (super.c & 1) == 0 && Game.a(2, true) || (super.c & 1) != 0 && Game.a(8, true)) && this.b() != 6) {
                                  this.I();
                               }
 
@@ -573,7 +573,7 @@ final class ClassG extends ClassE {
                case 3:
                   if (this.b() != 12 && this.b() != 13 && this.b() != 199 && this.b() != 200) {
                      if (this.B(Math.abs(super.t))) {
-                        if (!C(this.b()) && v(1) && ClassF.a(16416, true)) {
+                        if (!C(this.b()) && v(1) && Game.a(16416, true)) {
                            this.U();
                         }
 
@@ -617,7 +617,7 @@ final class ClassG extends ClassE {
                   break;
                case 1:
                case 2:
-                  if ((ClassE.r(super.P) & 8192) != 0) {
+                  if ((Actor.r(super.P) & 8192) != 0) {
                      super.U = 4480;
                   } else {
                      label1063: {
@@ -627,7 +627,7 @@ final class ClassG extends ClassE {
                         }
 
                         if (var41) {
-                           boolean var42 = (ClassE.f(super.P, super.Q) & 32768) != 0;
+                           boolean var42 = (Actor.f(super.P, super.Q) & 32768) != 0;
                            boolean var43 = false;
                            boolean var44 = false;
                            boolean var45 = (super.c & 1) == 0;
@@ -658,11 +658,11 @@ final class ClassG extends ClassE {
                            }
 
                            if ((var47 || var48) && !var42) {
-                              ClassE.g(super.P, super.Q);
-                              if (ClassE.L != ClassE.M) {
-                                 boolean var49 = ClassE.L > ClassE.M;
-                                 ClassE.g(super.P, 0);
-                                 if (var49 != ClassE.L > ClassE.M || ClassE.L > ClassE.M) {
+                              Actor.g(super.P, super.Q);
+                              if (Actor.L != Actor.M) {
+                                 boolean var49 = Actor.L > Actor.M;
+                                 Actor.g(super.P, 0);
+                                 if (var49 != Actor.L > Actor.M || Actor.L > Actor.M) {
                                     boolean var50 = var47;
                                     var47 = var48;
                                     var48 = var50;
@@ -670,19 +670,19 @@ final class ClassG extends ClassE {
                               }
                            }
 
-                           if (!C(this.b()) && v(1) && ClassF.a(16416, true)) {
+                           if (!C(this.b()) && v(1) && Game.a(16416, true)) {
                               this.U();
                            }
 
                            if (var47) {
-                              if ((ClassE.f(super.P, super.Q) & 2048) != 0 && !this.E()) {
+                              if ((Actor.f(super.P, super.Q) & 2048) != 0 && !this.E()) {
                                  super.U += 448;
-                              } else if ((ClassE.f(super.P, super.Q) & 512) != 0) {
+                              } else if ((Actor.f(super.P, super.Q) & 512) != 0) {
                                  super.U += 290;
                               } else {
                                  super.U += 336;
                               }
-                           } else if (this.D() && (ClassE.f(super.P, super.Q) & 512) == 0) {
+                           } else if (this.D() && (Actor.f(super.P, super.Q) & 512) == 0) {
                               if (this.b() != 13 && this.b() != 12 && this.b() != 199 && this.b() != 200) {
                                  if (var48) {
                                     if (this.b() == 6) {
@@ -749,7 +749,7 @@ final class ClassG extends ClassE {
 
                         label827:
                         if (this.D()) {
-                           if (this.b() != 0 && this.b() != 10 && this.b() != 11 && (super.U != 0 || (ClassE.f(super.P, super.Q) & 512) != 0)) {
+                           if (this.b() != 0 && this.b() != 10 && this.b() != 11 && (super.U != 0 || (Actor.f(super.P, super.Q) & 512) != 0)) {
                               int var51 = super.V;
                               if (super.u >= 0 && var51 > 0 && super.q != 2) {
                                  var51 *= 6;
@@ -766,28 +766,28 @@ final class ClassG extends ClassE {
                               super.U = this.aj;
                            }
 
-                           if (super.U < 1344 || super.U < 3449 && (ClassE.r(super.P) & 4096) != 0) {
-                              if ((ClassE.f(super.P, super.Q) & 512) != 0) {
+                           if (super.U < 1344 || super.U < 3449 && (Actor.r(super.P) & 4096) != 0) {
+                              if ((Actor.f(super.P, super.Q) & 512) != 0) {
                                  if (super.U == 0) {
                                     this.I();
                                     super.U += 336;
                                     break label827;
                                  }
-                              } else if (((ClassE.f(super.P, super.Q) & 32768) != 0 || (ClassE.f(super.P, super.Q) & 256) != 0)
-                                 && (super.u <= 0 || (ClassE.f(super.P, super.Q) & 256) != 0)) {
-                                 ClassE.g(super.P, super.Q);
-                                 if (Math.abs(ClassE.L - ClassE.M) << 2 > Math.abs(ClassE.N - ClassE.O)) {
-                                    ClassE.c(2240, super.P, super.Q);
-                                    super.t = ClassE.G[0] * 3 / 4;
+                              } else if (((Actor.f(super.P, super.Q) & 32768) != 0 || (Actor.f(super.P, super.Q) & 256) != 0)
+                                 && (super.u <= 0 || (Actor.f(super.P, super.Q) & 256) != 0)) {
+                                 Actor.g(super.P, super.Q);
+                                 if (Math.abs(Actor.L - Actor.M) << 2 > Math.abs(Actor.N - Actor.O)) {
+                                    Actor.c(2240, super.P, super.Q);
+                                    super.t = Actor.G[0] * 3 / 4;
                                     if (Math.abs(super.t) < 768) {
-                                       super.t = ClassE.G[0];
+                                       super.t = Actor.G[0];
                                     }
 
                                     if (this.E()) {
                                        super.t = 0;
                                     }
 
-                                    super.u = ClassE.G[1];
+                                    super.u = Actor.G[1];
                                     this.i(16, 192);
                                     super.s[4] = 0;
                                     super.g = super.g + (super.r[0] + super.r[2]) / 2;
@@ -908,8 +908,8 @@ final class ClassG extends ClassE {
                            var58 = 2139062143;
                         }
 
-                        boolean var59 = (super.c & 1) == 0 && ClassF.a(8776, true);
-                        boolean var60 = (super.c & 1) != 0 && ClassF.a(4242, true);
+                        boolean var59 = (super.c & 1) == 0 && Game.a(8776, true);
+                        boolean var60 = (super.c & 1) != 0 && Game.a(4242, true);
                         if (((super.q & 64) == 0 || super.u > 0) && ((super.q & 128) == 0 || super.u < 0) && var57 != 181) {
                            if (var59 || var60) {
                               short var61 = 768;
@@ -932,23 +932,23 @@ final class ClassG extends ClassE {
                   }
             }
 
-            ClassG var62 = ClassE.y;
-            if (ClassE.y.s[19] == 1) {
-               if (var62.g < ClassF.z[0] + 4096) {
-                  var62.g = ClassF.z[0] + 4096;
-               } else if (var62.g > ClassF.z[2] - 4096) {
-                  var62.g = ClassF.z[2] - 4096;
+            Player var62 = Actor.y;
+            if (Actor.y.s[19] == 1) {
+               if (var62.g < Game.z[0] + 4096) {
+                  var62.g = Game.z[0] + 4096;
+               } else if (var62.g > Game.z[2] - 4096) {
+                  var62.g = Game.z[2] - 4096;
                }
 
-               if (var62.r[1] < ClassF.z[1]) {
-                  var62.h = var62.h + (ClassF.z[1] - var62.r[1]);
-               } else if (var62.r[3] > ClassF.z[3]) {
-                  var62.h = var62.h - (var62.r[3] - ClassF.z[3]);
+               if (var62.r[1] < Game.z[1]) {
+                  var62.h = var62.h + (Game.z[1] - var62.r[1]);
+               } else if (var62.r[3] > Game.z[3]) {
+                  var62.h = var62.h - (var62.r[3] - Game.z[3]);
                }
             }
 
-            if (ClassF.y != null && ClassF.y.p == 1) {
-               ClassF.y.a(var62);
+            if (Game.y != null && Game.y.p == 1) {
+               Game.y.a(var62);
             }
          }
       }
@@ -963,7 +963,7 @@ final class ClassG extends ClassE {
       super.p = var1;
       super.q = var2;
       if (super.l == 196608) {
-         if (!ClassE.y.D() && (super.p & -2147483648) == 0) {
+         if (!Actor.y.D() && (super.p & -2147483648) == 0) {
             super.I |= 112;
             super.P = -1;
          } else {
@@ -974,7 +974,7 @@ final class ClassG extends ClassE {
                }
 
                this.b(69, 14);
-            } else if (this.D() && (ClassE.r(super.P) & 4096) != 0) {
+            } else if (this.D() && (Actor.r(super.P) & 4096) != 0) {
                this.b(68, 14);
             } else if (this.Q()) {
                this.b(240, 0);
@@ -1093,18 +1093,18 @@ final class ClassG extends ClassE {
          return false;
       } else {
          int var1;
-         if (((var1 = ClassE.f(super.P, super.Q)) & 32768) != 0) {
+         if (((var1 = Actor.f(super.P, super.Q)) & 32768) != 0) {
             return true;
          } else {
-            ClassE.g(super.P, super.Q);
-            int var2 = Math.abs(ClassE.L - ClassE.M) >> 8;
-            int var3 = Math.abs(ClassE.N - ClassE.O) >> 8;
-            if ((ClassE.r(super.P) & 15) != 1 || (ClassE.f(super.P, super.Q) & 4096) != 0) {
-               return ClassD.a(ClassD.a(var2, var3)) >= 50;
+            Actor.g(super.P, super.Q);
+            int var2 = Math.abs(Actor.L - Actor.M) >> 8;
+            int var3 = Math.abs(Actor.N - Actor.O) >> 8;
+            if ((Actor.r(super.P) & 15) != 1 || (Actor.f(super.P, super.Q) & 4096) != 0) {
+               return GameLib.a(GameLib.a(var2, var3)) >= 50;
             } else if ((var1 & 1024) == 0) {
                return this.y(2) != 2;
             } else {
-               return (ClassE.N <= ClassE.O || super.g <= (ClassE.L + ClassE.M) / 2) && (ClassE.N >= ClassE.O || super.g >= (ClassE.L + ClassE.M) / 2)
+               return (Actor.N <= Actor.O || super.g <= (Actor.L + Actor.M) / 2) && (Actor.N >= Actor.O || super.g >= (Actor.L + Actor.M) / 2)
                   ? var3 >= var2 / 2
                   : false;
             }
@@ -1113,20 +1113,20 @@ final class ClassG extends ClassE {
    }
 
    private boolean S() {
-      if ((ClassE.f(super.P, super.Q) & 32768) != 0) {
+      if ((Actor.f(super.P, super.Q) & 32768) != 0) {
          return true;
       } else {
-         ClassE.g(super.P, super.Q);
-         int var2 = Math.abs(ClassE.L - ClassE.M) >> 8;
-         int var3 = Math.abs(ClassE.N - ClassE.O) >> 8;
+         Actor.g(super.P, super.Q);
+         int var2 = Math.abs(Actor.L - Actor.M) >> 8;
+         int var3 = Math.abs(Actor.N - Actor.O) >> 8;
          int var4;
-         return (var4 = ClassD.a(ClassD.a(var2, var3))) > 40 && var4 < 50;
+         return (var4 = GameLib.a(GameLib.a(var2, var3))) > 40 && var4 < 50;
       }
    }
 
    private void T() {
       if (this.b() != 13 && this.b() != 12 && this.b() != 199 || this.b() != 200) {
-         ClassF.a(1, -1, false);
+         Game.a(1, -1, false);
          if (v(1) && this.a(false, false) != null) {
             this.b(200, 14);
             return;
@@ -1148,7 +1148,7 @@ final class ClassG extends ClassE {
    private void U() {
       if (!C(this.b()) && this.b() != 239 && this.b() != 13 && this.b() != 12 && this.b() != 199 && this.b() != 200) {
          this.b(199, 14);
-         ClassF.a(1, -1, false);
+         Game.a(1, -1, false);
       }
    }
 
@@ -1157,14 +1157,14 @@ final class ClassG extends ClassE {
    }
 
    public final boolean a(boolean var1) {
-      return !this.D() ? super.a(var1) : !super.T && ClassF.a(8256, true) || super.T && ClassF.a(4112, true);
+      return !this.D() ? super.a(var1) : !super.T && Game.a(8256, true) || super.T && Game.a(4112, true);
    }
 
    public final boolean b(boolean var1) {
       if (super.s[30] > 0) {
          return true;
       } else {
-         return !this.D() ? super.b(var1) : super.T && ClassF.a(8256, true) || !super.T && ClassF.a(4112, true);
+         return !this.D() ? super.b(var1) : super.T && Game.a(8256, true) || !super.T && Game.a(4112, true);
       }
    }
 
@@ -1174,7 +1174,7 @@ final class ClassG extends ClassE {
          var1 = 384;
       }
 
-      if ((ClassE.f(super.P, super.Q) & 16384) != 0) {
+      if ((Actor.f(super.P, super.Q) & 16384) != 0) {
          var1 = 2560;
       }
 
@@ -1186,25 +1186,25 @@ final class ClassG extends ClassE {
       int var3 = var1;
       short var4 = super.Q;
       short var5 = super.P;
-      ClassE.g(super.P, var4);
+      Actor.g(super.P, var4);
       int var10001;
-      if (ClassE.N == ClassE.O) {
+      if (Actor.N == Actor.O) {
          var10001 = 0;
-      } else if (ClassE.L == ClassE.M) {
-         if (ClassE.N < ClassE.O ^ var2) {
+      } else if (Actor.L == Actor.M) {
+         if (Actor.N < Actor.O ^ var2) {
             var3 = -var1;
          }
 
          var10001 = var3;
       } else {
-         int var6 = Math.abs(ClassE.L - ClassE.M);
-         int var7 = Math.abs(ClassE.N - ClassE.O);
-         int var8 = ClassE.c(var6, var7);
+         int var6 = Math.abs(Actor.L - Actor.M);
+         int var7 = Math.abs(Actor.N - Actor.O);
+         int var8 = Actor.c(var6, var7);
          int var9 = var1 * (var7 >> 8) / (var8 >> 8);
-         switch (ClassE.e(var5, var4)) {
+         switch (Actor.e(var5, var4)) {
             case 1:
             case 3:
-               if (ClassE.L < ClassE.M ^ var2) {
+               if (Actor.L < Actor.M ^ var2) {
                   var9 = -var9;
                }
 
@@ -1212,7 +1212,7 @@ final class ClassG extends ClassE {
                break;
             case 2:
             case 4:
-               if (ClassE.L > ClassE.M ^ var2) {
+               if (Actor.L > Actor.M ^ var2) {
                   var9 = -var9;
                }
 
@@ -1253,9 +1253,9 @@ final class ClassG extends ClassE {
    }
 
    private void V() {
-      boolean var1 = ClassF.a(2304, true);
-      boolean var2 = ClassF.a(128, true);
-      boolean var3 = ClassF.a(512, true);
+      boolean var1 = Game.a(2304, true);
+      boolean var2 = Game.a(128, true);
+      boolean var3 = Game.a(512, true);
       if (this.b() < 0) {
          this.b(0, 0);
       }
@@ -1265,7 +1265,7 @@ final class ClassG extends ClassE {
       }
 
       int var4 = this.b();
-      if (ClassF.a(16416, true) && super.p != 19) {
+      if (Game.a(16416, true) && super.p != 19) {
          this.D(7168);
       }
 
@@ -1287,24 +1287,24 @@ final class ClassG extends ClassE {
             || var4 == 240
             || var4 == 239) {
             boolean var7 = this.D();
-            boolean var8 = ClassF.a(1028, false);
-            boolean var9 = ClassF.a(2, false);
-            boolean var10 = ClassF.a(8, false);
+            boolean var8 = Game.a(1028, false);
+            boolean var9 = Game.a(2, false);
+            boolean var10 = Game.a(8, false);
             label591:
             if (var8 || var9 || var10) {
                if (var7) {
-                  ClassE.W = ClassE.f(super.P, super.Q) & 15;
+                  Actor.W = Actor.f(super.P, super.Q) & 15;
                   ac = super.P << 16 | super.Q;
-                  if ((ClassE.r(super.P) & 4096) != 0) {
+                  if ((Actor.r(super.P) & 4096) != 0) {
                      break label591;
                   }
 
-                  if ((ClassE.f(super.P, super.Q) & 8192) != 0) {
+                  if ((Actor.f(super.P, super.Q) & 8192) != 0) {
                      super.t >>= 1;
                   }
                }
 
-               if (var7 && (ClassE.f(super.P, super.Q) & 8192) == 0) {
+               if (var7 && (Actor.f(super.P, super.Q) & 8192) == 0) {
                   super.s[4] = var4;
                   short var11 = super.P;
                   short var12 = super.Q;
@@ -1327,9 +1327,9 @@ final class ClassG extends ClassE {
                   }
 
                   if (!this.Q()) {
-                     ClassE.c(3584, var11, var12);
-                     super.t = ClassE.G[0];
-                     super.u = ClassE.G[1];
+                     Actor.c(3584, var11, var12);
+                     super.t = Actor.G[0];
+                     super.u = Actor.G[1];
                   }
 
                   super.s[5] = var8 ? 1028 : (var9 ? 2 : 8);
@@ -1341,7 +1341,7 @@ final class ClassG extends ClassE {
                   this.i(16, 1537);
                   super.s[4] = var4;
                   super.u = -5152;
-                  if (ClassF.n(ClassF.B)) {
+                  if (Game.n(Game.B)) {
                      super.u = -5600;
                   }
 
@@ -1373,7 +1373,7 @@ final class ClassG extends ClassE {
 
                this.i(16, 1537);
                super.u = -5152;
-               if (ClassF.n(ClassF.B)) {
+               if (Game.n(Game.B)) {
                   super.u = -5600;
                }
 
@@ -1415,16 +1415,16 @@ final class ClassG extends ClassE {
       }
 
       if (var10000) {
-         ClassF.a(1, -1, false);
+         Game.a(1, -1, false);
       } else {
          if (this.D()) {
-            if ((ClassE.r(super.P) & 16384) != 0) {
+            if ((Actor.r(super.P) & 16384) != 0) {
                this.i(16, 0);
                this.b(9, 14);
                return;
             }
 
-            if ((ClassE.r(super.P) & 4096) != 0 && Math.abs(super.t) < 3449) {
+            if ((Actor.r(super.P) & 4096) != 0 && Math.abs(super.t) < 3449) {
                this.i(16, 0);
                this.b(9, 14);
                return;
@@ -1434,24 +1434,24 @@ final class ClassG extends ClassE {
          label642: {
             label518:
             if (v(1)) {
-               if (!ClassF.a(16416, (ab & 1) == 0) || ClassE.z == null) {
+               if (!Game.a(16416, (ab & 1) == 0) || Actor.z == null) {
                   var10000 = false;
                   break label642;
                }
 
-               if (var4 != 0 && var4 != 2 && var4 != 10 && var4 != 11 || super.H[2][0] == 0 && super.F == null || ClassE.z.p != 0 && ClassE.z.p != 3) {
+               if (var4 != 0 && var4 != 2 && var4 != 10 && var4 != 11 || super.H[2][0] == 0 && super.F == null || Actor.z.p != 0 && Actor.z.p != 3) {
                   var10000 = false;
                   break label642;
                }
 
-               ClassE var17 = this.a(true, false);
-               if (!this.D() && var17 != null && var17.l == 65542 && ClassE.G[0] <= 21845) {
-                  if (ClassE.G[0] <= 12288) {
+               Actor var17 = this.a(true, false);
+               if (!this.D() && var17 != null && var17.l == 65542 && Actor.G[0] <= 21845) {
+                  if (Actor.G[0] <= 12288) {
                      this.d(true);
                      this.i(10, 1);
                      this.b(226, 0);
                   } else {
-                     ClassE.y.a(var17, 4, 226);
+                     Actor.y.a(var17, 4, 226);
                   }
 
                   var10000 = true;
@@ -1459,7 +1459,7 @@ final class ClassG extends ClassE {
                }
 
                if (this.D() || var17 != null && (var17.v & 4202496) != 0) {
-                  if (ClassE.z.p != 0) {
+                  if (Actor.z.p != 0) {
                      break label518;
                   }
 
@@ -1509,7 +1509,7 @@ final class ClassG extends ClassE {
             switch (var18) {
                case 2:
                   boolean var21;
-                  if (!(var21 = this.a(true) && (!this.D() || (ClassE.f(super.P, super.Q) & 512) == 0))) {
+                  if (!(var21 = this.a(true) && (!this.D() || (Actor.f(super.P, super.Q) & 512) == 0))) {
                      if (this.D()) {
                         boolean var22;
                         var21 = (var22 = super.q != 2) && super.U == 0;
@@ -1525,8 +1525,8 @@ final class ClassG extends ClassE {
                default:
                   break;
                case 7:
-                  ClassF.a(1, -1, false);
-                  if (!ClassF.a(super.s[8], true)) {
+                  Game.a(1, -1, false);
+                  if (!Game.a(super.s[8], true)) {
                      if (super.s[9] == 1) {
                         this.D(4076);
                         super.s[9] = 0;
@@ -1578,7 +1578,7 @@ final class ClassG extends ClassE {
                   }
                   break;
                case 15:
-                  if (!ClassF.a(super.s[8], true)) {
+                  if (!Game.a(super.s[8], true)) {
                      int var19 = this.c();
                      int var20 = super.u;
                      this.b(0, -1);
@@ -1616,26 +1616,26 @@ final class ClassG extends ClassE {
                   }
                   break;
                case 178:
-                  ClassE.z.s[4] = 0;
-                  if (!ClassF.a(16416, true)) {
+                  Actor.z.s[4] = 0;
+                  if (!Game.a(16416, true)) {
                      int var23;
                      if ((var23 = this.ab()) == -1) {
                         this.b(197, 128);
                      } else {
-                        this.b(190 + ClassE.t(var23), 128);
+                        this.b(190 + Actor.t(var23), 128);
                      }
                   } else if (this.s()) {
                      this.b(179, 0);
                   }
                   break;
                case 179:
-                  ClassE.z.s[4]++;
-                  if (!ClassF.a(16416, true)) {
+                  Actor.z.s[4]++;
+                  if (!Game.a(16416, true)) {
                      int var24;
                      if ((var24 = this.ab()) == -1) {
                         this.b(198, 128);
                      } else {
-                        this.b(190 + ClassE.t(var24), 128);
+                        this.b(190 + Actor.t(var24), 128);
                      }
                   }
                   break;
@@ -1651,23 +1651,23 @@ final class ClassG extends ClassE {
                case 194:
                case 195:
                case 196:
-                  if (ClassF.a(16416, false) && ClassE.z.p == 1 && super.s[15] >= 5) {
+                  if (Game.a(16416, false) && Actor.z.p == 1 && super.s[15] >= 5) {
                      this.b(201, 128);
                      super.s[26] = 0;
                      super.s[15] = super.s[15] - 5;
-                     ClassE.z.p = 0;
-                  } else if (this.s() && ClassE.z.p == 0) {
+                     Actor.z.p = 0;
+                  } else if (this.s() && Actor.z.p == 0) {
                      this.b(0, 0);
                   }
                   break;
                case 197:
                case 198:
                   super.s[26]++;
-                  if (ClassF.a(16416, false) && super.s[26] <= 8 && super.s[15] >= 5) {
+                  if (Game.a(16416, false) && super.s[26] <= 8 && super.s[15] >= 5) {
                      this.b(201, 128);
                      super.s[26] = 0;
                      super.s[15] = super.s[15] - 5;
-                     ClassE.z.p = 0;
+                     Actor.z.p = 0;
                   }
 
                   if (this.s()) {
@@ -1675,7 +1675,7 @@ final class ClassG extends ClassE {
                   }
                   break;
                case 199:
-                  if (ClassF.a(16416, false)) {
+                  if (Game.a(16416, false)) {
                      this.b(201, 142);
                      super.s[26] = 0;
                      super.s[15] = super.s[15] - 5;
@@ -1687,7 +1687,7 @@ final class ClassG extends ClassE {
                   break;
                case 201:
                case 202:
-                  if (ClassF.a(16416, false) && super.s[15] >= 5) {
+                  if (Game.a(16416, false) && super.s[15] >= 5) {
                      super.s[26] = 1;
                   }
 
@@ -1716,13 +1716,13 @@ final class ClassG extends ClassE {
                      this.I();
                   }
 
-                  if (!this.Q() || ClassF.a(2944, true)) {
+                  if (!this.Q() || Game.a(2944, true)) {
                      this.i(16, 0);
                      this.b(9, 32);
                   }
             }
 
-            if (ClassF.d(this) >= 0) {
+            if (Game.d(this) >= 0) {
                if (Math.abs(this.x()) < 3360) {
                   int var25 = this.x() * 90 / 100;
                   this.a(this.D() ? Math.abs(var25) : var25, (super.c & 1) == 0);
@@ -1753,7 +1753,7 @@ final class ClassG extends ClassE {
    }
 
    private void W() {
-      if ((ClassE.r(super.P) & 8192) != 0) {
+      if ((Actor.r(super.P) & 8192) != 0) {
          this.b(6, 14);
          this.c(super.t < 0);
       } else {
@@ -1765,15 +1765,15 @@ final class ClassG extends ClassE {
       int var1 = super.g / 4096;
       int var2 = (super.h + 512) / 4096;
       if (this.D()) {
-         if (ClassE.a(super.R, super.S, super.P, super.Q, super.T, false)) {
-            super.U = ClassE.a(super.P, super.Q, super.U, super.T);
+         if (Actor.a(super.R, super.S, super.P, super.Q, super.T, false)) {
+            super.U = Actor.a(super.P, super.Q, super.U, super.T);
             if (super.U < 0) {
                super.U = -super.U;
             }
 
-            super.Q = (short)ClassE.G[0];
+            super.Q = (short)Actor.G[0];
             if ((super.p & -2147483648) == 0) {
-               if ((ClassE.r(super.P) & 15) == 1 && (ClassE.f(super.P, super.Q) & 4096) == 0) {
+               if ((Actor.r(super.P) & 15) == 1 && (Actor.f(super.P, super.Q) & 4096) == 0) {
                   this.i(2, super.q);
                } else {
                   this.i(1, super.q);
@@ -1781,8 +1781,8 @@ final class ClassG extends ClassE {
             }
 
             this.H();
-            super.R = ClassE.G[1];
-            super.S = ClassE.G[2];
+            super.R = Actor.G[1];
+            super.S = Actor.G[2];
             super.g = super.R;
             super.h = super.S;
             return false;
@@ -1800,12 +1800,12 @@ final class ClassG extends ClassE {
       switch (super.p) {
          case 1:
          case 2:
-            if (super.P >= 0 && !ClassE.b(super.R, super.S, super.P, super.Q)) {
+            if (super.P >= 0 && !Actor.b(super.R, super.S, super.P, super.Q)) {
                int var3 = super.q;
                this.i(16, 0);
                super.s[4] = 0;
                super.P = -1;
-               ClassE.W = -1;
+               Actor.W = -1;
                if (super.u > 0 && var3 != 2) {
                   if (super.t < 0) {
                      super.c |= 1;
@@ -1814,7 +1814,7 @@ final class ClassG extends ClassE {
                   }
                }
 
-               if (ClassE.n(ClassF.e(var1, var2))) {
+               if (Actor.n(Game.e(var1, var2))) {
                   this.i(0, 0);
                   super.h = (var2 << 12) - 256;
                   super.u = 0;
@@ -1835,7 +1835,7 @@ final class ClassG extends ClassE {
          if (super.p == 0) {
             byte[] var2;
             if ((var2 = super.H[2])[0] == 0) {
-               if (ClassF.n(ClassF.B) && x(this.b()) == 182) {
+               if (Game.n(Game.B) && x(this.b()) == 182) {
                   return false;
                }
 
@@ -1877,7 +1877,7 @@ final class ClassG extends ClassE {
                            var15 = var7[2];
                         }
 
-                        if (ClassE.o(var14) && ClassE.n(var15)) {
+                        if (Actor.o(var14) && Actor.n(var15)) {
                            if (super.l == 196608) {
                               this.b(10, 0);
                            }
@@ -1906,7 +1906,7 @@ final class ClassG extends ClassE {
    }
 
    public final int y(int var1) {
-      ClassE.G[0] = super.c;
+      Actor.G[0] = super.c;
       if (super.P >= 0 && super.Q >= 0) {
          int var2;
          if ((var2 = x(var1)) != 2
@@ -1924,22 +1924,22 @@ final class ClassG extends ClassE {
             && var2 != 147) {
             return var2;
          } else {
-            ClassE.g(super.P, super.Q);
-            boolean var3 = (ClassE.f(super.P, super.Q) & 32768) != 0;
-            boolean var4 = (ClassE.f(super.P, super.Q) & 256) != 0;
+            Actor.g(super.P, super.Q);
+            boolean var3 = (Actor.f(super.P, super.Q) & 32768) != 0;
+            boolean var4 = (Actor.f(super.P, super.Q) & 256) != 0;
             boolean var5 = (super.c & 1) == 0;
-            int var6 = Math.abs(ClassE.L - ClassE.M) >> 8;
-            int var7 = Math.abs(ClassE.N - ClassE.O) >> 8;
+            int var6 = Math.abs(Actor.L - Actor.M) >> 8;
+            int var7 = Math.abs(Actor.N - Actor.O) >> 8;
             int var8 = 2;
-            int var9 = ClassE.e(super.P, super.Q);
+            int var9 = Actor.e(super.P, super.Q);
             if (var4) {
-               boolean var11 = (ClassE.f(super.P, super.Q) & 15) == 1;
-               ClassE.g(super.P, super.Q);
-               int var12 = ClassE.e(super.P, super.Q);
+               boolean var11 = (Actor.f(super.P, super.Q) & 15) == 1;
+               Actor.g(super.P, super.Q);
+               int var12 = Actor.e(super.P, super.Q);
                boolean var13 = (super.c & 1) == 0;
-               int var14 = Math.abs(ClassE.N - ClassE.O);
-               int var15 = Math.min(ClassE.N, ClassE.O);
-               int var16 = Math.max(ClassE.N, ClassE.O);
+               int var14 = Math.abs(Actor.N - Actor.O);
+               int var15 = Math.min(Actor.N, Actor.O);
+               int var16 = Math.max(Actor.N, Actor.O);
                boolean var17 = super.u >= 0;
                boolean var18 = this.P();
                int var19 = 0;
@@ -2101,43 +2101,43 @@ final class ClassG extends ClassE {
          boolean var3 = (super.c & 1) == 0;
          int var4 = super.g;
          int var5 = super.h;
-         int var6 = ClassE.W;
+         int var6 = Actor.W;
 
-         for (int var7 = 0; var7 < ClassE.K; var7++) {
+         for (int var7 = 0; var7 < Actor.K; var7++) {
             int var8;
-            if (((var8 = ClassE.r(var7)) & 16384) != 16384 && ClassE.a(var4, var5, ClassE.J[var7][2], ClassE.J[var7][3], ClassE.J[var7][4], ClassE.J[var7][5])) {
-               boolean var9 = (ClassE.r(var7) & 2048) != 0;
-               if ((ClassE.r(var7) & 4096) == 0 || Math.abs(super.t / 3) >= Math.abs(super.u) && Math.abs(super.t) >= 3449) {
+            if (((var8 = Actor.r(var7)) & 16384) != 16384 && Actor.a(var4, var5, Actor.J[var7][2], Actor.J[var7][3], Actor.J[var7][4], Actor.J[var7][5])) {
+               boolean var9 = (Actor.r(var7) & 2048) != 0;
+               if ((Actor.r(var7) & 4096) == 0 || Math.abs(super.t / 3) >= Math.abs(super.u) && Math.abs(super.t) >= 3449) {
                   boolean var11 = (var8 & 15) == 1;
 
-                  for (int var12 = 0; var12 < ClassE.J[var7][1]; var12++) {
+                  for (int var12 = 0; var12 < Actor.J[var7][1]; var12++) {
                      int var13;
-                     if (((var13 = ClassE.f(var7, var12)) & 32768) == 0) {
+                     if (((var13 = Actor.f(var7, var12)) & 32768) == 0) {
                         if (var9) {
-                           ClassE.g(var7, var12);
+                           Actor.g(var7, var12);
                            if (super.u > 0
-                              && ClassE.a(
+                              && Actor.a(
                                  super.g,
                                  super.h + super.r[1],
                                  super.g,
                                  super.h + super.r[3],
-                                 ClassE.L < ClassE.M ? ClassE.L : ClassE.M,
-                                 ClassE.N < ClassE.O ? ClassE.N : ClassE.O,
-                                 ClassE.L > ClassE.M ? ClassE.L : ClassE.M,
-                                 ClassE.N > ClassE.O ? ClassE.N : ClassE.O
+                                 Actor.L < Actor.M ? Actor.L : Actor.M,
+                                 Actor.N < Actor.O ? Actor.N : Actor.O,
+                                 Actor.L > Actor.M ? Actor.L : Actor.M,
+                                 Actor.N > Actor.O ? Actor.N : Actor.O
                               )) {
-                              ClassE.G[0] = super.g;
-                              ClassE.G[1] = ClassE.N;
+                              Actor.G[0] = super.g;
+                              Actor.G[1] = Actor.N;
                               var1 = var7;
                               var2 = var12;
                               break;
                            }
                         } else {
                            if ((var13 & 256) != 0) {
-                              switch (ClassE.e(var7, var12)) {
+                              switch (Actor.e(var7, var12)) {
                                  case 1:
                                  case 3:
-                                    int var16 = Math.abs(super.g - ClassE.L) > Math.abs(super.g - ClassE.M) ? ClassE.L : ClassE.M;
+                                    int var16 = Math.abs(super.g - Actor.L) > Math.abs(super.g - Actor.M) ? Actor.L : Actor.M;
                                     if (var3 && super.g > var16) {
                                        continue;
                                     }
@@ -2145,7 +2145,7 @@ final class ClassG extends ClassE {
                                  case 2:
                                  case 4:
                                     if (!var3) {
-                                       int var15 = Math.abs(super.g - ClassE.L) > Math.abs(super.g - ClassE.M) ? ClassE.L : ClassE.M;
+                                       int var15 = Math.abs(super.g - Actor.L) > Math.abs(super.g - Actor.M) ? Actor.L : Actor.M;
                                        if (super.g < var15) {
                                           continue;
                                        }
@@ -2157,9 +2157,9 @@ final class ClassG extends ClassE {
                               }
                            }
 
-                           if ((!var11 || (var13 & 4096) != 0 || var6 < 0 || (ClassE.f(var7, var12) & 15) == var6 || ac >> 16 != var7)
+                           if ((!var11 || (var13 & 4096) != 0 || var6 < 0 || (Actor.f(var7, var12) & 15) == var6 || ac >> 16 != var7)
                               && (ac < 0 || ac != (var7 << 16 | var12))
-                              && ClassE.b(var4, var5, var7, var12, super.t, super.u)) {
+                              && Actor.b(var4, var5, var7, var12, super.t, super.u)) {
                               var1 = var7;
                               var2 = var12;
                               break;
@@ -2177,28 +2177,28 @@ final class ClassG extends ClassE {
 
          if (var1 >= 0) {
             int var17 = super.p;
-            ClassE.W = -1;
+            Actor.W = -1;
             super.P = (short)var1;
             super.Q = (short)var2;
-            super.g = ClassE.G[0];
-            super.h = ClassE.G[1];
+            super.g = Actor.G[0];
+            super.h = Actor.G[1];
             super.T = (super.c & 1) == 0;
             this.a(super.P, super.Q, super.t, super.u, (super.c & 1) == 0);
-            super.U = ClassE.G[0];
+            super.U = Actor.G[0];
             this.H();
-            ClassE.g(var1, 0);
-            if (ClassE.L > ClassE.M) {
+            Actor.g(var1, 0);
+            if (Actor.L > Actor.M) {
                super.T = !super.T;
             }
 
-            boolean var18 = ClassE.L > ClassE.M;
-            ClassE.g(var1, var2);
-            if (var18 != ClassE.L > ClassE.M) {
+            boolean var18 = Actor.L > Actor.M;
+            Actor.g(var1, var2);
+            if (var18 != Actor.L > Actor.M) {
                super.T = !super.T;
             }
 
             boolean var19 = false;
-            if ((ClassE.r(super.P) & 8192) != 0) {
+            if ((Actor.r(super.P) & 8192) != 0) {
                super.T = this.h(super.P, super.Q);
                var19 = true;
             }
@@ -2208,7 +2208,7 @@ final class ClassG extends ClassE {
             }
 
             if ((super.p & -2147483648) == 0) {
-               if ((ClassE.r(super.P) & 15) == 1 && (ClassE.f(super.P, super.Q) & 4096) == 0) {
+               if ((Actor.r(super.P) & 15) == 1 && (Actor.f(super.P, super.Q) & 4096) == 0) {
                   this.i(2, 0);
                } else {
                   this.i(1, 0);
@@ -2268,7 +2268,7 @@ final class ClassG extends ClassE {
    private void X() {
       int var1 = this.x();
       this.b(x(this.b()), 0);
-      ClassE.W = -1;
+      Actor.W = -1;
       this.p();
       if (this.b(true) && this.b() != 182 && this.b() != 181) {
          this.b(2, 14);
@@ -2283,7 +2283,7 @@ final class ClassG extends ClassE {
             if (this.b() != 9 && this.b() != 8 && this.b() != 6) {
                if (this.b() == 181) {
                   this.b(182, 128);
-                  ClassF.a(3, 3, 7);
+                  Game.a(3, 3, 7);
                } else {
                   if (this.b() == 9) {
                      this.b(0, 0);
@@ -2313,14 +2313,14 @@ final class ClassG extends ClassE {
 
          super.s[15]--;
          if (super.s[15] <= 0 && var1 == 7168) {
-            ClassF.S = false;
+            Game.S = false;
             super.s[15] = 0;
          } else {
             int var2 = this.D() ? super.U : super.t;
-            if (ClassF.Q == 0 && !ClassF.S) {
-               ClassF.R = 0;
-               ClassF.Q = super.g;
-               ClassF.S = true;
+            if (Game.Q == 0 && !Game.S) {
+               Game.R = 0;
+               Game.Q = super.g;
+               Game.S = true;
             }
 
             if (Math.abs(var2) < var1) {
@@ -2337,9 +2337,9 @@ final class ClassG extends ClassE {
                super.t = var2;
             }
 
-            if (ClassF.a(16416, false)) {
-               ClassE.a(1073741824, 3, 0, super.g >> 8, super.h >> 8, 30, super.c);
-               ClassF.a(1, -1, false);
+            if (Game.a(16416, false)) {
+               Actor.a(1073741824, 3, 0, super.g >> 8, super.h >> 8, 30, super.c);
+               Game.a(1, -1, false);
             }
          }
       }
@@ -2371,21 +2371,21 @@ final class ClassG extends ClassE {
    }
 
    static void A(int var0) {
-      ClassE.y.g = ClassF.X[var0].g;
-      ClassE.y.h = ClassF.X[var0].h;
+      Actor.y.g = Game.X[var0].g;
+      Actor.y.h = Game.X[var0].h;
    }
 
-   final void a(ClassE var1, int var2) {
-      if (!ClassF.s(4)) {
+   final void a(Actor var1, int var2) {
+      if (!Game.s(4)) {
          if (super.F != null && super.F.l == 45) {
             super.F.b(2, 0);
             super.F.p = 8;
             O();
-            ClassE.y.F = null;
+            Actor.y.F = null;
          }
 
          if (super.s[25] > 0 && var1.l == 65542) {
-            var1.a(ClassE.y, 0);
+            var1.a(Actor.y, 0);
          } else if (super.p != 20) {
             if (var2 == 5) {
                this.Z();
@@ -2417,7 +2417,7 @@ final class ClassG extends ClassE {
    final boolean z() {
       if (super.s[18] != 0) {
          this.b(80, 128);
-         ClassF.a(1, -1, false);
+         Game.a(1, -1, false);
          this.i(20, 0);
          super.F = null;
          return true;
@@ -2436,11 +2436,11 @@ final class ClassG extends ClassE {
    }
 
    private void Z() {
-      ClassF.P = 1;
+      Game.P = 1;
       this.b(80, 128);
       this.i(20, 0);
       super.F = null;
-      ClassF.a(1, -1, false);
+      Game.a(1, -1, false);
    }
 
    public final boolean d(int var1, int var2, int var3) {
@@ -2450,9 +2450,9 @@ final class ClassG extends ClassE {
       } else if (super.s[13] == 0 && var3 <= 0) {
          return false;
       } else {
-         if (super.s[13] > 0 && ClassE.Z != 1) {
-            ClassF.a(1, -1, false);
-            ClassE.Z = 0;
+         if (super.s[13] > 0 && Actor.Z != 1) {
+            Game.a(1, -1, false);
+            Actor.Z = 0;
          }
 
          int var4;
@@ -2486,8 +2486,8 @@ final class ClassG extends ClassE {
             (var8 = new short[3])[0] = 0;
             var8[1] = 8;
             var8[2] = 10;
-            int var9 = 10 * ClassD.c((var6 << 8) / 360);
-            int var10 = 10 * ClassD.b((var6 << 8) / 360);
+            int var9 = 10 * GameLib.c((var6 << 8) / 360);
+            int var10 = 10 * GameLib.b((var6 << 8) / 360);
             int var11;
             if (var3 <= 0) {
                var11 = var2 - 5120;
@@ -2496,7 +2496,7 @@ final class ClassG extends ClassE {
             }
 
             af = 1;
-            ClassE var12 = ClassE.a(65543, 6, var1 >> 8, var11 >> 8, var8);
+            Actor var12 = Actor.a(65543, 6, var1 >> 8, var11 >> 8, var8);
             if (var3 != 0) {
                var12.o = 29998;
             } else {
@@ -2536,18 +2536,18 @@ final class ClassG extends ClassE {
 
          if (super.s[17] % 2 == 0) {
             super.r();
-            if (v(2) && ClassF.S && ClassF.a(16416, true)) {
-               ClassG var1 = ClassE.y;
-               ClassF.E[3].a(ClassD.a_, 0, ClassF.l % var1.d.a(0), (var1.g >> 8) - ClassF.s, (var1.h >> 8) - ClassF.t, var1.c, 0, 0);
+            if (v(2) && Game.S && Game.a(16416, true)) {
+               Player var1 = Actor.y;
+               Game.E[3].a(GameLib.a_, 0, Game.l % var1.d.a(0), (var1.g >> 8) - Game.s, (var1.h >> 8) - Game.t, var1.c, 0, 0);
             }
          }
       }
    }
 
-   public final void a(ClassE var1, int var2, int var3) {
+   public final void a(Actor var1, int var2, int var3) {
       switch (var2) {
          case 1:
-            ClassE.y.X();
+            Actor.y.X();
             super.F = var1;
             if (var1.l == 47) {
                super.h = var1.r[1] - 256;
@@ -2581,11 +2581,11 @@ final class ClassG extends ClassE {
    }
 
    private void aa() {
-      if (!ClassF.Y) {
-         super.s[20] = super.s[20] - (ClassD.e << 1) / 3;
+      if (!Game.Y) {
+         super.s[20] = super.s[20] - (GameLib.e << 1) / 3;
          if (super.s[20] < 0) {
             super.s[20] = 0;
-            ClassF.a(1, -1, false);
+            Game.a(1, -1, false);
             this.b(80, 128);
             this.i(20, 0);
             super.F = null;
@@ -2595,67 +2595,67 @@ final class ClassG extends ClassE {
 
    private int ab() {
       al = this.a(true, false);
-      int var1 = (super.c & 1) == 0 ? 0 : ClassD.i;
+      int var1 = (super.c & 1) == 0 ? 0 : GameLib.i;
       if (al != null) {
-         if (ClassE.c(super.g - al.g, super.h - al.h) <= 12288) {
+         if (Actor.c(super.g - al.g, super.h - al.h) <= 12288) {
             return -1;
          }
 
-         var1 = ClassD.a(al.g - super.g, super.h - al.h);
+         var1 = GameLib.a(al.g - super.g, super.h - al.h);
       }
 
-      int var10001 = ClassE.z.s[4];
+      int var10001 = Actor.z.s[4];
       boolean var4 = false;
       int var5 = var10001;
       if (var5 > 6) {
          var5 = 6;
       }
 
-      ClassE.z.b(0 + ClassE.t(var1), 0);
+      Actor.z.b(0 + Actor.t(var1), 0);
       int var7 = 14336 + var5 * 768;
-      ClassE.z.c &= -2;
-      ClassE.z.c = ClassE.z.c | super.c & 1;
-      ClassE.z.t = var7 * ClassD.c(var1) >> 8;
-      ClassE.z.u = -var7 * ClassD.b(var1) >> 8;
-      ClassE.z.s[3] = var1;
-      ClassE.z.g = super.g;
-      ClassE.z.h = super.h + super.r[3];
-      ClassE.z.p = 1;
-      ClassE.z.c &= -8388609;
-      ClassE.z.c |= 33554432;
-      ClassE.z.p();
+      Actor.z.c &= -2;
+      Actor.z.c = Actor.z.c | super.c & 1;
+      Actor.z.t = var7 * GameLib.c(var1) >> 8;
+      Actor.z.u = -var7 * GameLib.b(var1) >> 8;
+      Actor.z.s[3] = var1;
+      Actor.z.g = super.g;
+      Actor.z.h = super.h + super.r[3];
+      Actor.z.p = 1;
+      Actor.z.c &= -8388609;
+      Actor.z.c |= 33554432;
+      Actor.z.p();
       return var1;
    }
 
-   private ClassE a(boolean var1, boolean var2) {
-      ClassE var3 = null;
+   private Actor a(boolean var1, boolean var2) {
+      Actor var3 = null;
       int var4 = 32768;
-      ClassE.G[0] = 32768;
+      Actor.G[0] = 32768;
       boolean var5 = false;
       boolean var6 = (super.c & 1) == 0;
       if (!var1) {
          var6 = !var6;
       }
 
-      for (int var7 = 0; var7 < ClassF.N; var7++) {
-         ClassE var8;
-         if (((var8 = ClassF.M[var7]).v & 262144) != 0
+      for (int var7 = 0; var7 < Game.N; var7++) {
+         Actor var8;
+         if (((var8 = Game.M[var7]).v & 262144) != 0
             && (var2 ? var8.h - super.h >= 512 : var8.h - super.h <= 512)
             && (var6 ? var8.g >= super.g : var8.g <= super.g)) {
-            int var9 = ClassE.c(super.g - var8.g, super.h - var8.h);
+            int var9 = Actor.c(super.g - var8.g, super.h - var8.h);
             int var10 = -9999;
-            if (ClassF.y != null) {
+            if (Game.y != null) {
                if (var6) {
-                  var10 = ClassE.c(super.g - ClassF.y.r[2], 0);
+                  var10 = Actor.c(super.g - Game.y.r[2], 0);
                } else {
-                  var10 = ClassE.c(super.g - ClassF.y.r[0], 0);
+                  var10 = Actor.c(super.g - Game.y.r[0], 0);
                }
             }
 
             if (var9 <= 32768 && (var10 == -9999 || var9 <= var10) && (var3 == null || var3 != null && var9 < var4)) {
                var4 = var9;
                var3 = var8;
-               ClassE.G[0] = var9;
+               Actor.G[0] = var9;
             }
          }
       }
@@ -2671,11 +2671,11 @@ final class ClassG extends ClassE {
          an = 0;
          ao = false;
       } else {
-         if (ClassF.a(16416, false)) {
-            ao = ClassF.l - an < 6;
-            an = ClassF.l;
+         if (Game.a(16416, false)) {
+            ao = Game.l - an < 6;
+            an = Game.l;
          } else {
-            if (ClassF.a(false)) {
+            if (Game.a(false)) {
                an = 0;
             }
 
@@ -2683,7 +2683,7 @@ final class ClassG extends ClassE {
          }
 
          boolean var2 = false;
-         boolean var3 = ao || ClassF.l - an < 3;
+         boolean var3 = ao || Game.l - an < 3;
          switch (this.b()) {
             case 226:
                this.a(512, true);
@@ -2701,7 +2701,7 @@ final class ClassG extends ClassE {
                super.s[27] = 2;
                if (this.s()) {
                   if (var3) {
-                     if (this.a(true, false) != null && ClassD.f() % 2 == 0) {
+                     if (this.a(true, false) != null && GameLib.f() % 2 == 0) {
                         this.b(229, 0);
                      } else {
                         this.b(228, 0);

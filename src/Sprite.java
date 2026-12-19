@@ -1,7 +1,7 @@
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 
-public final class ClassB {
+public final class Sprite {
    private static byte[] d = new byte[]{-119, 80, 78, 71, 13, 10, 26, 10};
    private static byte[] e = new byte[]{73, 72, 68, 82};
    private static byte[] f = new byte[]{80, 76, 84, 69};
@@ -15,7 +15,7 @@ public final class ClassB {
    private static short[][] n;
    private static int[] o;
    private static int[] p;
-   private static ClassB[][] q;
+   private static Sprite[][] q;
    private static int r;
    private static int s;
    private byte[] t = null;
@@ -90,7 +90,7 @@ public final class ClassB {
       int var5 = 16777215;
       int var6 = 0;
       byte[] var7 = var1;
-      ClassB var8 = this;
+      Sprite var8 = this;
       if (var1 != null) {
          try {
             System.gc();
@@ -99,7 +99,7 @@ public final class ClassB {
             var6++;
             var8.al = (var7[var10002] & 255) + ((var7[var6++] & 255) << 8) + ((var7[var6++] & 255) << 16) + ((var7[var6++] & 255) << 24);
             byte[] var9 = var7;
-            ClassB var11 = var8;
+            Sprite var11 = var8;
             int var10 = var6 + 1;
             var8.M = (short)((var7[var6] & 255) + ((var7[var10++] & 255) << 8));
             if (var8.M > 0) {
@@ -259,7 +259,7 @@ public final class ClassB {
             }
 
             byte[] var31 = var7;
-            ClassB var33 = var8;
+            Sprite var33 = var8;
             int var32 = var10 + 1;
             short var34;
             if ((var34 = (short)((var7[var10] & 255) + ((var7[var32++] & 255) << 8))) > 0) {
@@ -285,7 +285,7 @@ public final class ClassB {
 
             byte[] var37 = var7;
             int var38 = var32;
-            ClassB var39 = var8;
+            Sprite var39 = var8;
             if ((var8.al & 32768) != 0) {
                var38 = var32 + 1;
                short var40 = (short)((var7[var32] & 255) + ((var7[var38++] & 255) << 8));
@@ -332,7 +332,7 @@ public final class ClassB {
             }
 
             byte[] var45 = var7;
-            ClassB var47 = var8;
+            Sprite var47 = var8;
             int var46 = var38 + 1;
             short var48;
             if ((var48 = (short)((var7[var38] & 255) + ((var7[var46++] & 255) << 8))) > 0) {
@@ -352,7 +352,7 @@ public final class ClassB {
             }
 
             byte[] var51 = var7;
-            ClassB var53 = var8;
+            Sprite var53 = var8;
             int var52 = var46 + 1;
             short var54;
             if ((var54 = (short)((var7[var46] & 255) + ((var7[var52++] & 255) << 8))) > 0) {
@@ -373,7 +373,7 @@ public final class ClassB {
                if ((var8.al & 16777216) != 0) {
                   boolean var57 = true;
                   byte[] var59 = var7;
-                  ClassB var61 = var8;
+                  Sprite var61 = var8;
                   if ((var8.al & 16777216) != 0 && var52 < var7.length) {
                      int var60 = var52 + 1;
                      short var62 = (short)((var7[var52] & 255) + ((var7[var60++] & 255) << 8));
@@ -861,7 +861,7 @@ public final class ClassB {
                   short var29;
                   int var30 = (var29 = n[this.m][var28]) >> 10;
                   int var31 = var29 & 1023;
-                  ClassB var32;
+                  Sprite var32;
                   if (var29 >= 0 && (var32 = q[this.m][var28]) != null) {
                      var32.au[var30][var31] = null;
                   }
@@ -891,7 +891,7 @@ public final class ClassB {
 
    public static void e(int var0) {
       n = new short[2][];
-      q = new ClassB[2][];
+      q = new Sprite[2][];
       o = new int[2];
       p = new int[2];
    }
@@ -899,7 +899,7 @@ public final class ClassB {
    public static void c(int var0, int var1) {
       p[var0] = var1;
       n[var0] = new short[var1];
-      q[var0] = new ClassB[var1];
+      q[var0] = new Sprite[var1];
 
       for (int var2 = 0; var2 < n[var0].length; var2++) {
          n[var0][var2] = -1;
@@ -1096,7 +1096,7 @@ public final class ClassB {
       short var4 = 0;
       int var5 = var2;
       String var6 = var1;
-      ClassB var7 = this;
+      Sprite var7 = this;
       if (E == null) {
          E = new short[100];
       }
@@ -1303,7 +1303,7 @@ public final class ClassB {
       Object var11 = null;
       String var12 = var2;
       Graphics var13 = var1;
-      ClassB var14 = this;
+      Sprite var14 = this;
       if (var2 != null) {
          int var15 = var4 + this.y;
          boolean var16 = var2 != null;
@@ -1422,7 +1422,7 @@ public final class ClassB {
       int var10 = var3;
       String var11 = var2;
       Graphics var12 = var1;
-      ClassB var13 = this;
+      Sprite var13 = this;
       int[] var14 = new int[100];
       int[] var15 = var14;
       byte var16 = 10;
@@ -1471,7 +1471,7 @@ public final class ClassB {
       return var1;
    }
 
-   ClassB() {
+   Sprite() {
    }
 
    static {
