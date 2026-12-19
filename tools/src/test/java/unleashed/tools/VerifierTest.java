@@ -1,0 +1,133 @@
+package unleashed.tools;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class VerifierTest {
+    @TempDir Path tmp;
+
+    // Obfuscated "original": class a (3 methods + <init>), class b (1 method + <init>).
+    static final Map<String, String> ORIGINAL = Map.of(
+            "a", "public class a { int b; int c() { return b + 1; } int d() { return b * 2; } int e() { return 7; } }",
+            "b", "public class b { int f() { return 3; } }");
+
+    Path originalJar() throws Exception {
+        return Fixtures.jar(tmp.resolve("game.jar"), Fixtures.compile(ORIGINAL, false), "a");
+    }
+
+    Path rebuiltDir(Map<String, String> sources) throws Exception {
+        Path dir = Files.createDirectories(tmp.resolve("rebuilt-" + sources.hashCode()));
+        for (var e : Fixtures.compile(sources, false).entrySet()) {
+            Path f = dir.resolve(e.getKey() + ".class");
+            Files.createDirectories(f.getParent());
+            Files.write(f, e.getValue());
+        }
+        return dir;
+    }
+
+    Path noReasons() throws Exception {
+        return Files.writeString(tmp.resolve("nonmatching.tsv"), "");
+    }
+
+    @Test
+    void fullMatchIs100() throws Exception {
+        Report r = Verifier.run(originalJar(), rebuiltDir(ORIGINAL), Mapping.empty(), noReasons());
+        assertEquals(100.0, r.matchPercent());
+        assertTrue(r.unexplained().isEmpty());
+    }
+
+    @Test
+    void oneMismatchOfFourIs75InThatClass() throws Exception {
+        Map<String, String> changed = Map.of(
+                "a", "public class a { int b; int c() { return b + 1; } int d() { return b * 3; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b"));
+        Report r = Verifier.run(originalJar(), rebuiltDir(changed), Mapping.empty(), noReasons());
+        // 6 original methods in total, 5 match.
+        assertEquals(83.33, r.matchPercent());
+        assertEquals(1, r.unexplained().size());
+        assertEquals("d", r.unexplained().get(0).name());
+    }
+
+    @Test
+    void missingClassCountsAgainstTotal() throws Exception {
+        Report r = Verifier.run(originalJar(), rebuiltDir(Map.of("a", ORIGINAL.get("a"))), Mapping.empty(), noReasons());
+        assertEquals(66.67, r.matchPercent());
+        assertEquals(2, r.unexplained().size());
+    }
+
+    @Test
+    void extraClassIsReported() throws Exception {
+        Map<String, String> plus = new java.util.HashMap<>(ORIGINAL);
+        plus.put("z", "public class z { }");
+        Report r = Verifier.run(originalJar(), rebuiltDir(plus), Mapping.empty(), noReasons());
+        assertEquals(100.0, r.matchPercent());
+        assertTrue(r.unexplained().stream().anyMatch(x -> x.status() == MethodResult.Status.EXTRA));
+    }
+
+    @Test
+    void explainedPasses() throws Exception {
+        Map<String, String> changed = Map.of(
+                "a", "public class a { int b; int c() { return b + 1; } int d() { return b * 3; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b"));
+        Path tsv = Files.writeString(tmp.resolve("reasons.tsv"), "# owner\tname\tdesc\treason\na\td\t()I\toptimizer folded a constant\n");
+        Report r = Verifier.run(originalJar(), rebuiltDir(changed), Mapping.empty(), tsv);
+        assertTrue(r.unexplained().isEmpty());
+        assertEquals(83.33, r.matchPercent());
+    }
+
+    @Test
+    void readableRebuildIsComparedThroughMapping() throws Exception {
+        Map<String, String> readable = Map.of(
+                "game.Player", "package game; public class Player { int health; int heal() { return health + 1; } int twice() { return health * 2; } int seven() { return 7; } }",
+                "game.Ring", "package game; public class Ring { int value() { return 3; } }");
+        Path names = Files.writeString(tmp.resolve("names.txt"), String.join("\n",
+                "game.Player -> a:", "    int health -> b", "    int heal() -> c", "    int twice() -> d", "    int seven() -> e",
+                "game.Ring -> b:", "    int value() -> f", ""));
+        Path tsv = Files.writeString(tmp.resolve("reasons.tsv"), "");
+        Report r = Verifier.run(originalJar(), rebuiltDir(readable), Mapping.parse(names), tsv);
+        assertEquals(100.0, r.matchPercent(), r.unexplained().toString());
+    }
+
+    @Test
+    void reasonsUseReadableNames() throws Exception {
+        Map<String, String> readable = Map.of(
+                "game.Player", "package game; public class Player { int health; int heal() { return health + 1; } int twice() { return health * 5; } int seven() { return 7; } }",
+                "game.Ring", "package game; public class Ring { int value() { return 3; } }");
+        Path names = Files.writeString(tmp.resolve("names.txt"), String.join("\n",
+                "game.Player -> a:", "    int health -> b", "    int heal() -> c", "    int twice() -> d", "    int seven() -> e",
+                "game.Ring -> b:", "    int value() -> f", ""));
+        Path tsv = Files.writeString(tmp.resolve("reasons.tsv"), "game/Player\ttwice\t()I\tknown difference\n");
+        Report r = Verifier.run(originalJar(), rebuiltDir(readable), Mapping.parse(names), tsv);
+        assertTrue(r.unexplained().isEmpty(), r.unexplained().toString());
+    }
+
+    @Test
+    void cliRejectsWrongBuild() throws Exception {
+        Path root = Files.createDirectories(tmp.resolve("repo"));
+        Files.createDirectories(root.resolve("docs"));
+        Files.writeString(root.resolve("docs/BUILD-TARGET.md"), "SHA-1: " + "00".repeat(20) + "\n");
+        int code = Cli.run(new String[] {"verify", originalJar().toString(), rebuiltDir(ORIGINAL).toString()}, root);
+        assertEquals(1, code);
+        assertFalse(Files.exists(root.resolve("build/report.json")));
+    }
+
+    @Test
+    void cliWritesReportsAndEnforcesExplanations() throws Exception {
+        Path root = Files.createDirectories(tmp.resolve("repo"));
+        Files.createDirectories(root.resolve("docs"));
+        Files.writeString(root.resolve("docs/BUILD-TARGET.md"), "SHA-1: " + TargetCheck.sha1(originalJar()) + "\n");
+        Map<String, String> changed = Map.of(
+                "a", "public class a { int b; int c() { return b + 1; } int d() { return b * 3; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b"));
+        Path rebuilt = rebuiltDir(changed);
+        assertEquals(0, Cli.run(new String[] {"verify", originalJar().toString(), rebuilt.toString()}, root));
+        assertTrue(Files.exists(root.resolve("build/report.json")));
+        assertTrue(Files.exists(root.resolve("build/report.md")));
+        assertEquals(1, Cli.run(new String[] {"verify", originalJar().toString(), rebuilt.toString(), "--require-explained"}, root));
+    }
+}
