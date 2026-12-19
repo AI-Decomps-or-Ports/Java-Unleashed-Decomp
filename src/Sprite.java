@@ -707,9 +707,11 @@ public final class Sprite {
          this.imageCache = new Image[this.paletteCount][];
       }
 
-      if (this.moduleCount != 0) {
-         int var5 = this.moduleCount - 1;
-         if ((this.flags & 16777216) != 0) {
+      if (this.moduleCount == 0) {
+          return;
+      }
+      int var5 = this.moduleCount - 1;
+      if ((this.flags & 16777216) != 0) {
             if (this.imageCache[var1] == null) {
                this.imageCache[var1] = new Image[this.moduleCount];
             }
@@ -742,9 +744,7 @@ public final class Sprite {
             System.gc();
             this.currentPalette = var6;
          }
-
-         System.gc();
-      }
+      System.gc();
    }
 
    final void freeModuleData() {

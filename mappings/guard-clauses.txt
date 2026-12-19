@@ -1,0 +1,17 @@
+# Methods (original names) that get guard-clause rewrites; see MatchFix.
+f.s()V
+d.b()V
+b.a(IIII)V
+e.a(IZZI)V
+e.y()V
+f.y()V
+a.a(IIIIII)V
+a.a(IIIII)V
+a.a(IZ)V
+e.b(Le;)V
+a.p(I)V
+g.r()V
+a.f()V
+g.z(I)V
+e.F()V
+d.keyPressed(I)V

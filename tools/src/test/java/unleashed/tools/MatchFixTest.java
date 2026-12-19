@@ -72,4 +72,19 @@ class MatchFixTest {
         String out = norm(MatchFix.rewrite(src));
         assertTrue(out.contains("if (a > 5) { v = 1; return; } else { v = 2; return; } } else { v = 3; }"), out);
     }
+
+    @Test
+    void trailingIfWithoutElseBecomesGuardClause() {
+        String src = "class T { static boolean on; int v; void f(int a) { v = 0; if (on) { v = a; v++; } } }";
+        String out = norm(MatchFix.guardClauses(src));
+        assertTrue(out.contains("v = 0; if (!on) { return; } v = a; v++; }"), out);
+    }
+
+    @Test
+    void guardClauseFlipsSimpleComparisons() {
+        String out = norm(MatchFix.guardClauses("class T { int v; void f(int a) { if (a >= 0) { v = a; } } }"));
+        assertTrue(out.contains("if (a < 0) { return; } v = a;"), out);
+        out = norm(MatchFix.guardClauses("class T { int v; void f(int a) { if (a > 0 && v != 2) { v = a; } } }"));
+        assertTrue(out.contains("if (!(a > 0 && v != 2)) { return; } v = a;"), out);
+    }
 }

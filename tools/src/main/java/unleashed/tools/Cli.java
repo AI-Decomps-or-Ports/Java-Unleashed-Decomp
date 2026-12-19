@@ -26,11 +26,8 @@ public final class Cli {
             case "remap" -> remap(rest, root);
             case "verify" -> verify(rest, root);
             case "progress" -> progress(rest, root);
-            case "matchfix" -> {
-                if (rest.length != 1) yield usage();
-                System.out.println("matchfix: rewrote " + MatchFix.rewriteDir(Path.of(rest[0])) + " files");
-                yield 0;
-            }
+            case "matchfix" -> matchfix(rest, root);
+            case "keep-new-matches" -> keepNewMatches(rest, root);
             case "mapping-doc" -> {
                 Docs.writeMappingDoc(loadMapping(root), root.resolve("MAPPING.md"));
                 yield 0;
@@ -70,6 +67,54 @@ public final class Cli {
         return 0;
     }
 
+    // matchfix <srcDir> [--try-all-guards]: source rewrites that reproduce the original's layout
+    private static int matchfix(String[] args, Path root) throws Exception {
+        if (args.length < 1 || args.length > 2) return usage();
+        java.util.Set<String> guarded = null;
+        if (args.length == 1) {
+            Mapping m = loadMapping(root);
+            guarded = new java.util.HashSet<>();
+            for (String key : JarRemapper.readThrowsList(root.resolve("mappings/guard-clauses.txt"))) {
+                int dot = key.indexOf('.'), paren = key.indexOf('(');
+                String owner = key.substring(0, dot), name = key.substring(dot + 1, paren), desc = key.substring(paren);
+                guarded.add(m.mapClass(owner) + "." + m.mapMethod(owner, name, desc) + Mapping.mapMethodDesc(desc, m::mapClass));
+            }
+        }
+        System.out.println("matchfix: rewrote " + MatchFix.rewriteDir(Path.of(args[0]), guarded) + " files");
+        return 0;
+    }
+
+    // keep-new-matches <before-report.json> <after-report.json> <list-file>: append methods that
+    // match only in the "after" build to the list, as original names
+    private static int keepNewMatches(String[] args, Path root) throws Exception {
+        if (args.length != 3) return usage();
+        java.util.Set<String> before = notMatched(Path.of(args[0])), after = notMatched(Path.of(args[1]));
+        Mapping inv = loadMapping(root).inverse();
+        java.util.Set<String> list = JarRemapper.readThrowsList(Path.of(args[2]));
+        int added = 0;
+        for (String k : before) {
+            if (after.contains(k)) continue;
+            int dot = k.indexOf('.'), paren = k.indexOf('(');
+            String owner = k.substring(0, dot), name = k.substring(dot + 1, paren), desc = k.substring(paren);
+            String orig = inv.mapClass(owner) + "." + inv.mapMethod(owner, name, desc) + Mapping.mapMethodDesc(desc, inv::mapClass);
+            if (list.add(orig)) added++;
+        }
+        StringBuilder sb = new StringBuilder("# Methods (original names) that get guard-clause rewrites; see MatchFix.\n");
+        for (String k : list) sb.append(k).append('\n');
+        Files.writeString(Path.of(args[2]), sb.toString());
+        System.out.println("keep-new-matches: " + added + " added, " + list.size() + " total");
+        return 0;
+    }
+
+    private static java.util.Set<String> notMatched(Path reportJson) throws Exception {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        java.util.regex.Matcher mm = java.util.regex.Pattern.compile(
+                "\\{\"class\": \"([^\"]+)\", \"method\": \"([^\"]+)\", \"desc\": \"([^\"]+)\"")
+                .matcher(Files.readString(reportJson));
+        while (mm.find()) out.add(mm.group(1).replace('/', '.') + "." + mm.group(2) + mm.group(3));
+        return out;
+    }
+
     // progress <game.jar> <rebuiltClassesDir>: refresh the public progress page, badge, history and chart
     private static int progress(String[] args, Path root) throws Exception {
         if (args.length != 2) return usage();
@@ -103,7 +148,7 @@ public final class Cli {
     }
 
     private static int usage() {
-        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir> | matchfix <srcDir> | mapping-doc | platform-doc <rebuiltDir>");
+        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir> | matchfix <srcDir> [--try-all-guards] | keep-new-matches <before.json> <after.json> <list> | mapping-doc | platform-doc <rebuiltDir>");
         return 2;
     }
 

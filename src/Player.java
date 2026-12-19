@@ -2498,20 +2498,19 @@ final class Player extends Actor {
    }
 
    public final void z(int var1) {
-      if (super.state != 0 && !this.D()) {
-         int var2 = this.getAnim();
-         super.yFixed -= 4096;
-         this.i(16, 0);
-         this.setAnim(9, 0);
-         super.velY = 16384;
-
-         while (super.state == 16 && super.velY > 0) {
+      if (!(super.state != 0 && !this.D())) {
+          return;
+      }
+      int var2 = this.getAnim();
+      super.yFixed -= 4096;
+      this.i(16, 0);
+      this.setAnim(9, 0);
+      super.velY = 16384;
+      while (super.state == 16 && super.velY > 0) {
             this.w();
             this.q();
          }
-
-         this.setAnim(var2, 0);
-      }
+      this.setAnim(var2, 0);
    }
 
    final void M() {
@@ -2679,14 +2678,15 @@ final class Player extends Actor {
    }
 
    final void r() {
-      if ((super.drawFlags & 8388608) == 0) {
-         if (super.params[25] > 0) {
+      if ((super.drawFlags & 8388608) != 0) {
+          return;
+      }
+      if (super.params[25] > 0) {
             super.sprite.setPalette(1);
          } else {
             super.sprite.setPalette(0);
          }
-
-         if (super.params[17] % 2 == 0) {
+      if (super.params[17] % 2 == 0) {
             super.r();
             if (v(2) && Game.S && Game.a(16416, true)) {
                Player var1 = Actor.player;
@@ -2703,7 +2703,6 @@ final class Player extends Actor {
                   );
             }
          }
-      }
    }
 
    public final void a(Actor var1, int var2, int var3) {

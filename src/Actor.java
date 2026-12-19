@@ -1041,18 +1041,18 @@ public class Actor extends Entity {
    }
 
    private void F() {
-      if (this.getAnim() >= 0 && this.o() >= 0) {
-         int var1 = super.sprite.animFirstAFrame[this.getAnim()] + this.o();
-         this.i = super.sprite.aframeX[var1] << 8;
-         if ((super.drawFlags & 1) != 0) {
+      if (!(this.getAnim() >= 0 && this.o() >= 0)) {
+          return;
+      }
+      int var1 = super.sprite.animFirstAFrame[this.getAnim()] + this.o();
+      this.i = super.sprite.aframeX[var1] << 8;
+      if ((super.drawFlags & 1) != 0) {
             this.i = -this.i;
          }
-
-         this.j = super.sprite.aframeY[var1] << 8;
-         if ((super.drawFlags & 2) != 0) {
+      this.j = super.sprite.aframeY[var1] << 8;
+      if ((super.drawFlags & 2) != 0) {
             this.j = -this.j;
          }
-      }
    }
 
    final int[] p() {
@@ -1163,8 +1163,10 @@ public class Actor extends Entity {
    }
 
    public final void a(int var1, boolean var2, boolean var3, int var4) {
-      if (var4 == 2139062143 || Math.abs(this.velX) <= var4) {
-         if (var2) {
+      if (!(var4 == 2139062143 || Math.abs(this.velX) <= var4)) {
+          return;
+      }
+      if (var2) {
             if ((super.drawFlags & 1) == 0) {
                this.velX += var1;
                if (var3 && this.velX < 0) {
@@ -1187,8 +1189,7 @@ public class Actor extends Entity {
                this.velX = 0;
             }
          }
-
-         if (var4 != 2139062143) {
+      if (var4 != 2139062143) {
             if (this.velX > var4) {
                this.velX = var4;
             }
@@ -1197,7 +1198,6 @@ public class Actor extends Entity {
                this.velX = -var4;
             }
          }
-      }
    }
 
    void q() {
@@ -5253,17 +5253,18 @@ public class Actor extends Entity {
    }
 
    public final void y() {
-      if (B == null) {
-         short[] var1;
-         (var1 = new short[2])[0] = 15;
-         var1[1] = -1;
-         Actor var2;
-         (var2 = createDynamicActor(60, 30, 0, 0, var1)).m();
-         var2.drawFlags |= 8388608;
-         var2.drawFlags |= 1073741824;
-         this.layer = 19;
-         B = var2;
+      if (B != null) {
+          return;
       }
+      short[] var1;
+      (var1 = new short[2])[0] = 15;
+      var1[1] = -1;
+      Actor var2;
+      (var2 = createDynamicActor(60, 30, 0, 0, var1)).m();
+      var2.drawFlags |= 8388608;
+      var2.drawFlags |= 1073741824;
+      this.layer = 19;
+      B = var2;
    }
 
    private static boolean R() {
@@ -6141,14 +6142,15 @@ public class Actor extends Entity {
    }
 
    public final void b(Actor var1) {
-      if (!Game.s(0)) {
-         int var2 = this.params[7] * 2304;
-         int var3 = this.params[6] >> 8;
-         int var4 = var2 * GameLib.cos(var3) >> 8;
-         int var5 = var2 * GameLib.sin(var3) >> 8;
-         var1.xFixed = this.xFixed + var4;
-         var1.yFixed = this.yFixed + var5;
+      if (Game.s(0)) {
+          return;
       }
+      int var2 = this.params[7] * 2304;
+      int var3 = this.params[6] >> 8;
+      int var4 = var2 * GameLib.cos(var3) >> 8;
+      int var5 = var2 * GameLib.sin(var3) >> 8;
+      var1.xFixed = this.xFixed + var4;
+      var1.yFixed = this.yFixed + var5;
    }
 
    private void ac() {

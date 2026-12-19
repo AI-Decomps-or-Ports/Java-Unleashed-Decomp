@@ -1740,8 +1740,10 @@ public final class Game extends GameLib implements Constants {
          }
       }
 
-      if (aP) {
-         if (a(1028, false)) {
+      if (!aP) {
+          return;
+      }
+      if (a(1028, false)) {
             do {
                if (--aK < aL) {
                   aL--;
@@ -1759,8 +1761,7 @@ public final class Game extends GameLib implements Constants {
                ci = true;
             }
          }
-
-         if (a(2304, false)) {
+      if (a(2304, false)) {
             do {
                if (++aK > aL + aN - 1) {
                   aL++;
@@ -1778,7 +1779,6 @@ public final class Game extends GameLib implements Constants {
                ci = true;
             }
          }
-      }
    }
 
    private static boolean b(boolean var0) {
@@ -5096,17 +5096,18 @@ public final class Game extends GameLib implements Constants {
    }
 
    static void s() {
-      if (W) {
-         String var0 = "StopTask()";
-         System.out.println(var0);
-         W = false;
-         dR = true;
-         dV = true;
-         X = null;
-         dl = null;
-         cZ = false;
-         ag = 0;
+      if (!W) {
+          return;
       }
+      String var0 = "StopTask()";
+      System.out.println(var0);
+      W = false;
+      dR = true;
+      dV = true;
+      X = null;
+      dl = null;
+      cZ = false;
+      ag = 0;
    }
 
    private static void W() {

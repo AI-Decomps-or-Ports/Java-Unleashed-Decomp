@@ -52,6 +52,113 @@ public final class MatchFix {
         return changed ? LexicalPreservingPrinter.print(cu) : source;
     }
 
+    /**
+     * Turns an {@code if (c) { body }} without else that ends a void method into
+     * {@code if (!c) { return; } body}: the original jumps into the body and returns otherwise.
+     * Separate from {@link #rewrite} because it only helps some methods; callers choose where.
+     */
+    public static String guardClauses(String source) {
+        return guardClauses(source, m -> true);
+    }
+
+    /** As {@link #guardClauses(String)}, only for methods {@code select} accepts. */
+    public static String guardClauses(String source, java.util.function.Predicate<MethodDeclaration> select) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+            if (m.getBody().isEmpty() || !m.getType().isVoidType() || !select.test(m)) continue;
+            changed |= guardClause(m);
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
+    static boolean guardClause(MethodDeclaration m) {
+        BlockStmt body = m.getBody().get();
+        if (body.getStatements().isEmpty()) return false;
+        if (!(body.getStatements().getLast().get() instanceof IfStmt s) || s.getElseStmt().isPresent()) return false;
+        NodeList<Statement> inner = s.getThenStmt() instanceof BlockStmt b ? b.getStatements() : new NodeList<>(s.getThenStmt());
+        int at = body.getStatements().indexOf(s);
+        body.getStatements().set(at, new IfStmt(negate(s.getCondition()), block(new ReturnStmt()), null));
+        for (Statement st : inner) body.addStatement(st.clone());
+        return true;
+    }
+
+    static Expression negate(Expression cond) {
+        Expression e = unwrap(cond);
+        if (e instanceof UnaryExpr u && u.getOperator() == UnaryExpr.Operator.LOGICAL_COMPLEMENT) {
+            return unwrap(u.getExpression()).clone();
+        }
+        if (e instanceof BinaryExpr b) {
+            BinaryExpr.Operator flipped = switch (b.getOperator()) {
+                case EQUALS -> BinaryExpr.Operator.NOT_EQUALS;
+                case NOT_EQUALS -> BinaryExpr.Operator.EQUALS;
+                case LESS -> BinaryExpr.Operator.GREATER_EQUALS;
+                case GREATER_EQUALS -> BinaryExpr.Operator.LESS;
+                case GREATER -> BinaryExpr.Operator.LESS_EQUALS;
+                case LESS_EQUALS -> BinaryExpr.Operator.GREATER;
+                default -> null;
+            };
+            if (flipped != null) return new BinaryExpr(b.getLeft().clone(), b.getRight().clone(), flipped);
+        }
+        boolean simple = e instanceof com.github.javaparser.ast.expr.NameExpr || e instanceof com.github.javaparser.ast.expr.FieldAccessExpr
+                || e instanceof com.github.javaparser.ast.expr.MethodCallExpr || e instanceof com.github.javaparser.ast.expr.ArrayAccessExpr;
+        return new UnaryExpr(simple ? e.clone() : new EnclosedExpr(e.clone()), UnaryExpr.Operator.LOGICAL_COMPLEMENT);
+    }
+
+    /**
+     * True if declaration {@code m} in class {@code className} is the method {@code name+desc}
+     * (readable names). Parameter types are compared by simple name.
+     */
+    static boolean sameMethod(MethodDeclaration m, String name, String desc) {
+        if (!m.getNameAsString().equals(name)) return false;
+        org.objectweb.asm.Type[] args = org.objectweb.asm.Type.getArgumentTypes(desc);
+        if (args.length != m.getParameters().size()) return false;
+        for (int i = 0; i < args.length; i++) {
+            String want = simple(args[i].getClassName());
+            String have = simple(m.getParameter(i).getType().asString());
+            if (!want.equals(have)) return false;
+        }
+        return true;
+    }
+
+    private static String simple(String type) {
+        String t = type.replace('$', '.');
+        int lt = t.indexOf('[');
+        String base = lt >= 0 ? t.substring(0, lt) : t;
+        String dims = lt >= 0 ? t.substring(lt) : "";
+        return base.substring(base.lastIndexOf('.') + 1) + dims;
+    }
+
+    /**
+     * Rewrites every .java file under {@code srcDir}: {@link #rewrite} everywhere, plus guard
+     * clauses for the methods in {@code guarded} (readable {@code Class.name+desc} keys), or for
+     * every eligible method when {@code guarded} is null.
+     */
+    public static int rewriteDir(Path srcDir, java.util.Set<String> guarded) throws IOException {
+        int n = 0;
+        List<Path> files;
+        try (Stream<Path> s = Files.walk(srcDir)) {
+            files = s.filter(p -> p.toString().endsWith(".java")).sorted().toList();
+        }
+        for (Path p : files) {
+            String cls = srcDir.relativize(p).toString().replace(".java", "");
+            String before = Files.readString(p, StandardCharsets.UTF_8);
+            String after = rewrite(before);
+            after = guardClauses(after, m -> guarded == null || guarded.stream().anyMatch(k -> {
+                int dot = k.indexOf('.'), paren = k.indexOf('(');
+                return k.substring(0, dot).equals(cls) && sameMethod(m, k.substring(dot + 1, paren), k.substring(paren));
+            }));
+            if (!after.equals(before)) {
+                Files.writeString(p, after, StandardCharsets.UTF_8);
+                n++;
+            }
+        }
+        return n;
+    }
+
     /** Rewrites every .java file under {@code srcDir} in place; returns how many changed. */
     public static int rewriteDir(Path srcDir) throws IOException {
         int n = 0;

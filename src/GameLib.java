@@ -111,21 +111,21 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    protected final void startGameLoop() {
-      if (runState < 0) {
-         screenWidth = 176;
-         screenHeight = 220;
-         keysThisFrame = new byte[20];
-         keysLive = new byte[20];
-         long var1 = System.currentTimeMillis();
-         if (random == null) {
+      if (runState >= 0) {
+          return;
+      }
+      screenWidth = 176;
+      screenHeight = 220;
+      keysThisFrame = new byte[20];
+      keysLive = new byte[20];
+      long var1 = System.currentTimeMillis();
+      if (random == null) {
             random = new Random(var1);
          } else {
             random.setSeed(var1);
          }
-
-         runState = 0;
-         new Thread(this).start();
-      }
+      runState = 0;
+      new Thread(this).start();
    }
 
    protected static void pause() {
@@ -268,15 +268,15 @@ public abstract class GameLib extends Canvas implements Runnable {
 
    protected void keyPressed(int var1) {
       byte var2 = keyCodeToGameKey(var1);
-      if (keysLive[var2] <= 0) {
-         if (keysLive[var2] < 0) {
+      if (keysLive[var2] > 0) {
+          return;
+      }
+      if (keysLive[var2] < 0) {
             keysLive[var2] = 0;
          }
-
-         if (keysLive[var2] < 126) {
+      if (keysLive[var2] < 126) {
             keysLive[var2]++;
          }
-      }
    }
 
    protected void keyReleased(int var1) {

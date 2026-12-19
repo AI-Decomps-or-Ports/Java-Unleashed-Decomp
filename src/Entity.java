@@ -111,9 +111,10 @@ class Entity implements Runnable {
    }
 
    final void paint() {
-      if (this.anim >= 0) {
-         this.sprite.paintAFrame(GameLib.graphics, this.anim, this.aframe, this.posX, this.posY, this.drawFlags, 0, 0);
+      if (this.anim < 0) {
+          return;
       }
+      this.sprite.paintAFrame(GameLib.graphics, this.anim, this.aframe, this.posX, this.posY, this.drawFlags, 0, 0);
    }
 
    private static int wrapQueueIndex(int var0) {
@@ -137,27 +138,26 @@ class Entity implements Runnable {
    }
 
    private static void queueSoundCommand(int var0, int var1, int var2, int var3, int var4, int var5) {
-      if (soundEnabled) {
-         int var6 = soundQueueHead[var0];
-         int var7 = soundQueueLength[var0];
-         int var8 = wrapQueueIndex(var6 + var7);
-
-         for (int var9 = 0; var9 < var7; var9++) {
+      if (!soundEnabled) {
+          return;
+      }
+      int var6 = soundQueueHead[var0];
+      int var7 = soundQueueLength[var0];
+      int var8 = wrapQueueIndex(var6 + var7);
+      for (int var9 = 0; var9 < var7; var9++) {
             int var10 = wrapQueueIndex(var8 - var9 - 1);
             int var11 = soundQueueSlot(var0, var10);
             if (soundQueue[var11] == var1 && (var1 != 3 && var1 != 1 || soundQueue[var11 + 2] >= var3)) {
                soundQueue[var11] = 0;
             }
          }
-
-         int var12 = soundQueueSlot(var0, var8);
-         soundQueue[var12] = var1;
-         soundQueue[var12 + 1] = var2;
-         soundQueue[var12 + 2] = var3;
-         soundQueue[var12 + 3] = var4;
-         soundQueue[var12 + 4] = var5;
-         soundQueueLength[var0]++;
-      }
+      int var12 = soundQueueSlot(var0, var8);
+      soundQueue[var12] = var1;
+      soundQueue[var12 + 1] = var2;
+      soundQueue[var12 + 2] = var3;
+      soundQueue[var12 + 3] = var4;
+      soundQueue[var12 + 4] = var5;
+      soundQueueLength[var0]++;
    }
 
    static void initSound(int var0) {
@@ -213,9 +213,10 @@ class Entity implements Runnable {
    }
 
    static void playSound(int var0, int var1, int var2, int var3, int var4) {
-      if (var1 >= 0) {
-         queueSoundCommand(var0, 3, var1, var4, 100, 1);
+      if (var1 < 0) {
+          return;
       }
+      queueSoundCommand(var0, 3, var1, var4, 100, 1);
    }
 
    static final void stopChannel(int var0) {
@@ -351,17 +352,17 @@ class Entity implements Runnable {
    }
 
    private static void releasePlayer(int var0) throws Exception {
-      if (soundEnabled) {
-         if (channelPlayer[var0] != null) {
+      if (!soundEnabled) {
+          return;
+      }
+      if (channelPlayer[var0] != null) {
             channelPlayer[var0].stop();
             channelPlayer[var0].deallocate();
             channelPlayer[var0].close();
             channelPlayer[var0] = null;
             GameLib.gc();
          }
-
-         channelState[var0] = 0;
-      }
+      channelState[var0] = 0;
    }
 
    static void stopAllSounds() {
@@ -458,16 +459,16 @@ class Entity implements Runnable {
    }
 
    private static void resetLayer(int var0, boolean var1) {
-      if (tilemapReady) {
-         layerInfo[var0] = new int[15];
-         if (var1) {
+      if (!tilemapReady) {
+          return;
+      }
+      layerInfo[var0] = new int[15];
+      if (var1) {
             layerBuffer[var0] = new Image[1];
             layerBufferGraphics[var0] = new Graphics[1];
          }
-
-         layerData[var0] = new byte[2][];
-         layerTileset[var0] = null;
-      }
+      layerData[var0] = new byte[2][];
+      layerTileset[var0] = null;
    }
 
    static void drawLayer(Graphics var0, int var1, int var2, int var3) {
