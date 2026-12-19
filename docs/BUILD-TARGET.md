@@ -3,6 +3,7 @@
 The decompilation targets exactly this build of Sonic Unleashed (J2ME):
 
 SHA-1: 0e42b102ca01b7796f9c4185e11b29e49d17d0cd
+MD5: efa8e612149335b77bf575f1c388e28d
 
 | Property | Value |
 | --- | --- |

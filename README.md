@@ -1,29 +1,99 @@
 # Sonic Unleashed (Java Edition) Decompilation
 
-<!-- Badge: replace AI-Decomps-or-Ports/Java-Unleashed-Decomp once the repository exists. -->
 ![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
 
-A work-in-progress decompilation of **Sonic Unleashed for J2ME mobile phones**
-(Gameloft, 2009): the 2D version of Sonic Unleashed.
+> **🚧 Work in progress.** The code decompiles, compiles back to Java 1.1 bytecode, and the
+> rebuilt game boots in an emulator. **177 of 451 methods (39.25%) currently match the
+> original bytecode exactly**; the rest differ mainly because of how Gameloft's optimizer
+> rearranged the original. Matching the remaining methods, renaming variables and methods,
+> extracting constants, and writing Javadoc comments are actively underway. Live numbers are
+> in the chart below and in [docs/PROGRESS.md](docs/PROGRESS.md).
 
-This repository contains **code only**. It contains no game assets: no sprites,
-sounds, levels, or game files. To use it, you need your own copy of the game.
+A decompilation of **Sonic Unleashed for J2ME mobile phones** (Gameloft, 2009): the 2D
+version of Sonic Unleashed.
+
+## Clean-room policy
+
+- Built **only** from a legally owned copy of the retail `.jar`.
+- **No leaked source code** is used or referenced, including names and file layouts. Every
+  name comes from analyzing what the retail code does.
+- **No copyrighted assets** are included: no `.jar`, sprites, levels, or sounds. An automatic
+  check blocks them from being committed. You need your own copy of the game.
+
+## Target build
+
+Only this exact retail file is supported:
+
+| | |
+| --- | --- |
+| Game | Sonic Unleashed 1.2.9 (English), Gameloft |
+| Screen | **176x220** |
+| Platform | J2ME, CLDC 1.0 / MIDP 2.0 |
+| SHA-1 | `0e42b102ca01b7796f9c4185e11b29e49d17d0cd` |
+| MD5 | `efa8e612149335b77bf575f1c388e28d` |
+| Size | 246,956 bytes |
+
+Other builds (such as 240x320) differ and are not supported yet. Screen coordinates in the
+code are for 176x220. More details: [docs/BUILD-TARGET.md](docs/BUILD-TARGET.md).
+
+## Building & verifying
+
+### Requirements
+
+- **JDK 21** to build and run the tools.
+- **JDK 8** to compile the game code to Java 1.1 bytecode (`-source 1.3 -target 1.1`). The
+  scripts look for it at `/usr/lib/jvm/java-8-openjdk-amd64`; set `JAVA8_HOME` if it is
+  elsewhere.
+- **Gradle 8**. It downloads the CLDC 1.0 / MIDP 2.0 API stubs (MicroEmulator) and the
+  Vineflower decompiler automatically.
+- Optional, for the emulator boot test: `Xvfb` and ImageMagick.
+
+### Steps
+
+Run everything from the repository root.
+
+```sh
+# 1. Put your retail .jar in game/ (this folder is ignored by git).
+mkdir -p game
+cp /path/to/your/SonicUnleashed.jar game/game.jar
+
+# 2. Build the tools and check that your .jar is the supported build.
+gradle -p tools installDist deps
+tools/build/install/unleashed-tools/bin/unleashed-tools check-target game/game.jar
+
+# 3. Compile src/ to Java 1.1 bytecode (output: build/rebuilt/).
+scripts/rebuild.sh
+
+# 4. Compare the rebuilt bytecode with the original, method by method.
+#    Prints the match count and writes build/report.md.
+tools/build/install/unleashed-tools/bin/unleashed-tools verify game/game.jar build/rebuilt
+
+# 5. Optional: boot the original and the rebuild side by side in an emulator.
+scripts/smoke.sh game/game.jar
+```
 
 ## Progress
 
-**Work in progress.** The code compiles and the rebuilt game boots, but most of it
-still has placeholder names and much of it does not yet match the original exactly.
-
 ![Progress: methods matched overall, over time, and by class](docs/progress.svg)
 
-The chart shows how many of the game's methods are proven to match the original
-(see "How correctness is checked" below). The full per-class breakdown is in
-[docs/PROGRESS.md](docs/PROGRESS.md).
+The chart shows how many of the game's methods are proven to match the original (see "How
+correctness is checked" below).
+
+## For porters and contributors
+
+- [MAPPING.md](MAPPING.md): every clean name mapped back to its original obfuscated name.
+  Generated automatically.
+- [docs/PLATFORM.md](docs/PLATFORM.md): every class and method that uses the phone's APIs
+  (`javax.microedition`), which is what a port must reimplement. Generated automatically.
+  The code keeps Gameloft's original structure so it can be verified, so these calls are not
+  moved behind a new interface; most are already grouped in `GameLib`, `Sprite`, and the sound
+  code in `Entity`.
+- [CONTRIBUTING.md](CONTRIBUTING.md): the rules every change must follow.
 
 ## AI disclosure
 
-**This decompilation was made with heavy AI assistance.** Please read this
-before using or contributing to it.
+**This decompilation was made with heavy AI assistance.** Please read this before using or
+contributing to it.
 
 ### Why AI was used
 
@@ -37,9 +107,8 @@ one or even started one. So I decided to make my own with ai but then I thought 
 - Wrote comments and documented the game's data formats.
 - Wrote the tools in `tools/` and `scripts/`.
 
-The AI used was Claude (Anthropic), with ChatGPT (OpenAI) helping on some
-parts. Commits containing AI-produced changes carry an `AI-assisted:` trailer
-naming the model.
+The AI used was Claude (Anthropic), with ChatGPT (OpenAI) helping on some parts. Commits
+containing AI-produced changes carry an `AI-assisted:` trailer naming the model.
 
 ### What I did
 
@@ -47,64 +116,24 @@ I directed the project, reviewed the work, and tested it on real devices.
 
 ### How correctness is checked
 
-AI output is not trusted on its own. Every change is rebuilt and compared,
-**method by method**, against the bytecode of the original game. A method only
-counts as matched when it is identical to the original. Any method that cannot
-match is listed in `mappings/nonmatching.tsv` with the reason.
+AI output is not trusted on its own. Every change is rebuilt and compared, **method by
+method**, against the bytecode of the original game. A method only counts as matched when its
+instructions are identical to the original's; only the numbering of local-variable slots may
+differ. Any method that cannot match is listed in `mappings/nonmatching.tsv` with the reason.
 
 <!-- verification statement added in Task 11 -->
-
-This decompilation is built only from a legally owned copy of the released
-game. It does not use any leaked source code.
 
 ## Credits
 
 - **Gameloft**: original developer of Sonic Unleashed for mobile phones.
 - **Sega**: owner of Sonic the Hedgehog and Sonic Unleashed.
-- **Vineflower** and **CFR** decompilers, and the **ASM** bytecode library.
+- **Vineflower** and **CFR** decompilers, the **ASM** bytecode library, **MicroEmulator**
+  API stubs, and the **FreeJ2ME** emulator.
 
-This is an unofficial fan project. It is not affiliated with or endorsed by
-Gameloft or Sega. It is not for sale and never will be.
-
-## Target build
-
-This decompilation targets one exact retail build, **Sonic Unleashed 1.2.9 (English),
-176x220 screen**, for CLDC 1.0 / MIDP 2.0 phones. Its SHA-1 and details are in
-[docs/BUILD-TARGET.md](docs/BUILD-TARGET.md). Other builds (such as 240x320) differ and are
-not supported yet. Screen coordinates in the code are for 176x220.
-
-The code is rebuilt the way the original was: Java 1.1 class files compiled against
-CLDC 1.0 / MIDP 2.0 APIs.
-
-## Porting
-
-The code keeps Gameloft's original structure, so it can be verified against the retail
-game. Calls to the phone's APIs (`javax.microedition`) are not moved behind a new
-interface, because that would change the bytecode. Most of them are already grouped
-in a few classes, mainly `GameLib`, `Sprite`, and the sound code in `Entity`.
-
-- [docs/PLATFORM.md](docs/PLATFORM.md) lists every class and method that uses the phone APIs:
-  the parts a port must reimplement.
-- [MAPPING.md](MAPPING.md) maps every clean name back to the original obfuscated name.
-
-## Using it
-
-You need your own copy of the game. The exact build this decompilation targets
-is identified by its SHA-1 in [docs/BUILD-TARGET.md](docs/BUILD-TARGET.md).
-
-Build the tools (Java 21):
-
-```
-gradle -p tools installDist
-```
-
-Check that your copy is the right build:
-
-```
-tools/build/install/unleashed-tools/bin/unleashed-tools check-target path/to/your/game.jar
-```
+This is an unofficial fan project. It is not affiliated with or endorsed by Gameloft or Sega.
+It is not for sale and never will be.
 
 ## License
 
-The tools in `tools/` and `scripts/` are MIT-licensed (see `LICENSE-tools`).
-No license is claimed over the reconstructed game code in `src/`.
+The tools in `tools/` and `scripts/` are MIT-licensed (see `LICENSE-tools`). No license is
+claimed over the reconstructed game code in `src/`.
