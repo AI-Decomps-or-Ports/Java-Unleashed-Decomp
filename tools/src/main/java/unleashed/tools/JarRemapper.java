@@ -1,0 +1,165 @@
+package unleashed.tools;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.jar.Attributes;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
+import java.util.stream.Stream;
+import org.objectweb.asm.Attribute;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.commons.ClassRemapper;
+import org.objectweb.asm.commons.Remapper;
+
+/**
+ * Renames classes, fields and methods in a JAR or a directory of classes using a {@link Mapping}.
+ *
+ * <p>Member references are resolved through the class hierarchy, so a reference like
+ * {@code Player.health} renames correctly even when {@code health} is declared in {@code Player}'s
+ * superclass. Non-standard attributes (such as CLDC {@code StackMap}) are dropped, because they
+ * hold raw constant-pool indexes that are invalid after renaming.
+ */
+public final class JarRemapper {
+    private JarRemapper() {}
+
+    public static void remap(Path inJar, Mapping mapping, Path outJar) throws IOException {
+        Map<String, byte[]> classes = new LinkedHashMap<>();
+        Map<String, byte[]> others = new LinkedHashMap<>();
+        Manifest manifest;
+        try (JarFile jf = new JarFile(inJar.toFile())) {
+            manifest = jf.getManifest();
+            for (JarEntry e : java.util.Collections.list(jf.entries())) {
+                if (e.isDirectory() || e.getName().equalsIgnoreCase("META-INF/MANIFEST.MF")) continue;
+                try (InputStream in = jf.getInputStream(e)) {
+                    (e.getName().endsWith(".class") ? classes : others).put(e.getName(), in.readAllBytes());
+                }
+            }
+        }
+        Map<String, byte[]> renamed = remapAll(classes.values(), mapping);
+        if (manifest != null) remapManifest(manifest, mapping);
+        try (OutputStream os = Files.newOutputStream(outJar);
+                JarOutputStream jo = manifest != null ? new JarOutputStream(os, manifest) : new JarOutputStream(os)) {
+            for (var e : renamed.entrySet()) put(jo, e.getKey() + ".class", e.getValue());
+            for (var e : others.entrySet()) put(jo, e.getKey(), e.getValue());
+        }
+    }
+
+    public static void remapDir(Path classesDir, Mapping mapping, Path outDir) throws IOException {
+        List<byte[]> classes = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(classesDir)) {
+            for (Path p : files.filter(f -> f.toString().endsWith(".class")).toList()) classes.add(Files.readAllBytes(p));
+        }
+        for (var e : remapAll(classes, mapping).entrySet()) {
+            Path target = outDir.resolve(e.getKey() + ".class");
+            Files.createDirectories(target.getParent());
+            Files.write(target, e.getValue());
+        }
+    }
+
+    private static void put(JarOutputStream jo, String name, byte[] data) throws IOException {
+        jo.putNextEntry(new JarEntry(name));
+        jo.write(data);
+        jo.closeEntry();
+    }
+
+    private static Map<String, byte[]> remapAll(Iterable<byte[]> classes, Mapping mapping) {
+        Map<String, List<String>> parents = new HashMap<>();
+        for (byte[] b : classes) {
+            ClassReader cr = new ClassReader(b);
+            List<String> ps = new ArrayList<>();
+            if (cr.getSuperName() != null) ps.add(cr.getSuperName());
+            ps.addAll(List.of(cr.getInterfaces()));
+            parents.put(cr.getClassName(), ps);
+        }
+        Remapper remapper = new HierarchyRemapper(mapping, parents);
+        Map<String, byte[]> out = new LinkedHashMap<>();
+        for (byte[] b : classes) {
+            ClassReader cr = new ClassReader(b);
+            ClassWriter cw = new ClassWriter(0);
+            cr.accept(new ClassRemapper(new DropNonStandardAttributes(cw), remapper), 0);
+            out.put(remapper.map(cr.getClassName()), cw.toByteArray());
+        }
+        return out;
+    }
+
+    private static void remapManifest(Manifest manifest, Mapping mapping) {
+        Attributes attrs = manifest.getMainAttributes();
+        for (Object key : new ArrayList<>(attrs.keySet())) {
+            String k = key.toString();
+            if (!k.matches("MIDlet-\\d+")) continue;
+            String[] parts = attrs.getValue(k).split(",", -1);
+            if (parts.length != 3) continue;
+            String cls = parts[2].strip().replace('.', '/');
+            parts[2] = " " + mapping.mapClass(cls).replace('/', '.');
+            attrs.putValue(k, String.join(",", parts));
+        }
+    }
+
+    static final class HierarchyRemapper extends Remapper {
+        private final Mapping mapping;
+        private final Map<String, List<String>> parents;
+
+        HierarchyRemapper(Mapping mapping, Map<String, List<String>> parents) {
+            this.mapping = mapping;
+            this.parents = parents;
+        }
+
+        @Override
+        public String map(String internalName) {
+            return mapping.mapClass(internalName);
+        }
+
+        @Override
+        public String mapFieldName(String owner, String name, String desc) {
+            return lookup(owner, name, desc, false);
+        }
+
+        @Override
+        public String mapMethodName(String owner, String name, String desc) {
+            if (name.startsWith("<")) return name;
+            return lookup(owner, name, desc, true);
+        }
+
+        private String lookup(String owner, String name, String desc, boolean method) {
+            List<String> queue = new ArrayList<>(List.of(owner));
+            for (int i = 0; i < queue.size(); i++) {
+                String c = queue.get(i);
+                String r = method ? mapping.mapMethod(c, name, desc) : mapping.mapField(c, name, desc);
+                if (!r.equals(name)) return r;
+                for (String p : parents.getOrDefault(c, List.of())) if (!queue.contains(p)) queue.add(p);
+            }
+            return name;
+        }
+    }
+
+    private static final class DropNonStandardAttributes extends ClassVisitor {
+        DropNonStandardAttributes(ClassVisitor next) {
+            super(Opcodes.ASM9, next);
+        }
+
+        @Override
+        public void visitAttribute(Attribute attribute) {}
+
+        @Override
+        public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] exceptions) {
+            return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, name, desc, sig, exceptions)) {
+                @Override
+                public void visitAttribute(Attribute attribute) {}
+            };
+        }
+    }
+}

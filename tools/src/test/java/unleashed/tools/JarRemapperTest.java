@@ -1,0 +1,118 @@
+package unleashed.tools;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.jar.JarFile;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+class JarRemapperTest {
+    @TempDir Path tmp;
+
+    static final Map<String, String> SOURCES = Map.of(
+            "a", "public class a { int b; int c() { return b + 1; } }",
+            "d", "public class d extends a { int e() { return b + c(); } }");
+
+    static final String MAPPING = String.join("\n",
+            "game.Base -> a:",
+            "    int health -> b",
+            "    int heal() -> c",
+            "game.Player -> d:",
+            "    int total() -> e",
+            "");
+
+    Map<String, ClassNode> readJar(Path jar) throws Exception {
+        Map<String, ClassNode> out = new HashMap<>();
+        try (JarFile jf = new JarFile(jar.toFile())) {
+            for (var e : java.util.Collections.list(jf.entries())) {
+                if (e.getName().endsWith(".class")) {
+                    ClassNode n = Fixtures.node(jf.getInputStream(e).readAllBytes());
+                    out.put(n.name, n);
+                }
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void renamesClassesAndMembers() throws Exception {
+        Path in = Fixtures.jar(tmp.resolve("in.jar"), Fixtures.compile(SOURCES, false), "d");
+        Mapping m = Mapping.parse(Files.writeString(tmp.resolve("names.txt"), MAPPING));
+        Path out = tmp.resolve("out.jar");
+        JarRemapper.remap(in, m, out);
+        Map<String, ClassNode> classes = readJar(out);
+        assertTrue(classes.containsKey("game/Base"));
+        assertTrue(classes.containsKey("game/Player"));
+        assertEquals("game/Base", classes.get("game/Player").superName);
+        assertTrue(classes.get("game/Base").methods.stream().anyMatch(x -> x.name.equals("heal")));
+    }
+
+    @Test
+    void inheritedMemberReferenceIsRenamed() throws Exception {
+        Path in = Fixtures.jar(tmp.resolve("in.jar"), Fixtures.compile(SOURCES, false), "d");
+        Mapping m = Mapping.parse(Files.writeString(tmp.resolve("names.txt"), MAPPING));
+        Path out = tmp.resolve("out.jar");
+        JarRemapper.remap(in, m, out);
+        MethodNode total = readJar(out).get("game/Player").methods.stream()
+                .filter(x -> x.name.equals("total")).findFirst().orElseThrow();
+        boolean seesHealth = false;
+        for (var insn : total.instructions) {
+            if (insn instanceof FieldInsnNode f) {
+                assertEquals("health", f.name);
+                seesHealth = true;
+            }
+            if (insn instanceof org.objectweb.asm.tree.MethodInsnNode mi && mi.owner.equals("game/Player")) {
+                assertEquals("heal", mi.name);
+            }
+        }
+        assertTrue(seesHealth);
+    }
+
+    @Test
+    void manifestMidletAndDataEntriesHandled() throws Exception {
+        Path in = Fixtures.jar(tmp.resolve("in.jar"), Fixtures.compile(SOURCES, false), "d");
+        Mapping m = Mapping.parse(Files.writeString(tmp.resolve("names.txt"), MAPPING));
+        Path out = tmp.resolve("out.jar");
+        JarRemapper.remap(in, m, out);
+        try (JarFile jf = new JarFile(out.toFile())) {
+            assertEquals("Game, /icon.png, game.Player", jf.getManifest().getMainAttributes().getValue("MIDlet-1"));
+            assertArrayEquals(new byte[] {1, 2, 3}, jf.getInputStream(jf.getEntry("data/1")).readAllBytes());
+        }
+    }
+
+    @Test
+    void remapThenInverseIsIdentity() throws Exception {
+        Map<String, byte[]> compiled = Fixtures.compile(SOURCES, false);
+        Path in = Fixtures.jar(tmp.resolve("in.jar"), compiled, "d");
+        Mapping m = Mapping.parse(Files.writeString(tmp.resolve("names.txt"), MAPPING));
+        Path named = tmp.resolve("named.jar");
+        JarRemapper.remap(in, m, named);
+        Path back = tmp.resolve("back.jar");
+        JarRemapper.remap(named, m.inverse(), back);
+        Map<String, ClassNode> result = readJar(back);
+        for (var e : compiled.entrySet()) {
+            ClassNode orig = Fixtures.node(e.getValue());
+            for (MethodResult r : MethodComparator.compare(orig, result.get(e.getKey()))) {
+                assertEquals(MethodResult.Status.MATCH, r.status(), r.toString());
+            }
+        }
+    }
+
+    @Test
+    void remapDirWritesRenamedClassFiles() throws Exception {
+        Path dir = Files.createDirectories(tmp.resolve("classes"));
+        for (var e : Fixtures.compile(SOURCES, false).entrySet()) Files.write(dir.resolve(e.getKey() + ".class"), e.getValue());
+        Mapping m = Mapping.parse(Files.writeString(tmp.resolve("names.txt"), MAPPING));
+        Path out = tmp.resolve("out");
+        JarRemapper.remapDir(dir, m, out);
+        assertTrue(Files.exists(out.resolve("game/Base.class")));
+        assertTrue(Files.exists(out.resolve("game/Player.class")));
+    }
+}
