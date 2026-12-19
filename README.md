@@ -1,7 +1,7 @@
 # Sonic Unleashed (Java Edition) Decompilation
 
-<!-- Badge: replace ORG/REPO once the repository exists. -->
-![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ORG/REPO/main/docs/progress.json)
+<!-- Badge: replace AI-Decomps-or-Ports/Java-Unleashed-Decomp once the repository exists. -->
+![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
 
 A work-in-progress decompilation of **Sonic Unleashed for J2ME mobile phones**
 (Gameloft, 2009): the 2D version of Sonic Unleashed.
