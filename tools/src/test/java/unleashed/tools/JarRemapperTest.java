@@ -151,4 +151,26 @@ class JarRemapperTest {
         Path f = Files.writeString(tmp.resolve("throws.txt"), "# comment\na.o(I)V\n\nd.b(Ljava/io/InputStream;)I\n");
         assertEquals(java.util.Set.of("a.o(I)V", "d.b(Ljava/io/InputStream;)I"), JarRemapper.readThrowsList(f));
     }
+
+    @Test
+    void unrelatedSameNamedMethodsInSubclassAreNotRenamed() throws Exception {
+        Map<String, String> src = Map.of(
+                "a", "public class a { private static void o() {} static void s() {} void v() {} void call() { o(); s(); v(); } }",
+                "d", "public class d extends a { private void o() {} void v() {} void x() { o(); s(); v(); } }");
+        Path in = Fixtures.jar(tmp.resolve("in.jar"), Fixtures.compile(src, false), null);
+        Mapping m = Mapping.parse(Files.writeString(tmp.resolve("names.txt"), String.join("\n",
+                "Base -> a:", "    void showScreen() -> o", "    void staticHelper() -> s", "    void virt() -> v",
+                "Sub -> d:", "")));
+        Path out = tmp.resolve("out.jar");
+        JarRemapper.remap(in, m, out);
+        Map<String, ClassNode> classes = readJar(out);
+        java.util.Set<String> subMethods = new java.util.HashSet<>();
+        for (MethodNode x : classes.get("Sub").methods) subMethods.add(x.name);
+        assertTrue(subMethods.contains("o"), "Sub's own private o() keeps its name: " + subMethods);
+        assertTrue(subMethods.contains("virt"), "Sub's override of v() follows the parent: " + subMethods);
+        MethodNode x = classes.get("Sub").methods.stream().filter(n -> n.name.equals("x")).findFirst().orElseThrow();
+        java.util.List<String> calls = new java.util.ArrayList<>();
+        for (var insn : x.instructions) if (insn instanceof org.objectweb.asm.tree.MethodInsnNode mi) calls.add(mi.name);
+        assertEquals(java.util.List.of("o", "staticHelper", "virt"), calls);
+    }
 }

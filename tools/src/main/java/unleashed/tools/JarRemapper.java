@@ -107,14 +107,23 @@ public final class JarRemapper {
 
     private static Map<String, byte[]> remapAll(Iterable<byte[]> classes, Mapping mapping, Options options) {
         Map<String, List<String>> parents = new HashMap<>();
+        Map<String, Map<String, Integer>> methods = new HashMap<>();
+        Map<String, java.util.Set<String>> fields = new HashMap<>();
         for (byte[] b : classes) {
-            ClassReader cr = new ClassReader(b);
+            ClassNode n = new ClassNode();
+            new ClassReader(b).accept(n, ClassReader.SKIP_CODE);
             List<String> ps = new ArrayList<>();
-            if (cr.getSuperName() != null) ps.add(cr.getSuperName());
-            ps.addAll(List.of(cr.getInterfaces()));
-            parents.put(cr.getClassName(), ps);
+            if (n.superName != null) ps.add(n.superName);
+            ps.addAll(n.interfaces);
+            parents.put(n.name, ps);
+            Map<String, Integer> ms = new HashMap<>();
+            for (var m : n.methods) ms.put(m.name + m.desc, m.access);
+            methods.put(n.name, ms);
+            java.util.Set<String> fs = new java.util.HashSet<>();
+            for (var f : n.fields) fs.add(f.name + ":" + f.desc);
+            fields.put(n.name, fs);
         }
-        Remapper remapper = new HierarchyRemapper(mapping, parents);
+        Remapper remapper = new HierarchyRemapper(mapping, parents, methods, fields);
         Map<String, byte[]> out = new LinkedHashMap<>();
         for (byte[] b : classes) {
             ClassReader cr = new ClassReader(b);
@@ -154,13 +163,23 @@ public final class JarRemapper {
         }
     }
 
+    /**
+     * Resolves each member reference to the class that declares it, then uses that class's
+     * mapping. A method that overrides a mapped parent method takes the parent's name; private
+     * and static methods never inherit a name from a parent.
+     */
     static final class HierarchyRemapper extends Remapper {
         private final Mapping mapping;
         private final Map<String, List<String>> parents;
+        private final Map<String, Map<String, Integer>> methods;
+        private final Map<String, java.util.Set<String>> fields;
 
-        HierarchyRemapper(Mapping mapping, Map<String, List<String>> parents) {
+        HierarchyRemapper(Mapping mapping, Map<String, List<String>> parents,
+                Map<String, Map<String, Integer>> methods, Map<String, java.util.Set<String>> fields) {
             this.mapping = mapping;
             this.parents = parents;
+            this.methods = methods;
+            this.fields = fields;
         }
 
         @Override
@@ -170,24 +189,43 @@ public final class JarRemapper {
 
         @Override
         public String mapFieldName(String owner, String name, String desc) {
-            return lookup(owner, name, desc, false);
+            String decl = firstDeclaring(owner, c -> fields.getOrDefault(c, java.util.Set.of()).contains(name + ":" + desc));
+            return decl == null ? name : mapping.mapField(decl, name, desc);
         }
 
         @Override
         public String mapMethodName(String owner, String name, String desc) {
             if (name.startsWith("<")) return name;
-            return lookup(owner, name, desc, true);
-        }
-
-        private String lookup(String owner, String name, String desc, boolean method) {
-            List<String> queue = new ArrayList<>(List.of(owner));
-            for (int i = 0; i < queue.size(); i++) {
-                String c = queue.get(i);
-                String r = method ? mapping.mapMethod(c, name, desc) : mapping.mapField(c, name, desc);
+            String key = name + desc;
+            String decl = firstDeclaring(owner, c -> methods.getOrDefault(c, Map.of()).containsKey(key));
+            while (decl != null) {
+                String r = mapping.mapMethod(decl, name, desc);
                 if (!r.equals(name)) return r;
-                for (String p : parents.getOrDefault(c, List.of())) if (!queue.contains(p)) queue.add(p);
+                if (!overridable(methods.get(decl).get(key))) return name;
+                // Look for the parent method this one overrides.
+                String next = null;
+                for (String p : parents.getOrDefault(decl, List.of())) {
+                    next = firstDeclaring(p, c -> methods.getOrDefault(c, Map.of()).containsKey(key));
+                    if (next != null && overridable(methods.get(next).get(key))) break;
+                    next = null;
+                }
+                decl = next;
             }
             return name;
+        }
+
+        private static boolean overridable(int access) {
+            return (access & (Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC)) == 0;
+        }
+
+        private String firstDeclaring(String start, java.util.function.Predicate<String> declares) {
+            List<String> queue = new ArrayList<>(List.of(start));
+            for (int i = 0; i < queue.size(); i++) {
+                String c = queue.get(i);
+                if (declares.test(c)) return c;
+                for (String p : parents.getOrDefault(c, List.of())) if (!queue.contains(p)) queue.add(p);
+            }
+            return null;
         }
     }
 
