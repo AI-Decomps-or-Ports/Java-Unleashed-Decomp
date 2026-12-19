@@ -582,11 +582,19 @@ public final class Sprite {
    }
 
    final int getFrameCount() {
-      return this.frameModuleCount == null ? 0 : this.frameModuleCount.length;
+      if (this.frameModuleCount == null) {
+          return 0;
+      } else {
+          return this.frameModuleCount.length;
+      }
    }
 
    final int getFrameRectCount(int var1) {
-      return this.frameFirstRect != null ? this.frameFirstRect[var1 + 1] - this.frameFirstRect[var1] : 0;
+      if (this.frameFirstRect != null) {
+          return this.frameFirstRect[var1 + 1] - this.frameFirstRect[var1];
+      } else {
+          return 0;
+      }
    }
 
    final void getAFrameRect(int var1, int var2, int var3, int[] var4, int var5) {
@@ -806,6 +814,7 @@ public final class Sprite {
                   var1.fillTriangle(var3, var4, var3 + var10, var4 + var11, var3 + var12, var4 + var13);
                }
          }
+         return;
       } else {
          int var14 = this.getModuleWidth(var2);
          int var15 = this.getModuleHeight(var2);
@@ -1078,7 +1087,11 @@ public final class Sprite {
             var3 += 2;
          }
 
-         return var3 >= var4 ? 1 : this.charMap[var2][var3 + 1];
+         if (var3 >= var4) {
+             return 1;
+         } else {
+             return this.charMap[var2][var3 + 1];
+         }
       }
    }
 

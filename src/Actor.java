@@ -261,27 +261,51 @@ public class Actor extends Entity {
    }
 
    public static boolean n(int var0) {
-      return var0 == 1;
+      if (var0 == 1) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    public static boolean o(int var0) {
-      return var0 == 0;
+      if (var0 == 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    static final boolean pointInRect(int var0, int var1, int var2, int var3, int var4, int var5) {
-      return between(var0, var2, var4) && between(var1, var3, var5);
+      if (between(var0, var2, var4) && between(var1, var3, var5)) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    public static final boolean pointInRect(int var0, int var1, int[] var2) {
-      return between(var0, var2[0], var2[2]) && between(var1, var2[1], var2[3]);
+      if (between(var0, var2[0], var2[2]) && between(var1, var2[1], var2[3])) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private static boolean rectsOverlap(int[] var0, int[] var1) {
-      return var0[0] <= var1[2] && var0[2] >= var1[0] && var0[1] <= var1[3] && var0[3] >= var1[1];
+      if (var0[0] <= var1[2] && var0[2] >= var1[0] && var0[1] <= var1[3] && var0[3] >= var1[1]) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    static final boolean rectsOverlap(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-      return var0 <= var6 && var2 >= var4 && var1 <= var7 && var3 >= var5;
+      if (var0 <= var6 && var2 >= var4 && var1 <= var7 && var3 >= var5) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private static boolean movingActorsOverlap(Actor var0, Actor var1) {
@@ -346,15 +370,43 @@ public class Actor extends Entity {
    }
 
    private static boolean a(int[] var0, int var1, int[] var2, int var3) {
-      return var0[0] <= var2[6] && var2[4] <= var0[2] && var0[1] <= var2[7] && var2[5] <= var0[3];
+      if (var0[0] <= var2[6] && var2[4] <= var0[2] && var0[1] <= var2[7] && var2[5] <= var0[3]) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private static boolean between(int var0, int var1, int var2) {
-      return var1 < var2 ? var0 >= var1 && var0 <= var2 : var0 >= var2 && var0 <= var1;
+      if (var1 < var2) {
+          if (var0 >= var1 && var0 <= var2) {
+              return true;
+          } else {
+              return false;
+          }
+      } else {
+          if (var0 >= var2 && var0 <= var1) {
+              return true;
+          } else {
+              return false;
+          }
+      }
    }
 
    private static boolean betweenWithMargin(int var0, int var1, int var2, int var3) {
-      return var1 < var2 ? var0 >= var1 - var3 && var0 <= var2 + var3 : var0 >= var2 - var3 && var0 <= var1 + var3;
+      if (var1 < var2) {
+          if (var0 >= var1 - var3 && var0 <= var2 + var3) {
+              return true;
+          } else {
+              return false;
+          }
+      } else {
+          if (var0 >= var2 - var3 && var0 <= var1 + var3) {
+              return true;
+          } else {
+              return false;
+          }
+      }
    }
 
    public static final int approxDistance(int var0, int var1) {
@@ -381,12 +433,36 @@ public class Actor extends Entity {
 
    public boolean isPressingForward(boolean var1) {
       int var2 = var1 ? Game.keysPressed : Game.keysHeld;
-      return (super.drawFlags & 1) == 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
+      if ((super.drawFlags & 1) == 0) {
+          if ((var2 & 4242) != 0) {
+              return true;
+          } else {
+              return false;
+          }
+      } else {
+          if ((var2 & 8776) != 0) {
+              return true;
+          } else {
+              return false;
+          }
+      }
    }
 
    public boolean isPressingBackward(boolean var1) {
       int var2 = var1 ? Game.keysPressed : Game.keysHeld;
-      return (super.drawFlags & 1) != 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
+      if ((super.drawFlags & 1) != 0) {
+          if ((var2 & 4242) != 0) {
+              return true;
+          } else {
+              return false;
+          }
+      } else {
+          if ((var2 & 8776) != 0) {
+              return true;
+          } else {
+              return false;
+          }
+      }
    }
 
    Actor() {
@@ -908,6 +984,7 @@ public class Actor extends Entity {
 
       if ((var1 & 1) == 0) {
          super.drawFlags &= -2097153;
+         return;
       } else {
          super.drawFlags |= 2097152;
       }
@@ -928,7 +1005,11 @@ public class Actor extends Entity {
    }
 
    private boolean E() {
-      return (super.drawFlags & 2097152) != 0;
+      if ((super.drawFlags & 2097152) != 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    public final void c(boolean var1) {
@@ -944,6 +1025,7 @@ public class Actor extends Entity {
    private void v(int var1) {
       if (var1 == 1) {
          super.drawFlags |= 1;
+         return;
       } else {
          super.drawFlags &= -2;
       }
@@ -951,7 +1033,11 @@ public class Actor extends Entity {
 
    public final int o() {
       int var1;
-      return (var1 = this.getAFrame()) >= this.getAFrameCount() ? this.getAFrameCount() - 1 : var1;
+      if ((var1 = this.getAFrame()) >= this.getAFrameCount()) {
+          return this.getAFrameCount() - 1;
+      } else {
+          return var1;
+      }
    }
 
    private void F() {
@@ -1061,7 +1147,11 @@ public class Actor extends Entity {
    }
 
    private static Sprite getSprite(int var0) {
-      return var0 >= 0 && var0 <= 100 ? Game.sprites[var0] : null;
+      if (var0 >= 0 && var0 <= 100) {
+          return Game.sprites[var0];
+      } else {
+          return null;
+      }
    }
 
    private void a(int var1, boolean var2, int var3) {
@@ -3211,7 +3301,11 @@ public class Actor extends Entity {
       if (var4 >> 8 == 0) {
          return true;
       } else if (var5 == 0) {
-         return this.xFixed == var1 && this.yFixed == var2;
+         if (this.xFixed == var1 && this.yFixed == var2) {
+             return true;
+         } else {
+             return false;
+         }
       } else {
          int var6 = var5 * (var1 - this.xFixed >> 8) / (var4 >> 8);
          int var7 = var5 * (var2 - this.yFixed >> 8) / (var4 >> 8);
@@ -3235,7 +3329,11 @@ public class Actor extends Entity {
 
          this.xFixed = var8;
          this.yFixed = var9;
-         return var8 >> 8 == var1 >> 8 && var9 >> 8 == var2 >> 8;
+         if (var8 >> 8 == var1 >> 8 && var9 >> 8 == var2 >> 8) {
+             return true;
+         } else {
+             return false;
+         }
       }
    }
 
@@ -3263,6 +3361,7 @@ public class Actor extends Entity {
          G[var1 + 1] = this.bbox[1];
          G[var1 + 2] = this.bbox[2];
          G[var1 + 3] = this.bbox[3];
+         return;
       } else {
          G[var1] = this.xFixed + this.bbox[0];
          G[var1 + 1] = this.yFixed + this.bbox[1];
@@ -3732,7 +3831,11 @@ public class Actor extends Entity {
       if (this.P < 0) {
          return this.velX;
       } else {
-         return this.T ? this.U : -this.U;
+         if (this.T) {
+             return this.U;
+         } else {
+             return -this.U;
+         }
       }
    }
 
@@ -3772,13 +3875,33 @@ public class Actor extends Entity {
 
             G[0] = Math.abs(G[0]);
             if (var3 > 0) {
-               return var10 > 0;
+               if (var10 > 0) {
+                   return true;
+               } else {
+                   return false;
+               }
             } else if (var3 < 0) {
-               return var10 < 0;
+               if (var10 < 0) {
+                   return true;
+               } else {
+                   return false;
+               }
             } else if (var4 > 0) {
-               return var11 > 0;
+               if (var11 > 0) {
+                   return true;
+               } else {
+                   return false;
+               }
             } else {
-               return var4 < 0 ? var11 < 0 : true;
+               if (var4 < 0) {
+                   if (var11 < 0) {
+                       return true;
+                   } else {
+                       return false;
+                   }
+               } else {
+                   return true;
+               }
             }
          }
       }
@@ -3912,14 +4035,26 @@ public class Actor extends Entity {
       }
 
       if ((var2 - var4 >> 8) * (var3 - var5 >> 8) < 0) {
-         return (f(var0, var1) & 32768) != 0 ? 4 : 2;
+         if ((f(var0, var1) & 32768) != 0) {
+             return 4;
+         } else {
+             return 2;
+         }
       } else {
-         return (f(var0, var1) & 32768) != 0 ? 3 : 1;
+         if ((f(var0, var1) & 32768) != 0) {
+             return 3;
+         } else {
+             return 1;
+         }
       }
    }
 
    public static int r(int var0) {
-      return var0 < 0 ? 0 : J[var0][0];
+      if (var0 < 0) {
+          return 0;
+      } else {
+          return J[var0][0];
+      }
    }
 
    public static int s(int var0) {
@@ -3930,7 +4065,11 @@ public class Actor extends Entity {
    }
 
    public static int f(int var0, int var1) {
-      return (r(var0) & 32768) == 0 ? 0 : J[var0][var1 + 6 + 3 * J[var0][1] + 2];
+      if ((r(var0) & 32768) == 0) {
+          return 0;
+      } else {
+          return J[var0][var1 + 6 + 3 * J[var0][1] + 2];
+      }
    }
 
    private static int i(int var0, int var1) {
@@ -4064,7 +4203,11 @@ public class Actor extends Entity {
             if (var10000) {
                G[0] = G[0] << 8;
                G[1] = G[1] << 8;
-               return pointInRect(G[0] >> 8, G[1] >> 8, var8, var9, var10, var11) && pointInRect(G[0] >> 8, G[1] >> 8, L, N, M, O);
+               if (pointInRect(G[0] >> 8, G[1] >> 8, var8, var9, var10, var11) && pointInRect(G[0] >> 8, G[1] >> 8, L, N, M, O)) {
+                   return true;
+               } else {
+                   return false;
+               }
             } else {
                return false;
             }
@@ -4080,7 +4223,11 @@ public class Actor extends Entity {
       int var6 = J[var2][var4 + 1];
       int var7 = J[var2][var4 + 2];
       int var8 = J[var2][var4 + 3];
-      return (Math.abs(var5 - var7) < 512 || between(var0, var5, var7)) && (Math.abs(var6 - var8) < 512 || between(var1, var6, var8));
+      if ((Math.abs(var5 - var7) < 512 || between(var0, var5, var7)) && (Math.abs(var6 - var8) < 512 || between(var1, var6, var8))) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    public static int a(int var0, int var1, int var2, boolean var3) {
@@ -4482,7 +4629,11 @@ public class Actor extends Entity {
          al[0][1] = var13;
          al[1][0] = var14;
          al[1][1] = var15;
-         return var12 == var14 && var13 == var15 ? 1 : 2;
+         if (var12 == var14 && var13 == var15) {
+             return 1;
+         } else {
+             return 2;
+         }
       }
    }
 
@@ -5128,7 +5279,7 @@ public class Actor extends Entity {
    }
 
    private boolean S() {
-      return player.getAnim() == 226
+      if (player.getAnim() == 226
          || player.getAnim() == 227
          || player.getAnim() == 228
          || player.getAnim() == 230
@@ -5136,7 +5287,11 @@ public class Actor extends Entity {
          || player.getAnim() == 232
          || player.getAnim() == 233
          || player.state == 10 && player.q == 1
-         || this.type == 65542 && this.state == 512;
+         || this.type == 65542 && this.state == 512) {
+             return true;
+         } else {
+             return false;
+         }
    }
 
    private void T() {
@@ -5725,7 +5880,11 @@ public class Actor extends Entity {
    }
 
    boolean z() {
-      return this.ab <= 0;
+      if (this.ab <= 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    public final void A() {
@@ -5795,6 +5954,7 @@ public class Actor extends Entity {
 
          this.A();
          this.state = 0;
+         return;
       }
    }
 
@@ -5807,6 +5967,7 @@ public class Actor extends Entity {
       if (Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles > (Game.mapHeightTiles << 4) - Game.viewWidth) {
          this.xFixed = this.params[2] - ((Game.mapHeightTiles << 4) - Game.viewWidth) + Game.cameraX << 8;
          this.yFixed = this.params[3] - 0 / Game.q + Game.cameraY << 8;
+         return;
       } else {
          this.xFixed = this.params[2] - Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles + Game.cameraX << 8;
          this.yFixed = this.params[3] - 0 / Game.q + Game.cameraY << 8;
@@ -6758,24 +6919,31 @@ public class Actor extends Entity {
 
       if (var1 == 1) {
          a(1073741824, 7, 5, this.xFixed >> 8, var2 >> 8, z.layer, z.drawFlags);
+         return;
       } else if (ag()) {
          a(1073741824, 7, 6, this.xFixed >> 8, var2 >> 8, this.layer + 1, super.drawFlags);
+         return;
       } else if (this.type == 65539) {
          a(1073741824, 7, 7, this.xFixed >> 8, var2 >> 8, this.layer + 1, super.drawFlags);
+         return;
       } else {
          a(1073741824, 7, 5, this.xFixed >> 8, var2 >> 8, this.layer + 1, super.drawFlags);
       }
    }
 
    private static boolean ag() {
-      return player.getAnim() == 197
+      if (player.getAnim() == 197
          || player.getAnim() == 198
          || player.getAnim() == 199
          || player.getAnim() == 200
          || player.getAnim() == 201
          || player.getAnim() == 202
          || player.getAnim() == 181
-         || player.getAnim() == 182;
+         || player.getAnim() == 182) {
+             return true;
+         } else {
+             return false;
+         }
    }
 
    private void ah() {

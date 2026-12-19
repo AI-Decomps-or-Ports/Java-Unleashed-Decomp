@@ -308,7 +308,11 @@ public abstract class GameLib extends Canvas implements Runnable {
          return var2.byteValue();
       } else {
          Integer var3;
-         return (var3 = (Integer)softKeyCodeToKey.get(var1)) != null ? var3.byteValue() : 0;
+         if ((var3 = (Integer)softKeyCodeToKey.get(var1)) != null) {
+             return var3.byteValue();
+         } else {
+             return 0;
+         }
       }
    }
 
@@ -357,7 +361,11 @@ public abstract class GameLib extends Canvas implements Runnable {
 
    private static int cot(int var0) {
       int var1;
-      return (var1 = sin(var0)) == 0 ? Integer.MAX_VALUE : (cos(var0) << 8) / var1;
+      if ((var1 = sin(var0)) == 0) {
+          return Integer.MAX_VALUE;
+      } else {
+          return (cos(var0) << 8) / var1;
+      }
    }
 
    private static int searchAngleByCot(int var0, int var1, int var2) {
@@ -370,7 +378,11 @@ public abstract class GameLib extends Canvas implements Runnable {
       if (var0 == ANGLE_90 || var1 == ANGLE_90) {
          return ANGLE_90;
       } else {
-         return var0 != ANGLE_270 && var1 != ANGLE_270 ? 0 : ANGLE_270;
+         if (var0 != ANGLE_270 && var1 != ANGLE_270) {
+             return 0;
+         } else {
+             return ANGLE_270;
+         }
       }
    }
 
@@ -402,7 +414,11 @@ public abstract class GameLib extends Canvas implements Runnable {
          if (var1 > 0) {
             return ANGLE_90;
          } else {
-            return var1 == 0 ? 0 : ANGLE_270;
+            if (var1 == 0) {
+                return 0;
+            } else {
+                return ANGLE_270;
+            }
          }
       } else if (var0 > 0) {
          if (var1 >= 0) {
@@ -934,7 +950,11 @@ public abstract class GameLib extends Canvas implements Runnable {
    static String getText(int var0) {
       try {
          int var1;
-         return (var1 = textOffsets[var0 + 1] - textOffsets[var0]) == 0 ? null : new String(textData, textOffsets[var0], var1, textEncoding);
+         if ((var1 = textOffsets[var0 + 1] - textOffsets[var0]) == 0) {
+             return null;
+         } else {
+             return new String(textData, textOffsets[var0], var1, textEncoding);
+         }
       } catch (Exception var2) {
          return null;
       }

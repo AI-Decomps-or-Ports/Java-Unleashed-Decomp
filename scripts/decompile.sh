@@ -21,4 +21,5 @@ rm -rf "$ROOT/src"
 mkdir -p "$ROOT/src"
 (cd "$WORK/out" && find . -name '*.java' -exec cp --parents {} "$ROOT/src/" \;)
 python3 "$ROOT/scripts/fixups.py" "$ROOT"
+"$TOOLS" matchfix "$ROOT/src" > /dev/null
 echo "Decompiled $(find "$ROOT/src" -name '*.java' | wc -l) classes into src/."

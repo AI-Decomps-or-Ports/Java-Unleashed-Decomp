@@ -95,11 +95,19 @@ class Entity implements Runnable {
    }
 
    final int getAFrameCount() {
-      return this.anim >= 0 ? this.sprite.getAFrameCount(this.anim) : -1;
+      if (this.anim >= 0) {
+          return this.sprite.getAFrameCount(this.anim);
+      } else {
+          return -1;
+      }
    }
 
    final int getAFrameDurationMs() {
-      return this.anim >= 0 ? this.sprite.getAFrameTime(this.anim, this.aframe) * frameTimeUnitMs : 0;
+      if (this.anim >= 0) {
+          return this.sprite.getAFrameTime(this.anim, this.aframe) * frameTimeUnitMs;
+      } else {
+          return 0;
+      }
    }
 
    final void paint() {
@@ -330,7 +338,15 @@ class Entity implements Runnable {
       if (!soundEnabled) {
          return false;
       } else {
-         return channelPlayer[var0] == null ? false : channelPlayer[var0].getState() == 400;
+         if (channelPlayer[var0] == null) {
+             return false;
+         } else {
+             if (channelPlayer[var0].getState() == 400) {
+                 return true;
+             } else {
+                 return false;
+             }
+         }
       }
    }
 
@@ -373,12 +389,17 @@ class Entity implements Runnable {
    }
 
    private static final boolean hasLayerFlag(int var0, int var1) {
-      return (layerInfo[var0][14] & var1) != 0;
+      if ((layerInfo[var0][14] & var1) != 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private static final void setLayerFlag(int var0, int var1, boolean var2) {
       if (var2) {
          layerInfo[var0][14] = layerInfo[var0][14] | var1;
+         return;
       } else {
          layerInfo[var0][14] = layerInfo[var0][14] & ~var1;
       }
@@ -759,7 +780,11 @@ class Entity implements Runnable {
    }
 
    static final int getScrollY(int var0) {
-      return hasLayerFlag(1, 8) ? layerInfo[1][5] - tilemapParams[1] - layerInfo[1][13] : layerInfo[1][13];
+      if (hasLayerFlag(1, 8)) {
+          return layerInfo[1][5] - tilemapParams[1] - layerInfo[1][13];
+      } else {
+          return layerInfo[1][13];
+      }
    }
 
    static final int getLayerWidth(int var0) {

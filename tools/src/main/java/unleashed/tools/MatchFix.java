@@ -1,0 +1,179 @@
+package unleashed.tools;
+
+import com.github.javaparser.JavaParser;
+import com.github.javaparser.ParserConfiguration;
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.NodeList;
+import com.github.javaparser.ast.body.MethodDeclaration;
+import com.github.javaparser.ast.expr.BinaryExpr;
+import com.github.javaparser.ast.expr.BooleanLiteralExpr;
+import com.github.javaparser.ast.expr.ConditionalExpr;
+import com.github.javaparser.ast.expr.EnclosedExpr;
+import com.github.javaparser.ast.expr.Expression;
+import com.github.javaparser.ast.expr.UnaryExpr;
+import com.github.javaparser.ast.stmt.BlockStmt;
+import com.github.javaparser.ast.stmt.IfStmt;
+import com.github.javaparser.ast.stmt.ReturnStmt;
+import com.github.javaparser.ast.stmt.Statement;
+import com.github.javaparser.ast.stmt.ThrowStmt;
+import com.github.javaparser.printer.lexicalpreservation.LexicalPreservingPrinter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+/**
+ * Rewrites decompiled source so javac produces the same branch layout as the original.
+ *
+ * <p>Gameloft's optimizer replaced every jump to a {@code return} with the return itself. javac
+ * compiles {@code return c ? a : b;}, {@code return x != 0;} and an if/else at the end of a void
+ * method with a jump to one shared return, so those methods don't match. Writing them as
+ * explicit if/else returns gives javac's code the original's shape. Only how the code is
+ * written changes, never what it does; the verifier checks every result.
+ */
+public final class MatchFix {
+    private MatchFix() {}
+
+    public static String rewrite(String source) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+            if (m.getBody().isEmpty()) continue;
+            changed |= rewriteReturns(m);
+            if (m.getType().isVoidType()) changed |= addTailReturns(m);
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
+    /** Rewrites every .java file under {@code srcDir} in place; returns how many changed. */
+    public static int rewriteDir(Path srcDir) throws IOException {
+        int n = 0;
+        List<Path> files;
+        try (Stream<Path> s = Files.walk(srcDir)) {
+            files = s.filter(p -> p.toString().endsWith(".java")).sorted().toList();
+        }
+        for (Path p : files) {
+            String before = Files.readString(p, StandardCharsets.UTF_8);
+            String after = rewrite(before);
+            if (!after.equals(before)) {
+                Files.writeString(p, after, StandardCharsets.UTF_8);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static boolean rewriteReturns(MethodDeclaration m) {
+        boolean isBoolean = m.getType().isPrimitiveType()
+                && m.getType().asPrimitiveType().getType() == com.github.javaparser.ast.type.PrimitiveType.Primitive.BOOLEAN;
+        boolean changed = false;
+        while (true) {
+            Optional<ReturnStmt> target = m.findFirst(ReturnStmt.class,
+                    r -> ownMethod(r) == m && r.getExpression().isPresent() && needsRewrite(r.getExpression().get(), isBoolean));
+            if (target.isEmpty()) return changed;
+            ReturnStmt r = target.get();
+            Expression e = unwrap(r.getExpression().get());
+            IfStmt replacement;
+            if (e instanceof ConditionalExpr c) {
+                replacement = new IfStmt(unwrap(c.getCondition()).clone(),
+                        block(new ReturnStmt(unwrap(c.getThenExpr()).clone())),
+                        block(new ReturnStmt(unwrap(c.getElseExpr()).clone())));
+            } else {
+                replacement = new IfStmt(e.clone(),
+                        block(new ReturnStmt(new BooleanLiteralExpr(true))),
+                        block(new ReturnStmt(new BooleanLiteralExpr(false))));
+            }
+            r.replace(replacement);
+            changed = true;
+        }
+    }
+
+    private static boolean needsRewrite(Expression expr, boolean isBoolean) {
+        Expression e = unwrap(expr);
+        if (e instanceof ConditionalExpr) return true;
+        if (!isBoolean) return false;
+        if (e instanceof UnaryExpr u) return u.getOperator() == UnaryExpr.Operator.LOGICAL_COMPLEMENT;
+        if (e instanceof BinaryExpr b) {
+            switch (b.getOperator()) {
+                case EQUALS: case NOT_EQUALS: case LESS: case LESS_EQUALS: case GREATER: case GREATER_EQUALS:
+                case AND: case OR:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * For an if/else chain that ends a void method, make each branch end where javac would
+     * otherwise jump to the method's return (the original has a return there instead).
+     */
+    private static boolean addTailReturns(MethodDeclaration m) {
+        BlockStmt body = m.getBody().get();
+        if (body.getStatements().isEmpty()) return false;
+        Statement last = body.getStatements().getLast().get();
+        boolean changed = false;
+        while (last instanceof IfStmt s && s.getElseStmt().isPresent()) {
+            changed |= tail(s.getThenStmt(), s::setThenStmt);
+            last = s.getElseStmt().get();
+            if (last instanceof IfStmt e && e.getElseStmt().isEmpty()) {
+                changed |= tail(e.getThenStmt(), e::setThenStmt);
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * Ends {@code st} with a return wherever control would fall off its end. A trailing if
+     * without else gets the return inside its then-branch: its false path is a conditional
+     * jump straight to the method's return in both javac's and the original's code.
+     */
+    private static boolean tail(Statement st, java.util.function.Consumer<Statement> replace) {
+        if (st instanceof IfStmt s) {
+            boolean c = tail(s.getThenStmt(), s::setThenStmt);
+            if (s.getElseStmt().isPresent()) c |= tail(s.getElseStmt().get(), s::setElseStmt);
+            return c;
+        }
+        BlockStmt b;
+        if (st instanceof BlockStmt bs) {
+            b = bs;
+        } else {
+            b = block(st.clone());
+            replace.accept(b);
+        }
+        if (b.getStatements().isEmpty()) {
+            b.addStatement(new ReturnStmt());
+            return true;
+        }
+        Statement last = b.getStatements().getLast().get();
+        if (last instanceof ReturnStmt || last instanceof ThrowStmt) return false;
+        if (last instanceof IfStmt s) {
+            boolean c = tail(s.getThenStmt(), s::setThenStmt);
+            if (s.getElseStmt().isPresent()) c |= tail(s.getElseStmt().get(), s::setElseStmt);
+            return c;
+        }
+        b.addStatement(new ReturnStmt());
+        return true;
+    }
+
+    private static MethodDeclaration ownMethod(Node n) {
+        return n.findAncestor(MethodDeclaration.class).orElse(null);
+    }
+
+    private static Expression unwrap(Expression e) {
+        while (e instanceof EnclosedExpr en) e = en.getInner();
+        return e;
+    }
+
+    private static BlockStmt block(Statement s) {
+        return new BlockStmt(new NodeList<>(s));
+    }
+}

@@ -2146,7 +2146,11 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static boolean F() {
-      return B >= 0;
+      if (B >= 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private void a(int var1, int var2, String var3, int var4, int var5, int var6) {
@@ -2686,9 +2690,11 @@ public final class Game extends GameLib implements Constants {
       if (bM != 2 && bR[B][0] > 0 && (bt >> (bR[B][0] - 17 >> 1) & 1) == 0) {
          bM = 2;
          J();
+         return;
       } else if (B >= aW.length - 1) {
          bM = 0;
          J();
+         return;
       } else {
          B++;
          int var1 = 0;
@@ -3238,6 +3244,7 @@ public final class Game extends GameLib implements Constants {
          for (int var0 = 0; var0 < sprites.length; var0++) {
             sprites[var0] = new Sprite();
          }
+         return;
       } else {
          for (int var1 = 0; var1 < sprites.length; var1++) {
             sprites[var1] = null;
@@ -3278,6 +3285,7 @@ public final class Game extends GameLib implements Constants {
    private static void N() {
       if (cb != null && aw != 0) {
          cb.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
+         return;
       } else {
          GameLib.setColor(0);
          GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
@@ -3292,10 +3300,13 @@ public final class Game extends GameLib implements Constants {
          cz = null;
          cB = 0;
          cy = null;
+         return;
       } else if (au == 2) {
          L();
+         return;
       } else if (au == 3) {
          K();
+         return;
       } else {
          if (au == 4) {
             Entity.clearLayer(0);
@@ -3314,31 +3325,59 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static boolean G(int var0) {
-      return (cp[var0] & 0xFF) == 0 && !n(var0);
+      if ((cp[var0] & 0xFF) == 0 && !n(var0)) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private static boolean H(int var0) {
-      return (cp[var0] & 1) != 0 && o(var0);
+      if ((cp[var0] & 1) != 0 && o(var0)) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    static boolean n(int var0) {
-      return (cp[var0] & 256) != 0;
+      if ((cp[var0] & 256) != 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private static boolean I(int var0) {
-      return (cp[var0] & 0xFF) == 1;
+      if ((cp[var0] & 0xFF) == 1) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private static boolean J(int var0) {
-      return (cp[var0] & 0xFF) == 2;
+      if ((cp[var0] & 0xFF) == 2) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    static boolean o(int var0) {
-      return (cp[var0] & 512) != 0;
+      if ((cp[var0] & 512) != 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    static boolean p(int var0) {
-      return (cp[var0] & 2) != 0 && (cp[var0] & 512) != 0;
+      if ((cp[var0] & 2) != 0 && (cp[var0] & 512) != 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    private void Q() {
@@ -3353,8 +3392,10 @@ public final class Game extends GameLib implements Constants {
          Sprite.clearImageCachePool1(1);
          if (n(B)) {
             Sprite.createImageCachePool(1, 25);
+            return;
          } else {
             Sprite.createImageCachePool(1, 50);
+            return;
          }
       } else if (au == 2) {
          GameLib.openPack("/3");
@@ -3388,22 +3429,28 @@ public final class Game extends GameLib implements Constants {
          }
 
          GameLib.closePack();
+         return;
       } else if (au == 7) {
          aD = "OPEN Level PACK --";
          GameLib.openPack("/" + (cn + B));
          Actor.K = 0;
+         return;
       } else if (au == 10) {
          a(ck = GameLib.readPackEntry(8));
          T();
+         return;
       } else if (au == 11) {
          cY = GameLib.readPackEntry(9);
+         return;
       } else if (au == 12) {
          aD = "CLOSE Level PACK --";
          GameLib.closePack();
+         return;
       } else if (au == 13) {
          aD = "OPEN SPRITES PACK --";
          GameLib.openPack("/7");
          cm = 0;
+         return;
       } else if (au >= 20 && au < 84) {
          aD = "SPRITES --" + cm;
          if ((cl & 1L << cm) == 0L || cm >= 42) {
@@ -3434,9 +3481,11 @@ public final class Game extends GameLib implements Constants {
          }
 
          cm++;
+         return;
       } else if (au == 84) {
          aD = "CLOSE SPRITES PACK --";
          GameLib.closePack();
+         return;
       } else if (au == 98) {
          c(true);
          Y = false;
@@ -3445,20 +3494,24 @@ public final class Game extends GameLib implements Constants {
          dr = false;
          dG = 0;
          K(0);
+         return;
       } else if (au == 99) {
          cE = 0;
          dK = 0L;
          Player.O();
          q();
          bz = 0;
+         return;
       } else if (au == 87) {
          (bX = new Sprite[2])[1] = new Sprite();
          bX[0] = new Sprite();
+         return;
       } else if (au == 88) {
          aD = "Open TileSet PACK --";
          int var4 = B;
          int var5 = cp[var4] & 0xFF;
          GameLib.openPack("/" + (co + var5));
+         return;
       } else {
          if (au != 89) {
             if (au == 90) {
@@ -3533,6 +3586,7 @@ public final class Game extends GameLib implements Constants {
          levelActors[levelActorCount] = var0;
          usedActorSlot[var0.poolIndex] = (byte)levelActorCount;
          levelActorCount++;
+         return;
       } else {
          System.out.println("Actors number overstep MAX_LEVEL_ACTOR!");
       }
@@ -3542,6 +3596,7 @@ public final class Game extends GameLib implements Constants {
       if (N < 29) {
          M[N] = var0;
          N++;
+         return;
       } else {
          System.out.println("Active Actors number overstep MAX_ACTIVE_ACTOR!");
       }
@@ -4108,6 +4163,7 @@ public final class Game extends GameLib implements Constants {
    private static void g(Actor var0) {
       if (cx >= 24) {
          System.out.println("out of index: s_actorDrawList!");
+         return;
       } else {
          for (int var1 = 0; var1 < cx; var1++) {
             Actor var2 = cw[var1];
@@ -4129,9 +4185,15 @@ public final class Game extends GameLib implements Constants {
       } else if (var0.visibilityFlags == 0) {
          return false;
       } else {
-         return (var0.drawFlags & 1073741824) != 0
-            ? true
-            : (var0.drawFlags & 2097152) != 0 && ((var0.visibilityFlags & 2) != 0 || (var0.drawFlags & 4194304) != 0);
+         if ((var0.drawFlags & 1073741824) != 0) {
+             return true;
+         } else {
+             if ((var0.drawFlags & 2097152) != 0 && ((var0.visibilityFlags & 2) != 0 || (var0.drawFlags & 4194304) != 0)) {
+                 return true;
+             } else {
+                 return false;
+             }
+         }
       }
    }
 
@@ -4143,9 +4205,15 @@ public final class Game extends GameLib implements Constants {
       } else if ((var0.drawFlags & -2147483648) != 0) {
          return true;
       } else {
-         return (var0.drawFlags & 2097152) == 0 && var0.type != 44 || (var0.visibilityFlags & 1) == 0 && (var0.drawFlags & 4194304) == 0
-            ? var0.type == 65547
-            : true;
+         if ((var0.drawFlags & 2097152) == 0 && var0.type != 44 || (var0.visibilityFlags & 1) == 0 && (var0.drawFlags & 4194304) == 0) {
+             if (var0.type == 65547) {
+                 return true;
+             } else {
+                 return false;
+             }
+         } else {
+             return true;
+         }
       }
    }
 
@@ -4553,6 +4621,7 @@ public final class Game extends GameLib implements Constants {
       int var3 = M(var1);
       if ((keysPressed & var3) != 0) {
          cM &= ~var3;
+         return;
       } else {
          cN |= var3;
       }
@@ -4654,11 +4723,27 @@ public final class Game extends GameLib implements Constants {
    }
 
    public static boolean a(boolean var0) {
-      return keysHeld != 0;
+      if (keysHeld != 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    public static boolean a(int var0, boolean var1) {
-      return var1 ? (var0 & keysPressed) != 0 : (var0 & keysHeld) != 0;
+      if (var1) {
+          if ((var0 & keysPressed) != 0) {
+              return true;
+          } else {
+              return false;
+          }
+      } else {
+          if ((var0 & keysHeld) != 0) {
+              return true;
+          } else {
+              return false;
+          }
+      }
    }
 
    public static void r(int var0) {
@@ -4675,6 +4760,7 @@ public final class Game extends GameLib implements Constants {
 
       if (cP < cO.length) {
          cO[cP++] = var0;
+         return;
       } else {
          System.out.println("_segment_raw_data out of index!! ");
       }
@@ -4825,7 +4911,11 @@ public final class Game extends GameLib implements Constants {
    }
 
    public static final boolean s(int var0) {
-      return (cV & 1 << var0) != 0;
+      if ((cV & 1 << var0) != 0) {
+          return true;
+      } else {
+          return false;
+      }
    }
 
    public static void q() {
@@ -5046,6 +5136,7 @@ public final class Game extends GameLib implements Constants {
    private static void X() {
       if (dd == dc && df == 0) {
          s();
+         return;
       } else {
          if (dk > 0) {
             dg = ((dk - 1) * dg + di) / dk;
@@ -5581,6 +5672,7 @@ public final class Game extends GameLib implements Constants {
       if (var3 != dM.length) {
          dM[var3][0] = var0;
          dM[var3][1] = 3000;
+         return;
       } else {
          int var5 = 0;
 
@@ -5611,7 +5703,11 @@ public final class Game extends GameLib implements Constants {
 
    private static String c(long var0) {
       String var2 = "--  :  --  :  --";
-      return var0 <= 0L ? var2 : b(var0);
+      if (var0 <= 0L) {
+          return var2;
+      } else {
+          return b(var0);
+      }
    }
 
    static void t() {
@@ -5621,6 +5717,7 @@ public final class Game extends GameLib implements Constants {
          aw = 2;
          ax = 23;
          w(4);
+         return;
       } else {
          k(0);
          l(0);
@@ -5635,6 +5732,7 @@ public final class Game extends GameLib implements Constants {
          aw = 2;
          ax = 23;
          w(4);
+         return;
       } else {
          k(0);
          l(0);
