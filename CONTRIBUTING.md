@@ -17,7 +17,9 @@ These rules apply to everyone, including AI assistants.
 - Do not change game logic: physics, fixed-point math (`>> 8`, `<< 16`), random numbers,
   collision bounds, or timing, even where it looks redundant or quirky. Mark oddities with
   an `// ORIGINAL BEHAVIOR:` comment instead of "fixing" them.
-- A change may never lower the number of matching methods.
+- A change may never lower the number of matching methods. A method matches only when its
+  instructions are identical to the original's; only local-variable slot numbers, and stores
+  into local variables that are never read, may differ.
 - Code must compile with `scripts/rebuild.sh`: Java 1.3 source, Java 1.1 class files,
   CLDC 1.0 / MIDP 2.0 APIs. No generics, lambdas, streams, or reflection.
 

@@ -89,7 +89,8 @@ public final class Report {
         sb.append("**").append(matched()).append(" of ").append(total()).append(" methods match (")
                 .append(matchPercent()).append("%).**\n\n");
         sb.append("A method matches when its instructions and exception handlers are identical to the original game's,\n")
-                .append("ignoring only which local-variable slots hold each value.\n\n");
+                .append("ignoring only which local-variable slots hold each value and stores into local variables that are\n")
+                .append("never read.\n\n");
         sb.append("| Class | Matched | Total |\n| --- | --- | --- |\n");
         for (var c : perClass().entrySet()) {
             sb.append("| `").append(c.getKey()).append("` | ").append(c.getValue()[0]).append(" | ")

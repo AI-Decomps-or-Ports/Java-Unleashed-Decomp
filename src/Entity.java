@@ -407,17 +407,18 @@ class Entity implements Runnable {
    }
 
    static void loadLayer(int var0, byte[] var1, byte[] var2, byte[] var3, Sprite var4, int var5, int var6, int var7, int var8) {
-      if (tilemapReady) {
-         resetLayer(var0, false);
-         layerData[var0][0] = var2;
-         layerData[var0][1] = var3;
-         layerInfo[var0][2] = GameLib.readShortLE(var1, 0);
-         layerInfo[var0][3] = GameLib.readShortLE(var1, 2);
-         layerInfo[var0][4] = layerInfo[var0][2] * tilemapParams[2];
-         layerInfo[var0][5] = layerInfo[var0][3] * tilemapParams[5];
-         layerTileset[var0] = var4;
-
-         try {
+      if (!tilemapReady) {
+          return;
+      }
+      resetLayer(var0, false);
+      layerData[var0][0] = var2;
+      layerData[var0][1] = var3;
+      layerInfo[var0][2] = GameLib.readShortLE(var1, 0);
+      layerInfo[var0][3] = GameLib.readShortLE(var1, 2);
+      layerInfo[var0][4] = layerInfo[var0][2] * tilemapParams[2];
+      layerInfo[var0][5] = layerInfo[var0][3] * tilemapParams[5];
+      layerTileset[var0] = var4;
+      try {
             int var9 = tilemapParams[0] % tilemapParams[2];
             int var10 = 1 + (var9 != 0 ? 1 : 0);
             layerInfo[var0][6] = tilemapParams[0] - var9 + var10 * tilemapParams[2];
@@ -439,19 +440,17 @@ class Entity implements Runnable {
             setLayerFlag(var0, 4, true);
          } catch (Exception var13) {
          }
-
-         layerInfo[var0][8] = -1;
-         layerInfo[var0][9] = -1;
-         layerInfo[var0][10] = -1;
-         layerInfo[var0][11] = -1;
-         layerInfo[var0][0] = 1;
-         layerInfo[var0][1] = 1;
-         layerInfo[var0][12] = 0;
-         layerInfo[var0][13] = 0;
-         setLayerFlag(var0, 1, var7 == 1);
-         setLayerFlag(var0, 2, var8 == 1);
-         setLayerFlag(var0, 8, false);
-      }
+      layerInfo[var0][8] = -1;
+      layerInfo[var0][9] = -1;
+      layerInfo[var0][10] = -1;
+      layerInfo[var0][11] = -1;
+      layerInfo[var0][0] = 1;
+      layerInfo[var0][1] = 1;
+      layerInfo[var0][12] = 0;
+      layerInfo[var0][13] = 0;
+      setLayerFlag(var0, 1, var7 == 1);
+      setLayerFlag(var0, 2, var8 == 1);
+      setLayerFlag(var0, 8, false);
    }
 
    static void clearLayer(int var0) {

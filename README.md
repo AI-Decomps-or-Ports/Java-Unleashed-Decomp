@@ -3,7 +3,7 @@
 ![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
 
 > **🚧 Work in progress.** The code decompiles, compiles back to Java 1.1 bytecode, and the
-> rebuilt game boots in an emulator. **251 of 451 methods (55.65%) currently match the
+> rebuilt game boots in an emulator. **269 of 451 methods (59.65%) currently match the
 > original bytecode exactly**; the rest differ mainly because of how Gameloft's optimizer
 > rearranged the original. Matching the remaining methods, renaming variables and methods,
 > extracting constants, and writing Javadoc comments are actively underway. Live numbers are
@@ -16,7 +16,7 @@
 | ✅ | Decompile, then recompile to Java 1.1 bytecode | Done: all 8 classes compile |
 | ✅ | Emulator boot test (rebuild vs. original) | Done: same screen, pixel for pixel |
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
-| 🚧 | Bytecode matching | 251 of 451 methods (55.65%) |
+| 🚧 | Bytecode matching | 269 of 451 methods (59.65%) |
 | ✅ | Class names | 8 of 8 |
 | 🚧 | Field and method names | 386 of 927 (`GameLib`, `Sprite`, `Entity`, `GloftSOUN` done; `Actor`, `Game` started) |
 | ⬜ | Magic numbers to named constants, `switch` state labels | Not started |
@@ -132,8 +132,9 @@ I directed the project, reviewed the work, and tested it on real devices.
 
 AI output is not trusted on its own. Every change is rebuilt and compared, **method by
 method**, against the bytecode of the original game. A method only counts as matched when its
-instructions are identical to the original's; only the numbering of local-variable slots may
-differ. Any method that cannot match is listed in `mappings/nonmatching.tsv` with the reason.
+instructions are identical to the original's. Only two things about local variables may
+differ, because neither can change what the code does: which slot number each variable uses,
+and stores into local variables that are never read (Gameloft's optimizer left some behind). Any method that cannot match is listed in `mappings/nonmatching.tsv` with the reason.
 
 <!-- verification statement added in Task 11 -->
 

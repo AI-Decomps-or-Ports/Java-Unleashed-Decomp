@@ -147,4 +147,44 @@ class MethodComparatorTest {
         MethodResult f = rs.stream().filter(r -> r.name().equals("f")).findFirst().orElseThrow();
         assertEquals(MethodResult.Status.MISMATCH, f.status());
     }
+
+    @Test
+    void unreadStoreLeftByOptimizerIsIgnored() {
+        int S = Opcodes.ACC_STATIC;
+        // original: x * 2, also stored into a local nobody reads (dup; istore 1), then returned
+        ClassNode original = withMethod("f", "(I)I", S,
+                v(Opcodes.ILOAD, 0), Opcodes.ICONST_2, Opcodes.IMUL, Opcodes.DUP, v(Opcodes.ISTORE, 1), Opcodes.IRETURN);
+        ClassNode rebuilt = withMethod("f", "(I)I", S,
+                v(Opcodes.ILOAD, 0), Opcodes.ICONST_2, Opcodes.IMUL, Opcodes.IRETURN);
+        assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
+
+    @Test
+    void unreadStoreIsTheSameAsPop() {
+        ClassNode original = withMethod("f", "(Ljava/lang/Object;)V", Opcodes.ACC_STATIC,
+                v(Opcodes.ALOAD, 0), Opcodes.POP, Opcodes.RETURN);
+        ClassNode rebuilt = withMethod("f", "(Ljava/lang/Object;)V", Opcodes.ACC_STATIC,
+                v(Opcodes.ALOAD, 0), v(Opcodes.ASTORE, 1), Opcodes.RETURN);
+        assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
+
+    @Test
+    void storesThatAreReadStillCount() {
+        int S = Opcodes.ACC_STATIC;
+        ClassNode original = withMethod("f", "(I)I", S,
+                v(Opcodes.ILOAD, 0), Opcodes.DUP, v(Opcodes.ISTORE, 1), v(Opcodes.ILOAD, 1), Opcodes.IADD, Opcodes.IRETURN);
+        ClassNode rebuilt = withMethod("f", "(I)I", S,
+                v(Opcodes.ILOAD, 0), v(Opcodes.ILOAD, 0), Opcodes.IADD, Opcodes.IRETURN);
+        assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
+
+    @Test
+    void differentValueIntoUnreadStoreIsStillCaught() {
+        int S = Opcodes.ACC_STATIC;
+        ClassNode original = withMethod("f", "(I)V", S, v(Opcodes.ILOAD, 0), Opcodes.ICONST_1, Opcodes.IADD,
+                v(Opcodes.ISTORE, 1), Opcodes.RETURN);
+        ClassNode rebuilt = withMethod("f", "(I)V", S, v(Opcodes.ILOAD, 0), Opcodes.ICONST_2, Opcodes.IADD,
+                v(Opcodes.ISTORE, 1), Opcodes.RETURN);
+        assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
 }

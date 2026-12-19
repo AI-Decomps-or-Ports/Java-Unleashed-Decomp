@@ -35,8 +35,10 @@ import org.objectweb.asm.util.Printer;
  *
  * <p>Two methods match when their instructions and exception handlers are identical after
  * local variables are renumbered by live range: each value's slot number is replaced by the order
- * in which that variable first appears. This ignores how an optimizer assigned (or reused) local
- * slots, while still catching any difference in what the code does. Line numbers, local variable
+ * in which that variable first appears. Stores into local variables that are never read are
+ * treated as discarding the value ("dup; store" as nothing, a lone store as POP). This ignores
+ * how an optimizer assigned, reused or left behind local variables, while still catching any
+ * difference in what the code does. Line numbers, local variable
  * names, stack map frames, max stack/locals and constant-pool layout are ignored.
  */
 public final class MethodComparator {
@@ -94,12 +96,29 @@ public final class MethodComparator {
         List<AbstractInsnNode> code = c.insns();
         Map<LabelNode, Integer> labelIndex = c.labels();
         int[] web = LiveRanges.webs(m, c);
+        // Variables (webs) that are read somewhere. A store into any other local is unobservable:
+        // the original's optimizer left such stores behind, and javac never writes them.
+        java.util.Set<Integer> read = new java.util.HashSet<>();
+        for (int i = 0; i < code.size(); i++) {
+            int op = code.get(i).getOpcode();
+            if ((op >= Opcodes.ILOAD && op <= Opcodes.ALOAD) || code.get(i) instanceof IincInsnNode) read.add(web[i]);
+        }
 
         List<Norm> out = new ArrayList<>();
         for (int i = 0; i < code.size(); i++) {
             AbstractInsnNode insn = code.get(i);
-            String op = Printer.OPCODES[insn.getOpcode()];
-            out.add(new Norm(op, operands(insn, web[i], labelIndex)));
+            int opcode = insn.getOpcode();
+            if (opcode >= Opcodes.ISTORE && opcode <= Opcodes.ASTORE && !read.contains(web[i])) {
+                // An unread store just discards the value: same as POP. "dup; store" is a no-op.
+                boolean wide = opcode == Opcodes.LSTORE || opcode == Opcodes.DSTORE;
+                if (!out.isEmpty() && out.get(out.size() - 1).opcode().equals(wide ? "DUP2" : "DUP")) {
+                    out.remove(out.size() - 1);
+                } else {
+                    out.add(new Norm(wide ? "POP2" : "POP", ""));
+                }
+                continue;
+            }
+            out.add(new Norm(Printer.OPCODES[opcode], operands(insn, web[i], labelIndex)));
         }
         for (TryCatchBlockNode t : m.tryCatchBlocks) {
             out.add(new Norm("TRYCATCH", labelIndex.get(t.start) + "," + labelIndex.get(t.end) + ","
