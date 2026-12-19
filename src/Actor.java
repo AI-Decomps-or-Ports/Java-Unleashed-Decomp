@@ -2195,7 +2195,7 @@ public class Actor extends Entity {
                               0,
                               0
                            );
-                        var10 += 2304;
+                        var10 = var10 + 2304;
 
                         for (int var11 = 1; var11 <= var8; var11++) {
                            var2.sprite.paintAFrame(var1, 1, 0, var9 >> 8, var10 >> 8, 0, 0, 0);
@@ -6660,7 +6660,7 @@ public class Actor extends Entity {
    private void B(int var1) {
       int var2 = this.yFixed;
       if (this.type == 47) {
-         var2 += 33280;
+         var2 = var2 + 33280;
       }
 
       if (var1 == 1) {

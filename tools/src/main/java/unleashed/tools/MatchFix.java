@@ -48,6 +48,7 @@ public final class MatchFix {
             if (m.getBody().isEmpty()) continue;
             changed |= rewriteReturns(m);
             if (m.getType().isVoidType()) changed |= addTailReturns(m);
+            changed |= explicitLargeIncrements(m);
         }
         return changed ? LexicalPreservingPrinter.print(cu) : source;
     }
@@ -58,11 +59,16 @@ public final class MatchFix {
      * Separate from {@link #rewrite} because it only helps some methods; callers choose where.
      */
     public static String guardClauses(String source) {
-        return guardClauses(source, m -> true);
+        return guardClauses(source, m -> true, true);
     }
 
     /** As {@link #guardClauses(String)}, only for methods {@code select} accepts. */
     public static String guardClauses(String source, java.util.function.Predicate<MethodDeclaration> select) {
+        return guardClauses(source, select, false);
+    }
+
+    /** With {@code repeat}, keeps adding guard clauses while the method still ends in an if. */
+    public static String guardClauses(String source, java.util.function.Predicate<MethodDeclaration> select, boolean repeat) {
         ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
         CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
                 .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
@@ -70,7 +76,11 @@ public final class MatchFix {
         boolean changed = false;
         for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
             if (m.getBody().isEmpty() || !m.getType().isVoidType() || !select.test(m)) continue;
-            changed |= guardClause(m);
+            if (repeat) {
+                while (guardClause(m)) changed = true;
+            } else {
+                changed |= guardClause(m);
+            }
         }
         return changed ? LexicalPreservingPrinter.print(cu) : source;
     }
@@ -302,7 +312,7 @@ public final class MatchFix {
     }
 
     /** Selective rules: applied only to listed methods because they help some and not others. */
-    public static final List<String> RULES = List.of("guard", "invert");
+    public static final List<String> RULES = List.of("guard", "guards", "invert");
 
     /**
      * Rewrites every .java file under {@code srcDir}: {@link #rewrite} everywhere, plus each
@@ -318,7 +328,8 @@ public final class MatchFix {
             String cls = srcDir.relativize(p).toString().replace(".java", "");
             String before = Files.readString(p, StandardCharsets.UTF_8);
             String after = rewrite(before);
-            after = guardClauses(after, selector(cls, rules.get("guard")));
+            after = guardClauses(after, selector(cls, rules.get("guard")), false);
+            after = guardClauses(after, selector(cls, rules.get("guards")), true);
             after = invertEarlyReturns(after, selector(cls, rules.get("invert")));
             if (!after.equals(before)) {
                 Files.writeString(p, after, StandardCharsets.UTF_8);
@@ -376,6 +387,35 @@ public final class MatchFix {
             r.replace(replacement);
             changed = true;
         }
+    }
+
+    /**
+     * javac 1.4.2 (the original's compiler) used {@code iinc} only for increments of -128..127;
+     * newer javac also uses it for larger ones. {@code x = x + c} compiles the 1.4.2 way.
+     */
+    private static boolean explicitLargeIncrements(MethodDeclaration m) {
+        java.util.Set<String> intLocals = new java.util.HashSet<>();
+        for (var p : m.getParameters()) if (p.getType().asString().equals("int")) intLocals.add(p.getNameAsString());
+        for (var v : m.findAll(com.github.javaparser.ast.body.VariableDeclarator.class)) {
+            if (v.getType().asString().equals("int")) intLocals.add(v.getNameAsString());
+        }
+        boolean changed = false;
+        for (var a : m.findAll(com.github.javaparser.ast.expr.AssignExpr.class)) {
+            var op = a.getOperator();
+            if (op != com.github.javaparser.ast.expr.AssignExpr.Operator.PLUS
+                    && op != com.github.javaparser.ast.expr.AssignExpr.Operator.MINUS) continue;
+            if (!(a.getTarget() instanceof com.github.javaparser.ast.expr.NameExpr n) || !intLocals.contains(n.getNameAsString())) continue;
+            Integer c = intValue(a.getValue());
+            if (c == null) continue;
+            long inc = op == com.github.javaparser.ast.expr.AssignExpr.Operator.PLUS ? c : -(long) c;
+            if (inc >= -128 && inc <= 127) continue;
+            BinaryExpr.Operator bop = op == com.github.javaparser.ast.expr.AssignExpr.Operator.PLUS
+                    ? BinaryExpr.Operator.PLUS : BinaryExpr.Operator.MINUS;
+            a.replace(new com.github.javaparser.ast.expr.AssignExpr(n.clone(),
+                    new BinaryExpr(n.clone(), a.getValue().clone(), bop), com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN));
+            changed = true;
+        }
+        return changed;
     }
 
     private static boolean needsRewrite(Expression expr, boolean isBoolean) {

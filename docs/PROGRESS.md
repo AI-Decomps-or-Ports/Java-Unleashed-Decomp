@@ -1,6 +1,6 @@
 # Match report
 
-**279 of 451 methods match (61.86%).**
+**281 of 451 methods match (62.31%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -8,7 +8,7 @@ never read.
 
 | Class | Matched | Total |
 | --- | --- | --- |
-| `Entity` | 29 | 43 |
+| `Entity` | 31 | 43 |
 | `Sprite` | 25 | 44 |
 | `Constants` | 1 | 1 |
 | `GameLib` | 54 | 68 |
@@ -23,9 +23,7 @@ never read.
 | --- | --- | --- | --- | --- |
 | `Entity` | `initSound(I)V` | MISMATCH | instruction 0: original GETSTATIC, rebuild ICONST_2 | **unexplained** |
 | `Entity` | `loadSound(Ljava/lang/String;I)V` | MISMATCH | instruction 0: original ALOAD, rebuild ICONST_1 | **unexplained** |
-| `Entity` | `unloadSound(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
 | `Entity` | `stopChannel(I)V` | MISMATCH | instruction 0: original ILOAD, rebuild ICONST_4 | **unexplained** |
-| `Entity` | `prepareChannel(I)V` | MISMATCH | instruction 12: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
 | `Entity` | `setSoundVolume(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
 | `Entity` | `updateSound()V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Entity` | `isChannelPlaying(I)Z` | MISMATCH | instruction 15: original IF_ICMPEQ, rebuild IF_ICMPNE | **unexplained** |

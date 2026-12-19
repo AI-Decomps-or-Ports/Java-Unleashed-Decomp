@@ -151,4 +151,25 @@ class MatchFixTest {
         String out = MatchFix.invertEarlyReturns(decompiled, m -> true);
         assertEquals(MethodResult.Status.MATCH, compareF(original, out), out);
     }
+
+    @Test
+    void guardClausesRepeatForNestedIfs() {
+        String out = norm(MatchFix.guardClauses("class T { static boolean on; static byte[][] d; static void f(int a) { if (on) { if (a >= 0) { d[a] = null; } } } }"));
+        assertTrue(out.contains("if (!on) { return; } if (a < 0) { return; } d[a] = null;"), out);
+    }
+
+    @Test
+    void largeCompoundConstantsUseExplicitArithmetic() {
+        String out = norm(MatchFix.rewrite("class T { void f(int a) { int b = a; b -= 256; b += 100; b += 300; a -= -200; } }"));
+        assertTrue(out.contains("b = b - 256;"), out);
+        assertTrue(out.contains("b += 100;"), out);
+        assertTrue(out.contains("b = b + 300;"), out);
+        assertTrue(out.contains("a = a - -200;"), out);
+    }
+
+    @Test
+    void compoundOnFieldsAndSmallTypesIsLeftAlone() {
+        String out = norm(MatchFix.rewrite("class T { int x; void f() { x -= 500; byte b = 0; b += 300; } }"));
+        assertTrue(out.contains("x -= 500;") && out.contains("b += 300;"), out);
+    }
 }

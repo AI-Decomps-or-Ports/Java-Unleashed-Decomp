@@ -600,7 +600,7 @@ public abstract class GameLib extends Canvas implements Runnable {
 
          while (var0 > 256) {
             readBytes(skipBuffer, 0, 256);
-            var0 -= 256;
+            var0 = var0 - 256;
          }
 
          if (var0 > 0) {

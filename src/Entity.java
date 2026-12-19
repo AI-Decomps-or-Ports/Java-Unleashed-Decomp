@@ -200,12 +200,14 @@ class Entity implements Runnable {
    }
 
    static void unloadSound(int var0) {
-      if (soundEnabled) {
-         if (var0 >= 0) {
-            soundData[var0] = null;
-            GameLib.gc();
-         }
+      if (!soundEnabled) {
+          return;
       }
+      if (var0 < 0) {
+          return;
+      }
+      soundData[var0] = null;
+      GameLib.gc();
    }
 
    static final void releaseChannel(int var0) {
@@ -227,18 +229,21 @@ class Entity implements Runnable {
    private static void prepareChannel(int var0) throws Exception {
       int var1 = soundQueueValue(var0, 1);
       int var2 = soundQueueValue(var0, 2);
-      if (channelState[var0] != 2 || channelPriority[var0] >= var2) {
-         if (channelSound[var0] != var1 || channelState[var0] == 0) {
-            releasePlayer(var0);
-            channelPlayer[var0] = Manager.createPlayer(new ByteArrayInputStream(soundData[var1]), GameLib.getString(soundFormat[var1]));
-            if (channelPlayer[var0] != null) {
-               channelPlayer[var0].realize();
-               channelPlayer[var0].prefetch();
-               channelState[var0] = 1;
-               channelSound[var0] = var1;
-            }
-         }
+      if (!(channelState[var0] != 2 || channelPriority[var0] >= var2)) {
+          return;
       }
+      if (!(channelSound[var0] != var1 || channelState[var0] == 0)) {
+          return;
+      }
+      releasePlayer(var0);
+      channelPlayer[var0] = Manager.createPlayer(new ByteArrayInputStream(soundData[var1]), GameLib.getString(soundFormat[var1]));
+      if (channelPlayer[var0] == null) {
+          return;
+      }
+      channelPlayer[var0].realize();
+      channelPlayer[var0].prefetch();
+      channelState[var0] = 1;
+      channelSound[var0] = var1;
    }
 
    static void setSoundVolume(int var0) {
