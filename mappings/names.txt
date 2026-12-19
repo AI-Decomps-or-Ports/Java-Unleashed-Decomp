@@ -365,6 +365,29 @@ Actor -> e:
     void initFromParams(short[]) -> a
     Sprite getSprite(int) -> x
 Game -> f:
+    int frameCounter -> l
+    int viewOffsetY -> m
+    int viewWidth -> n
+    int mapWidthTiles -> p
+    int mapHeightTiles -> r
+    int cameraX -> s
+    int cameraY -> t
+    int cameraMaxX -> u
+    int cameraMinX -> w
+    int[] updateRect -> z
+    int[] nearRect -> A
+    Sprite[] sprites -> E
+    Actor[] levelActors -> G
+    Actor[] actorPool -> H
+    byte[] usedActorSlot -> cr
+    int levelActorCount -> K
+    short[][] dynamicActorParams -> J
+    int dynamicActorCount -> L
+    int nextDynamicActorId -> O
+    int keysPressed -> T
+    int keysHeld -> U
+    byte findFreeActorSlot() -> p
+    void addLevelActor(Actor) -> a
     int do_ -> do
 Player -> g:
 GloftSOUN -> GloftSOUN:

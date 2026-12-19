@@ -227,7 +227,7 @@ ignoring only which local-variable slots hold each value.
 | `Game` | `o(I)Z` | MISMATCH | instruction 7: original IRETURN, rebuild GOTO | **unexplained** |
 | `Game` | `p(I)Z` | MISMATCH | instruction 13: original IRETURN, rebuild GOTO | **unexplained** |
 | `Game` | `Q()V` | MISMATCH | instruction 22: original RETURN, rebuild GOTO | **unexplained** |
-| `Game` | `a(LActor;)V` | MISMATCH | instruction 17: original RETURN, rebuild GOTO | **unexplained** |
+| `Game` | `addLevelActor(LActor;)V` | MISMATCH | instruction 17: original RETURN, rebuild GOTO | **unexplained** |
 | `Game` | `e(LActor;)V` | MISMATCH | instruction 11: original RETURN, rebuild GOTO | **unexplained** |
 | `Game` | `b(LActor;)V` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNULL | **unexplained** |
 | `Game` | `f(LActor;)V` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNULL | **unexplained** |

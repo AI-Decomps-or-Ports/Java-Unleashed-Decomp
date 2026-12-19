@@ -63,7 +63,7 @@ final class Player extends Actor {
          Actor.E = new Actor();
       }
 
-      Game.a(this);
+      Game.addLevelActor(this);
       this.m();
       if (var5 == 0) {
          ab = 10;
@@ -158,13 +158,13 @@ final class Player extends Actor {
          if ((ak & 1) != 0) {
             if (Game.a(8, true) && (super.drawFlags & 1) == 0 || Game.a(2, true) && (super.drawFlags & 1) != 0) {
                if ((super.drawFlags & 1) == 0) {
-                  Game.T |= 8192;
+                  Game.keysPressed |= 8192;
                } else {
-                  Game.T |= 4096;
+                  Game.keysPressed |= 4096;
                }
             } else {
                ak &= -2;
-               Game.T &= -4097;
+               Game.keysPressed &= -4097;
             }
          }
 
@@ -939,16 +939,16 @@ final class Player extends Actor {
 
             Player var62 = Actor.player;
             if (Actor.player.params[19] == 1) {
-               if (var62.xFixed < Game.z[0] + 4096) {
-                  var62.xFixed = Game.z[0] + 4096;
-               } else if (var62.xFixed > Game.z[2] - 4096) {
-                  var62.xFixed = Game.z[2] - 4096;
+               if (var62.xFixed < Game.updateRect[0] + 4096) {
+                  var62.xFixed = Game.updateRect[0] + 4096;
+               } else if (var62.xFixed > Game.updateRect[2] - 4096) {
+                  var62.xFixed = Game.updateRect[2] - 4096;
                }
 
-               if (var62.bbox[1] < Game.z[1]) {
-                  var62.yFixed = var62.yFixed + (Game.z[1] - var62.bbox[1]);
-               } else if (var62.bbox[3] > Game.z[3]) {
-                  var62.yFixed = var62.yFixed - (var62.bbox[3] - Game.z[3]);
+               if (var62.bbox[1] < Game.updateRect[1]) {
+                  var62.yFixed = var62.yFixed + (Game.updateRect[1] - var62.bbox[1]);
+               } else if (var62.bbox[3] > Game.updateRect[3]) {
+                  var62.yFixed = var62.yFixed - (var62.bbox[3] - Game.updateRect[3]);
                }
             }
 
@@ -2551,13 +2551,13 @@ final class Player extends Actor {
             super.r();
             if (v(2) && Game.S && Game.a(16416, true)) {
                Player var1 = Actor.player;
-               Game.E[3]
+               Game.sprites[3]
                   .paintAFrame(
                      GameLib.graphics,
                      0,
-                     Game.l % var1.sprite.getAFrameCount(0),
-                     (var1.xFixed >> 8) - Game.s,
-                     (var1.yFixed >> 8) - Game.t,
+                     Game.frameCounter % var1.sprite.getAFrameCount(0),
+                     (var1.xFixed >> 8) - Game.cameraX,
+                     (var1.yFixed >> 8) - Game.cameraY,
                      var1.drawFlags,
                      0,
                      0
@@ -2695,8 +2695,8 @@ final class Player extends Actor {
          ao = false;
       } else {
          if (Game.a(16416, false)) {
-            ao = Game.l - an < 6;
-            an = Game.l;
+            ao = Game.frameCounter - an < 6;
+            an = Game.frameCounter;
          } else {
             if (Game.a(false)) {
                an = 0;
@@ -2706,7 +2706,7 @@ final class Player extends Actor {
          }
 
          boolean var2 = false;
-         boolean var3 = ao || Game.l - an < 3;
+         boolean var3 = ao || Game.frameCounter - an < 3;
          switch (this.getAnim()) {
             case 226:
                this.a(512, true);

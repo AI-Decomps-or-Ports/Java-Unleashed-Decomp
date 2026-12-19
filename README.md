@@ -18,7 +18,7 @@
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
 | 🚧 | Bytecode matching | 177 of 451 methods (39.25%) |
 | ✅ | Class names | 8 of 8 |
-| 🚧 | Field and method names | 363 of 927 (`GameLib`, `Sprite`, `Entity`, `GloftSOUN` done; `Actor` started) |
+| 🚧 | Field and method names | 386 of 927 (`GameLib`, `Sprite`, `Entity`, `GloftSOUN` done; `Actor`, `Game` started) |
 | ⬜ | Magic numbers to named constants, `switch` state labels | Not started |
 | ⬜ | Javadoc comments | Not started |
 | 🚧 | CI on GitHub | Compiles on every push and pull request; full verification also needs the private game-file setup |

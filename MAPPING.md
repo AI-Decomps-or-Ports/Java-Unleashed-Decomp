@@ -433,7 +433,35 @@ in the original `.class` files.
 
 | Original | Clean name | Type |
 | --- | --- | --- |
+| `l` | `frameCounter` | `int` |
+| `m` | `viewOffsetY` | `int` |
+| `n` | `viewWidth` | `int` |
+| `p` | `mapWidthTiles` | `int` |
+| `r` | `mapHeightTiles` | `int` |
+| `s` | `cameraX` | `int` |
+| `t` | `cameraY` | `int` |
+| `u` | `cameraMaxX` | `int` |
+| `w` | `cameraMinX` | `int` |
+| `z` | `updateRect` | `int[]` |
+| `A` | `nearRect` | `int[]` |
+| `E` | `sprites` | `Sprite[]` |
+| `G` | `levelActors` | `Actor[]` |
+| `H` | `actorPool` | `Actor[]` |
+| `cr` | `usedActorSlot` | `byte[]` |
+| `K` | `levelActorCount` | `int` |
+| `J` | `dynamicActorParams` | `short[][]` |
+| `L` | `dynamicActorCount` | `int` |
+| `O` | `nextDynamicActorId` | `int` |
+| `T` | `keysPressed` | `int` |
+| `U` | `keysHeld` | `int` |
 | `do` | `do_` | `int` |
+
+### Methods
+
+| Original | Clean name | Signature |
+| --- | --- | --- |
+| `p` | `findFreeActorSlot` | `() byte` |
+| `a` | `addLevelActor` | `(Actor) void` |
 
 ## `GloftSOUN` (original `GloftSOUN`)
 
