@@ -811,7 +811,7 @@ public abstract class ClassD extends Canvas implements Runnable {
       return var1;
    }
 
-   private static int b(InputStream var0) {
+   private static int b(InputStream var0) throws Exception {
       int var1;
       if ((var1 = var0.read()) >= 0) {
          W++;
@@ -820,11 +820,11 @@ public abstract class ClassD extends Canvas implements Runnable {
       return var1;
    }
 
-   private static int c(InputStream var0) {
+   private static int c(InputStream var0) throws Exception {
       return b(var0) & 0xFF | (b(var0) & 0xFF) << 8;
    }
 
-   private static int d(InputStream var0) {
+   private static int d(InputStream var0) throws Exception {
       return b(var0) & 0xFF | (b(var0) & 0xFF) << 8 | (b(var0) & 0xFF) << 16 | (b(var0) & 0xFF) << 24;
    }
 

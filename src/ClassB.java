@@ -570,7 +570,7 @@ public final class ClassB {
       aA = Integer.MIN_VALUE;
       aB = Integer.MIN_VALUE;
       K = 1;
-      this.a(null, var2, 0, 0, 0);
+      this.a((Graphics)null, var2, 0, 0, 0);
       K = 0;
       var1[0] = ay;
       var1[1] = az;
@@ -1333,15 +1333,15 @@ public final class ClassB {
          if (var16) {
             var20 = G >= 0 ? G : var2.length();
          } else {
-            var20 = G >= 0 ? G : ((Object[])null).length;
+            var20 = G >= 0 ? G : ((char[])null).length;
          }
 
          for (int var21 = var19; var21 < var20; var21++) {
             char var22;
-            if ((var22 = var16 ? var12.charAt(var21) : ((Object[])null)[var21]) == '\\') {
+            if ((var22 = var16 ? var12.charAt(var21) : ((char[])null)[var21]) == '\\') {
                var21++;
                char var23;
-               if ((var23 = var16 ? var12.charAt(var21) : ((Object[])null)[var21]) == '_') {
+               if ((var23 = var16 ? var12.charAt(var21) : ((char[])null)[var21]) == '_') {
                   var14.B = !var14.B;
                } else if (var23 == '^') {
                   var14.C = !var14.C;
@@ -1374,7 +1374,7 @@ public final class ClassB {
                   if (var22 == 1) {
                      var21++;
                      char var31;
-                     if ((var31 = var16 ? var12.charAt(var21) : ((Object[])null)[var21]) < var14.an) {
+                     if ((var31 = var16 ? var12.charAt(var21) : ((char[])null)[var21]) < var14.an) {
                         var14.ap = var31;
                      }
 
@@ -1389,7 +1389,7 @@ public final class ClassB {
                   }
 
                   var21++;
-                  var10000 = var16 ? var12.charAt(var21) : ((Object[])null)[var21];
+                  var10000 = var16 ? var12.charAt(var21) : ((char[])null)[var21];
                }
 
                int var32 = var10000;

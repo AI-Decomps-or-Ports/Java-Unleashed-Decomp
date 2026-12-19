@@ -216,7 +216,7 @@ class ClassA implements Runnable {
       a(var0, 4, -1, -1, -1, -1);
    }
 
-   private static void o(int var0) {
+   private static void o(int var0) throws Exception {
       int var1 = d(var0, 1);
       int var2 = d(var0, 2);
       if (s[var0] != 2 || r[var0] >= var2) {
@@ -335,7 +335,7 @@ class ClassA implements Runnable {
       }
    }
 
-   private static void p(int var0) {
+   private static void p(int var0) throws Exception {
       if (m) {
          if (p[var0] != null) {
             p[var0].stop();

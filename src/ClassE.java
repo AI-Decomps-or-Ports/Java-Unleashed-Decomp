@@ -4112,7 +4112,7 @@ public class ClassE extends ClassA {
             this.v |= 262144;
             return;
          case 1:
-            y.b(G);
+            ((ClassE)y).b(G);
             this.y(4);
             if (a(G, 0, G, 4) && (ag() || this.S())) {
                this.a(y, 0);
@@ -5012,7 +5012,7 @@ public class ClassE extends ClassA {
             if ((y.c & 1) != 0 && this.g < var5.g || (var5.c & 1) == 0 && this.g > var5.g) {
                boolean var10000;
                label262: {
-                  y.b(G);
+                  ((ClassE)y).b(G);
                   this.y(4);
                   boolean var7 = (y.c & 1) == 0;
                   if ((this.v & 262144) != 0) {
