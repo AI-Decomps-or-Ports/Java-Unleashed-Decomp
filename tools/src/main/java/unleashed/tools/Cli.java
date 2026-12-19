@@ -51,7 +51,8 @@ public final class Cli {
             return usage();
         }
         if (!targetOk(Path.of(args[0]), root)) return 1;
-        JarRemapper.remap(Path.of(args[0]), loadMapping(root), Path.of(args[1]), args.length == 3);
+        JarRemapper.remap(Path.of(args[0]), loadMapping(root), Path.of(args[1]), new JarRemapper.Options(
+                args.length == 3, JarRemapper.readThrowsList(root.resolve("mappings/throws.txt"))));
         return 0;
     }
 

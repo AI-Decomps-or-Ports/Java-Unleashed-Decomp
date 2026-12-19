@@ -20,4 +20,5 @@ java -jar "$DEPS/vineflower.jar" -dgs=1 -e="$DEPS/midpapi20.jar" -e="$DEPS/cldca
 rm -rf "$ROOT/src"
 mkdir -p "$ROOT/src"
 (cd "$WORK/out" && find . -name '*.java' -exec cp --parents {} "$ROOT/src/" \;)
+python3 "$ROOT/scripts/fixups.py" "$ROOT"
 echo "Decompiled $(find "$ROOT/src" -name '*.java' | wc -l) classes into src/."

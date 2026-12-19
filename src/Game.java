@@ -4151,12 +4151,9 @@ public final class Game extends GameLib implements Constants {
                      int var6 = var4[5] << 8;
                      int var7 = var4[7] << 8;
                      int var8 = var4[8] << 8;
-                     if (Actor.y.g < var5 + var7
-                        && Actor.y.g > var5
-                        && Actor.y.h < var6 + var8
-                        && Actor.y.h > var6
-                        && (var4[0] & 4) == 0
-                        && (var4[0] & 2) == 0) {
+                     if (Actor.y.g < var5 + var7 && Actor.y.g > var5 && Actor.y.h < var6 + var8 && Actor.y.h > var6 && (var4[0] & 4) == 0 && (var4[0] & 2) == 0
+                        )
+                      {
                         a(-1, var4);
                      }
                   }
@@ -4457,11 +4454,7 @@ public final class Game extends GameLib implements Constants {
          var9 += Actor.y.r[3] - Actor.y.r[1] >> 8;
       }
 
-      if ((
-            n(B)
-               || o(B) && Actor.A != null && Actor.A.p != 15 && Actor.A.p != 14 && Actor.A.p != 16 && Actor.A.p != 19 && Actor.A.p != 28
-               || Actor.X-- > 0
-         )
+      if ((n(B) || o(B) && Actor.A != null && Actor.A.p != 15 && Actor.A.p != 14 && Actor.A.p != 16 && Actor.A.p != 19 && Actor.A.p != 28 || Actor.X-- > 0)
          && !var0) {
          int var10 = c(var8, w, u);
          s = s + L(var10 - s);

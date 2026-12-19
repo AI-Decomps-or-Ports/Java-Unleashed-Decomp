@@ -208,7 +208,8 @@ public class Actor extends Entity {
          if (this.l != 37 && this.l != 38 && this.l != 40 && this.l != 39 && this.l != 43 && this.l != 57 && this.l != 47 && this.l != 48) {
             if (super.d != null) {
                try {
-                  super.d.a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1, ah, super.c);
+                  super.d
+                     .a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1, ah, super.c);
                   ah[2] = ah[2] + ah[0];
                   ah[3] = ah[3] + ah[1];
                   ah[0] = this.g + (ah[0] << 8);
@@ -985,7 +986,8 @@ public class Actor extends Entity {
             && this.l != 55
             && this.l != 60
             && (this.v & 524288) == 0) {
-            super.d.a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1, this.r, super.c);
+            super.d
+               .a(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0), super.d.d(super.d.b(GameLib.d(this.b(), 0), GameLib.d(this.o(), 0))) - 1, this.r, super.c);
             this.r[2] = this.r[2] + this.r[0];
             this.r[3] = this.r[3] + this.r[1];
          } else {
@@ -2349,12 +2351,7 @@ public class Actor extends Entity {
                                     if (var32 != 0 && var32 != 6 && this.s[11] % 38 >= 0 && this.s[11] % 38 <= 18) {
                                        Game.E[14].a(GameLib.a_, 30, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                     } else {
-                                       GameLib.b(
-                                          (ae[var32] >> 8) - Game.s,
-                                          (ae[7] >> 8) - Game.t,
-                                          (ae[var32] >> 8) - Game.s,
-                                          (Game.y.r[1] >> 8) + 178 - Game.t
-                                       );
+                                       GameLib.b((ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, (ae[var32] >> 8) - Game.s, (Game.y.r[1] >> 8) + 178 - Game.t);
                                        GameLib.b(
                                           (ae[var32] >> 8) - Game.s + 1,
                                           (ae[7] >> 8) - Game.t,
@@ -6038,9 +6035,7 @@ public class Actor extends Entity {
                var2 = true;
             }
 
-            if (this.t == 0 && this.u == 0
-               || this.t > 0 && this.g + this.r[2] + this.t >= Game.z[2]
-               || this.t < 0 && this.g + this.r[0] + this.t <= Game.z[0]) {
+            if (this.t == 0 && this.u == 0 || this.t > 0 && this.g + this.r[2] + this.t >= Game.z[2] || this.t < 0 && this.g + this.r[0] + this.t <= Game.z[0]) {
                var2 = true;
             }
 

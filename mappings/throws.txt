@@ -1,0 +1,8 @@
+# Methods that need "throws Exception" in source. The obfuscator stripped their throws
+# clauses; Java requires them because these methods call code that throws checked exceptions.
+# Format: original-class.original-name+descriptor
+a.o(I)V
+a.p(I)V
+d.b(Ljava/io/InputStream;)I
+d.c(Ljava/io/InputStream;)I
+d.d(Ljava/io/InputStream;)I

@@ -2,7 +2,6 @@ import java.io.ByteArrayInputStream;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 import javax.microedition.media.Manager;
-import javax.microedition.media.Player;
 import javax.microedition.media.control.VolumeControl;
 
 class Entity implements Runnable {
@@ -21,7 +20,7 @@ class Entity implements Runnable {
    private static boolean m;
    private static byte[][] n;
    private static int[] o;
-   private static Player[] p;
+   private static javax.microedition.media.Player[] p;
    private static int[] q;
    private static int[] r;
    private static int[] s;
@@ -154,7 +153,7 @@ class Entity implements Runnable {
    }
 
    static void c(int var0) {
-      p = new Player[k];
+      p = new javax.microedition.media.Player[k];
       q = new int[k];
       r = new int[k];
       s = new int[k];

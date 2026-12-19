@@ -132,4 +132,23 @@ class JarRemapperTest {
         Report r = Verifier.run(in, dir, Mapping.empty(), null);
         assertEquals(100.0, r.matchPercent());
     }
+
+    @Test
+    void addsThrowsExceptionToListedMethods() throws Exception {
+        Path in = Fixtures.jar(tmp.resolve("in.jar"), Fixtures.compile(SOURCES, false), "d");
+        Mapping m = Mapping.parse(Files.writeString(tmp.resolve("names.txt"), MAPPING));
+        Path out = tmp.resolve("out.jar");
+        JarRemapper.remap(in, m, out, new JarRemapper.Options(false, java.util.Set.of("a.c()I")));
+        Map<String, ClassNode> classes = readJar(out);
+        MethodNode heal = classes.get("game/Base").methods.stream().filter(x -> x.name.equals("heal")).findFirst().orElseThrow();
+        assertEquals(java.util.List.of("java/lang/Exception"), heal.exceptions);
+        MethodNode total = classes.get("game/Player").methods.stream().filter(x -> x.name.equals("total")).findFirst().orElseThrow();
+        assertTrue(total.exceptions.isEmpty());
+    }
+
+    @Test
+    void readsThrowsList() throws Exception {
+        Path f = Files.writeString(tmp.resolve("throws.txt"), "# comment\na.o(I)V\n\nd.b(Ljava/io/InputStream;)I\n");
+        assertEquals(java.util.Set.of("a.o(I)V", "d.b(Ljava/io/InputStream;)I"), JarRemapper.readThrowsList(f));
+    }
 }

@@ -37,12 +37,35 @@ import org.objectweb.asm.tree.ClassNode;
 public final class JarRemapper {
     private JarRemapper() {}
 
-    public static void remap(Path inJar, Mapping mapping, Path outJar) throws IOException {
-        remap(inJar, mapping, outJar, false);
+    /**
+     * Extra transforms for decompiling. {@code splitLocals} runs {@link LocalSplitter}.
+     * {@code addThrows} lists methods, as original {@code owner.name+desc}, that get
+     * {@code throws Exception}: the obfuscator stripped their throws clauses, which Java source
+     * needs. Neither changes what {@link MethodComparator} checks.
+     */
+    public record Options(boolean splitLocals, java.util.Set<String> addThrows) {
+        static final Options NONE = new Options(false, java.util.Set.of());
     }
 
-    /** As {@link #remap(Path, Mapping, Path)}; with {@code splitLocals}, also runs {@link LocalSplitter}. */
+    public static java.util.Set<String> readThrowsList(Path file) throws IOException {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        if (file == null || !Files.exists(file)) return out;
+        for (String line : Files.readAllLines(file)) {
+            String l = line.strip();
+            if (!l.isEmpty() && !l.startsWith("#")) out.add(l);
+        }
+        return out;
+    }
+
+    public static void remap(Path inJar, Mapping mapping, Path outJar) throws IOException {
+        remap(inJar, mapping, outJar, Options.NONE);
+    }
+
     public static void remap(Path inJar, Mapping mapping, Path outJar, boolean splitLocals) throws IOException {
+        remap(inJar, mapping, outJar, new Options(splitLocals, java.util.Set.of()));
+    }
+
+    public static void remap(Path inJar, Mapping mapping, Path outJar, Options options) throws IOException {
         Map<String, byte[]> classes = new LinkedHashMap<>();
         Map<String, byte[]> others = new LinkedHashMap<>();
         Manifest manifest;
@@ -55,7 +78,7 @@ public final class JarRemapper {
                 }
             }
         }
-        Map<String, byte[]> renamed = remapAll(classes.values(), mapping, splitLocals);
+        Map<String, byte[]> renamed = remapAll(classes.values(), mapping, options);
         if (manifest != null) remapManifest(manifest, mapping);
         try (OutputStream os = Files.newOutputStream(outJar);
                 JarOutputStream jo = manifest != null ? new JarOutputStream(os, manifest) : new JarOutputStream(os)) {
@@ -69,7 +92,7 @@ public final class JarRemapper {
         try (Stream<Path> files = Files.walk(classesDir)) {
             for (Path p : files.filter(f -> f.toString().endsWith(".class")).toList()) classes.add(Files.readAllBytes(p));
         }
-        for (var e : remapAll(classes, mapping, false).entrySet()) {
+        for (var e : remapAll(classes, mapping, Options.NONE).entrySet()) {
             Path target = outDir.resolve(e.getKey() + ".class");
             Files.createDirectories(target.getParent());
             Files.write(target, e.getValue());
@@ -82,7 +105,7 @@ public final class JarRemapper {
         jo.closeEntry();
     }
 
-    private static Map<String, byte[]> remapAll(Iterable<byte[]> classes, Mapping mapping, boolean splitLocals) {
+    private static Map<String, byte[]> remapAll(Iterable<byte[]> classes, Mapping mapping, Options options) {
         Map<String, List<String>> parents = new HashMap<>();
         for (byte[] b : classes) {
             ClassReader cr = new ClassReader(b);
@@ -95,10 +118,23 @@ public final class JarRemapper {
         Map<String, byte[]> out = new LinkedHashMap<>();
         for (byte[] b : classes) {
             ClassReader cr = new ClassReader(b);
+            ClassNode original = new ClassNode();
+            cr.accept(original, 0);
+            java.util.Set<String> throwing = new java.util.HashSet<>();
+            for (var m : original.methods) {
+                if (options.addThrows().contains(original.name + "." + m.name + m.desc)) {
+                    throwing.add(remapper.mapMethodName(original.name, m.name, m.desc) + remapper.mapMethodDesc(m.desc));
+                }
+            }
             ClassNode node = new ClassNode();
             cr.accept(new ClassRemapper(new DropNonStandardAttributes(node), remapper), 0);
-            if (splitLocals) LocalSplitter.split(node);
-            ClassWriter cw = new ClassWriter(splitLocals ? ClassWriter.COMPUTE_MAXS : 0);
+            for (var m : node.methods) {
+                if (throwing.contains(m.name + m.desc) && !m.exceptions.contains("java/lang/Exception")) {
+                    m.exceptions.add("java/lang/Exception");
+                }
+            }
+            if (options.splitLocals()) LocalSplitter.split(node);
+            ClassWriter cw = new ClassWriter(options.splitLocals() ? ClassWriter.COMPUTE_MAXS : 0);
             node.accept(cw);
             out.put(node.name, cw.toByteArray());
         }
