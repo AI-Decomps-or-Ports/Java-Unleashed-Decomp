@@ -44,28 +44,28 @@ ignoring only which local-variable slots hold each value.
 | `Entity` | `a(III)V` | MISMATCH | instruction 11: original ILOAD, rebuild BIPUSH | **unexplained** |
 | `Entity` | `k(I)I` | MISMATCH | instruction 19: original IRETURN, rebuild GOTO | **unexplained** |
 | `Entity` | `<clinit>()V` | MISMATCH | instruction 2: original ICONST_2, rebuild ICONST_0 | **unexplained** |
-| `Sprite` | `a([BI)V` | MISMATCH | instruction 0: original ALOAD, rebuild ACONST_NULL | **unexplained** |
-| `Sprite` | `d(II)I` | MISMATCH | instruction 1: original ALOAD, rebuild GETFIELD | **unexplained** |
-| `Sprite` | `e(II)I` | MISMATCH | instruction 1: original ALOAD, rebuild GETFIELD | **unexplained** |
-| `Sprite` | `b(II)I` | MISMATCH | instruction 13: original DUP, rebuild ALOAD | **unexplained** |
-| `Sprite` | `a([IIIIII)V` | MISMATCH | instruction 10: original ALOAD, rebuild ICONST_0 | **unexplained** |
-| `Sprite` | `a([IIIII)V` | MISMATCH | instruction 12: original ILOAD, rebuild CHECKCAST | **unexplained** |
-| `Sprite` | `a()I` | MISMATCH | instruction 4: original IRETURN, rebuild GOTO | **unexplained** |
-| `Sprite` | `d(I)I` | MISMATCH | instruction 14: original IRETURN, rebuild GOTO | **unexplained** |
-| `Sprite` | `a(III[II)V` | MISMATCH | instruction 13: original DUP, rebuild ALOAD | **unexplained** |
-| `Sprite` | `a(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 13: original DUP, rebuild ALOAD | **unexplained** |
-| `Sprite` | `a(Ljavax/microedition/lcdui/Graphics;IIIIII)V` | MISMATCH | instruction 11: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
-| `Sprite` | `a(IIII)V` | MISMATCH | instruction 10: original IFNE, rebuild IFEQ | **unexplained** |
-| `Sprite` | `l(I)I` | MISMATCH | instruction 2: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
-| `Sprite` | `b(Ljavax/microedition/lcdui/Graphics;IIII)V` | MISMATCH | instruction 15: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
-| `Sprite` | `m(I)[I` | MISMATCH | instruction 14: original ILOAD, rebuild GETFIELD | **unexplained** |
-| `Sprite` | `a([BIII)V` | MISMATCH | instruction 15: original IFNONNULL, rebuild IFNULL | **unexplained** |
-| `Sprite` | `a([S)V` | MISMATCH | instruction 123: original DUP, rebuild ALOAD | **unexplained** |
-| `Sprite` | `n(I)I` | MISMATCH | instruction 30: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
-| `Sprite` | `a(Ljava/lang/String;I)Ljava/lang/String;` | MISMATCH | instruction 4: original ALOAD, rebuild ILOAD | **unexplained** |
-| `Sprite` | `a(Ljava/lang/String;[C)V` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNONNULL (operands differ) | **unexplained** |
-| `Sprite` | `a(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;IIIZ)V` | MISMATCH | instruction 0: original ALOAD, rebuild ILOAD | **unexplained** |
-| `Sprite` | `b(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;III)V` | MISMATCH | instruction 0: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
+| `Sprite` | `load([BI)V` | MISMATCH | instruction 0: original ALOAD, rebuild ACONST_NULL | **unexplained** |
+| `Sprite` | `getFrameFirstModuleX(II)I` | MISMATCH | instruction 1: original ALOAD, rebuild GETFIELD | **unexplained** |
+| `Sprite` | `getFrame0ModuleY(II)I` | MISMATCH | instruction 1: original ALOAD, rebuild GETFIELD | **unexplained** |
+| `Sprite` | `getAFrameFrame(II)I` | MISMATCH | instruction 13: original DUP, rebuild ALOAD | **unexplained** |
+| `Sprite` | `getAFrameBounds([IIIIII)V` | MISMATCH | instruction 10: original ALOAD, rebuild ICONST_0 | **unexplained** |
+| `Sprite` | `getFrameBounds([IIIII)V` | MISMATCH | instruction 12: original ILOAD, rebuild CHECKCAST | **unexplained** |
+| `Sprite` | `getFrameCount()I` | MISMATCH | instruction 4: original IRETURN, rebuild GOTO | **unexplained** |
+| `Sprite` | `getFrameRectCount(I)I` | MISMATCH | instruction 14: original IRETURN, rebuild GOTO | **unexplained** |
+| `Sprite` | `getAFrameRect(III[II)V` | MISMATCH | instruction 13: original DUP, rebuild ALOAD | **unexplained** |
+| `Sprite` | `paintAFrame(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 13: original DUP, rebuild ALOAD | **unexplained** |
+| `Sprite` | `paintFrameAt(Ljavax/microedition/lcdui/Graphics;IIIIII)V` | MISMATCH | instruction 11: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
+| `Sprite` | `buildImageCache(IIII)V` | MISMATCH | instruction 10: original IFNE, rebuild IFEQ | **unexplained** |
+| `Sprite` | `findModuleShape(I)I` | MISMATCH | instruction 2: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
+| `Sprite` | `paintModule(Ljavax/microedition/lcdui/Graphics;IIII)V` | MISMATCH | instruction 15: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
+| `Sprite` | `decodeModule(I)[I` | MISMATCH | instruction 14: original ILOAD, rebuild GETFIELD | **unexplained** |
+| `Sprite` | `decodePixels([BIII)V` | MISMATCH | instruction 15: original IFNONNULL, rebuild IFNULL | **unexplained** |
+| `Sprite` | `setCharMap([S)V` | MISMATCH | instruction 123: original DUP, rebuild ALOAD | **unexplained** |
+| `Sprite` | `getCharFrame(I)I` | MISMATCH | instruction 30: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
+| `Sprite` | `wrapText(Ljava/lang/String;I)Ljava/lang/String;` | MISMATCH | instruction 4: original ALOAD, rebuild ILOAD | **unexplained** |
+| `Sprite` | `measureText(Ljava/lang/String;[C)V` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNONNULL (operands differ) | **unexplained** |
+| `Sprite` | `drawString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;IIIZ)V` | MISMATCH | instruction 0: original ALOAD, rebuild ILOAD | **unexplained** |
+| `Sprite` | `drawMultilineString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;III)V` | MISMATCH | instruction 0: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
 | `Sprite` | `<clinit>()V` | MISMATCH | instruction 111: original ICONST_4, rebuild ICONST_5 | **unexplained** |
 | `GameLib` | `startGameLoop()V` | MISMATCH | instruction 1: original IFLT, rebuild IFGE | **unexplained** |
 | `GameLib` | `run()V` | MISMATCH | instruction 31: original POP, rebuild ASTORE | **unexplained** |

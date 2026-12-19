@@ -95,16 +95,16 @@ class Entity implements Runnable {
    }
 
    final int d() {
-      return this.g >= 0 ? this.d.a(this.g) : -1;
+      return this.g >= 0 ? this.d.getAFrameCount(this.g) : -1;
    }
 
    final int e() {
-      return this.g >= 0 ? this.d.a(this.g, this.h) * j : 0;
+      return this.g >= 0 ? this.d.getAFrameTime(this.g, this.h) * j : 0;
    }
 
    final void f() {
       if (this.g >= 0) {
-         this.d.a(GameLib.graphics, this.g, this.h, this.a, this.b, this.c, 0, 0);
+         this.d.paintAFrame(GameLib.graphics, this.g, this.h, this.a, this.b, this.c, 0, 0);
       }
    }
 
@@ -683,8 +683,8 @@ class Entity implements Runnable {
                   var25 = var14[var22] & 255;
                }
 
-               if (F[var1].a() == 0) {
-                  F[var1].b(var0, var23, var19, var18, var25);
+               if (F[var1].getFrameCount() == 0) {
+                  F[var1].paintModule(var0, var23, var19, var18, var25);
                } else {
                   int var26 = var19;
                   int var27 = var18;
@@ -696,7 +696,7 @@ class Entity implements Runnable {
                      var27 = var18 + A[5];
                   }
 
-                  F[var1].a(var0, var23, var26, var27, var25);
+                  F[var1].paintFrame(var0, var23, var26, var27, var25);
                }
             }
 

@@ -85,10 +85,11 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 
 ## `Sprite`
 
-3 methods, 19 J2ME API uses.
+4 methods, 20 J2ME API uses.
 
 | Method | J2ME APIs used |
 | --- | --- |
-| `a` | `lcdui.Image`, `lcdui.Image.createRGBImage` |
-| `b` | `lcdui.Graphics.drawArc`, `lcdui.Graphics.drawImage`, `lcdui.Graphics.drawLine`, `lcdui.Graphics.drawRect`, `lcdui.Graphics.drawRegion`, `lcdui.Graphics.fillArc`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.fillTriangle`, `lcdui.Graphics.getClipHeight`, `lcdui.Graphics.getClipWidth`, `lcdui.Graphics.getClipX`, `lcdui.Graphics.getClipY`, `lcdui.Graphics.setColor`, `lcdui.Image.createRGBImage`, `lcdui.Image.getHeight`, `lcdui.Image.getWidth` |
-| `g` | `lcdui.Image` |
+| `buildImageCache` | `lcdui.Image`, `lcdui.Image.createRGBImage` |
+| `getFrameBounds` | `lcdui.Graphics` |
+| `paintModule` | `lcdui.Graphics.drawArc`, `lcdui.Graphics.drawImage`, `lcdui.Graphics.drawLine`, `lcdui.Graphics.drawRect`, `lcdui.Graphics.drawRegion`, `lcdui.Graphics.fillArc`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.fillTriangle`, `lcdui.Graphics.getClipHeight`, `lcdui.Graphics.getClipWidth`, `lcdui.Graphics.getClipX`, `lcdui.Graphics.getClipY`, `lcdui.Graphics.setColor`, `lcdui.Image.createRGBImage`, `lcdui.Image.getHeight`, `lcdui.Image.getWidth` |
+| `useImageCachePool` | `lcdui.Image` |

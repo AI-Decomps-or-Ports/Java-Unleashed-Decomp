@@ -404,9 +404,9 @@ public final class Game extends GameLib implements Constants {
          switch (k) {
             case 1:
                if (var1 == 0) {
-                  Sprite.e(2);
-                  Sprite.c(0, 40);
-                  Sprite.c(1, 50);
+                  Sprite.initImageCachePools(2);
+                  Sprite.createImageCachePool(0, 40);
+                  Sprite.createImageCachePool(1, 50);
                   GameLib.loadMathTables("/1", 0, 1);
                   GameLib.openPack("/1");
                   GameLib.closePack();
@@ -438,9 +438,9 @@ public final class Game extends GameLib implements Constants {
                         bB = d(GameLib.getText(202).toUpperCase());
                         GameLib.openPack("/2");
                         F[0] = a(0, 7, false, false);
-                        F[0].g(0);
+                        F[0].useImageCachePool(0);
                         short[] var10 = (short[])GameLib.readPackArray(1);
-                        F[0].a(var10);
+                        F[0].setCharMap(var10);
                         GameLib.closePack();
                      } catch (Exception var93) {
                         var93.printStackTrace();
@@ -487,19 +487,23 @@ public final class Game extends GameLib implements Constants {
                      if (ad < 4000) {
                         GameLib.setColor(-1);
                         GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                        bY.a(GameLib.graphics, 0, GameLib.getScreenWidth() - bY.b(0) >> 1, GameLib.getScreenHeight() - bY.c(0) >> 1, 0);
+                        bY.paintFrame(
+                           GameLib.graphics, 0, GameLib.getScreenWidth() - bY.getFrameWidth(0) >> 1, GameLib.getScreenHeight() - bY.getFrameHeight(0) >> 1, 0
+                        );
                      } else if (ad < 8000) {
                         GameLib.setColor(-1);
                         GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                        bY.a(GameLib.graphics, 1, GameLib.getScreenWidth() - bY.b(1) >> 1, GameLib.getScreenHeight() - bY.c(1) >> 1, 0);
+                        bY.paintFrame(
+                           GameLib.graphics, 1, GameLib.getScreenWidth() - bY.getFrameWidth(1) >> 1, GameLib.getScreenHeight() - bY.getFrameHeight(1) >> 1, 0
+                        );
                      } else if (ad < 12000 && F[0] != null) {
                         GameLib.setColor(0);
                         GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                        int var12 = F[0].e();
+                        int var12 = F[0].getLineHeight();
 
                         for (int var13 = 0; var13 < bB.length; var13++) {
-                           F[0].i(5);
-                           F[0].a(GameLib.graphics, bB[var13], GameLib.getScreenWidth() >> 1, 40 + var13 * (var12 + 8), 17);
+                           F[0].setPalette(5);
+                           F[0].drawString(GameLib.graphics, bB[var13], GameLib.getScreenWidth() >> 1, 40 + var13 * (var12 + 8), 17);
                         }
                      }
 
@@ -550,9 +554,9 @@ public final class Game extends GameLib implements Constants {
 
                if (var1 == 2) {
                   if (cb != null && !bc) {
-                     cb.a(GameLib.graphics, 0, 0, 88, 110, 0, 0, 0);
+                     cb.paintAFrame(GameLib.graphics, 0, 0, 88, 110, 0, 0, 0);
                   } else {
-                     cb.a(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
+                     cb.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
                   }
 
                   if (!bc && (System.currentTimeMillis() & 512L) != 0L) {
@@ -669,12 +673,12 @@ public final class Game extends GameLib implements Constants {
                         if (aw == 1 && (bC || GameLib.justResumed) && at != 0) {
                            z(11857407);
                            e(0, 18, GameLib.getScreenWidth(), 165);
-                           ca.a(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 40, 0, 0, 0);
-                           ca.a(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 0, 0, 0);
-                           F[0].i(4);
+                           ca.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 40, 0, 0, 0);
+                           ca.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 0, 0, 0);
+                           F[0].setPalette(4);
                            Sprite var110 = F[0];
                            short var24 = 197;
-                           var110.a(GameLib.graphics, GameLib.getText(197).toUpperCase(), GameLib.getScreenWidth() >> 1, 25, 3);
+                           var110.drawString(GameLib.graphics, GameLib.getText(197).toUpperCase(), GameLib.getScreenWidth() >> 1, 25, 3);
                         }
 
                         if (at != 0) {
@@ -685,11 +689,11 @@ public final class Game extends GameLib implements Constants {
                            }
 
                            GameLib.fillRect(118, 172, 15, 8);
-                           F[0].i(1);
+                           F[0].setPalette(1);
                            Sprite var111 = F[0];
                            byte var25 = 61;
-                           var111.a(GameLib.graphics, GameLib.getText(61).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 10, 176, 3);
-                           F[0].a(GameLib.graphics, "" + au * (100 / av), (GameLib.getScreenWidth() >> 1) + 40, 176, 3);
+                           var111.drawString(GameLib.graphics, GameLib.getText(61).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 10, 176, 3);
+                           F[0].drawString(GameLib.graphics, "" + au * (100 / av), (GameLib.getScreenWidth() >> 1) + 40, 176, 3);
                         }
 
                         if (at == 1 && (bC || GameLib.justResumed) && at != 0) {
@@ -707,22 +711,22 @@ public final class Game extends GameLib implements Constants {
 
                                  int var29;
                                  cc = GameLib.getText(var29 = this.bD[var28 + var27]).toUpperCase();
-                                 cc = F[0].a(cc, GameLib.getScreenWidth() - 40);
-                                 F[0].a(cc);
+                                 cc = F[0].wrapText(cc, GameLib.getScreenWidth() - 40);
+                                 F[0].measureText(cc);
                                  bE = 1;
                               default:
-                                 F[0].i(4);
-                                 F[0].b(GameLib.graphics, cc, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) + 5 - 20, 3);
+                                 F[0].setPalette(4);
+                                 F[0].drawMultilineString(GameLib.graphics, cc, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) + 5 - 20, 3);
                            }
                         }
 
                         if (bC || GameLib.justResumed) {
-                           ca.a(GameLib.graphics, 13, 0, GameLib.getScreenWidth() >> 1, 192, 0, 0, 0);
+                           ca.paintAFrame(GameLib.graphics, 13, 0, GameLib.getScreenWidth() >> 1, 192, 0, 0, 0);
                            bC = false;
                         }
 
                         GameLib.setClip(21, 184, var23, 16);
-                        ca.a(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, 192, 0, 0, 0);
+                        ca.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, 192, 0, 0, 0);
                         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
                      }
                   }
@@ -739,7 +743,7 @@ public final class Game extends GameLib implements Constants {
                new StringBuffer().append("State [").append(k).append("] is undefined.").toString();
                break;
             case 6:
-               F[0].h(5);
+               F[0].setLineSpacing(5);
                if (var1 == 0) {
                   if (bF == 1) {
                      a(0, 0, true);
@@ -839,13 +843,13 @@ public final class Game extends GameLib implements Constants {
                   } else if (ch || GameLib.justResumed) {
                      N();
                      if (!bc) {
-                        ca.a(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-                        F[0].i(0);
+                        ca.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+                        F[0].setPalette(0);
                         Sprite var109 = F[0];
                         byte var42 = 68;
-                        var109.a(GameLib.graphics, GameLib.getText(68).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+                        var109.drawString(GameLib.graphics, GameLib.getText(68).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                         a(GameLib.graphics, 114);
-                        ca.a(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight(), 0, 0, 0);
+                        ca.paintAFrame(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight(), 0, 0, 0);
                         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
                      }
 
@@ -883,9 +887,9 @@ public final class Game extends GameLib implements Constants {
                         be = 0;
                         bf = -1;
                         bg = var47;
-                        cc = F[0].a(bg, 156);
-                        F[0].a(cc);
-                        bj = Sprite.c();
+                        cc = F[0].wrapText(bg, 156);
+                        F[0].measureText(cc);
+                        bj = Sprite.getTextHeight();
                         ch = true;
                         bc = true;
                      }
@@ -1102,11 +1106,11 @@ public final class Game extends GameLib implements Constants {
                         GameLib.graphics.setColor(0);
                         GameLib.fillRect(0, 0, GameLib.getScreenWidth(), 16);
                         GameLib.fillRect(0, GameLib.getScreenHeight() - 16, GameLib.getScreenWidth(), 16);
-                        ca.a(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-                        F[0].i(0);
+                        ca.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+                        F[0].setPalette(0);
                         Sprite var108 = F[0];
                         byte var50 = 89;
-                        var108.a(GameLib.graphics, GameLib.getText(89).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+                        var108.drawString(GameLib.graphics, GameLib.getText(89).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                         a(GameLib.graphics, 114);
                         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
                      } else {
@@ -1225,20 +1229,20 @@ public final class Game extends GameLib implements Constants {
 
                if (var1 == 2 && (ch || GameLib.justResumed)) {
                   N();
-                  ca.a(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-                  F[0].i(0);
+                  ca.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+                  F[0].setPalette(0);
                   Sprite var107 = F[0];
                   byte var52 = 73;
-                  var107.a(GameLib.graphics, GameLib.getText(73).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
-                  F[0].i(4);
+                  var107.drawString(GameLib.graphics, GameLib.getText(73).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+                  F[0].setPalette(4);
                   int var53;
-                  F[0].a(GameLib.graphics, GameLib.getText(var53 = 183 + bK).toUpperCase(), GameLib.getScreenWidth() >> 1, 24, 3);
-                  F[0].i(0);
+                  F[0].drawString(GameLib.graphics, GameLib.getText(var53 = 183 + bK).toUpperCase(), GameLib.getScreenWidth() >> 1, 24, 3);
+                  F[0].setPalette(0);
                   int var54;
-                  F[0].b(GameLib.graphics, GameLib.getText(var54 = 185 + bJ).toUpperCase(), GameLib.getScreenWidth() >> 1, 54, 17);
+                  F[0].drawMultilineString(GameLib.graphics, GameLib.getText(var54 = 185 + bJ).toUpperCase(), GameLib.getScreenWidth() >> 1, 54, 17);
                   String var55 = "( " + (bJ + 1) + " / " + 4 + " )";
-                  F[0].i(4);
-                  F[0].a(GameLib.graphics, var55, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 20, 17);
+                  F[0].setPalette(4);
+                  F[0].drawString(GameLib.graphics, var55, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 20, 17);
                }
                break;
             case 18:
@@ -1325,29 +1329,29 @@ public final class Game extends GameLib implements Constants {
                      GameLib.fillRect(0, GameLib.getScreenHeight() - 16, GameLib.getScreenWidth(), 16);
                      z(11857407);
                      e(0, 62, 176, 96);
-                     ca.a(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-                     ca.a(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 20, 0, 0, 0);
+                     ca.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                     ca.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 20, 0, 0, 0);
                      Sprite var102 = F[0];
                      short var60 = 155;
-                     var102.b(GameLib.graphics, GameLib.getText(155).toUpperCase(), GameLib.getScreenWidth() >> 1, 64, 3);
+                     var102.drawMultilineString(GameLib.graphics, GameLib.getText(155).toUpperCase(), GameLib.getScreenWidth() >> 1, 64, 3);
                      var102 = F[0];
                      short var61 = 156;
-                     var102.a(GameLib.graphics, GameLib.getText(156).toUpperCase(), 10, 90, 4);
+                     var102.drawString(GameLib.graphics, GameLib.getText(156).toUpperCase(), 10, 90, 4);
                      var102 = F[0];
                      short var62 = 157;
-                     var102.a(GameLib.graphics, GameLib.getText(157).toUpperCase(), 10, 106, 4);
+                     var102.drawString(GameLib.graphics, GameLib.getText(157).toUpperCase(), 10, 106, 4);
                      var102 = F[0];
                      short var63 = 158;
-                     var102.a(GameLib.graphics, GameLib.getText(158).toUpperCase(), 10, 122, 4);
+                     var102.drawString(GameLib.graphics, GameLib.getText(158).toUpperCase(), 10, 122, 4);
                      var102 = F[0];
                      short var64 = 159;
-                     var102.a(GameLib.graphics, GameLib.getText(159).toUpperCase(), 10, 138, 4);
-                     F[0].a(GameLib.graphics, "" + bk, (GameLib.getScreenWidth() >> 1) + 20, 90, 4);
-                     F[0].a(GameLib.graphics, "" + bl, (GameLib.getScreenWidth() >> 1) + 20, 106, 4);
-                     F[0].a(GameLib.graphics, "" + bm, (GameLib.getScreenWidth() >> 1) + 20, 122, 4);
-                     F[0].a(GameLib.graphics, "" + bn, (GameLib.getScreenWidth() >> 1) + 20, 138, 4);
-                     F[0].i(4);
-                     F[0].a(GameLib.graphics, "" + bp[4 - bo], (GameLib.getScreenWidth() >> 1) + 20 + 50, 138, 4);
+                     var102.drawString(GameLib.graphics, GameLib.getText(159).toUpperCase(), 10, 138, 4);
+                     F[0].drawString(GameLib.graphics, "" + bk, (GameLib.getScreenWidth() >> 1) + 20, 90, 4);
+                     F[0].drawString(GameLib.graphics, "" + bl, (GameLib.getScreenWidth() >> 1) + 20, 106, 4);
+                     F[0].drawString(GameLib.graphics, "" + bm, (GameLib.getScreenWidth() >> 1) + 20, 122, 4);
+                     F[0].drawString(GameLib.graphics, "" + bn, (GameLib.getScreenWidth() >> 1) + 20, 138, 4);
+                     F[0].setPalette(4);
+                     F[0].drawString(GameLib.graphics, "" + bp[4 - bo], (GameLib.getScreenWidth() >> 1) + 20 + 50, 138, 4);
                   }
 
                   GameLib.setColor(0);
@@ -1375,9 +1379,9 @@ public final class Game extends GameLib implements Constants {
                   bf = -1;
                   bg = var71;
                   bh = 0;
-                  cc = F[0].a(bg, 156);
-                  F[0].a(cc);
-                  bj = Sprite.c();
+                  cc = F[0].wrapText(bg, 156);
+                  F[0].measureText(cc);
+                  bj = Sprite.getTextHeight();
                   ch = true;
                }
 
@@ -1472,18 +1476,18 @@ public final class Game extends GameLib implements Constants {
                   N();
                   if (!bc) {
                      N();
-                     ca.a(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+                     ca.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
                      short var76 = 204;
                      if (dW) {
                         var76 = 205;
                      }
 
-                     F[0].a(GameLib.graphics, GameLib.getText(var76).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
-                     F[0].i(1);
+                     F[0].drawString(GameLib.graphics, GameLib.getText(var76).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+                     F[0].setPalette(1);
                      StringBuffer var97 = new StringBuffer();
                      short var78 = 206;
                      String var79 = var97.append(GameLib.getText(206).toUpperCase()).append("    ").append(c(bP)).toString();
-                     F[0].a(GameLib.graphics, var79, GameLib.getScreenWidth() >> 1, 48, 3);
+                     F[0].drawString(GameLib.graphics, var79, GameLib.getScreenWidth() >> 1, 48, 3);
                      String var82;
                      if (!dW && this.bO >= 0) {
                         var97 = new StringBuffer();
@@ -1498,7 +1502,7 @@ public final class Game extends GameLib implements Constants {
                         var82 = GameLib.getText(222).toUpperCase();
                      }
 
-                     F[0].a(GameLib.graphics, var82, GameLib.getScreenWidth() >> 1, 78, 3);
+                     F[0].drawString(GameLib.graphics, var82, GameLib.getScreenWidth() >> 1, 78, 3);
                      a(GameLib.graphics, 152);
                      GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
                   }
@@ -1510,10 +1514,10 @@ public final class Game extends GameLib implements Constants {
                if (var1 == 0) {
                   int var86;
                   cc = GameLib.getText(var86 = 171 + B).toUpperCase();
-                  cc = F[0].a(cc, GameLib.getScreenWidth() - 10);
-                  F[0].a(cc);
-                  cd = Sprite.c();
-                  F[0].h(5);
+                  cc = F[0].wrapText(cc, GameLib.getScreenWidth() - 10);
+                  F[0].measureText(cc);
+                  cd = Sprite.getTextHeight();
+                  F[0].setLineSpacing(5);
                   b(-1, -1, false);
                   au = GameLib.getScreenHeight() - 28;
                   M();
@@ -1553,13 +1557,13 @@ public final class Game extends GameLib implements Constants {
                      this.a(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
                   }
 
-                  ca.a(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+                  ca.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
                   int var89;
-                  F[0].a(GameLib.graphics, GameLib.getText(var89 = aW[B]).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+                  F[0].drawString(GameLib.graphics, GameLib.getText(var89 = aW[B]).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                   GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
-                  F[0].i(4);
+                  F[0].setPalette(4);
                   int var10001 = GameLib.getScreenHeight() - 56;
-                  F[0].a(GameLib.graphics, cc, GameLib.getScreenWidth() >> 1, au, 3);
+                  F[0].drawString(GameLib.graphics, cc, GameLib.getScreenWidth() >> 1, au, 3);
                   GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
                }
                break;
@@ -1580,13 +1584,13 @@ public final class Game extends GameLib implements Constants {
                if (var1 == 2) {
                   GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
                   if (cb != null) {
-                     cb.a(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
+                     cb.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
                   }
 
                   Sprite var10000 = F[0];
                   short var91 = 182;
-                  String var92 = var10000.a(GameLib.getText(182).toUpperCase(), GameLib.getScreenWidth() - 40);
-                  F[0].b(GameLib.graphics, var92, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
+                  String var92 = var10000.wrapText(GameLib.getText(182).toUpperCase(), GameLib.getScreenWidth() - 40);
+                  F[0].drawMultilineString(GameLib.graphics, var92, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
                   if (a(32768, false)) {
                      dX = true;
                   }
@@ -1623,20 +1627,20 @@ public final class Game extends GameLib implements Constants {
       }
 
       byte[] var5 = GameLib.readPackEntry(var1);
-      var0.a(var5, 0);
+      var0.load(var5, 0);
 
       for (int var6 = 0; var2 >> var6 != 0; var6++) {
          if ((var2 >> var6 & 1) != 0) {
             if (var3) {
-               var0.a(var6, 0, -1, -1);
+               var0.buildImageCache(var6, 0, -1, -1);
             } else {
-               var0.g(1);
+               var0.useImageCachePool(1);
             }
          }
       }
 
       if (var3 && var4) {
-         var0.b();
+         var0.freeModuleData();
       }
 
       return var0;
@@ -1651,30 +1655,30 @@ public final class Game extends GameLib implements Constants {
    private static void a(Graphics var0) {
       if (bz <= 0) {
          if (F[0] != null) {
-            F[0].i(0);
+            F[0].setPalette(0);
             if (aE != -1) {
                if (aE == -2) {
                   GameLib.setColor(16777215);
                   GameLib.fillTriangle(0, GameLib.getScreenHeight() - 10 + 1, 10, GameLib.getScreenHeight() - 10 + 1, 5, GameLib.getScreenHeight() - 1);
                } else {
                   if (ca != null && (k != 6 || bc)) {
-                     ca.a(var0, 4, 0, 0, GameLib.getScreenHeight(), 0, 0, 0);
+                     ca.paintAFrame(var0, 4, 0, 0, GameLib.getScreenHeight(), 0, 0, 0);
                   }
 
                   Sprite var10000 = F[0];
                   int var1 = aE;
-                  var10000.a(var0, GameLib.getText(aE).toUpperCase(), 4, GameLib.getScreenHeight() - 5, 36);
+                  var10000.drawString(var0, GameLib.getText(aE).toUpperCase(), 4, GameLib.getScreenHeight() - 5, 36);
                }
             }
 
             if (aF != -1 && aF != -2) {
                if (ca != null && (k != 6 || bc)) {
-                  ca.a(var0, 5, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight(), 0, 0, 0);
+                  ca.paintAFrame(var0, 5, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight(), 0, 0, 0);
                }
 
                Sprite var3 = F[0];
                int var2 = aF;
-               var3.a(var0, GameLib.getText(aF).toUpperCase(), GameLib.getScreenWidth() - 4, GameLib.getScreenHeight() - 5, 40);
+               var3.drawString(var0, GameLib.getText(aF).toUpperCase(), GameLib.getScreenWidth() - 4, GameLib.getScreenHeight() - 5, 40);
             }
          }
       }
@@ -1818,14 +1822,14 @@ public final class Game extends GameLib implements Constants {
 
    private static void a(Graphics var0, int var1) {
       if (aQ) {
-         bZ.a(var0, 17, 0, GameLib.getScreenWidth() >> 1, 30, 0, 0, 0);
-         bZ.a(var0, 15, 0, GameLib.getScreenWidth() >> 1, 188, 0, 0, 0);
+         bZ.paintAFrame(var0, 17, 0, GameLib.getScreenWidth() >> 1, 30, 0, 0, 0);
+         bZ.paintAFrame(var0, 15, 0, GameLib.getScreenWidth() >> 1, 188, 0, 0, 0);
          if (a(2304, false)) {
-            bZ.a(var0, 16, 0, GameLib.getScreenWidth() >> 1, 188, 0, 0, 0);
+            bZ.paintAFrame(var0, 16, 0, GameLib.getScreenWidth() >> 1, 188, 0, 0, 0);
          }
 
          if (a(1028, false)) {
-            bZ.a(var0, 18, 0, GameLib.getScreenWidth() >> 1, 30, 0, 0, 0);
+            bZ.paintAFrame(var0, 18, 0, GameLib.getScreenWidth() >> 1, 30, 0, 0, 0);
          }
       }
 
@@ -1845,7 +1849,7 @@ public final class Game extends GameLib implements Constants {
             }
 
             String var8 = var10000;
-            F[0].a(var8.toUpperCase());
+            F[0].measureText(var8.toUpperCase());
             byte var9 = 6;
             if (k == 10) {
                var9 = 9;
@@ -1859,12 +1863,12 @@ public final class Game extends GameLib implements Constants {
             int var11;
             if ((aJ[var5] & -2147483648) == Integer.MIN_VALUE) {
                var11 = var9 + 2;
-               F[0].i(2);
+               F[0].setPalette(2);
             } else if (var4 + aL == aK) {
                if ((aJ[var5] & 268435455) == 70) {
-                  F[0].i(6);
+                  F[0].setPalette(6);
                } else {
-                  F[0].i(1);
+                  F[0].setPalette(1);
                }
 
                var11 = var9;
@@ -1873,31 +1877,31 @@ public final class Game extends GameLib implements Constants {
                }
             } else {
                if ((aJ[var5] & 268435455) == 70) {
-                  F[0].i(6);
+                  F[0].setPalette(6);
                } else {
-                  F[0].i(0);
+                  F[0].setPalette(0);
                }
 
                var11 = var9 + 1;
             }
 
-            ca.a(var0, var11, var10, GameLib.getScreenWidth() >> 1, var2 - 15, 0, 0, 0);
-            F[0].a(var0, var8.toUpperCase(), (GameLib.getScreenWidth() >> 1) - var3, var2 - 5, 3);
+            ca.paintAFrame(var0, var11, var10, GameLib.getScreenWidth() >> 1, var2 - 15, 0, 0, 0);
+            F[0].drawString(var0, var8.toUpperCase(), (GameLib.getScreenWidth() >> 1) - var3, var2 - 5, 3);
             if (k == 10) {
                Sprite var14 = F[0];
                short var12 = 159;
-               var14.a(var0, GameLib.getText(159).toUpperCase(), (GameLib.getScreenWidth() >> 1) + 15, var2 - 5, 3);
+               var14.drawString(var0, GameLib.getText(159).toUpperCase(), (GameLib.getScreenWidth() >> 1) + 15, var2 - 5, 3);
                if (bw[y(var4)] != 0) {
                   if (var4 + aL != aK) {
-                     F[0].i(4);
+                     F[0].setPalette(4);
                   } else {
-                     F[0].i(0);
+                     F[0].setPalette(0);
                   }
 
-                  F[0].a(var0, bp[4 - bw[y(var4)]], (GameLib.getScreenWidth() >> 1) + 40, var2 - 5, 3);
+                  F[0].drawString(var0, bp[4 - bw[y(var4)]], (GameLib.getScreenWidth() >> 1) + 40, var2 - 5, 3);
                }
             } else if (k == 21) {
-               F[0].a(var0, c(bx[y(var4 + aL) * 5]), (GameLib.getScreenWidth() >> 1) + 15, var2 - 5, 3);
+               F[0].drawString(var0, c(bx[y(var4 + aL) * 5]), (GameLib.getScreenWidth() >> 1) + 15, var2 - 5, 3);
             }
          }
 
@@ -1979,23 +1983,24 @@ public final class Game extends GameLib implements Constants {
       }
 
       b(aR * 40, 36, aR);
-      ca.a(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-      ca.a(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-      F[0].i(0);
+      ca.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+      ca.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+      F[0].setPalette(0);
       int var2;
-      F[0].a(GameLib.graphics, GameLib.getText(var2 = 166 + aR).toUpperCase(), GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 46, 3);
+      F[0]
+         .drawString(GameLib.graphics, GameLib.getText(var2 = 166 + aR).toUpperCase(), GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 46, 3);
       a(GameLib.graphics, (GameLib.getScreenHeight() >> 1) - -20);
    }
 
    private static void b(int var0, int var1, int var2) {
       GameLib.graphics.setColor(aT[var2]);
       GameLib.graphics.fillRect(var0 + 1, var1 + 3, 43, 17);
-      ca.a(GameLib.graphics, 12, 0, var0, var1, 0, 0, 0);
+      ca.paintAFrame(GameLib.graphics, 12, 0, var0, var1, 0, 0, 0);
       StringBuffer var10000 = new StringBuffer();
       short var3 = 161;
       String var4 = var10000.append(GameLib.getText(161).toUpperCase()).append(var2 + 1).toString();
-      F[0].i(0);
-      F[0].a(GameLib.graphics, var4, var0 + 7, var1 + 8, 0);
+      F[0].setPalette(0);
+      F[0].drawString(GameLib.graphics, var4, var0 + 7, var1 + 8, 0);
    }
 
    private static void c(int var0, int var1, boolean var2) {
@@ -2004,9 +2009,9 @@ public final class Game extends GameLib implements Constants {
       bf = var0;
       bg = GameLib.getText(var0).toUpperCase();
       bh = var1;
-      cc = F[0].a(bg, 156);
-      F[0].a(cc);
-      bj = Sprite.c();
+      cc = F[0].wrapText(bg, 156);
+      F[0].measureText(cc);
+      bj = Sprite.getTextHeight();
       ch = true;
    }
 
@@ -2145,8 +2150,8 @@ public final class Game extends GameLib implements Constants {
    }
 
    private void a(int var1, int var2, String var3, int var4, int var5, int var6) {
-      F[0].i(0);
-      F[0].a(GameLib.graphics, var3, var4, var5, 3);
+      F[0].setPalette(0);
+      F[0].drawString(GameLib.graphics, var3, var4, var5, 3);
    }
 
    private static void G() {
@@ -2209,15 +2214,15 @@ public final class Game extends GameLib implements Constants {
 
          GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
          if (!dr && k == 13) {
-            bZ.a(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            bZ.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
             if (dR) {
                GameLib.setColor(0);
                GameLib.fillRect(0, 0, GameLib.getScreenWidth(), m);
                GameLib.fillRect(0, m + o, GameLib.getScreenWidth(), GameLib.getScreenHeight() - m - o);
                if (Actor.A != null) {
-                  bZ.a(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                  bZ.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                } else {
-                  bZ.a(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                  bZ.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                }
 
                dR = false;
@@ -2234,11 +2239,11 @@ public final class Game extends GameLib implements Constants {
             dL = b(dK);
             GameLib.setColor(5524879);
             GameLib.fillRect(70, 7, 45, 8);
-            F[0].a(GameLib.graphics, dL, 70, 7, 0);
+            F[0].drawString(GameLib.graphics, dL, 70, 7, 0);
             if (dQ != Actor.y.s[14] || dV) {
                GameLib.setColor(5524879);
                GameLib.fillRect(30, 5, 5, 8);
-               F[0].a(GameLib.graphics, "" + Actor.y.s[14], 30, 5, 0);
+               F[0].drawString(GameLib.graphics, "" + Actor.y.s[14], 30, 5, 0);
                dQ = Actor.y.s[14];
             }
 
@@ -2248,15 +2253,15 @@ public final class Game extends GameLib implements Constants {
             if (Actor.A == null) {
                int var20;
                if ((var20 = var19 * 125 / 484) != dN || dV) {
-                  bZ.a(GameLib.graphics, 10, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                  bZ.paintAFrame(GameLib.graphics, 10, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                   GameLib.graphics.setClip(38, 213, var20, 5);
-                  bZ.a(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                  bZ.paintAFrame(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                   dN = var20;
                }
             } else if ((dU = var19 * 80 / 484) != dN || dV) {
-               bZ.a(GameLib.graphics, 13, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               bZ.paintAFrame(GameLib.graphics, 13, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                GameLib.graphics.setClip(38, 213, dU, 5);
-               bZ.a(GameLib.graphics, 8, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               bZ.paintAFrame(GameLib.graphics, 8, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                dN = dU;
             }
 
@@ -2271,9 +2276,9 @@ public final class Game extends GameLib implements Constants {
             String var22 = "" + var21[2] + var21[1] + var21[0];
             if (!dO.equals(var22) || dV) {
                GameLib.graphics.setClip(17, GameLib.getScreenHeight() - 9, 25, 8);
-               bZ.a(GameLib.graphics, 11, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               F[0].i(0);
-               F[0].a(GameLib.graphics, var22, 21, 212, 0);
+               bZ.paintAFrame(GameLib.graphics, 11, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               F[0].setPalette(0);
+               F[0].drawString(GameLib.graphics, var22, 21, 212, 0);
                dO = var22;
             }
 
@@ -2285,25 +2290,25 @@ public final class Game extends GameLib implements Constants {
 
                if (dU != dS || dV) {
                   GameLib.graphics.setClip(90, 207, 45, 5);
-                  bZ.a(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                  bZ.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                   GameLib.graphics.setClip(90 + (37 - dU), 207, 47, 5);
-                  bZ.a(GameLib.graphics, 6, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                  bZ.paintAFrame(GameLib.graphics, 6, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                   dS = dU;
                }
 
                if ((dU = 37 * Actor.y.s[15] / 100) != dT || dV) {
                   GameLib.graphics.setClip(42, 207, 45, 5);
-                  bZ.a(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                  bZ.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                   GameLib.graphics.setClip(42, 207, dU, 5);
-                  bZ.a(GameLib.graphics, 7, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+                  bZ.paintAFrame(GameLib.graphics, 7, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                   dT = dU;
                   dV = false;
                }
             } else if ((dU = 122 * Actor.y.s[15] / 100) != dP || dV) {
                GameLib.graphics.setClip(42, GameLib.getScreenHeight() - 13, 125, 5);
-               bZ.a(GameLib.graphics, 12, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               bZ.paintAFrame(GameLib.graphics, 12, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                GameLib.graphics.setClip(42, GameLib.getScreenHeight() - 13, dU, 5);
-               bZ.a(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               bZ.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                dP = dU;
                dV = false;
             }
@@ -2311,9 +2316,9 @@ public final class Game extends GameLib implements Constants {
             int var23 = 53 * Actor.y.s[20] / 20000;
             if (Actor.y.s[20] < 20000) {
                GameLib.graphics.setClip(0, 18, 55, 31);
-               bZ.a(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               bZ.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                GameLib.graphics.setClip(0, 18, var23, 31);
-               bZ.a(GameLib.graphics, 4, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               bZ.paintAFrame(GameLib.graphics, 4, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
             }
          }
 
@@ -2438,15 +2443,15 @@ public final class Game extends GameLib implements Constants {
                a(GameLib.graphics, var43 + 1, var42 + 1, var41 - 3, var40 - 3, 0);
                a(GameLib.graphics, var43 + 2, var42 + 2, var41 - 5, var40 - 5, 16777215);
                if (ds == 0 && dt == 0) {
-                  int var44 = F[0].d();
-                  F[0].h(var44 + 2);
-                  F[0].i(1);
-                  F[0].a(GameLib.graphics, dB[dy], var43 + 6, var42 + 8, 20);
-                  F[0].h(var44);
+                  int var44 = F[0].getLineSpacing();
+                  F[0].setLineSpacing(var44 + 2);
+                  F[0].setPalette(1);
+                  F[0].drawString(GameLib.graphics, dB[dy], var43 + 6, var42 + 8, 20);
+                  F[0].setLineSpacing(var44);
                }
 
                if (l % 4 > 1) {
-                  F[0].a(GameLib.graphics, dA, var43 + var41 - 3, var42 + var40 - 3, 40);
+                  F[0].drawString(GameLib.graphics, dA, var43 + var41 - 3, var42 + var40 - 3, 40);
                }
 
                GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
@@ -2458,21 +2463,21 @@ public final class Game extends GameLib implements Constants {
                return;
             }
 
-            bZ.a(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            bZ.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
          }
       }
    }
 
    private static void H() {
-      ca.a(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-      F[0].i(0);
+      ca.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+      F[0].setPalette(0);
       Sprite var10000 = F[0];
       byte var0 = 72;
-      var10000.a(GameLib.graphics, GameLib.getText(72).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
-      F[0].i(4);
+      var10000.drawString(GameLib.graphics, GameLib.getText(72).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+      F[0].setPalette(4);
       var10000 = F[0];
       byte var1 = 52;
-      var10000.a(GameLib.graphics, GameLib.getText(52).toUpperCase(), GameLib.getScreenWidth() >> 1, Constants.a[0], 3);
+      var10000.drawString(GameLib.graphics, GameLib.getText(52).toUpperCase(), GameLib.getScreenWidth() >> 1, Constants.a[0], 3);
 
       for (int var2 = 0; var2 <= 1; var2++) {
          String var3 = null;
@@ -2502,12 +2507,12 @@ public final class Game extends GameLib implements Constants {
             }
          }
 
-         F[0].i(0);
+         F[0].setPalette(0);
          if (var2 == bG) {
-            F[0].i(1);
+            F[0].setPalette(1);
          }
 
-         F[0].a(GameLib.graphics, var3, GameLib.getScreenWidth() >> 1, Constants.b[var2], 3);
+         F[0].drawString(GameLib.graphics, var3, GameLib.getScreenWidth() >> 1, Constants.b[var2], 3);
       }
    }
 
@@ -2588,9 +2593,9 @@ public final class Game extends GameLib implements Constants {
             b(41, -1, false);
          }
 
-         F[0].a(cc);
-         cd = Sprite.c();
-         F[0].h(5);
+         F[0].measureText(cc);
+         cd = Sprite.getTextHeight();
+         F[0].setLineSpacing(5);
          au = GameLib.getScreenHeight() - 28;
          ch = true;
          this.bH = false;
@@ -2637,18 +2642,18 @@ public final class Game extends GameLib implements Constants {
             GameLib.fillRect(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
             short var15 = 225;
             cc = GameLib.getText(225).toUpperCase();
-            cc = F[0].a(cc, GameLib.getScreenWidth() - 40);
-            F[0].a(cc);
-            cd = Sprite.c();
-            F[0].i(0);
-            F[0].b(GameLib.graphics, cc, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() - cd >> 1) - 5, 3);
+            cc = F[0].wrapText(cc, GameLib.getScreenWidth() - 40);
+            F[0].measureText(cc);
+            cd = Sprite.getTextHeight();
+            F[0].setPalette(0);
+            F[0].drawMultilineString(GameLib.graphics, cc, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() - cd >> 1) - 5, 3);
             short var16 = 226;
             cc = GameLib.getText(226).toUpperCase();
-            cc = F[0].a(cc, GameLib.getScreenWidth() - 40);
-            F[0].a(cc);
-            cd = Sprite.c();
-            F[0].i(0);
-            F[0].b(GameLib.graphics, cc, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() + cd >> 1) + 5, 3);
+            cc = F[0].wrapText(cc, GameLib.getScreenWidth() - 40);
+            F[0].measureText(cc);
+            cd = Sprite.getTextHeight();
+            F[0].setPalette(0);
+            F[0].drawMultilineString(GameLib.graphics, cc, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() + cd >> 1) + 5, 3);
             GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
             return;
          }
@@ -2656,18 +2661,18 @@ public final class Game extends GameLib implements Constants {
          if (ch || GameLib.justResumed) {
             Sprite var23 = F[0];
             byte var17 = 75;
-            var23.a(GameLib.graphics, GameLib.getText(75).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+            var23.drawString(GameLib.graphics, GameLib.getText(75).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
          }
 
          GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
          GameLib.fillRect(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
-         int var18 = F[0].d();
-         int var19 = F[0].e();
+         int var18 = F[0].getLineSpacing();
+         int var19 = F[0].getLineHeight();
          if (bI != null) {
             for (int var20 = 0; var20 < bI.length; var20++) {
                if (au + var20 * (var19 + var18) <= GameLib.getScreenHeight() - 28 && au + var20 * (var19 + var18) >= 28) {
-                  F[0].i(0);
-                  F[0].a(GameLib.graphics, bI[var20], GameLib.getScreenWidth() >> 1, au + var20 * (var19 + var18), 17);
+                  F[0].setPalette(0);
+                  F[0].drawString(GameLib.graphics, bI[var20], GameLib.getScreenWidth() >> 1, au + var20 * (var19 + var18), 17);
                }
             }
          }
@@ -2812,21 +2817,21 @@ public final class Game extends GameLib implements Constants {
 
       if (var0 == 2 && (ch || GameLib.justResumed)) {
          N();
-         ca.a(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+         ca.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
          int var1;
-         F[0].a(GameLib.graphics, GameLib.getText(var1 = aW[ah]).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+         F[0].drawString(GameLib.graphics, GameLib.getText(var1 = aW[ah]).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
          int var2 = 48;
-         F[0].i(4);
+         F[0].setPalette(4);
          Sprite var10000 = F[0];
          short var3 = 208;
-         var10000.a(GameLib.graphics, GameLib.getText(208).toUpperCase(), GameLib.getScreenWidth() >> 1, 48, 3);
+         var10000.drawString(GameLib.graphics, GameLib.getText(208).toUpperCase(), GameLib.getScreenWidth() >> 1, 48, 3);
          var2 += 30;
 
          for (int var4 = 0; var4 < 5; var4++) {
-            F[0].i(1);
+            F[0].setPalette(1);
             int var5;
-            F[0].a(GameLib.graphics, GameLib.getText(var5 = var4 + 209).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 38, var2, 3);
-            F[0].a(GameLib.graphics, c(bx[ah * 5 + var4]), (GameLib.getScreenWidth() >> 1) + 30, var2, 3);
+            F[0].drawString(GameLib.graphics, GameLib.getText(var5 = var4 + 209).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 38, var2, 3);
+            F[0].drawString(GameLib.graphics, c(bx[ah * 5 + var4]), (GameLib.getScreenWidth() >> 1) + 30, var2, 3);
             var2 += 20;
          }
 
@@ -2981,19 +2986,19 @@ public final class Game extends GameLib implements Constants {
             N();
             z(11857407);
             e(0, 58, GameLib.getScreenWidth(), 125);
-            ca.a(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-            ca.a(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-            F[0].i(4);
+            ca.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            ca.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            F[0].setPalette(4);
             Sprite var10000 = F[0];
             short var5 = 198;
-            var10000.a(GameLib.graphics, GameLib.getText(198).toUpperCase(), GameLib.getScreenWidth() >> 1, 65, 3);
+            var10000.drawString(GameLib.graphics, GameLib.getText(198).toUpperCase(), GameLib.getScreenWidth() >> 1, 65, 3);
             if (bT != 4) {
                for (int var6 = 0; var6 < bS.length; var6++) {
                   int var7 = 28 + var6 * 20;
                   if ((bt >> var6 & 1) == 0) {
-                     bQ.d.a(GameLib.graphics, 31, 0, var7, 146, 0, 0, 0);
+                     bQ.d.paintAFrame(GameLib.graphics, 31, 0, var7, 146, 0, 0, 0);
                   } else {
-                     bQ.d.a(GameLib.graphics, bS[var6], 0, var7, 146, 0, 0, 0);
+                     bQ.d.paintAFrame(GameLib.graphics, bS[var6], 0, var7, 146, 0, 0, 0);
                   }
                }
             }
@@ -3013,14 +3018,16 @@ public final class Game extends GameLib implements Constants {
             if (bT == 2) {
                var10000 = F[0];
                short var8 = 199;
-               var10000.a(GameLib.graphics, GameLib.getText(199).toUpperCase(), GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 3);
+               var10000.drawString(
+                  GameLib.graphics, GameLib.getText(199).toUpperCase(), GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 3
+               );
                return;
             }
 
             if (bT == 4) {
                var10000 = F[0];
                short var9 = 221;
-               var10000.a(GameLib.graphics, GameLib.getText(221).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
+               var10000.drawString(GameLib.graphics, GameLib.getText(221).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
             }
          }
       } catch (Exception var11) {
@@ -3116,22 +3123,22 @@ public final class Game extends GameLib implements Constants {
                   e(0, 110 - (var5 >> 1), 176, var5);
                   GameLib.setColor(11857407);
                   GameLib.drawRect(0, 110 - (var5 >> 1), 176, var5);
-                  F[0].b(var2, cc, GameLib.getScreenWidth() >> 1, 110, 3);
+                  F[0].drawMultilineString(var2, cc, GameLib.getScreenWidth() >> 1, 110, 3);
                } else if (be == 1) {
                   var5 += 92;
                   z(11857407);
                   e(0, 110 - (var5 >> 1), 176, var5);
                   GameLib.setColor(11857407);
                   GameLib.drawRect(0, 110 - (var5 >> 1), 176, var5);
-                  ca.a(var2, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenWidth() + 12 >> 1, 0, 0, 0);
-                  ca.a(var2, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenWidth() + 12 >> 1, 0, 0, 0);
-                  F[0].i(4);
+                  ca.paintAFrame(var2, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenWidth() + 12 >> 1, 0, 0, 0);
+                  ca.paintAFrame(var2, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenWidth() + 12 >> 1, 0, 0, 0);
+                  F[0].setPalette(4);
                   int var6 = 110 - (var5 >> 1) + 16 + (bj >> 1);
-                  F[0].b(var2, cc, GameLib.getScreenWidth() >> 1, var6 + 10, 17);
+                  F[0].drawMultilineString(var2, cc, GameLib.getScreenWidth() >> 1, var6 + 10, 17);
                   int var7 = var6 + ((bj >> 1) + 16 + 30 - 10);
                   Sprite var10000 = F[0];
                   byte var8 = 45;
-                  var10000.a(GameLib.getText(45).toUpperCase());
+                  var10000.measureText(GameLib.getText(45).toUpperCase());
                   byte var9 = 0;
                   byte var10 = 0;
                   if (aO == 3 && l % 2 == 1) {
@@ -3142,17 +3149,17 @@ public final class Game extends GameLib implements Constants {
                      }
                   }
 
-                  ca.a(var2, bh == 1 ? 15 : 16, var9, GameLib.getScreenWidth() >> 1, var7, 0, 0, 0);
-                  F[0].i(bh == 1 ? 1 : 0);
+                  ca.paintAFrame(var2, bh == 1 ? 15 : 16, var9, GameLib.getScreenWidth() >> 1, var7, 0, 0, 0);
+                  F[0].setPalette(bh == 1 ? 1 : 0);
                   var10000 = F[0];
                   byte var11 = 45;
-                  var10000.a(var2, GameLib.getText(45).toUpperCase(), GameLib.getScreenWidth() >> 1, var7 + 1, 3);
+                  var10000.drawString(var2, GameLib.getText(45).toUpperCase(), GameLib.getScreenWidth() >> 1, var7 + 1, 3);
                   var7 += 30;
-                  ca.a(var2, bh == 0 ? 15 : 16, var10, GameLib.getScreenWidth() >> 1, var7, 0, 0, 0);
-                  F[0].i(bh == 0 ? 1 : 0);
+                  ca.paintAFrame(var2, bh == 0 ? 15 : 16, var10, GameLib.getScreenWidth() >> 1, var7, 0, 0, 0);
+                  F[0].setPalette(bh == 0 ? 1 : 0);
                   var10000 = F[0];
                   byte var12 = 46;
-                  var10000.a(var2, GameLib.getText(46).toUpperCase(), GameLib.getScreenWidth() >> 1, var7 + 1, 3);
+                  var10000.drawString(var2, GameLib.getText(46).toUpperCase(), GameLib.getScreenWidth() >> 1, var7 + 1, 3);
                }
 
                if (k == 11 || k == 19) {
@@ -3241,7 +3248,7 @@ public final class Game extends GameLib implements Constants {
 
    private static void L() {
       V();
-      Sprite.f(1);
+      Sprite.clearImageCachePool1(1);
       bX = null;
       E = null;
       Entity.i(0);
@@ -3270,7 +3277,7 @@ public final class Game extends GameLib implements Constants {
 
    private static void N() {
       if (cb != null && aw != 0) {
-         cb.a(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
+         cb.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
       } else {
          GameLib.setColor(0);
          GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
@@ -3343,11 +3350,11 @@ public final class Game extends GameLib implements Constants {
          }
 
          C();
-         Sprite.f(1);
+         Sprite.clearImageCachePool1(1);
          if (n(B)) {
-            Sprite.c(1, 25);
+            Sprite.createImageCachePool(1, 25);
          } else {
-            Sprite.c(1, 50);
+            Sprite.createImageCachePool(1, 50);
          }
       } else if (au == 2) {
          GameLib.openPack("/3");
@@ -3412,7 +3419,7 @@ public final class Game extends GameLib implements Constants {
          } else if (cm != 24) {
             if (cm == 1 || cm == 11 || cm == 23 || cm == 31 || cm == 32 || cm == 33) {
                E[cm] = a(E[cm], cm, n(B) ? 2 : 1, false, false);
-               E[cm].i(n(B) ? 1 : 0);
+               E[cm].setPalette(n(B) ? 1 : 0);
             } else if (cm == 4) {
                if (n(B)) {
                   E[cm] = a(E[cm], cm, 1, false, false);
@@ -3456,9 +3463,9 @@ public final class Game extends GameLib implements Constants {
          if (au != 89) {
             if (au == 90) {
                bX[1] = a(1, n(B) ? 2 : 1, true, true);
-               bX[1].i(n(B) ? 1 : 0);
+               bX[1].setPalette(n(B) ? 1 : 0);
                bX[0] = a(0, n(B) ? 2 : 1, true, true);
-               bX[0].i(n(B) ? 1 : 0);
+               bX[0].setPalette(n(B) ? 1 : 0);
                return;
             }
 
@@ -5435,7 +5442,7 @@ public final class Game extends GameLib implements Constants {
       }
 
       cc = var5;
-      cc = F[0].a(cc, GameLib.getScreenWidth() - 10);
+      cc = F[0].wrapText(cc, GameLib.getScreenWidth() - 10);
       int var12 = 0;
       int var21 = 0;
       int var14 = 0;

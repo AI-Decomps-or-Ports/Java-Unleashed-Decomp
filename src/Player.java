@@ -295,7 +295,7 @@ final class Player extends Actor {
                      }
 
                      super.s[5] = var24 ? 1028 : (var25 ? 2 : 8);
-                     int var27 = Actor.y.d.a(81);
+                     int var27 = Actor.y.d.getAFrameCount(81);
                      int var28 = super.F.s[6] / 2275;
                      int var29 = var27 / 2 - 1;
                      if (Math.abs(var28) >= var29) {
@@ -2529,16 +2529,16 @@ final class Player extends Actor {
    final void r() {
       if ((super.c & 8388608) == 0) {
          if (super.s[25] > 0) {
-            super.d.i(1);
+            super.d.setPalette(1);
          } else {
-            super.d.i(0);
+            super.d.setPalette(0);
          }
 
          if (super.s[17] % 2 == 0) {
             super.r();
             if (v(2) && Game.S && Game.a(16416, true)) {
                Player var1 = Actor.y;
-               Game.E[3].a(GameLib.graphics, 0, Game.l % var1.d.a(0), (var1.g >> 8) - Game.s, (var1.h >> 8) - Game.t, var1.c, 0, 0);
+               Game.E[3].paintAFrame(GameLib.graphics, 0, Game.l % var1.d.getAFrameCount(0), (var1.g >> 8) - Game.s, (var1.h >> 8) - Game.t, var1.c, 0, 0);
             }
          }
       }

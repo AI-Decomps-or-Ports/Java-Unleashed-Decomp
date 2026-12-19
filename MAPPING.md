@@ -17,6 +17,141 @@ in the original `.class` files.
 | `f` | `Game` |
 | `g` | `Player` |
 
+## `Sprite` (original `b`)
+
+### Fields
+
+| Original | Clean name | Type |
+| --- | --- | --- |
+| `d` | `PNG_SIGNATURE` | `byte[]` |
+| `e` | `PNG_IHDR` | `byte[]` |
+| `f` | `PNG_PLTE` | `byte[]` |
+| `g` | `PNG_TRNS` | `byte[]` |
+| `h` | `PNG_IDAT` | `byte[]` |
+| `i` | `PNG_IHDR_TAIL` | `byte[]` |
+| `j` | `PNG_IEND` | `byte[]` |
+| `k` | `ZLIB_HEADER` | `byte[]` |
+| `l` | `crcTable` | `int[]` |
+| `m` | `cachePool` | `int` |
+| `n` | `cacheSlotKeys` | `short[][]` |
+| `o` | `cacheNextSlot` | `int[]` |
+| `p` | `cacheSlotCount` | `int[]` |
+| `q` | `cacheSlotOwners` | `Sprite[][]` |
+| `r` | `textWidth` | `int` |
+| `s` | `textHeight` | `int` |
+| `t` | `unusedData` | `byte[]` |
+| `u` | `charMap` | `short[][]` |
+| `v` | `charMapBuckets` | `short` |
+| `w` | `lineSpacing` | `int` |
+| `x` | `lineHeight` | `int` |
+| `y` | `fontTop` | `int` |
+| `z` | `fontBaseline` | `int` |
+| `A` | `spaceWidth` | `int` |
+| `B` | `underlineMode` | `boolean` |
+| `C` | `caretMode` | `boolean` |
+| `D` | `unusedRect` | `int[]` |
+| `E` | `lineBreaks` | `short[]` |
+| `F` | `substringStart` | `int` |
+| `G` | `substringEnd` | `int` |
+| `H` | `savedPalette` | `int` |
+| `I` | `unusedI` | `int` |
+| `J` | `unusedJ` | `int` |
+| `K` | `boundsMode` | `int` |
+| `L` | `pixelBuffer` | `int[]` |
+| `M` | `moduleCount` | `int` |
+| `N` | `moduleImageX` | `short[]` |
+| `O` | `moduleImageY` | `short[]` |
+| `P` | `moduleWidth` | `short[]` |
+| `Q` | `moduleHeight` | `short[]` |
+| `R` | `moduleShapeData` | `short[]` |
+| `S` | `moduleShapeIndex` | `short[]` |
+| `T` | `frameModuleCount` | `byte[]` |
+| `U` | `frameFirstModule` | `short[]` |
+| `V` | `frameRects` | `byte[]` |
+| `W` | `frameRectsShort` | `short[]` |
+| `X` | `frameFirstRect` | `short[]` |
+| `Y` | `fmoduleModule` | `byte[]` |
+| `Z` | `fmoduleX` | `byte[]` |
+| `aa` | `fmoduleY` | `byte[]` |
+| `ab` | `fmodulePalette` | `byte[]` |
+| `ac` | `fmoduleFlags` | `byte[]` |
+| `ad` | `animFrameCount` | `byte[]` |
+| `a` | `animFirstAFrame` | `short[]` |
+| `ae` | `aframeFrame` | `byte[]` |
+| `af` | `aframeTime` | `byte[]` |
+| `b` | `aframeX` | `byte[]` |
+| `c` | `aframeY` | `byte[]` |
+| `ag` | `aframeFlags` | `byte[]` |
+| `ah` | `moduleRemaps` | `short[][]` |
+| `ai` | `currentRemap` | `int` |
+| `aj` | `moduleData` | `byte[]` |
+| `ak` | `moduleDataOffset` | `int[]` |
+| `al` | `flags` | `int` |
+| `am` | `palettes` | `int[][]` |
+| `an` | `paletteCount` | `int` |
+| `ao` | `colorsPerPalette` | `int` |
+| `ap` | `currentPalette` | `int` |
+| `aq` | `hasTransparency` | `boolean` |
+| `ar` | `pixelFormat` | `short` |
+| `as` | `pixelMask` | `int` |
+| `at` | `bitsPerPixel` | `int` |
+| `au` | `imageCache` | `javax.microedition.lcdui.Image[][]` |
+| `av` | `FLIP_TO_TRANSFORM` | `int[]` |
+| `aw` | `moduleType` | `byte[]` |
+| `ax` | `moduleColor` | `int[]` |
+| `ay` | `boundsMinX` | `int` |
+| `az` | `boundsMinY` | `int` |
+| `aA` | `boundsMaxX` | `int` |
+| `aB` | `boundsMaxY` | `int` |
+| `aC` | `tempRect` | `int[]` |
+
+### Methods
+
+| Original | Clean name | Signature |
+| --- | --- | --- |
+| `a` | `load` | `(byte[], int) void` |
+| `a` | `getAFrameTime` | `(int, int) int` |
+| `a` | `getAFrameCount` | `(int) int` |
+| `j` | `getModuleWidth` | `(int) int` |
+| `k` | `getModuleHeight` | `(int) int` |
+| `b` | `getFrameWidth` | `(int) int` |
+| `c` | `getFrameHeight` | `(int) int` |
+| `d` | `getFrameFirstModuleX` | `(int, int) int` |
+| `e` | `getFrame0ModuleY` | `(int, int) int` |
+| `b` | `getAFrameFrame` | `(int, int) int` |
+| `a` | `getAFrameBounds` | `(int[], int, int, int, int, int) void` |
+| `a` | `getFrameBounds` | `(int[], int, int, int, int) void` |
+| `a` | `getFrameCount` | `() int` |
+| `d` | `getFrameRectCount` | `(int) int` |
+| `a` | `getAFrameRect` | `(int, int, int, int[], int) void` |
+| `a` | `paintAFrame` | `(javax.microedition.lcdui.Graphics, int, int, int, int, int, int, int) void` |
+| `a` | `paintFrame` | `(javax.microedition.lcdui.Graphics, int, int, int, int) void` |
+| `a` | `paintFrameAt` | `(javax.microedition.lcdui.Graphics, int, int, int, int, int, int) void` |
+| `a` | `buildImageCache` | `(int, int, int, int) void` |
+| `b` | `freeModuleData` | `() void` |
+| `l` | `findModuleShape` | `(int) int` |
+| `b` | `paintModule` | `(javax.microedition.lcdui.Graphics, int, int, int, int) void` |
+| `e` | `initImageCachePools` | `(int) void` |
+| `c` | `createImageCachePool` | `(int, int) void` |
+| `f` | `clearImageCachePool1` | `(int) void` |
+| `g` | `useImageCachePool` | `(int) void` |
+| `m` | `decodeModule` | `(int) int[]` |
+| `a` | `decodePixels` | `(byte[], int, int, int) void` |
+| `c` | `getTextHeight` | `() int` |
+| `a` | `setCharMap` | `(short[]) void` |
+| `n` | `getCharFrame` | `(int) int` |
+| `d` | `getLineSpacing` | `() int` |
+| `h` | `setLineSpacing` | `(int) void` |
+| `e` | `getLineHeight` | `() int` |
+| `a` | `wrapText` | `(java.lang.String, int) java.lang.String` |
+| `a` | `measureText` | `(java.lang.String) void` |
+| `a` | `measureText` | `(java.lang.String, char[]) void` |
+| `a` | `drawString` | `(javax.microedition.lcdui.Graphics, java.lang.String, int, int, int) void` |
+| `a` | `drawString` | `(javax.microedition.lcdui.Graphics, java.lang.String, int, int, int, boolean) void` |
+| `b` | `drawMultilineString` | `(javax.microedition.lcdui.Graphics, java.lang.String, int, int, int) void` |
+| `i` | `setPalette` | `(int) void` |
+| `a` | `readShorts` | `(byte[], int, short[], int, int, boolean) int` |
+
 ## `GameLib` (original `d`)
 
 ### Fields
