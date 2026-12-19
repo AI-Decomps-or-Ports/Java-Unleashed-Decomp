@@ -9,6 +9,20 @@
 > extracting constants, and writing Javadoc comments are actively underway. Live numbers are
 > in the chart below and in [docs/PROGRESS.md](docs/PROGRESS.md).
 
+## Status
+
+| | Task | Status |
+| --- | --- | --- |
+| ✅ | Decompile, then recompile to Java 1.1 bytecode | Done: all 8 classes compile |
+| ✅ | Emulator boot test (rebuild vs. original) | Done: same screen, pixel for pixel |
+| ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
+| 🚧 | Bytecode matching | 177 of 451 methods (39.25%) |
+| ✅ | Class names | 8 of 8 |
+| 🚧 | Field and method names | 128 of 927 (`GameLib` done) |
+| ⬜ | Magic numbers to named constants, `switch` state labels | Not started |
+| ⬜ | Javadoc comments | Not started |
+| 🚧 | CI on GitHub | Compiles on every push and pull request; full verification also needs the private game-file setup |
+
 A decompilation of **Sonic Unleashed for J2ME mobile phones** (Gameloft, 2009): the 2D
 version of Sonic Unleashed.
 

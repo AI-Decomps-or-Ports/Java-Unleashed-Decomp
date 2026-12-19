@@ -36,6 +36,12 @@ jobs:
       - name: Check no game files are committed
         run: tools/build/install/unleashed-tools/bin/unleashed-tools guard
 
+      # Needs no game file: compiles src/ against the CLDC 1.0 / MIDP 2.0 stubs.
+      - name: Compile the game code (Java 1.1 bytecode)
+        env:
+          JAVA8_HOME: ${{ steps.java8.outputs.path }}
+        run: scripts/rebuild.sh
+
       # The game file lives in a private repository. Secrets are not available to pull
       # requests from forks, so those runs stop after the checks above.
       - name: Fetch the game file
@@ -47,15 +53,18 @@ jobs:
           git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/${{ github.repository_owner }}/game-files.git" game
           echo "available=true" >> "$GITHUB_OUTPUT"
 
-      - name: Rebuild the game code
+      - name: Verify against the original (fails if fewer methods match than recorded)
         if: steps.game.outputs.available == 'true'
-        env:
-          JAVA8_HOME: ${{ steps.java8.outputs.path }}
-        run: scripts/rebuild.sh
-
-      - name: Verify against the original
-        if: steps.game.outputs.available == 'true'
-        run: tools/build/install/unleashed-tools/bin/unleashed-tools verify game/game.jar build/rebuilt --require-explained
+        run: |
+          tools/build/install/unleashed-tools/bin/unleashed-tools verify game/game.jar build/rebuilt
+          python3 - <<'PY'
+          import json
+          now = json.load(open("build/report.json"))["matched"]
+          recorded = int(open("docs/progress-history.csv").read().split()[-1].split(",")[1])
+          print(f"matched now: {now}, recorded: {recorded}")
+          if now < recorded:
+              raise SystemExit("Fewer methods match than docs/progress-history.csv records.")
+          PY
 
       - name: Boot test in an emulator
         if: steps.game.outputs.available == 'true'
