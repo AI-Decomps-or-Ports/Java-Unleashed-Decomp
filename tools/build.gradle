@@ -30,3 +30,23 @@ tasks.named('test') {
     useJUnitPlatform()
     testLogging { events 'failed'; exceptionFormat 'full' }
 }
+
+// Third-party tools used by the scripts (downloaded from Maven Central, not committed).
+configurations {
+    decompilers
+    stubs
+}
+
+dependencies {
+    decompilers 'org.vineflower:vineflower:1.11.1'
+    decompilers 'org.benf:cfr:0.152'
+    stubs 'org.microemu:cldcapi10:2.0.4'
+    stubs 'org.microemu:midpapi20:2.0.4'
+}
+
+tasks.register('deps', Copy) {
+    from configurations.decompilers
+    from configurations.stubs
+    into layout.buildDirectory.dir('deps')
+    rename '(.*)-[0-9][0-9.]*\\.jar', '$1.jar'
+}

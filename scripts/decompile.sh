@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Usage: scripts/decompile.sh <your-game.jar>
+# Renames the game's classes with mappings/names.txt, decompiles them with Vineflower,
+# and replaces src/ with the result. Only code is written; game data files are never copied.
+source "$(dirname "$0")/common.sh"
+[ $# -eq 1 ] || { echo "usage: $0 <game.jar>" >&2; exit 2; }
+if [ -e "$ROOT/src/.maintained" ]; then
+  echo "src/ is now maintained by hand; refusing to overwrite it." >&2
+  exit 1
+fi
+build_tools
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+(cd "$ROOT" && "$TOOLS" remap "$1" "$WORK/named.jar")
+mkdir "$WORK/classes"
+(cd "$WORK/classes" && unzip -q "$WORK/named.jar" '*.class' && zip -qr "$WORK/classes.jar" .)
+mkdir "$WORK/out"
+java -jar "$DEPS/vineflower.jar" -dgs=1 -e="$DEPS/midpapi20.jar" -e="$DEPS/cldcapi10.jar" \
+  "$WORK/classes.jar" "$WORK/out/" > "$WORK/vineflower.log" 2>&1 || { cat "$WORK/vineflower.log" >&2; exit 1; }
+rm -rf "$ROOT/src"
+mkdir -p "$ROOT/src"
+(cd "$WORK/out" && find . -name '*.java' -exec cp --parents {} "$ROOT/src/" \;)
+echo "Decompiled $(find "$ROOT/src" -name '*.java' | wc -l) classes into src/."
