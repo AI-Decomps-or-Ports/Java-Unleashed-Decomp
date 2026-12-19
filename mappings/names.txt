@@ -325,6 +325,45 @@ GameLib -> d:
     void setTextEncoding(java.lang.String) -> c
     java.lang.String getText(int) -> j
 Actor -> e:
+    int xFixed -> g
+    int yFixed -> h
+    byte layer -> k
+    int type -> l
+    short actorId -> m
+    int visibilityFlags -> n
+    int uniqueId -> o
+    int state -> p
+    int[] bbox -> r
+    int[] params -> s
+    int velX -> t
+    int velY -> u
+    int flags -> v
+    byte poolIndex -> w
+    short dynamicSlot -> x
+    Player player -> y
+    int[] tempRect -> ah
+    void resetActor() -> i
+    void clearStaticActors() -> j
+    int[] saveState() -> k
+    void loadState(int[]) -> a
+    void updateVisibility() -> l
+    boolean pointInRect(int,int,int,int,int,int) -> a
+    boolean pointInRect(int,int,int[]) -> a
+    boolean rectsOverlap(int[],int[]) -> a
+    boolean rectsOverlap(int,int,int,int,int,int,int,int) -> a
+    boolean movingActorsOverlap(Actor,Actor) -> a
+    boolean actorOverlapsRect(Actor,int[]) -> a
+    boolean actorOriginInside(Actor,Actor) -> b
+    boolean containsPlayer() -> D
+    boolean between(int,int,int) -> d
+    boolean betweenWithMargin(int,int,int,int) -> c
+    int approxDistance(int,int) -> c
+    boolean isPressingForward(boolean) -> a
+    boolean isPressingBackward(boolean) -> b
+    Actor createDynamicActor(int,int,int,int,short[]) -> a
+    Actor initActor(Actor,int,int,int,int,short[]) -> a
+    void initFromParams(short[]) -> a
+    Sprite getSprite(int) -> x
 Game -> f:
     int do_ -> do
 Player -> g:

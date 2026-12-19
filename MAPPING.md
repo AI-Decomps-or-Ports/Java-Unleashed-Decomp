@@ -376,6 +376,57 @@ in the original `.class` files.
 | `c` | `setTextEncoding` | `(java.lang.String) void` |
 | `j` | `getText` | `(int) java.lang.String` |
 
+## `Actor` (original `e`)
+
+### Fields
+
+| Original | Clean name | Type |
+| --- | --- | --- |
+| `g` | `xFixed` | `int` |
+| `h` | `yFixed` | `int` |
+| `k` | `layer` | `byte` |
+| `l` | `type` | `int` |
+| `m` | `actorId` | `short` |
+| `n` | `visibilityFlags` | `int` |
+| `o` | `uniqueId` | `int` |
+| `p` | `state` | `int` |
+| `r` | `bbox` | `int[]` |
+| `s` | `params` | `int[]` |
+| `t` | `velX` | `int` |
+| `u` | `velY` | `int` |
+| `v` | `flags` | `int` |
+| `w` | `poolIndex` | `byte` |
+| `x` | `dynamicSlot` | `short` |
+| `y` | `player` | `Player` |
+| `ah` | `tempRect` | `int[]` |
+
+### Methods
+
+| Original | Clean name | Signature |
+| --- | --- | --- |
+| `i` | `resetActor` | `() void` |
+| `j` | `clearStaticActors` | `() void` |
+| `k` | `saveState` | `() int[]` |
+| `a` | `loadState` | `(int[]) void` |
+| `l` | `updateVisibility` | `() void` |
+| `a` | `pointInRect` | `(int, int, int, int, int, int) boolean` |
+| `a` | `pointInRect` | `(int, int, int[]) boolean` |
+| `a` | `rectsOverlap` | `(int[], int[]) boolean` |
+| `a` | `rectsOverlap` | `(int, int, int, int, int, int, int, int) boolean` |
+| `a` | `movingActorsOverlap` | `(Actor, Actor) boolean` |
+| `a` | `actorOverlapsRect` | `(Actor, int[]) boolean` |
+| `b` | `actorOriginInside` | `(Actor, Actor) boolean` |
+| `D` | `containsPlayer` | `() boolean` |
+| `d` | `between` | `(int, int, int) boolean` |
+| `c` | `betweenWithMargin` | `(int, int, int, int) boolean` |
+| `c` | `approxDistance` | `(int, int) int` |
+| `a` | `isPressingForward` | `(boolean) boolean` |
+| `b` | `isPressingBackward` | `(boolean) boolean` |
+| `a` | `createDynamicActor` | `(int, int, int, int, short[]) Actor` |
+| `a` | `initActor` | `(Actor, int, int, int, int, short[]) Actor` |
+| `a` | `initFromParams` | `(short[]) void` |
+| `x` | `getSprite` | `(int) Sprite` |
+
 ## `Game` (original `f`)
 
 ### Fields

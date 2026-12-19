@@ -26,8 +26,8 @@ final class Player extends Actor {
    }
 
    final void a(int var1, int var2, int var3, boolean var4, int var5) {
-      super.r = new int[4];
-      super.p = 0;
+      super.bbox = new int[4];
+      super.state = 0;
       super.q = 0;
       super.drawFlags &= -536870913;
       super.drawFlags &= -8388609;
@@ -39,26 +39,26 @@ final class Player extends Actor {
       }
 
       super.drawFlags |= -1073741824;
-      super.v |= 1050624;
+      super.flags |= 1050624;
       super.I |= 4;
       super.I &= -9;
-      super.g = var2 << 8;
-      super.h = var3 << 8;
-      super.k = 20;
-      super.l = var1;
-      super.s = new int[31];
-      super.s[14] = 3;
-      super.s[13] = 0;
+      super.xFixed = var2 << 8;
+      super.yFixed = var3 << 8;
+      super.layer = 20;
+      super.type = var1;
+      super.params = new int[31];
+      super.params[14] = 3;
+      super.params[13] = 0;
       if (var5 == 0) {
-         super.s[15] = 30;
+         super.params[15] = 30;
       } else {
-         super.s[15] = 60;
+         super.params[15] = 60;
       }
 
-      super.s[16] = 0;
-      super.s[20] = 20000;
-      super.s[21] = 7680;
-      super.s[22] = 5000;
+      super.params[16] = 0;
+      super.params[20] = 20000;
+      super.params[21] = 7680;
+      super.params[22] = 5000;
       if (Actor.E == null) {
          Actor.E = new Actor();
       }
@@ -75,7 +75,7 @@ final class Player extends Actor {
    }
 
    public final boolean D() {
-      return super.p == 1 || super.p == 2;
+      return super.state == 1 || super.state == 2;
    }
 
    private boolean P() {
@@ -112,49 +112,49 @@ final class Player extends Actor {
 
    final void q() {
       this.t();
-      if (super.s[17] > 0) {
-         super.s[17]--;
+      if (super.params[17] > 0) {
+         super.params[17]--;
       }
 
-      if (super.s[25] > 0) {
-         super.s[25]--;
+      if (super.params[25] > 0) {
+         super.params[25]--;
       }
 
-      if (super.s[30] > 0) {
-         super.s[30]--;
+      if (super.params[30] > 0) {
+         super.params[30]--;
       }
 
-      super.s[0] = super.t;
-      super.s[1] = super.u;
-      super.s[11] = super.g;
-      super.s[12] = super.h;
-      super.R = super.g;
-      super.S = super.h;
+      super.params[0] = super.velX;
+      super.params[1] = super.velY;
+      super.params[11] = super.xFixed;
+      super.params[12] = super.yFixed;
+      super.R = super.xFixed;
+      super.S = super.yFixed;
       al = null;
       if (Game.s(0)) {
          if (Game.a(4112, true)) {
-            super.g -= 4096;
+            super.xFixed -= 4096;
          }
 
          if (Game.a(8256, true)) {
-            super.g += 4096;
+            super.xFixed += 4096;
          }
 
          if (Game.a(1028, true)) {
-            super.h -= 4096;
+            super.yFixed -= 4096;
          }
 
          if (Game.a(2304, true)) {
-            super.h += 4096;
+            super.yFixed += 4096;
          }
 
          this.p();
-         super.p = 0;
-      } else if (super.s[10] == 1) {
-         super.g = super.s[11];
-         super.h = super.s[12];
+         super.state = 0;
+      } else if (super.params[10] == 1) {
+         super.xFixed = super.params[11];
+         super.yFixed = super.params[12];
       } else {
-         super.k = 20;
+         super.layer = 20;
          if ((ak & 1) != 0) {
             if (Game.a(8, true) && (super.drawFlags & 1) == 0 || Game.a(2, true) && (super.drawFlags & 1) != 0) {
                if ((super.drawFlags & 1) == 0) {
@@ -168,27 +168,27 @@ final class Player extends Actor {
             }
          }
 
-         if (super.p == 20) {
+         if (super.state == 20) {
             super.drawFlags &= -33554433;
-            super.s[25] = 0;
-            super.s[24] = 0;
+            super.params[25] = 0;
+            super.params[24] = 0;
             if (this.s()) {
-               if (super.s[14] > 0) {
-                  int var1 = super.s[14];
+               if (super.params[14] > 0) {
+                  int var1 = super.params[14];
                   if (Game.o(Game.B)) {
                      Game.t(0);
                   } else {
                      Game.t(1);
                   }
 
-                  Actor.y.s[14] = --var1;
+                  Actor.player.params[14] = --var1;
                } else {
                   Game.u();
                }
             }
          } else if (!this.Y()) {
             label1019:
-            switch (super.p) {
+            switch (super.state) {
                case 0:
                   this.V();
                   break;
@@ -203,7 +203,7 @@ final class Player extends Actor {
                      this.V();
                      int var3;
                      if ((var3 = this.getAnim()) == 180) {
-                        super.u = super.t = 0;
+                        super.velY = super.velX = 0;
                         if (this.s()) {
                            this.setAnim(181, 0);
                         }
@@ -235,36 +235,36 @@ final class Player extends Actor {
                         if (this.s()) {
                            this.i(16, 16);
                            this.setAnim(173, 0);
-                           int var31 = 1792 * GameLib.sin(super.s[23]) >> 8;
-                           super.t = Math.max(Math.abs(var31), 512);
+                           int var31 = 1792 * GameLib.sin(super.params[23]) >> 8;
+                           super.velX = Math.max(Math.abs(var31), 512);
                            if ((super.drawFlags & 1) != 0) {
-                              super.t = -super.t;
+                              super.velX = -super.velX;
                            }
 
-                           super.u = -1792;
+                           super.velY = -1792;
                         }
                         break label1019;
                      case 248:
                         if (this.s()) {
-                           if (am.l == 42) {
+                           if (am.type == 42) {
                               super.F = am;
-                              super.F.s[7] = 0;
-                              super.F.p = 1;
+                              super.F.params[7] = 0;
+                              super.F.state = 1;
                               super.F.b(this);
-                              super.F.s[9] = (super.drawFlags & 1) == 0 ? 0 : 1;
-                              super.F.s[6] = ((super.drawFlags & 1) == 0 ? -1 : 1)
-                                 * (GameLib.ANGLE_90 - GameLib.atan2(Math.abs(super.g - am.g), Math.abs(am.h - super.h)) % GameLib.ANGLE_90);
-                              super.F.s[6] = super.F.s[6] << 8;
-                              super.p = 7;
+                              super.F.params[9] = (super.drawFlags & 1) == 0 ? 0 : 1;
+                              super.F.params[6] = ((super.drawFlags & 1) == 0 ? -1 : 1)
+                                 * (GameLib.ANGLE_90 - GameLib.atan2(Math.abs(super.xFixed - am.xFixed), Math.abs(am.yFixed - super.yFixed)) % GameLib.ANGLE_90);
+                              super.F.params[6] = super.F.params[6] << 8;
+                              super.state = 7;
                               this.setAnim(81, 0);
                               super.F.C();
                            } else {
-                              super.g = am.g;
-                              super.h = am.h;
-                              super.t = 896;
-                              super.s[23] = GameLib.ANGLE_90 / 2;
-                              Actor.y.i(5, 0);
-                              Actor.y.setAnim(176, 128);
+                              super.xFixed = am.xFixed;
+                              super.yFixed = am.yFixed;
+                              super.velX = 896;
+                              super.params[23] = GameLib.ANGLE_90 / 2;
+                              Actor.player.i(5, 0);
+                              Actor.player.setAnim(176, 128);
                            }
 
                            am = null;
@@ -282,29 +282,29 @@ final class Player extends Actor {
 
                   if (var24 || var25 || var26) {
                      this.i(16, 1537);
-                     super.s[4] = 0;
-                     super.u -= 5600;
+                     super.params[4] = 0;
+                     super.velY -= 5600;
                      if (var25) {
-                        super.t -= 672;
+                        super.velX -= 672;
                         super.drawFlags |= 1;
                      }
 
                      if (var26) {
-                        super.t += 672;
+                        super.velX += 672;
                         super.drawFlags &= -2;
                      }
 
-                     super.s[5] = var24 ? 1028 : (var25 ? 2 : 8);
-                     int var27 = Actor.y.sprite.getAFrameCount(81);
-                     int var28 = super.F.s[6] / 2275;
+                     super.params[5] = var24 ? 1028 : (var25 ? 2 : 8);
+                     int var27 = Actor.player.sprite.getAFrameCount(81);
+                     int var28 = super.F.params[6] / 2275;
                      int var29 = var27 / 2 - 1;
                      if (Math.abs(var28) >= var29) {
                         super.drawFlags &= -2;
-                        super.t = 1792;
-                        super.u = -5600;
+                        super.velX = 1792;
+                        super.velY = -5600;
                         if (var28 < 0) {
                            super.drawFlags |= 1;
-                           super.t = -super.t;
+                           super.velX = -super.velX;
                         }
                      }
 
@@ -314,7 +314,7 @@ final class Player extends Actor {
                         this.setAnim(6, 46);
                      }
 
-                     super.F.p = 2;
+                     super.F.state = 2;
                      super.F = null;
                   }
                   break;
@@ -324,27 +324,27 @@ final class Player extends Actor {
                case 11:
                   switch (this.getAnim()) {
                      case 233:
-                        if (super.t != 0) {
-                           super.g = super.g + super.t;
-                           super.g = super.g - super.t;
-                           int var33 = am.g;
+                        if (super.velX != 0) {
+                           super.xFixed = super.xFixed + super.velX;
+                           super.xFixed = super.xFixed - super.velX;
+                           int var33 = am.xFixed;
                            int var34;
-                           if (super.t > 0) {
-                              var34 = var33 + am.r[0];
+                           if (super.velX > 0) {
+                              var34 = var33 + am.bbox[0];
                            } else {
-                              var34 = var33 + am.r[2];
+                              var34 = var33 + am.bbox[2];
                            }
 
-                           if (this.b(var34, am.h, 5120)) {
-                              super.g = var34;
-                              if (super.t > 0) {
-                                 super.g = super.g - super.r[2];
+                           if (this.b(var34, am.yFixed, 5120)) {
+                              super.xFixed = var34;
+                              if (super.velX > 0) {
+                                 super.xFixed = super.xFixed - super.bbox[2];
                               } else {
-                                 super.g = super.g - super.r[0];
+                                 super.xFixed = super.xFixed - super.bbox[0];
                               }
 
                               am = null;
-                              super.t = 0;
+                              super.velX = 0;
                            }
                         } else {
                            this.setAnim(super.q, 128);
@@ -360,15 +360,15 @@ final class Player extends Actor {
                   }
 
                   if (var5 == 180) {
-                     super.u = super.t = 0;
+                     super.velY = super.velX = 0;
                      if (this.s()) {
                         this.setAnim(181, 0);
-                        super.u = 4032;
+                        super.velY = 4032;
                      }
                   } else {
                      int var6;
                      if ((var6 = Game.d(this)) >= 0 && (super.q & 32768) == 0) {
-                        Actor.a(1073741824, 0, 165, super.g >> 8, Game.V[var6][1] >> 8, 30, 0);
+                        Actor.a(1073741824, 0, 165, super.xFixed >> 8, Game.V[var6][1] >> 8, 30, 0);
                      }
 
                      if (var6 >= 0) {
@@ -376,7 +376,7 @@ final class Player extends Actor {
                         this.aa();
                      } else {
                         super.q &= -32769;
-                        super.s[20] = 20000;
+                        super.params[20] = 20000;
                      }
 
                      Actor var7;
@@ -385,22 +385,22 @@ final class Player extends Actor {
                         && Game.a(16416, false)
                         && this.getAnim() == 6
                         && (var7 = this.a(true, true)) != null
-                        && Actor.c(super.g - var7.g, super.h - var7.h) <= 32768) {
-                        super.s[28] = var7.g;
-                        super.s[29] = var7.h;
+                        && Actor.approxDistance(super.xFixed - var7.xFixed, super.yFixed - var7.yFixed) <= 32768) {
+                        super.params[28] = var7.xFixed;
+                        super.params[29] = var7.yFixed;
                         super.q |= 2048;
                      } else {
                         if ((super.q & 2048) != 0) {
-                           if (this.b(super.s[28], super.s[29], 7168)) {
+                           if (this.b(super.params[28], super.params[29], 7168)) {
                               super.q &= -2049;
                            }
 
-                           if (super.u == 0) {
+                           if (super.velY == 0) {
                               this.setAnim(9, 14);
                               super.q &= -2049;
                            }
 
-                           if (super.u != 0) {
+                           if (super.velY != 0) {
                               break;
                            }
                         }
@@ -418,9 +418,9 @@ final class Player extends Actor {
                               for (int var15 = 0; var15 < Game.N; var15++) {
                                  Actor var16;
                                  int var17;
-                                 if (((var16 = Game.M[var15]).v & 8192) != 0
-                                    && (var14 ? var16.g >= var10.g : var16.g <= var10.g)
-                                    && (var17 = Actor.c(var10.g - var16.g, var10.h - var16.h)) <= 12288
+                                 if (((var16 = Game.M[var15]).flags & 8192) != 0
+                                    && (var14 ? var16.xFixed >= var10.xFixed : var16.xFixed <= var10.xFixed)
+                                    && (var17 = Actor.approxDistance(var10.xFixed - var16.xFixed, var10.yFixed - var16.yFixed)) <= 12288
                                     && (var11 == null || var11 != null && var17 < var12)) {
                                     var12 = var17;
                                     var11 = var16;
@@ -429,9 +429,9 @@ final class Player extends Actor {
                               }
 
                               if (var11 != null) {
-                                 Actor.y.setAnim(248, 128);
-                                 Actor.y.i(5, 0);
-                                 Actor.y.h = var11.h + 7936;
+                                 Actor.player.setAnim(248, 128);
+                                 Actor.player.i(5, 0);
+                                 Actor.player.yFixed = var11.yFixed + 7936;
                                  am = var11;
                                  var10000 = true;
                                  break label993;
@@ -442,33 +442,33 @@ final class Player extends Actor {
                         }
 
                         if (!var10000) {
-                           if (var5 != 180 && var5 != 181 && Game.a(16416, true) && v(1) && super.s[15] >= 20) {
-                              super.s[15] = super.s[15] - 20;
+                           if (var5 != 180 && var5 != 181 && Game.a(16416, true) && v(1) && super.params[15] >= 20) {
+                              super.params[15] = super.params[15] - 20;
                               this.setAnim(180, 128);
-                              super.u = super.t = 0;
-                           } else if (super.u == 0 && (super.H[2][0] & 16) != 0) {
-                              super.h = super.h + super.r[3];
-                              if (super.p == 16) {
+                              super.velY = super.velX = 0;
+                           } else if (super.velY == 0 && (super.H[2][0] & 16) != 0) {
+                              super.yFixed = super.yFixed + super.bbox[3];
+                              if (super.state == 16) {
                                  this.i(0, 0);
                                  this.X();
-                                 super.u = 0;
+                                 super.velY = 0;
                               }
 
-                              super.h = ((super.h + super.r[3] + 256) / 4096 << 12) - 256 - super.r[3];
+                              super.yFixed = ((super.yFixed + super.bbox[3] + 256) / 4096 << 12) - 256 - super.bbox[3];
                               if (Game.a(2304, true)) {
                                  this.setAnim(15, 128);
                               }
                            } else {
-                              if (((super.q & 64) == 0 || super.u > 0) && ((super.q & 128) == 0 || super.u < 0) && (super.q & 512) != 0) {
-                                 if (Game.a(super.s[5], true) && !v(4)) {
+                              if (((super.q & 64) == 0 || super.velY > 0) && ((super.q & 128) == 0 || super.velY < 0) && (super.q & 512) != 0) {
+                                 if (Game.a(super.params[5], true) && !v(4)) {
                                     short var19 = 280;
                                     if ((super.q & 32768) != 0) {
                                        var19 = 196;
                                     }
 
-                                    super.u -= var19;
-                                    if (super.u < -5376) {
-                                       super.u = -5376;
+                                    super.velY -= var19;
+                                    if (super.velY < -5376) {
+                                       super.velY = -5376;
                                     }
                                  } else {
                                     super.q &= -513;
@@ -479,7 +479,11 @@ final class Player extends Actor {
                                  super.drawFlags |= 4096;
                               }
 
-                              if ((this.a(false) || (super.drawFlags & 1) == 0 && Game.a(2, true) || (super.drawFlags & 1) != 0 && Game.a(8, true))
+                              if ((
+                                    this.isPressingForward(false)
+                                       || (super.drawFlags & 1) == 0 && Game.a(2, true)
+                                       || (super.drawFlags & 1) != 0 && Game.a(8, true)
+                                 )
                                  && this.getAnim() != 6) {
                                  this.I();
                               }
@@ -515,7 +519,7 @@ final class Player extends Actor {
                                  this.setAnim(var20, 14);
                               }
 
-                              if (super.u >= 0
+                              if (super.velY >= 0
                                  && this.getAnim() != 6
                                  && this.getAnim() != 4
                                  && this.getAnim() != 9
@@ -531,7 +535,7 @@ final class Player extends Actor {
                                  }
 
                                  super.drawFlags |= 4096;
-                                 if ((super.drawFlags & 1) == 0 && super.t < 0 || (super.drawFlags & 1) != 0 && super.t > 0) {
+                                 if ((super.drawFlags & 1) == 0 && super.velX < 0 || (super.drawFlags & 1) != 0 && super.velX > 0) {
                                     this.I();
                                  }
                               }
@@ -543,9 +547,9 @@ final class Player extends Actor {
                case 19:
                   label908: {
                      this.V();
-                     if (super.u == 0 && (super.H[2][0] & 16) != 0) {
-                        super.h = super.h + super.r[3];
-                        super.h = ((super.h + super.r[3] + 256 >> 8) / 16 << 8 << 4) - 256 - super.r[3];
+                     if (super.velY == 0 && (super.H[2][0] & 16) != 0) {
+                        super.yFixed = super.yFixed + super.bbox[3];
+                        super.yFixed = ((super.yFixed + super.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
                         this.i(0, 0);
                         this.setAnim(0, 0);
                         if (this.z()) {
@@ -553,7 +557,7 @@ final class Player extends Actor {
                         }
                      }
 
-                     super.u += 672;
+                     super.velY += 672;
                   }
             }
 
@@ -569,18 +573,18 @@ final class Player extends Actor {
                this.aj = 2482;
             }
 
-            switch (super.p) {
+            switch (super.state) {
                case 0:
                case 3:
                   if (this.getAnim() != 12 && this.getAnim() != 13 && this.getAnim() != 199 && this.getAnim() != 200) {
-                     if (this.B(Math.abs(super.t))) {
+                     if (this.B(Math.abs(super.velX))) {
                         if (!C(this.getAnim()) && v(1) && Game.a(16416, true)) {
                            this.U();
                         }
 
-                        if (this.b(true)) {
+                        if (this.isPressingBackward(true)) {
                            this.a(168, true, true, this.aj);
-                        } else if (this.a(true)) {
+                        } else if (this.isPressingForward(true)) {
                            if (this.getAnim() == 6) {
                               this.a(168, false, true, 4076);
                            } else {
@@ -594,7 +598,7 @@ final class Player extends Actor {
                                  this.T();
                               }
                            }
-                        } else if (super.t > 5824) {
+                        } else if (super.velX > 5824) {
                            this.a(112, false, true, this.aj);
                         } else if (this.getAnim() == 6 || this.getAnim() != 2 && this.getAnim() != 3) {
                            this.a(168, false, true, this.aj);
@@ -603,12 +607,12 @@ final class Player extends Actor {
                         }
                      }
 
-                     if ((super.drawFlags & 1) != 0 && super.t > 0) {
-                        super.t = 0;
+                     if ((super.drawFlags & 1) != 0 && super.velX > 0) {
+                        super.velX = 0;
                      }
 
-                     if ((super.drawFlags & 1) == 0 && super.t < 0) {
-                        super.t = 0;
+                     if ((super.drawFlags & 1) == 0 && super.velX < 0) {
+                        super.velX = 0;
                      }
                   } else if (v(2)) {
                      this.a(588, false, true, this.aj);
@@ -632,18 +636,18 @@ final class Player extends Actor {
                            boolean var43 = false;
                            boolean var44 = false;
                            boolean var45 = (super.drawFlags & 1) == 0;
-                           boolean var46 = super.s[0] > 0;
-                           boolean var47 = this.b(true);
-                           boolean var48 = this.a(true);
+                           boolean var46 = super.params[0] > 0;
+                           boolean var47 = this.isPressingBackward(true);
+                           boolean var48 = this.isPressingForward(true);
                            if (var47) {
-                              var47 = super.s[0] == 0 ? true : (var45 ? var46 : !var46);
+                              var47 = super.params[0] == 0 ? true : (var45 ? var46 : !var46);
                               if (var42) {
                                  var47 = !var47;
                               }
 
                               var48 = !var47;
                            } else if (var48 && super.q != 2) {
-                              if (super.s[0] == 0) {
+                              if (super.params[0] == 0) {
                                  var47 = false;
                               } else if (var45) {
                                  var47 = !var46;
@@ -752,7 +756,7 @@ final class Player extends Actor {
                         if (this.D()) {
                            if (this.getAnim() != 0 && this.getAnim() != 10 && this.getAnim() != 11 && (super.U != 0 || (Actor.f(super.P, super.Q) & 512) != 0)) {
                               int var51 = super.V;
-                              if (super.u >= 0 && var51 > 0 && super.q != 2) {
+                              if (super.velY >= 0 && var51 > 0 && super.q != 2) {
                                  var51 *= 6;
                               }
 
@@ -775,24 +779,24 @@ final class Player extends Actor {
                                     break label827;
                                  }
                               } else if (((Actor.f(super.P, super.Q) & 32768) != 0 || (Actor.f(super.P, super.Q) & 256) != 0)
-                                 && (super.u <= 0 || (Actor.f(super.P, super.Q) & 256) != 0)) {
+                                 && (super.velY <= 0 || (Actor.f(super.P, super.Q) & 256) != 0)) {
                                  Actor.g(super.P, super.Q);
                                  if (Math.abs(Actor.L - Actor.M) << 2 > Math.abs(Actor.N - Actor.O)) {
                                     Actor.c(2240, super.P, super.Q);
-                                    super.t = Actor.G[0] * 3 / 4;
-                                    if (Math.abs(super.t) < 768) {
-                                       super.t = Actor.G[0];
+                                    super.velX = Actor.G[0] * 3 / 4;
+                                    if (Math.abs(super.velX) < 768) {
+                                       super.velX = Actor.G[0];
                                     }
 
                                     if (this.E()) {
-                                       super.t = 0;
+                                       super.velX = 0;
                                     }
 
-                                    super.u = Actor.G[1];
+                                    super.velY = Actor.G[1];
                                     this.i(16, 192);
-                                    super.s[4] = 0;
-                                    super.g = super.g + (super.r[0] + super.r[2]) / 2;
-                                    super.h = super.h + super.r[3];
+                                    super.params[4] = 0;
+                                    super.xFixed = super.xFixed + (super.bbox[0] + super.bbox[2]) / 2;
+                                    super.yFixed = super.yFixed + super.bbox[3];
                                     this.setAnim(9, 14);
                                     super.P = -1;
                                     break label827;
@@ -811,7 +815,7 @@ final class Player extends Actor {
                               boolean var52 = true;
                               if (this.R()) {
                                  if (super.V < 0) {
-                                    if (this.a(true)) {
+                                    if (this.isPressingForward(true)) {
                                        this.I();
                                        break label793;
                                     }
@@ -874,7 +878,7 @@ final class Player extends Actor {
                default:
                   break;
                case 7:
-                  super.t = super.u = 0;
+                  super.velX = super.velY = 0;
                   break;
                case 16:
                   label770: {
@@ -889,16 +893,16 @@ final class Player extends Actor {
                         }
 
                         if ((super.q & 1) != 0) {
-                           super.u += var55;
+                           super.velY += var55;
                         } else if ((super.q & 2) != 0) {
-                           super.u += var56;
+                           super.velY += var56;
                         } else {
                            if ((super.q & 16) != 0) {
-                              super.u += var54;
+                              super.velY += var54;
                               break label770;
                            }
 
-                           super.u += var54;
+                           super.velY += var54;
                         }
                      }
 
@@ -911,44 +915,44 @@ final class Player extends Actor {
 
                         boolean var59 = (super.drawFlags & 1) == 0 && Game.a(8776, true);
                         boolean var60 = (super.drawFlags & 1) != 0 && Game.a(4242, true);
-                        if (((super.q & 64) == 0 || super.u > 0) && ((super.q & 128) == 0 || super.u < 0) && var57 != 181) {
+                        if (((super.q & 64) == 0 || super.velY > 0) && ((super.q & 128) == 0 || super.velY < 0) && var57 != 181) {
                            if (var59 || var60) {
                               short var61 = 768;
-                              if ((super.q & 16384) != 0 && super.u < 0) {
+                              if ((super.q & 16384) != 0 && super.velY < 0) {
                                  var61 = 128;
                               }
 
                               this.a(var61, true, false, 1792);
-                           } else if (this.a(true)) {
+                           } else if (this.isPressingForward(true)) {
                               this.a(768, false, false, var58);
                            } else if ((super.q & 516) == 0) {
                               this.a(128, false, true, var58);
                            }
                         }
 
-                        if (super.u >= 4608) {
-                           super.u = 4608;
+                        if (super.velY >= 4608) {
+                           super.velY = 4608;
                         }
                      }
                   }
             }
 
-            Player var62 = Actor.y;
-            if (Actor.y.s[19] == 1) {
-               if (var62.g < Game.z[0] + 4096) {
-                  var62.g = Game.z[0] + 4096;
-               } else if (var62.g > Game.z[2] - 4096) {
-                  var62.g = Game.z[2] - 4096;
+            Player var62 = Actor.player;
+            if (Actor.player.params[19] == 1) {
+               if (var62.xFixed < Game.z[0] + 4096) {
+                  var62.xFixed = Game.z[0] + 4096;
+               } else if (var62.xFixed > Game.z[2] - 4096) {
+                  var62.xFixed = Game.z[2] - 4096;
                }
 
-               if (var62.r[1] < Game.z[1]) {
-                  var62.h = var62.h + (Game.z[1] - var62.r[1]);
-               } else if (var62.r[3] > Game.z[3]) {
-                  var62.h = var62.h - (var62.r[3] - Game.z[3]);
+               if (var62.bbox[1] < Game.z[1]) {
+                  var62.yFixed = var62.yFixed + (Game.z[1] - var62.bbox[1]);
+               } else if (var62.bbox[3] > Game.z[3]) {
+                  var62.yFixed = var62.yFixed - (var62.bbox[3] - Game.z[3]);
                }
             }
 
-            if (Game.y != null && Game.y.p == 1) {
+            if (Game.y != null && Game.y.state == 1) {
                Game.y.a(var62);
             }
          }
@@ -956,15 +960,15 @@ final class Player extends Actor {
    }
 
    public final void i(int var1, int var2) {
-      if (super.l == 196608) {
-         this.ah = super.p;
+      if (super.type == 196608) {
+         this.ah = super.state;
          this.ai = super.q;
       }
 
-      super.p = var1;
+      super.state = var1;
       super.q = var2;
-      if (super.l == 196608) {
-         if (!Actor.y.D() && (super.p & -2147483648) == 0) {
+      if (super.type == 196608) {
+         if (!Actor.player.D() && (super.state & -2147483648) == 0) {
             super.I |= 112;
             super.P = -1;
          } else {
@@ -984,7 +988,7 @@ final class Player extends Actor {
             }
          }
 
-         if (super.p == 0) {
+         if (super.state == 0) {
             ac = -1;
          }
       }
@@ -994,7 +998,7 @@ final class Player extends Actor {
       boolean var2 = false;
       int var3;
       int var4 = var3 = this.getAnim();
-      boolean var5 = this.b(true);
+      boolean var5 = this.isPressingBackward(true);
       if (this.D()) {
          var4 = x(this.getAnim());
       }
@@ -1105,7 +1109,7 @@ final class Player extends Actor {
             } else if ((var1 & 1024) == 0) {
                return this.y(2) != 2;
             } else {
-               return (Actor.N <= Actor.O || super.g <= (Actor.L + Actor.M) / 2) && (Actor.N >= Actor.O || super.g >= (Actor.L + Actor.M) / 2)
+               return (Actor.N <= Actor.O || super.xFixed <= (Actor.L + Actor.M) / 2) && (Actor.N >= Actor.O || super.xFixed >= (Actor.L + Actor.M) / 2)
                   ? var3 >= var2 / 2
                   : false;
             }
@@ -1154,24 +1158,24 @@ final class Player extends Actor {
    }
 
    public final void w(int var1) {
-      super.s[30] = var1;
+      super.params[30] = var1;
    }
 
-   public final boolean a(boolean var1) {
-      return !this.D() ? super.a(var1) : !super.T && Game.a(8256, true) || super.T && Game.a(4112, true);
+   public final boolean isPressingForward(boolean var1) {
+      return !this.D() ? super.isPressingForward(var1) : !super.T && Game.a(8256, true) || super.T && Game.a(4112, true);
    }
 
-   public final boolean b(boolean var1) {
-      if (super.s[30] > 0) {
+   public final boolean isPressingBackward(boolean var1) {
+      if (super.params[30] > 0) {
          return true;
       } else {
-         return !this.D() ? super.b(var1) : super.T && Game.a(8256, true) || !super.T && Game.a(4112, true);
+         return !this.D() ? super.isPressingBackward(var1) : super.T && Game.a(8256, true) || !super.T && Game.a(4112, true);
       }
    }
 
    public final void H() {
       short var1 = 512;
-      if (super.p == 2) {
+      if (super.state == 2) {
          var1 = 384;
       }
 
@@ -1200,7 +1204,7 @@ final class Player extends Actor {
       } else {
          int var6 = Math.abs(Actor.L - Actor.M);
          int var7 = Math.abs(Actor.N - Actor.O);
-         int var8 = Actor.c(var6, var7);
+         int var8 = Actor.approxDistance(var6, var7);
          int var9 = var1 * (var7 >> 8) / (var8 >> 8);
          switch (Actor.e(var5, var4)) {
             case 1:
@@ -1266,7 +1270,7 @@ final class Player extends Actor {
       }
 
       int var4 = this.getAnim();
-      if (Game.a(16416, true) && super.p != 19) {
+      if (Game.a(16416, true) && super.state != 19) {
          this.D(7168);
       }
 
@@ -1301,22 +1305,22 @@ final class Player extends Actor {
                   }
 
                   if ((Actor.f(super.P, super.Q) & 8192) != 0) {
-                     super.t >>= 1;
+                     super.velX >>= 1;
                   }
                }
 
                if (var7 && (Actor.f(super.P, super.Q) & 8192) == 0) {
-                  super.s[4] = var4;
+                  super.params[4] = var4;
                   short var11 = super.P;
                   short var12 = super.Q;
                   if (this.E()) {
-                     super.t = (super.drawFlags & 1) == 0 ? Math.abs(super.t) : -Math.abs(super.t);
+                     super.velX = (super.drawFlags & 1) == 0 ? Math.abs(super.velX) : -Math.abs(super.velX);
                   }
 
                   if (v(4)) {
                      if (this.Q()) {
                         this.setAnim(173, 46);
-                        super.u = -6720;
+                        super.velY = -6720;
                      } else {
                         this.setAnim(173, 0);
                      }
@@ -1329,31 +1333,31 @@ final class Player extends Actor {
 
                   if (!this.Q()) {
                      Actor.c(3584, var11, var12);
-                     super.t = Actor.G[0];
-                     super.u = Actor.G[1];
+                     super.velX = Actor.G[0];
+                     super.velY = Actor.G[1];
                   }
 
-                  super.s[5] = var8 ? 1028 : (var9 ? 2 : 8);
+                  super.params[5] = var8 ? 1028 : (var9 ? 2 : 8);
                   var10000 = true;
                   break label658;
                }
 
                if (var4 != 0 && var4 != 10 && var4 != 11) {
                   this.i(16, 1537);
-                  super.s[4] = var4;
-                  super.u = -5152;
+                  super.params[4] = var4;
+                  super.velY = -5152;
                   if (Game.n(Game.B)) {
-                     super.u = -5600;
+                     super.velY = -5600;
                   }
 
-                  super.s[5] = var8 ? 1028 : (var9 ? 2 : 8);
+                  super.params[5] = var8 ? 1028 : (var9 ? 2 : 8);
                   if (var4 == 4 || var4 == 6) {
-                     super.u = -5152;
+                     super.velY = -5152;
                   }
 
                   if (v(4)) {
                      if (this.Q()) {
-                        super.u = 6720;
+                        super.velY = 6720;
                         this.setAnim(173, 46);
                      } else {
                         this.setAnim(173, 14);
@@ -1367,21 +1371,21 @@ final class Player extends Actor {
                }
 
                boolean var13 = (super.drawFlags & 1) == 0;
-               super.s[5] = var8 ? 1028 : (var9 ? 2 : 8);
+               super.params[5] = var8 ? 1028 : (var9 ? 2 : 8);
                if (var13 && var9 || !var13 && var10) {
                   this.I();
                }
 
                this.i(16, 1537);
-               super.u = -5152;
+               super.velY = -5152;
                if (Game.n(Game.B)) {
-                  super.u = -5600;
+                  super.velY = -5600;
                }
 
                if (var8) {
                   if (v(4)) {
                      if (this.Q()) {
-                        super.u = 6720;
+                        super.velY = 6720;
                         this.setAnim(173, 46);
                      } else {
                         this.setAnim(173, 14);
@@ -1392,7 +1396,7 @@ final class Player extends Actor {
                } else {
                   if (v(4)) {
                      if (this.Q()) {
-                        super.u = 6720;
+                        super.velY = 6720;
                         this.setAnim(173, 36);
                      } else {
                         this.setAnim(173, 4);
@@ -1401,9 +1405,9 @@ final class Player extends Actor {
                      this.setAnim(6, 4);
                   }
 
-                  super.t = 1120;
+                  super.velX = 1120;
                   if (var9) {
-                     super.t = -1120;
+                     super.velX = -1120;
                   }
                }
 
@@ -1425,7 +1429,7 @@ final class Player extends Actor {
                return;
             }
 
-            if ((Actor.r(super.P) & 4096) != 0 && Math.abs(super.t) < 3449) {
+            if ((Actor.r(super.P) & 4096) != 0 && Math.abs(super.velX) < 3449) {
                this.i(16, 0);
                this.setAnim(9, 14);
                return;
@@ -1440,31 +1444,31 @@ final class Player extends Actor {
                   break label642;
                }
 
-               if (var4 != 0 && var4 != 2 && var4 != 10 && var4 != 11 || super.H[2][0] == 0 && super.F == null || Actor.z.p != 0 && Actor.z.p != 3) {
+               if (var4 != 0 && var4 != 2 && var4 != 10 && var4 != 11 || super.H[2][0] == 0 && super.F == null || Actor.z.state != 0 && Actor.z.state != 3) {
                   var10000 = false;
                   break label642;
                }
 
                Actor var17 = this.a(true, false);
-               if (!this.D() && var17 != null && var17.l == 65542 && Actor.G[0] <= 21845) {
+               if (!this.D() && var17 != null && var17.type == 65542 && Actor.G[0] <= 21845) {
                   if (Actor.G[0] <= 12288) {
                      this.d(true);
                      this.i(10, 1);
                      this.setAnim(226, 0);
                   } else {
-                     Actor.y.a(var17, 4, 226);
+                     Actor.player.a(var17, 4, 226);
                   }
 
                   var10000 = true;
                   break label642;
                }
 
-               if (this.D() || var17 != null && (var17.v & 4202496) != 0) {
-                  if (Actor.z.p != 0) {
+               if (this.D() || var17 != null && (var17.flags & 4202496) != 0) {
+                  if (Actor.z.state != 0) {
                      break label518;
                   }
 
-                  if (var17 == null || (var17.v & 4202496) == 0 || super.p != 0 || Math.abs(var17.h - super.h >> 8) >= 2) {
+                  if (var17 == null || (var17.flags & 4202496) == 0 || super.state != 0 || Math.abs(var17.yFixed - super.yFixed >> 8) >= 2) {
                      this.setAnim(178, 257);
                      var10000 = true;
                      break label642;
@@ -1482,8 +1486,8 @@ final class Player extends Actor {
          if (!var10000) {
             int var18;
             if (((var18 = this.getAnim()) == 0 || var18 == 2 || var18 == 3 || var18 == 4 || var18 == 10 || var18 == 11) && (var1 || var2 || var3)) {
-               super.s[8] = var1 ? 2304 : (var2 ? 128 : 512);
-               if (this.a(true) && var18 == 0) {
+               super.params[8] = var1 ? 2304 : (var2 ? 128 : 512);
+               if (this.isPressingForward(true) && var18 == 0) {
                   this.I();
                }
 
@@ -1495,7 +1499,7 @@ final class Player extends Actor {
                   }
 
                   if (var18 == 0 || var18 == 10 || var18 == 11) {
-                     super.s[9] = 1;
+                     super.params[9] = 1;
                   }
 
                   return;
@@ -1510,12 +1514,12 @@ final class Player extends Actor {
             switch (var18) {
                case 2:
                   boolean var21;
-                  if (!(var21 = this.a(true) && (!this.D() || (Actor.f(super.P, super.Q) & 512) == 0))) {
+                  if (!(var21 = this.isPressingForward(true) && (!this.D() || (Actor.f(super.P, super.Q) & 512) == 0))) {
                      if (this.D()) {
                         boolean var22;
                         var21 = (var22 = super.q != 2) && super.U == 0;
                      } else {
-                        var21 = super.t == 0 && !this.b(true);
+                        var21 = super.velX == 0 && !this.isPressingBackward(true);
                      }
                   }
 
@@ -1527,10 +1531,10 @@ final class Player extends Actor {
                   break;
                case 7:
                   Game.a(1, -1, false);
-                  if (!Game.a(super.s[8], true)) {
-                     if (super.s[9] == 1) {
+                  if (!Game.a(super.params[8], true)) {
+                     if (super.params[9] == 1) {
                         this.D(4076);
-                        super.s[9] = 0;
+                        super.params[9] = 0;
                      }
 
                      this.setAnim(6, 14);
@@ -1544,17 +1548,17 @@ final class Player extends Actor {
                   if (this.D() && this.S()) {
                      this.setAnim(this.y(10), 256);
                   } else if (!this.D() && var18 == 10) {
-                     if (this.a(false)) {
+                     if (this.isPressingForward(false)) {
                         this.setAnim(0, 0);
                      }
 
-                     if (this.b(false)) {
+                     if (this.isPressingBackward(false)) {
                         this.setAnim(2, 17);
                         break;
                      }
                   }
 
-                  if (this.b(true)) {
+                  if (this.isPressingBackward(true)) {
                      this.setAnim(2, 0);
                      if (this.D()) {
                         super.U = 896;
@@ -1563,7 +1567,7 @@ final class Player extends Actor {
                      }
                   }
 
-                  if (this.a(true)) {
+                  if (this.isPressingForward(true)) {
                      this.I();
                   }
                   break;
@@ -1579,17 +1583,17 @@ final class Player extends Actor {
                   }
                   break;
                case 15:
-                  if (!Game.a(super.s[8], true)) {
+                  if (!Game.a(super.params[8], true)) {
                      int var19 = this.getAFrame();
-                     int var20 = super.u;
+                     int var20 = super.velY;
                      this.setAnim(0, -1);
                      this.p();
-                     super.u = -256;
+                     super.velY = -256;
                      this.v();
                      this.setAnim(15, 128);
                      this.setAFrame(var19);
                      this.p();
-                     super.u = var20;
+                     super.velY = var20;
                      if (super.H[1][0] == 0) {
                         this.setAnim(0, 0);
                         if (this.D() && super.q == 2) {
@@ -1617,7 +1621,7 @@ final class Player extends Actor {
                   }
                   break;
                case 178:
-                  Actor.z.s[4] = 0;
+                  Actor.z.params[4] = 0;
                   if (!Game.a(16416, true)) {
                      int var23;
                      if ((var23 = this.ab()) == -1) {
@@ -1630,7 +1634,7 @@ final class Player extends Actor {
                   }
                   break;
                case 179:
-                  Actor.z.s[4]++;
+                  Actor.z.params[4]++;
                   if (!Game.a(16416, true)) {
                      int var24;
                      if ((var24 = this.ab()) == -1) {
@@ -1652,23 +1656,23 @@ final class Player extends Actor {
                case 194:
                case 195:
                case 196:
-                  if (Game.a(16416, false) && Actor.z.p == 1 && super.s[15] >= 5) {
+                  if (Game.a(16416, false) && Actor.z.state == 1 && super.params[15] >= 5) {
                      this.setAnim(201, 128);
-                     super.s[26] = 0;
-                     super.s[15] = super.s[15] - 5;
-                     Actor.z.p = 0;
-                  } else if (this.s() && Actor.z.p == 0) {
+                     super.params[26] = 0;
+                     super.params[15] = super.params[15] - 5;
+                     Actor.z.state = 0;
+                  } else if (this.s() && Actor.z.state == 0) {
                      this.setAnim(0, 0);
                   }
                   break;
                case 197:
                case 198:
-                  super.s[26]++;
-                  if (Game.a(16416, false) && super.s[26] <= 8 && super.s[15] >= 5) {
+                  super.params[26]++;
+                  if (Game.a(16416, false) && super.params[26] <= 8 && super.params[15] >= 5) {
                      this.setAnim(201, 128);
-                     super.s[26] = 0;
-                     super.s[15] = super.s[15] - 5;
-                     Actor.z.p = 0;
+                     super.params[26] = 0;
+                     super.params[15] = super.params[15] - 5;
+                     Actor.z.state = 0;
                   }
 
                   if (this.s()) {
@@ -1678,8 +1682,8 @@ final class Player extends Actor {
                case 199:
                   if (Game.a(16416, false)) {
                      this.setAnim(201, 142);
-                     super.s[26] = 0;
-                     super.s[15] = super.s[15] - 5;
+                     super.params[26] = 0;
+                     super.params[15] = super.params[15] - 5;
                   }
 
                   if (this.s()) {
@@ -1688,15 +1692,15 @@ final class Player extends Actor {
                   break;
                case 201:
                case 202:
-                  if (Game.a(16416, false) && super.s[15] >= 5) {
-                     super.s[26] = 1;
+                  if (Game.a(16416, false) && super.params[15] >= 5) {
+                     super.params[26] = 1;
                   }
 
                   if (this.s()) {
-                     if (super.s[26] == 1) {
+                     if (super.params[26] == 1) {
                         this.setAnim(202, 14);
-                        super.s[26] = 0;
-                        super.s[15] = super.s[15] - 5;
+                        super.params[26] = 0;
+                        super.params[15] = super.params[15] - 5;
                      } else {
                         this.setAnim(203, 142);
                      }
@@ -1708,12 +1712,12 @@ final class Player extends Actor {
                   }
                   break;
                case 240:
-                  if (this.b(true)) {
+                  if (this.isPressingBackward(true)) {
                      this.setAnim(239, 0);
                      super.U = 896;
                   }
 
-                  if (this.a(true)) {
+                  if (this.isPressingForward(true)) {
                      this.I();
                   }
 
@@ -1731,7 +1735,7 @@ final class Player extends Actor {
 
                this.aa();
             } else {
-               super.s[20] = 20000;
+               super.params[20] = 20000;
             }
          }
       }
@@ -1756,15 +1760,15 @@ final class Player extends Actor {
    private void W() {
       if ((Actor.r(super.P) & 8192) != 0) {
          this.setAnim(6, 14);
-         this.c(super.t < 0);
+         this.c(super.velX < 0);
       } else {
          this.V();
       }
    }
 
    public final boolean J() {
-      int var1 = super.g / 4096;
-      int var2 = (super.h + 512) / 4096;
+      int var1 = super.xFixed / 4096;
+      int var2 = (super.yFixed + 512) / 4096;
       if (this.D()) {
          if (Actor.a(super.R, super.S, super.P, super.Q, super.T, false)) {
             super.U = Actor.a(super.P, super.Q, super.U, super.T);
@@ -1773,7 +1777,7 @@ final class Player extends Actor {
             }
 
             super.Q = (short)Actor.G[0];
-            if ((super.p & -2147483648) == 0) {
+            if ((super.state & -2147483648) == 0) {
                if ((Actor.r(super.P) & 15) == 1 && (Actor.f(super.P, super.Q) & 4096) == 0) {
                   this.i(2, super.q);
                } else {
@@ -1784,8 +1788,8 @@ final class Player extends Actor {
             this.H();
             super.R = Actor.G[1];
             super.S = Actor.G[2];
-            super.g = super.R;
-            super.h = super.S;
+            super.xFixed = super.R;
+            super.yFixed = super.S;
             return false;
          }
       } else {
@@ -1798,17 +1802,17 @@ final class Player extends Actor {
          }
       }
 
-      switch (super.p) {
+      switch (super.state) {
          case 1:
          case 2:
             if (super.P >= 0 && !Actor.b(super.R, super.S, super.P, super.Q)) {
                int var3 = super.q;
                this.i(16, 0);
-               super.s[4] = 0;
+               super.params[4] = 0;
                super.P = -1;
                Actor.W = -1;
-               if (super.u > 0 && var3 != 2) {
-                  if (super.t < 0) {
+               if (super.velY > 0 && var3 != 2) {
+                  if (super.velX < 0) {
                      super.drawFlags |= 1;
                   } else {
                      super.drawFlags &= -2;
@@ -1817,8 +1821,8 @@ final class Player extends Actor {
 
                if (Actor.n(Game.e(var1, var2))) {
                   this.i(0, 0);
-                  super.h = (var2 << 12) - 256;
-                  super.u = 0;
+                  super.yFixed = (var2 << 12) - 256;
+                  super.velY = 0;
                }
 
                return false;
@@ -1829,11 +1833,11 @@ final class Player extends Actor {
    }
 
    public final boolean K() {
-      if (super.p == 7) {
+      if (super.state == 7) {
          return true;
       } else {
          boolean var1 = this.u();
-         if (super.p == 0) {
+         if (super.state == 0) {
             byte[] var2;
             if ((var2 = super.H[2])[0] == 0) {
                if (Game.n(Game.B) && x(this.getAnim()) == 182) {
@@ -1850,15 +1854,15 @@ final class Player extends Actor {
             }
 
             short var5 = 256;
-            if (super.l == 196608 && super.p == 0 && super.u == 0) {
+            if (super.type == 196608 && super.state == 0 && super.velY == 0) {
                var5 = 1024;
             }
 
-            super.h = ((super.h + super.r[3] + var5 >> 8) / 16 << 8 << 4) - 256 - super.r[3];
+            super.yFixed = ((super.yFixed + super.bbox[3] + var5 >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
             if (v(2) && (this.getAnim() == 2 || this.getAnim() == 0)) {
                byte[] var7;
                int var9 = (var7 = super.H[2])[0] & 15;
-               if (this.b(false)) {
+               if (this.isPressingBackward(false)) {
                   var9 = 0;
                }
 
@@ -1879,7 +1883,7 @@ final class Player extends Actor {
                         }
 
                         if (Actor.o(var14) && Actor.n(var15)) {
-                           if (super.l == 196608) {
+                           if (super.type == 196608) {
                               this.setAnim(10, 0);
                            }
 
@@ -1941,7 +1945,7 @@ final class Player extends Actor {
                int var14 = Math.abs(Actor.N - Actor.O);
                int var15 = Math.min(Actor.N, Actor.O);
                int var16 = Math.max(Actor.N, Actor.O);
-               boolean var17 = super.u >= 0;
+               boolean var17 = super.velY >= 0;
                boolean var18 = this.P();
                int var19 = 0;
                switch (var12) {
@@ -1951,36 +1955,36 @@ final class Player extends Actor {
                         if (var17) {
                            if (!var13) {
                               if (var18) {
-                                 var19 = 154 + Math.abs(super.h - var15) * 6 / var14;
+                                 var19 = 154 + Math.abs(super.yFixed - var15) * 6 / var14;
                               } else {
-                                 var19 = 128 + Math.abs(super.h - var15) * 6 / var14;
+                                 var19 = 128 + Math.abs(super.yFixed - var15) * 6 / var14;
                               }
                            } else if (var18) {
-                              var19 = 148 + Math.abs(super.h - var15) * 5 / var14;
+                              var19 = 148 + Math.abs(super.yFixed - var15) * 5 / var14;
                            } else {
-                              var19 = 122 + Math.abs(super.h - var15) * 5 / var14;
+                              var19 = 122 + Math.abs(super.yFixed - var15) * 5 / var14;
                            }
                         } else if (!var13) {
                            if (var18) {
-                              var19 = 135 + Math.abs(super.h - var16) * 6 / var14;
+                              var19 = 135 + Math.abs(super.yFixed - var16) * 6 / var14;
                            } else {
-                              var19 = 109 + Math.abs(super.h - var16) * 6 / var14;
+                              var19 = 109 + Math.abs(super.yFixed - var16) * 6 / var14;
                            }
                         } else if (var18) {
-                           var19 = 141 + Math.abs(super.h - var16) * 5 / var14;
+                           var19 = 141 + Math.abs(super.yFixed - var16) * 5 / var14;
                         } else {
-                           var19 = 115 + Math.abs(super.h - var16) * 5 / var14;
+                           var19 = 115 + Math.abs(super.yFixed - var16) * 5 / var14;
                         }
                      } else if (!var13) {
                         if (var18) {
-                           var19 = 83 + Math.abs(super.h - var16) * 6 / var14;
+                           var19 = 83 + Math.abs(super.yFixed - var16) * 6 / var14;
                         } else {
-                           var19 = 96 + Math.abs(super.h - var16) * 6 / var14;
+                           var19 = 96 + Math.abs(super.yFixed - var16) * 6 / var14;
                         }
                      } else if (var18) {
-                        var19 = 89 + Math.abs(super.h - var15) * 5 / var14;
+                        var19 = 89 + Math.abs(super.yFixed - var15) * 5 / var14;
                      } else {
-                        var19 = 102 + Math.abs(super.h - var15) * 5 / var14;
+                        var19 = 102 + Math.abs(super.yFixed - var15) * 5 / var14;
                      }
                      break;
                   case 2:
@@ -1989,36 +1993,36 @@ final class Player extends Actor {
                         if (var17) {
                            if (var13) {
                               if (var18) {
-                                 var19 = 154 + Math.abs(super.h - var15) * 6 / var14;
+                                 var19 = 154 + Math.abs(super.yFixed - var15) * 6 / var14;
                               } else {
-                                 var19 = 128 + Math.abs(super.h - var15) * 6 / var14;
+                                 var19 = 128 + Math.abs(super.yFixed - var15) * 6 / var14;
                               }
                            } else if (var18) {
-                              var19 = 148 + Math.abs(super.h - var15) * 5 / var14;
+                              var19 = 148 + Math.abs(super.yFixed - var15) * 5 / var14;
                            } else {
-                              var19 = 122 + Math.abs(super.h - var15) * 5 / var14;
+                              var19 = 122 + Math.abs(super.yFixed - var15) * 5 / var14;
                            }
                         } else if (var13) {
                            if (var18) {
-                              var19 = 135 + Math.abs(super.h - var16) * 6 / var14;
+                              var19 = 135 + Math.abs(super.yFixed - var16) * 6 / var14;
                            } else {
-                              var19 = 109 + Math.abs(super.h - var16) * 6 / var14;
+                              var19 = 109 + Math.abs(super.yFixed - var16) * 6 / var14;
                            }
                         } else if (var18) {
-                           var19 = 141 + Math.abs(super.h - var16) * 5 / var14;
+                           var19 = 141 + Math.abs(super.yFixed - var16) * 5 / var14;
                         } else {
-                           var19 = 115 + Math.abs(super.h - var16) * 5 / var14;
+                           var19 = 115 + Math.abs(super.yFixed - var16) * 5 / var14;
                         }
                      } else if (var13) {
                         if (var18) {
-                           var19 = 83 + Math.abs(super.h - var16) * 6 / var14;
+                           var19 = 83 + Math.abs(super.yFixed - var16) * 6 / var14;
                         } else {
-                           var19 = 96 + Math.abs(super.h - var16) * 6 / var14;
+                           var19 = 96 + Math.abs(super.yFixed - var16) * 6 / var14;
                         }
                      } else if (var18) {
-                        var19 = 89 + Math.abs(super.h - var15) * 5 / var14;
+                        var19 = 89 + Math.abs(super.yFixed - var15) * 5 / var14;
                      } else {
-                        var19 = 102 + Math.abs(super.h - var15) * 5 / var14;
+                        var19 = 102 + Math.abs(super.yFixed - var15) * 5 / var14;
                      }
                }
 
@@ -2092,23 +2096,24 @@ final class Player extends Actor {
    }
 
    public final boolean L() {
-      if (super.u == 0 && super.t == 0) {
+      if (super.velY == 0 && super.velX == 0) {
          return false;
-      } else if (super.p == 16 && super.u < 0 && this.getAnim() != 6 && Math.abs(super.t) < 896) {
+      } else if (super.state == 16 && super.velY < 0 && this.getAnim() != 6 && Math.abs(super.velX) < 896) {
          return false;
       } else {
          int var1 = -1;
          int var2 = -1;
          boolean var3 = (super.drawFlags & 1) == 0;
-         int var4 = super.g;
-         int var5 = super.h;
+         int var4 = super.xFixed;
+         int var5 = super.yFixed;
          int var6 = Actor.W;
 
          for (int var7 = 0; var7 < Actor.K; var7++) {
             int var8;
-            if (((var8 = Actor.r(var7)) & 16384) != 16384 && Actor.a(var4, var5, Actor.J[var7][2], Actor.J[var7][3], Actor.J[var7][4], Actor.J[var7][5])) {
+            if (((var8 = Actor.r(var7)) & 16384) != 16384
+               && Actor.pointInRect(var4, var5, Actor.J[var7][2], Actor.J[var7][3], Actor.J[var7][4], Actor.J[var7][5])) {
                boolean var9 = (Actor.r(var7) & 2048) != 0;
-               if ((Actor.r(var7) & 4096) == 0 || Math.abs(super.t / 3) >= Math.abs(super.u) && Math.abs(super.t) >= 3449) {
+               if ((Actor.r(var7) & 4096) == 0 || Math.abs(super.velX / 3) >= Math.abs(super.velY) && Math.abs(super.velX) >= 3449) {
                   boolean var11 = (var8 & 15) == 1;
 
                   for (int var12 = 0; var12 < Actor.J[var7][1]; var12++) {
@@ -2116,18 +2121,18 @@ final class Player extends Actor {
                      if (((var13 = Actor.f(var7, var12)) & 32768) == 0) {
                         if (var9) {
                            Actor.g(var7, var12);
-                           if (super.u > 0
-                              && Actor.a(
-                                 super.g,
-                                 super.h + super.r[1],
-                                 super.g,
-                                 super.h + super.r[3],
+                           if (super.velY > 0
+                              && Actor.rectsOverlap(
+                                 super.xFixed,
+                                 super.yFixed + super.bbox[1],
+                                 super.xFixed,
+                                 super.yFixed + super.bbox[3],
                                  Actor.L < Actor.M ? Actor.L : Actor.M,
                                  Actor.N < Actor.O ? Actor.N : Actor.O,
                                  Actor.L > Actor.M ? Actor.L : Actor.M,
                                  Actor.N > Actor.O ? Actor.N : Actor.O
                               )) {
-                              Actor.G[0] = super.g;
+                              Actor.G[0] = super.xFixed;
                               Actor.G[1] = Actor.N;
                               var1 = var7;
                               var2 = var12;
@@ -2138,29 +2143,29 @@ final class Player extends Actor {
                               switch (Actor.e(var7, var12)) {
                                  case 1:
                                  case 3:
-                                    int var16 = Math.abs(super.g - Actor.L) > Math.abs(super.g - Actor.M) ? Actor.L : Actor.M;
-                                    if (var3 && super.g > var16) {
+                                    int var16 = Math.abs(super.xFixed - Actor.L) > Math.abs(super.xFixed - Actor.M) ? Actor.L : Actor.M;
+                                    if (var3 && super.xFixed > var16) {
                                        continue;
                                     }
                                     break;
                                  case 2:
                                  case 4:
                                     if (!var3) {
-                                       int var15 = Math.abs(super.g - Actor.L) > Math.abs(super.g - Actor.M) ? Actor.L : Actor.M;
-                                       if (super.g < var15) {
+                                       int var15 = Math.abs(super.xFixed - Actor.L) > Math.abs(super.xFixed - Actor.M) ? Actor.L : Actor.M;
+                                       if (super.xFixed < var15) {
                                           continue;
                                        }
                                     }
                               }
 
-                              if (Math.abs(super.t / 3) < Math.abs(super.u) || Math.abs(super.t) < 3017) {
+                              if (Math.abs(super.velX / 3) < Math.abs(super.velY) || Math.abs(super.velX) < 3017) {
                                  continue;
                               }
                            }
 
                            if ((!var11 || (var13 & 4096) != 0 || var6 < 0 || (Actor.f(var7, var12) & 15) == var6 || ac >> 16 != var7)
                               && (ac < 0 || ac != (var7 << 16 | var12))
-                              && Actor.b(var4, var5, var7, var12, super.t, super.u)) {
+                              && Actor.b(var4, var5, var7, var12, super.velX, super.velY)) {
                               var1 = var7;
                               var2 = var12;
                               break;
@@ -2177,14 +2182,14 @@ final class Player extends Actor {
          }
 
          if (var1 >= 0) {
-            int var17 = super.p;
+            int var17 = super.state;
             Actor.W = -1;
             super.P = (short)var1;
             super.Q = (short)var2;
-            super.g = Actor.G[0];
-            super.h = Actor.G[1];
+            super.xFixed = Actor.G[0];
+            super.yFixed = Actor.G[1];
             super.T = (super.drawFlags & 1) == 0;
-            this.a(super.P, super.Q, super.t, super.u, (super.drawFlags & 1) == 0);
+            this.a(super.P, super.Q, super.velX, super.velY, (super.drawFlags & 1) == 0);
             super.U = Actor.G[0];
             this.H();
             Actor.g(var1, 0);
@@ -2208,7 +2213,7 @@ final class Player extends Actor {
                this.setAnim(2, 0);
             }
 
-            if ((super.p & -2147483648) == 0) {
+            if ((super.state & -2147483648) == 0) {
                if ((Actor.r(super.P) & 15) == 1 && (Actor.f(super.P, super.Q) & 4096) == 0) {
                   this.i(2, 0);
                } else {
@@ -2220,9 +2225,9 @@ final class Player extends Actor {
                }
             }
 
-            super.R = super.g;
-            super.S = super.h;
-            super.u = 0;
+            super.R = super.xFixed;
+            super.S = super.yFixed;
+            super.velY = 0;
             if (this.P()) {
                if (super.U < 1344) {
                   super.U = 1344;
@@ -2271,7 +2276,7 @@ final class Player extends Actor {
       this.setAnim(x(this.getAnim()), 0);
       Actor.W = -1;
       this.p();
-      if (this.b(true) && this.getAnim() != 182 && this.getAnim() != 181) {
+      if (this.isPressingBackward(true) && this.getAnim() != 182 && this.getAnim() != 181) {
          this.setAnim(2, 14);
          if (Math.abs(var1) < 448) {
             this.a(448, true);
@@ -2319,15 +2324,15 @@ final class Player extends Actor {
             this.aj = var1;
          }
 
-         super.s[15]--;
-         if (super.s[15] <= 0 && var1 == 7168) {
+         super.params[15]--;
+         if (super.params[15] <= 0 && var1 == 7168) {
             Game.S = false;
-            super.s[15] = 0;
+            super.params[15] = 0;
          } else {
-            int var2 = this.D() ? super.U : super.t;
+            int var2 = this.D() ? super.U : super.velX;
             if (Game.Q == 0 && !Game.S) {
                Game.R = 0;
-               Game.Q = super.g;
+               Game.Q = super.xFixed;
                Game.S = true;
             }
 
@@ -2342,11 +2347,11 @@ final class Player extends Actor {
             if (this.D()) {
                super.U = Math.abs(var2);
             } else {
-               super.t = var2;
+               super.velX = var2;
             }
 
             if (Game.a(16416, false)) {
-               Actor.a(1073741824, 3, 0, super.g >> 8, super.h >> 8, 30, super.drawFlags);
+               Actor.a(1073741824, 3, 0, super.xFixed >> 8, super.yFixed >> 8, 30, super.drawFlags);
                Game.a(1, -1, false);
             }
          }
@@ -2354,14 +2359,14 @@ final class Player extends Actor {
    }
 
    public final void z(int var1) {
-      if (super.p != 0 && !this.D()) {
+      if (super.state != 0 && !this.D()) {
          int var2 = this.getAnim();
-         super.h -= 4096;
+         super.yFixed -= 4096;
          this.i(16, 0);
          this.setAnim(9, 0);
-         super.u = 16384;
+         super.velY = 16384;
 
-         while (super.p == 16 && super.u > 0) {
+         while (super.state == 16 && super.velY > 0) {
             this.w();
             this.q();
          }
@@ -2371,43 +2376,43 @@ final class Player extends Actor {
    }
 
    final void M() {
-      super.s[10] = 1;
+      super.params[10] = 1;
    }
 
    final void N() {
-      super.s[10] = 0;
+      super.params[10] = 0;
    }
 
    static void A(int var0) {
-      Actor.y.g = Game.X[var0].g;
-      Actor.y.h = Game.X[var0].h;
+      Actor.player.xFixed = Game.X[var0].xFixed;
+      Actor.player.yFixed = Game.X[var0].yFixed;
    }
 
    final void a(Actor var1, int var2) {
       if (!Game.s(4)) {
-         if (super.F != null && super.F.l == 45) {
+         if (super.F != null && super.F.type == 45) {
             super.F.setAnim(2, 0);
-            super.F.p = 8;
+            super.F.state = 8;
             O();
-            Actor.y.F = null;
+            Actor.player.F = null;
          }
 
-         if (super.s[25] > 0 && var1.l == 65542) {
-            var1.a(Actor.y, 0);
-         } else if (super.p != 20) {
+         if (super.params[25] > 0 && var1.type == 65542) {
+            var1.a(Actor.player, 0);
+         } else if (super.state != 20) {
             if (var2 == 5) {
                this.Z();
-            } else if (super.s[17] <= 0) {
-               super.s[17] = 25;
-               if (!this.d(super.g, super.h, 0)) {
-                  super.s[18] = 1;
-                  super.s[17] = 0;
+            } else if (super.params[17] <= 0) {
+               super.params[17] = 25;
+               if (!this.d(super.xFixed, super.yFixed, 0)) {
+                  super.params[18] = 1;
+                  super.params[17] = 0;
                   if (this.z()) {
                      return;
                   }
                }
 
-               super.s[22] = super.s[22] - (super.s[22] - 2000 >> 2);
+               super.params[22] = super.params[22] - (super.params[22] - 2000 >> 2);
                if (Math.abs(this.x()) < 2688) {
                   this.a(2688, false);
                } else {
@@ -2415,7 +2420,7 @@ final class Player extends Actor {
                }
 
                this.setAnim(79, 142);
-               super.u = -2688;
+               super.velY = -2688;
                this.i(19, 0);
             }
          }
@@ -2423,7 +2428,7 @@ final class Player extends Actor {
    }
 
    final boolean z() {
-      if (super.s[18] != 0) {
+      if (super.params[18] != 0) {
          this.setAnim(80, 128);
          Game.a(1, -1, false);
          this.i(20, 0);
@@ -2452,20 +2457,20 @@ final class Player extends Actor {
    }
 
    public final boolean d(int var1, int var2, int var3) {
-      if (super.s[24] == 1 && var3 <= 0) {
-         super.s[24] = 0;
+      if (super.params[24] == 1 && var3 <= 0) {
+         super.params[24] = 0;
          return true;
-      } else if (super.s[13] == 0 && var3 <= 0) {
+      } else if (super.params[13] == 0 && var3 <= 0) {
          return false;
       } else {
-         if (super.s[13] > 0 && Actor.Z != 1) {
+         if (super.params[13] > 0 && Actor.Z != 1) {
             Game.a(1, -1, false);
             Actor.Z = 0;
          }
 
          int var4;
          if (var3 <= 0) {
-            var4 = super.s[13];
+            var4 = super.params[13];
          } else {
             var4 = var3;
          }
@@ -2504,22 +2509,22 @@ final class Player extends Actor {
             }
 
             af = 1;
-            Actor var12 = Actor.a(65543, 6, var1 >> 8, var11 >> 8, var8);
+            Actor var12 = Actor.createDynamicActor(65543, 6, var1 >> 8, var11 >> 8, var8);
             if (var3 != 0) {
-               var12.o = 29998;
+               var12.uniqueId = 29998;
             } else {
-               var12.o = 29999;
+               var12.uniqueId = 29999;
             }
 
-            ag = super.s[13];
-            var12.s[2] = 1;
+            ag = super.params[13];
+            var12.params[2] = 1;
             var12.I = 123;
             var12.drawFlags |= 1073741824;
-            var12.t = var9;
+            var12.velX = var9;
             if (var5 == 1) {
-               var12.u = -var10;
+               var12.velY = -var10;
             } else {
-               var12.u = var10;
+               var12.velY = var10;
             }
 
             var12.m();
@@ -2527,7 +2532,7 @@ final class Player extends Actor {
          }
 
          if (var3 <= 0) {
-            super.s[13] = 0;
+            super.params[13] = 0;
          }
 
          return true;
@@ -2536,19 +2541,26 @@ final class Player extends Actor {
 
    final void r() {
       if ((super.drawFlags & 8388608) == 0) {
-         if (super.s[25] > 0) {
+         if (super.params[25] > 0) {
             super.sprite.setPalette(1);
          } else {
             super.sprite.setPalette(0);
          }
 
-         if (super.s[17] % 2 == 0) {
+         if (super.params[17] % 2 == 0) {
             super.r();
             if (v(2) && Game.S && Game.a(16416, true)) {
-               Player var1 = Actor.y;
+               Player var1 = Actor.player;
                Game.E[3]
                   .paintAFrame(
-                     GameLib.graphics, 0, Game.l % var1.sprite.getAFrameCount(0), (var1.g >> 8) - Game.s, (var1.h >> 8) - Game.t, var1.drawFlags, 0, 0
+                     GameLib.graphics,
+                     0,
+                     Game.l % var1.sprite.getAFrameCount(0),
+                     (var1.xFixed >> 8) - Game.s,
+                     (var1.yFixed >> 8) - Game.t,
+                     var1.drawFlags,
+                     0,
+                     0
                   );
             }
          }
@@ -2558,20 +2570,20 @@ final class Player extends Actor {
    public final void a(Actor var1, int var2, int var3) {
       switch (var2) {
          case 1:
-            Actor.y.X();
+            Actor.player.X();
             super.F = var1;
-            if (var1.l == 47) {
-               super.h = var1.r[1] - 256;
+            if (var1.type == 47) {
+               super.yFixed = var1.bbox[1] - 256;
             } else {
-               super.h = var1.h + var1.r[1] - 256;
+               super.yFixed = var1.yFixed + var1.bbox[1] - 256;
             }
 
-            if (super.p == 19) {
+            if (super.state == 19) {
                this.setAnim(0, 0);
             }
 
             this.i(3, 0);
-            super.u = 0;
+            super.velY = 0;
             return;
          case 4:
             this.i(11, var3);
@@ -2593,9 +2605,9 @@ final class Player extends Actor {
 
    private void aa() {
       if (!Game.Y) {
-         super.s[20] = super.s[20] - (GameLib.frameDeltaMs << 1) / 3;
-         if (super.s[20] < 0) {
-            super.s[20] = 0;
+         super.params[20] = super.params[20] - (GameLib.frameDeltaMs << 1) / 3;
+         if (super.params[20] < 0) {
+            super.params[20] = 0;
             Game.a(1, -1, false);
             this.setAnim(80, 128);
             this.i(20, 0);
@@ -2608,14 +2620,14 @@ final class Player extends Actor {
       al = this.a(true, false);
       int var1 = (super.drawFlags & 1) == 0 ? 0 : GameLib.ANGLE_180;
       if (al != null) {
-         if (Actor.c(super.g - al.g, super.h - al.h) <= 12288) {
+         if (Actor.approxDistance(super.xFixed - al.xFixed, super.yFixed - al.yFixed) <= 12288) {
             return -1;
          }
 
-         var1 = GameLib.atan2(al.g - super.g, super.h - al.h);
+         var1 = GameLib.atan2(al.xFixed - super.xFixed, super.yFixed - al.yFixed);
       }
 
-      int var10001 = Actor.z.s[4];
+      int var10001 = Actor.z.params[4];
       boolean var4 = false;
       int var5 = var10001;
       if (var5 > 6) {
@@ -2626,12 +2638,12 @@ final class Player extends Actor {
       int var7 = 14336 + var5 * 768;
       Actor.z.drawFlags &= -2;
       Actor.z.drawFlags = Actor.z.drawFlags | super.drawFlags & 1;
-      Actor.z.t = var7 * GameLib.sin(var1) >> 8;
-      Actor.z.u = -var7 * GameLib.cos(var1) >> 8;
-      Actor.z.s[3] = var1;
-      Actor.z.g = super.g;
-      Actor.z.h = super.h + super.r[3];
-      Actor.z.p = 1;
+      Actor.z.velX = var7 * GameLib.sin(var1) >> 8;
+      Actor.z.velY = -var7 * GameLib.cos(var1) >> 8;
+      Actor.z.params[3] = var1;
+      Actor.z.xFixed = super.xFixed;
+      Actor.z.yFixed = super.yFixed + super.bbox[3];
+      Actor.z.state = 1;
       Actor.z.drawFlags &= -8388609;
       Actor.z.drawFlags |= 33554432;
       Actor.z.p();
@@ -2650,16 +2662,16 @@ final class Player extends Actor {
 
       for (int var7 = 0; var7 < Game.N; var7++) {
          Actor var8;
-         if (((var8 = Game.M[var7]).v & 262144) != 0
-            && (var2 ? var8.h - super.h >= 512 : var8.h - super.h <= 512)
-            && (var6 ? var8.g >= super.g : var8.g <= super.g)) {
-            int var9 = Actor.c(super.g - var8.g, super.h - var8.h);
+         if (((var8 = Game.M[var7]).flags & 262144) != 0
+            && (var2 ? var8.yFixed - super.yFixed >= 512 : var8.yFixed - super.yFixed <= 512)
+            && (var6 ? var8.xFixed >= super.xFixed : var8.xFixed <= super.xFixed)) {
+            int var9 = Actor.approxDistance(super.xFixed - var8.xFixed, super.yFixed - var8.yFixed);
             int var10 = -9999;
             if (Game.y != null) {
                if (var6) {
-                  var10 = Actor.c(super.g - Game.y.r[2], 0);
+                  var10 = Actor.approxDistance(super.xFixed - Game.y.bbox[2], 0);
                } else {
-                  var10 = Actor.c(super.g - Game.y.r[0], 0);
+                  var10 = Actor.approxDistance(super.xFixed - Game.y.bbox[0], 0);
                }
             }
 
@@ -2698,7 +2710,7 @@ final class Player extends Actor {
          switch (this.getAnim()) {
             case 226:
                this.a(512, true);
-               super.s[27] = 2;
+               super.params[27] = 2;
                if (this.s()) {
                   if (var3) {
                      this.setAnim(227, 0);
@@ -2709,7 +2721,7 @@ final class Player extends Actor {
                break;
             case 227:
                this.a(512, true);
-               super.s[27] = 2;
+               super.params[27] = 2;
                if (this.s()) {
                   if (var3) {
                      if (this.a(true, false) != null && GameLib.randomInt() % 2 == 0) {
@@ -2725,7 +2737,7 @@ final class Player extends Actor {
             case 228:
             case 229:
                this.a(512, true);
-               super.s[27] = 5;
+               super.params[27] = 5;
                if (this.s()) {
                   var2 = true;
                }

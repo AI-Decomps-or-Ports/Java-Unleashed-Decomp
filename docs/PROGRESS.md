@@ -95,21 +95,21 @@ ignoring only which local-variable slots hold each value.
 | `GameLib` | `getLanguageCode(I)Ljava/lang/String;` | MISMATCH | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `GameLib` | `readTextPack(Ljava/io/InputStream;)I` | MISMATCH | instruction 35: original POP, rebuild ASTORE | **unexplained** |
 | `GameLib` | `getText(I)Ljava/lang/String;` | MISMATCH | instruction 13: original ARETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `i()V` | MISMATCH | instruction 70: original PUTFIELD, rebuild CHECKCAST | **unexplained** |
-| `Actor` | `l()V` | MISMATCH | instruction 11: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
+| `Actor` | `resetActor()V` | MISMATCH | instruction 70: original PUTFIELD, rebuild CHECKCAST | **unexplained** |
+| `Actor` | `updateVisibility()V` | MISMATCH | instruction 11: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
 | `Actor` | `n(I)Z` | MISMATCH | instruction 4: original IRETURN, rebuild GOTO | **unexplained** |
 | `Actor` | `o(I)Z` | MISMATCH | instruction 3: original IRETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `a(IIIIII)Z` | MISMATCH | instruction 11: original IRETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `a(II[I)Z` | MISMATCH | instruction 19: original IRETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `a([I[I)Z` | MISMATCH | instruction 6: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
-| `Actor` | `a(IIIIIIII)Z` | MISMATCH | instruction 2: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
+| `Actor` | `pointInRect(IIIIII)Z` | MISMATCH | instruction 11: original IRETURN, rebuild GOTO | **unexplained** |
+| `Actor` | `pointInRect(II[I)Z` | MISMATCH | instruction 19: original IRETURN, rebuild GOTO | **unexplained** |
+| `Actor` | `rectsOverlap([I[I)Z` | MISMATCH | instruction 6: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
+| `Actor` | `rectsOverlap(IIIIIIII)Z` | MISMATCH | instruction 2: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
 | `Actor` | `a([II[II)Z` | MISMATCH | instruction 29: original IRETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `d(III)Z` | MISMATCH | instruction 10: original IRETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `c(IIII)Z` | MISMATCH | instruction 14: original IRETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `a(Z)Z` | MISMATCH | instruction 16: original IRETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `b(Z)Z` | MISMATCH | instruction 16: original IRETURN, rebuild GOTO | **unexplained** |
-| `Actor` | `a(IIII[S)LActor;` | MISMATCH | instruction 159: original POP, rebuild ASTORE | **unexplained** |
-| `Actor` | `a([S)V` | MISMATCH | instruction 40: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
+| `Actor` | `between(III)Z` | MISMATCH | instruction 10: original IRETURN, rebuild GOTO | **unexplained** |
+| `Actor` | `betweenWithMargin(IIII)Z` | MISMATCH | instruction 14: original IRETURN, rebuild GOTO | **unexplained** |
+| `Actor` | `isPressingForward(Z)Z` | MISMATCH | instruction 16: original IRETURN, rebuild GOTO | **unexplained** |
+| `Actor` | `isPressingBackward(Z)Z` | MISMATCH | instruction 16: original IRETURN, rebuild GOTO | **unexplained** |
+| `Actor` | `createDynamicActor(IIII[S)LActor;` | MISMATCH | instruction 159: original POP, rebuild ASTORE | **unexplained** |
+| `Actor` | `initFromParams([S)V` | MISMATCH | instruction 40: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
 | `Actor` | `p(I)V` | MISMATCH | instruction 26: original RETURN, rebuild GOTO | **unexplained** |
 | `Actor` | `E()Z` | MISMATCH | instruction 6: original IRETURN, rebuild GOTO | **unexplained** |
 | `Actor` | `v(I)V` | MISMATCH | instruction 9: original RETURN, rebuild GOTO | **unexplained** |
@@ -117,7 +117,7 @@ ignoring only which local-variable slots hold each value.
 | `Actor` | `F()V` | MISMATCH | instruction 2: original IFLT, rebuild IFLT (operands differ) | **unexplained** |
 | `Actor` | `p()[I` | MISMATCH | instruction 46: original GOTO, rebuild GOTO (operands differ) | **unexplained** |
 | `Actor` | `w(I)V` | MISMATCH | instruction 2: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
-| `Actor` | `x(I)LSprite;` | MISMATCH | instruction 1: original IFLT, rebuild IFLT (operands differ) | **unexplained** |
+| `Actor` | `getSprite(I)LSprite;` | MISMATCH | instruction 1: original IFLT, rebuild IFLT (operands differ) | **unexplained** |
 | `Actor` | `a(IZI)V` | MISMATCH | instruction 4: original DUP, rebuild ALOAD | **unexplained** |
 | `Actor` | `a(IZZI)V` | MISMATCH | instruction 2: original IF_ICMPEQ, rebuild IF_ICMPEQ (operands differ) | **unexplained** |
 | `Actor` | `q()V` | MISMATCH | instruction 2: original IFNE, rebuild IFEQ | **unexplained** |

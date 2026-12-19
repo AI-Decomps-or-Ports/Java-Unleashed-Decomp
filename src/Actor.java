@@ -1,28 +1,28 @@
 import javax.microedition.lcdui.Graphics;
 
 public class Actor extends Entity {
-   int g;
-   int h;
+   int xFixed;
+   int yFixed;
    int i;
    int j;
-   byte k;
-   int l;
-   short m = 999;
-   int n;
-   int o = -1;
-   int p;
+   byte layer;
+   int type;
+   short actorId = 999;
+   int visibilityFlags;
+   int uniqueId = -1;
+   int state;
    int q;
    private int ab = 1;
-   int[] r;
-   int[] s;
+   int[] bbox;
+   int[] params;
    private boolean ac;
-   int t;
-   int u;
-   int v;
-   byte w = -1;
-   short x = -1;
+   int velX;
+   int velY;
+   int flags;
+   byte poolIndex = -1;
+   short dynamicSlot = -1;
    private boolean ad;
-   static Player y;
+   static Player player;
    static Actor z;
    static Actor A;
    static Actor B;
@@ -50,7 +50,7 @@ public class Actor extends Entity {
    public int U;
    public int V;
    public static int W = -1;
-   private static int[] ah = new int[4];
+   private static int[] tempRect = new int[4];
    private static boolean ai;
    private static final int[] aj = new int[]{0, 1, 0, 1, 0, 2, 1, 1, 0, 1};
    static int X = 0;
@@ -103,28 +103,28 @@ public class Actor extends Entity {
    public static int Z = 0;
    static int aa = -1;
 
-   public final void i() {
+   public final void resetActor() {
       this.reset();
-      this.g = 0;
-      this.h = 0;
+      this.xFixed = 0;
+      this.yFixed = 0;
       this.i = 0;
       this.j = 0;
-      this.k = 0;
-      this.l = 0;
-      this.m = 999;
-      this.n = 0;
-      this.o = -1;
-      this.p = 0;
+      this.layer = 0;
+      this.type = 0;
+      this.actorId = 999;
+      this.visibilityFlags = 0;
+      this.uniqueId = -1;
+      this.state = 0;
       this.q = 0;
       this.ab = 1;
-      this.r = null;
-      this.s = null;
+      this.bbox = null;
+      this.params = null;
       this.ac = false;
-      this.t = 0;
-      this.u = 0;
-      this.v = 0;
-      this.w = -1;
-      this.x = -1;
+      this.velX = 0;
+      this.velY = 0;
+      this.flags = 0;
+      this.poolIndex = -1;
+      this.dynamicSlot = -1;
       this.ad = false;
       this.F = null;
       this.H = null;
@@ -138,8 +138,8 @@ public class Actor extends Entity {
       this.Y = 0;
    }
 
-   static void j() {
-      y = null;
+   static void clearStaticActors() {
+      player = null;
       z = null;
       A = null;
       if (C != null) {
@@ -157,17 +157,17 @@ public class Actor extends Entity {
       aa = -1;
    }
 
-   final int[] k() {
-      int var1 = this.s != null ? this.s.length : 0;
+   final int[] saveState() {
+      int var1 = this.params != null ? this.params.length : 0;
       int[] var2;
-      (var2 = new int[var1 + 11])[0] = this.o;
-      var2[1] = this.g;
-      var2[2] = this.h;
+      (var2 = new int[var1 + 11])[0] = this.uniqueId;
+      var2[1] = this.xFixed;
+      var2[2] = this.yFixed;
       var2[3] = this.i;
       var2[4] = this.j;
       var2[5] = super.drawFlags;
-      var2[6] = this.p;
-      if (this.l == 40) {
+      var2[6] = this.state;
+      if (this.type == 40) {
          var2[6] = 0;
       }
 
@@ -176,36 +176,43 @@ public class Actor extends Entity {
       var2[10] = this.getAFrame();
 
       for (int var3 = 0; var3 < var1; var3++) {
-         var2[var3 + 11] = this.s[var3];
+         var2[var3 + 11] = this.params[var3];
       }
 
       return var2;
    }
 
-   final void a(int[] var1) {
-      this.g = var1[1];
-      this.h = var1[2];
+   final void loadState(int[] var1) {
+      this.xFixed = var1[1];
+      this.yFixed = var1[2];
       this.i = var1[3];
       this.j = var1[4];
       super.drawFlags = var1[5];
-      this.p = var1[6];
+      this.state = var1[6];
       this.q = var1[7];
       this.setAnim(var1[9], 0);
-      int var2 = this.s != null ? this.s.length : 0;
+      int var2 = this.params != null ? this.params.length : 0;
 
       for (int var3 = 0; var3 < var2; var3++) {
-         this.s[var3] = var1[var3 + 11];
+         this.params[var3] = var1[var3 + 11];
       }
    }
 
-   final void l() {
-      this.n = 0;
-      if (y.g - this.g <= Game.n << 8 && y.g - this.g >= -(Game.n << 8)) {
-         if (this.l == 44 && this.p == 0) {
-            this.setAnim(this.s[0], 0);
+   final void updateVisibility() {
+      this.visibilityFlags = 0;
+      if (player.xFixed - this.xFixed <= Game.n << 8 && player.xFixed - this.xFixed >= -(Game.n << 8)) {
+         if (this.type == 44 && this.state == 0) {
+            this.setAnim(this.params[0], 0);
          }
 
-         if (this.l != 37 && this.l != 38 && this.l != 40 && this.l != 39 && this.l != 43 && this.l != 57 && this.l != 47 && this.l != 48) {
+         if (this.type != 37
+            && this.type != 38
+            && this.type != 40
+            && this.type != 39
+            && this.type != 43
+            && this.type != 57
+            && this.type != 47
+            && this.type != 48) {
             if (super.sprite != null) {
                try {
                   super.sprite
@@ -214,40 +221,40 @@ public class Actor extends Entity {
                         GameLib.atLeastZero(this.o(), 0),
                         super.sprite.getFrameRectCount(super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0)))
                            - 1,
-                        ah,
+                        tempRect,
                         super.drawFlags
                      );
-                  ah[2] = ah[2] + ah[0];
-                  ah[3] = ah[3] + ah[1];
-                  ah[0] = this.g + (ah[0] << 8);
-                  ah[2] = this.g + (ah[2] << 8);
-                  ah[1] = this.h + (ah[1] << 8);
-                  ah[3] = this.h + (ah[3] << 8);
+                  tempRect[2] = tempRect[2] + tempRect[0];
+                  tempRect[3] = tempRect[3] + tempRect[1];
+                  tempRect[0] = this.xFixed + (tempRect[0] << 8);
+                  tempRect[2] = this.xFixed + (tempRect[2] << 8);
+                  tempRect[1] = this.yFixed + (tempRect[1] << 8);
+                  tempRect[3] = this.yFixed + (tempRect[3] << 8);
                } catch (Exception var4) {
-                  System.out.println("error in screen test act id = " + this.m);
+                  System.out.println("error in screen test act id = " + this.actorId);
                   var4.printStackTrace();
                }
             }
          } else {
             int[] var1 = this.p();
 
-            for (int var2 = 0; var2 < ah.length; var2++) {
-               ah[var2] = var1[var2];
+            for (int var2 = 0; var2 < tempRect.length; var2++) {
+               tempRect[var2] = var1[var2];
             }
          }
 
-         if (a(ah, Game.z)) {
-            this.n |= 1;
+         if (rectsOverlap(tempRect, Game.z)) {
+            this.visibilityFlags |= 1;
          }
 
-         if (a(this.g, this.h, Game.A)) {
-            this.n |= 2;
+         if (pointInRect(this.xFixed, this.yFixed, Game.A)) {
+            this.visibilityFlags |= 2;
          }
 
-         if ((this.l == 47 || this.l == 43 || this.l == 57 || this.l == 48 || this.l == 40) && a(ah, Game.A)) {
-            this.n |= 2;
-            if (this.l == 43 || this.l == 57) {
-               this.n |= 1;
+         if ((this.type == 47 || this.type == 43 || this.type == 57 || this.type == 48 || this.type == 40) && rectsOverlap(tempRect, Game.A)) {
+            this.visibilityFlags |= 2;
+            if (this.type == 43 || this.type == 57) {
+               this.visibilityFlags |= 1;
             }
          }
       }
@@ -261,23 +268,23 @@ public class Actor extends Entity {
       return var0 == 0;
    }
 
-   static final boolean a(int var0, int var1, int var2, int var3, int var4, int var5) {
-      return d(var0, var2, var4) && d(var1, var3, var5);
+   static final boolean pointInRect(int var0, int var1, int var2, int var3, int var4, int var5) {
+      return between(var0, var2, var4) && between(var1, var3, var5);
    }
 
-   public static final boolean a(int var0, int var1, int[] var2) {
-      return d(var0, var2[0], var2[2]) && d(var1, var2[1], var2[3]);
+   public static final boolean pointInRect(int var0, int var1, int[] var2) {
+      return between(var0, var2[0], var2[2]) && between(var1, var2[1], var2[3]);
    }
 
-   private static boolean a(int[] var0, int[] var1) {
+   private static boolean rectsOverlap(int[] var0, int[] var1) {
       return var0[0] <= var1[2] && var0[2] >= var1[0] && var0[1] <= var1[3] && var0[3] >= var1[1];
    }
 
-   static final boolean a(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+   static final boolean rectsOverlap(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
       return var0 <= var6 && var2 >= var4 && var1 <= var7 && var3 >= var5;
    }
 
-   private static boolean a(Actor var0, Actor var1) {
+   private static boolean movingActorsOverlap(Actor var0, Actor var1) {
       int var2 = 0;
       int var3 = 0;
       int var4 = 0;
@@ -286,67 +293,71 @@ public class Actor extends Entity {
       int var7 = 0;
       int var8 = 0;
       int var9 = 0;
-      if (var0.t >= 0) {
-         var3 = var0.t;
+      if (var0.velX >= 0) {
+         var3 = var0.velX;
       } else {
-         var2 = var0.t;
+         var2 = var0.velX;
       }
 
-      if (var0.u >= 0) {
-         var5 = var0.u;
+      if (var0.velY >= 0) {
+         var5 = var0.velY;
       } else {
-         var4 = var0.u;
+         var4 = var0.velY;
       }
 
-      if (var1.t >= 0) {
-         var7 = var1.t;
+      if (var1.velX >= 0) {
+         var7 = var1.velX;
       } else {
-         var6 = var1.t;
+         var6 = var1.velX;
       }
 
-      if (var1.u >= 0) {
-         var9 = var1.u;
+      if (var1.velY >= 0) {
+         var9 = var1.velY;
       } else {
-         var8 = var1.u;
+         var8 = var1.velY;
       }
 
-      return a(
-         var0.r[0] + var0.g + var2,
-         var0.r[1] + var0.h + var4,
-         var0.r[2] + var0.g + var3,
-         var0.r[3] + var0.h + var5,
-         var1.r[0] + var1.g + var6,
-         var1.r[1] + var1.h + var8,
-         var1.r[2] + var1.g + var7,
-         var1.r[3] + var1.h + var9
+      return rectsOverlap(
+         var0.bbox[0] + var0.xFixed + var2,
+         var0.bbox[1] + var0.yFixed + var4,
+         var0.bbox[2] + var0.xFixed + var3,
+         var0.bbox[3] + var0.yFixed + var5,
+         var1.bbox[0] + var1.xFixed + var6,
+         var1.bbox[1] + var1.yFixed + var8,
+         var1.bbox[2] + var1.xFixed + var7,
+         var1.bbox[3] + var1.yFixed + var9
       );
    }
 
-   private static boolean a(Actor var0, int[] var1) {
-      return a(var0.r[0] + var0.g, var0.r[1] + var0.h, var0.r[2] + var0.g, var0.r[3] + var0.h, var1[0], var1[1], var1[2], var1[3]);
+   private static boolean actorOverlapsRect(Actor var0, int[] var1) {
+      return rectsOverlap(
+         var0.bbox[0] + var0.xFixed, var0.bbox[1] + var0.yFixed, var0.bbox[2] + var0.xFixed, var0.bbox[3] + var0.yFixed, var1[0], var1[1], var1[2], var1[3]
+      );
    }
 
-   private static boolean b(Actor var0, Actor var1) {
-      return a(var0.g, var0.h, var1.g + var1.r[0], var1.h + var1.r[1], var1.g + var1.r[2], var1.h + var1.r[3]);
+   private static boolean actorOriginInside(Actor var0, Actor var1) {
+      return pointInRect(
+         var0.xFixed, var0.yFixed, var1.xFixed + var1.bbox[0], var1.yFixed + var1.bbox[1], var1.xFixed + var1.bbox[2], var1.yFixed + var1.bbox[3]
+      );
    }
 
-   private boolean D() {
-      return a(y.g, y.h, this.r);
+   private boolean containsPlayer() {
+      return pointInRect(player.xFixed, player.yFixed, this.bbox);
    }
 
    private static boolean a(int[] var0, int var1, int[] var2, int var3) {
       return var0[0] <= var2[6] && var2[4] <= var0[2] && var0[1] <= var2[7] && var2[5] <= var0[3];
    }
 
-   private static boolean d(int var0, int var1, int var2) {
+   private static boolean between(int var0, int var1, int var2) {
       return var1 < var2 ? var0 >= var1 && var0 <= var2 : var0 >= var2 && var0 <= var1;
    }
 
-   private static boolean c(int var0, int var1, int var2, int var3) {
+   private static boolean betweenWithMargin(int var0, int var1, int var2, int var3) {
       return var1 < var2 ? var0 >= var1 - var3 && var0 <= var2 + var3 : var0 >= var2 - var3 && var0 <= var1 + var3;
    }
 
-   public static final int c(int var0, int var1) {
+   public static final int approxDistance(int var0, int var1) {
       if (var0 < 0) {
          var0 = -var0;
       }
@@ -368,26 +379,26 @@ public class Actor extends Entity {
       return (var3 << 8) + (var3 << 3) - (var3 << 4) - (var3 << 1) + (var2 << 7) - (var2 << 5) + (var2 << 3) - (var2 << 1) >> 8;
    }
 
-   public boolean a(boolean var1) {
+   public boolean isPressingForward(boolean var1) {
       int var2 = var1 ? Game.T : Game.U;
       return (super.drawFlags & 1) == 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
    }
 
-   public boolean b(boolean var1) {
+   public boolean isPressingBackward(boolean var1) {
       int var2 = var1 ? Game.T : Game.U;
       return (super.drawFlags & 1) != 0 ? (var2 & 4242) != 0 : (var2 & 8776) != 0;
    }
 
    Actor() {
-      this.r = new int[4];
-      if ((this.l & 2097152) == 0) {
+      this.bbox = new int[4];
+      if ((this.type & 2097152) == 0) {
          super.drawFlags = 33554432;
          this.I = 123;
-         this.v |= Integer.MIN_VALUE;
+         this.flags |= Integer.MIN_VALUE;
       }
    }
 
-   static Actor a(int var0, int var1, int var2, int var3, short[] var4) {
+   static Actor createDynamicActor(int var0, int var1, int var2, int var3, short[] var4) {
       try {
          int var5 = -1;
          short[] var6 = null;
@@ -424,19 +435,19 @@ public class Actor extends Entity {
             return null;
          } else {
             Actor var10;
-            (var10 = Game.H[var9]).i();
-            var10.w = var9;
-            var10.x = (short)var5;
-            var10.g = var2 << 8;
-            var10.h = var3 << 8;
-            var10.sprite = x(var1);
-            var10.l = var0;
-            var10.r = new int[4];
+            (var10 = Game.H[var9]).resetActor();
+            var10.poolIndex = var9;
+            var10.dynamicSlot = (short)var5;
+            var10.xFixed = var2 << 8;
+            var10.yFixed = var3 << 8;
+            var10.sprite = getSprite(var1);
+            var10.type = var0;
+            var10.bbox = new int[4];
             if (var6 != null) {
-               var10.o = var6[1];
+               var10.uniqueId = var6[1];
             }
 
-            var10.a(var4);
+            var10.initFromParams(var4);
             Game.a(var10);
             return var10;
          }
@@ -446,28 +457,28 @@ public class Actor extends Entity {
       }
    }
 
-   static Actor a(Actor var0, int var1, int var2, int var3, int var4, short[] var5) {
-      var0.g = var3 << 8;
-      var0.h = var4 << 8;
-      var0.sprite = x(var2);
-      var0.l = var1;
-      var0.r = new int[4];
-      var0.a(var5);
+   static Actor initActor(Actor var0, int var1, int var2, int var3, int var4, short[] var5) {
+      var0.xFixed = var3 << 8;
+      var0.yFixed = var4 << 8;
+      var0.sprite = getSprite(var2);
+      var0.type = var1;
+      var0.bbox = new int[4];
+      var0.initFromParams(var5);
       Game.a(var0);
       return var0;
    }
 
    Actor(int var1, int var2, int var3, int var4) {
-      this.r = new int[4];
-      this.g = var2 << 8;
-      this.h = var3 << 8;
-      this.k = (byte)var4;
-      this.l = 99;
-      super.sprite = x(var1);
+      this.bbox = new int[4];
+      this.xFixed = var2 << 8;
+      this.yFixed = var3 << 8;
+      this.layer = (byte)var4;
+      this.type = 99;
+      super.sprite = getSprite(var1);
       super.drawFlags = -2147483616;
    }
 
-   private void a(short[] var1) {
+   private void initFromParams(short[] var1) {
       int[] var2 = null;
       if (var1 != null) {
          var2 = new int[var1.length];
@@ -477,7 +488,7 @@ public class Actor extends Entity {
          }
       }
 
-      switch (this.l) {
+      switch (this.type) {
          case 50:
          case 53:
          case 54:
@@ -501,387 +512,387 @@ public class Actor extends Entity {
 
             int[] var4 = var2;
             Actor var5 = this;
-            switch (this.l) {
+            switch (this.type) {
                case Integer.MIN_VALUE:
                case 41:
                case 51:
                case 62:
                   this.v(var2[0]);
-                  this.s = var2;
-                  this.k = (byte)this.s[2];
-                  if (this.l != 51) {
+                  this.params = var2;
+                  this.layer = (byte)this.params[2];
+                  if (this.type != 51) {
                      return;
                   }
 
-                  if (this.s[1] != 0) {
-                     this.p = 2;
+                  if (this.params[1] != 0) {
+                     this.state = 2;
                      return;
                   }
 
-                  this.p = 0;
+                  this.state = 0;
                   break;
                case 37:
                case 38:
                case 39:
                case 40:
-                  this.s = var2;
+                  this.params = var2;
                   this.p();
                   return;
                case 42:
                   int[] var10 = var2;
                   Actor var11 = this;
-                  this.s = new int[11];
+                  this.params = new int[11];
 
                   for (int var12 = 0; var12 < var10.length; var12++) {
-                     var11.s[var12] = var10[var12];
+                     var11.params[var12] = var10[var12];
                   }
 
-                  var11.k = (byte)var10[2];
-                  var11.s[9] = var10[5];
-                  var11.s[7] = var11.s[3] - 1;
-                  this.v |= 270336;
+                  var11.layer = (byte)var10[2];
+                  var11.params[9] = var10[5];
+                  var11.params[7] = var11.params[3] - 1;
+                  this.flags |= 270336;
                   return;
                case 44:
-                  this.s = new int[10];
+                  this.params = new int[10];
 
                   for (int var13 = 0; var13 < var4.length; var13++) {
-                     var5.s[var13] = var4[var13];
+                     var5.params[var13] = var4[var13];
                   }
 
-                  var5.s[4] = var5.s[4] << 8;
-                  var5.s[6] = var5.s[6] << 8;
-                  var5.s[7] = var5.g;
-                  var5.s[8] = var5.h;
-                  var5.k = 9;
-                  var5.v |= 1;
-                  if (var5.s[0] == 15) {
+                  var5.params[4] = var5.params[4] << 8;
+                  var5.params[6] = var5.params[6] << 8;
+                  var5.params[7] = var5.xFixed;
+                  var5.params[8] = var5.yFixed;
+                  var5.layer = 9;
+                  var5.flags |= 1;
+                  if (var5.params[0] == 15) {
                      var5.drawFlags |= 1073741824;
                   }
 
                   return;
                case 45:
-                  this.p = 1;
-                  this.s = new int[4];
-                  this.s[0] = var2[1];
-                  this.s[1] = this.g;
-                  this.s[2] = this.h;
-                  this.s[3] = 0;
-                  this.k = (byte)var2[2];
-                  this.v |= 1;
+                  this.state = 1;
+                  this.params = new int[4];
+                  this.params[0] = var2[1];
+                  this.params[1] = this.xFixed;
+                  this.params[2] = this.yFixed;
+                  this.params[3] = 0;
+                  this.layer = (byte)var2[2];
+                  this.flags |= 1;
                   return;
                case 48:
-                  this.p = 0;
-                  this.s = new int[16];
-                  this.s[0] = this.g - ((var2[1] << 8) + (var2[3] << 8)) / 2;
-                  this.s[1] = this.h - ((var2[2] << 8) + (var2[4] << 8)) / 2;
-                  this.s[2] = this.s[0] + (var2[3] << 8);
-                  this.s[3] = this.s[1] + (var2[4] << 8);
-                  this.s[4] = 1;
-                  this.s[6] = 0;
-                  this.s[5] = var2[5];
-                  this.s[8] = 88;
-                  this.s[9] = 39;
-                  this.s[10] = 0;
-                  this.s[11] = 0;
-                  this.s[12] = 88;
-                  this.s[13] = 0;
-                  this.s[14] = 0;
-                  this.s[15] = 0;
-                  this.k = (byte)var2[6];
+                  this.state = 0;
+                  this.params = new int[16];
+                  this.params[0] = this.xFixed - ((var2[1] << 8) + (var2[3] << 8)) / 2;
+                  this.params[1] = this.yFixed - ((var2[2] << 8) + (var2[4] << 8)) / 2;
+                  this.params[2] = this.params[0] + (var2[3] << 8);
+                  this.params[3] = this.params[1] + (var2[4] << 8);
+                  this.params[4] = 1;
+                  this.params[6] = 0;
+                  this.params[5] = var2[5];
+                  this.params[8] = 88;
+                  this.params[9] = 39;
+                  this.params[10] = 0;
+                  this.params[11] = 0;
+                  this.params[12] = 88;
+                  this.params[13] = 0;
+                  this.params[14] = 0;
+                  this.params[15] = 0;
+                  this.layer = (byte)var2[6];
                   D = this;
                   return;
                case 50:
-                  this.p = 0;
-                  this.s = new int[4];
-                  this.s[0] = this.g + (var2[1] << 8);
-                  this.s[1] = this.h + (var2[2] << 8);
-                  this.s[2] = this.s[0] + (var2[3] << 8);
-                  this.s[3] = this.s[1] + (var2[4] << 8);
-                  this.k = (byte)var2[5];
+                  this.state = 0;
+                  this.params = new int[4];
+                  this.params[0] = this.xFixed + (var2[1] << 8);
+                  this.params[1] = this.yFixed + (var2[2] << 8);
+                  this.params[2] = this.params[0] + (var2[3] << 8);
+                  this.params[3] = this.params[1] + (var2[4] << 8);
+                  this.layer = (byte)var2[5];
                   this.I = 115;
                   super.drawFlags |= 1073741824;
                   return;
                case 52:
-                  this.p = 0;
+                  this.state = 0;
                   this.v(var2[0]);
-                  this.s = var2;
-                  this.k = (byte)this.s[2];
+                  this.params = var2;
+                  this.layer = (byte)this.params[2];
                   return;
                case 53:
-                  this.p = 0;
-                  this.s = new int[7];
-                  this.s[0] = this.g + (var2[1] << 8);
-                  this.s[1] = this.h + (var2[2] << 8);
-                  this.s[2] = this.s[0] + (var2[3] << 8);
-                  this.s[3] = this.s[1] + (var2[4] << 8);
-                  this.s[4] = var2[5];
-                  this.s[5] = var2[6];
-                  if (this.s[5] == 0) {
-                     this.s[6] = -(var2[7] << 8);
+                  this.state = 0;
+                  this.params = new int[7];
+                  this.params[0] = this.xFixed + (var2[1] << 8);
+                  this.params[1] = this.yFixed + (var2[2] << 8);
+                  this.params[2] = this.params[0] + (var2[3] << 8);
+                  this.params[3] = this.params[1] + (var2[4] << 8);
+                  this.params[4] = var2[5];
+                  this.params[5] = var2[6];
+                  if (this.params[5] == 0) {
+                     this.params[6] = -(var2[7] << 8);
                   } else {
-                     this.s[6] = var2[7] << 8;
+                     this.params[6] = var2[7] << 8;
                   }
 
-                  this.k = (byte)var2[8];
+                  this.layer = (byte)var2[8];
                   return;
                case 54:
                   this.v(var2[0]);
-                  this.s = new int[var2.length];
-                  System.arraycopy(var2, 0, this.s, 0, var2.length);
-                  this.p = 0;
+                  this.params = new int[var2.length];
+                  System.arraycopy(var2, 0, this.params, 0, var2.length);
+                  this.state = 0;
                   return;
                case 55:
-                  this.p = 0;
-                  this.s = new int[30];
-                  this.s[0] = var2[1];
-                  this.k = 19;
+                  this.state = 0;
+                  this.params = new int[30];
+                  this.params[0] = var2[1];
+                  this.layer = 19;
                   this.I = 82;
                   super.drawFlags |= 1073741824;
                   super.drawFlags |= Integer.MIN_VALUE;
-                  this.s[1] = 6;
-                  this.s[25] = 0;
+                  this.params[1] = 6;
+                  this.params[25] = 0;
                   return;
                case 56:
                   this.v(var2[0]);
-                  this.s = new int[var2.length];
-                  System.arraycopy(var2, 0, this.s, 0, var2.length);
-                  this.k = (byte)var2[2];
-                  this.p = 0;
+                  this.params = new int[var2.length];
+                  System.arraycopy(var2, 0, this.params, 0, var2.length);
+                  this.layer = (byte)var2[2];
+                  this.state = 0;
                   super.drawFlags |= 1073741824;
                   return;
                case 58:
                case 59:
                case 65540:
-                  this.p = 1;
-                  this.s = new int[var2.length];
-                  System.arraycopy(var2, 0, this.s, 0, var2.length);
+                  this.state = 1;
+                  this.params = new int[var2.length];
+                  System.arraycopy(var2, 0, this.params, 0, var2.length);
                   return;
                case 60:
-                  this.p = 0;
-                  this.s = new int[var2.length];
-                  System.arraycopy(var2, 0, this.s, 0, var2.length);
+                  this.state = 0;
+                  this.params = new int[var2.length];
+                  System.arraycopy(var2, 0, this.params, 0, var2.length);
                   return;
                case 61:
                   this.v(var2[0]);
-                  this.s = new int[4];
-                  System.arraycopy(var2, 0, this.s, 0, var2.length);
-                  this.k = -10;
-                  this.s[2] = this.g >> 8;
-                  this.s[3] = this.h >> 8;
+                  this.params = new int[4];
+                  System.arraycopy(var2, 0, this.params, 0, var2.length);
+                  this.layer = -10;
+                  this.params[2] = this.xFixed >> 8;
+                  this.params[3] = this.yFixed >> 8;
                   return;
                case 63:
-                  this.p = 0;
-                  this.s = new int[1];
-                  this.s[0] = var2[0];
-                  this.k = 30;
+                  this.state = 0;
+                  this.params = new int[1];
+                  this.params[0] = var2[0];
+                  this.layer = 30;
                   return;
                case 64:
-                  this.p = 0;
-                  this.s = new int[1];
-                  this.s[0] = var2[0];
-                  this.k = 30;
+                  this.state = 0;
+                  this.params = new int[1];
+                  this.params[0] = var2[0];
+                  this.layer = 30;
                   return;
                case 65:
                   this.I = 115;
                   break;
                case 65537:
-                  this.s = new int[10];
-                  this.s[0] = var2[1];
-                  this.s[1] = var2[2] * 95 / 100;
-                  this.s[2] = var2[3] * 95 / 100;
-                  this.s[8] = var2[5];
-                  this.s[9] = var2[6];
+                  this.params = new int[10];
+                  this.params[0] = var2[1];
+                  this.params[1] = var2[2] * 95 / 100;
+                  this.params[2] = var2[3] * 95 / 100;
+                  this.params[8] = var2[5];
+                  this.params[9] = var2[6];
                   this.v(var2[0]);
-                  if ((this.s[0] < 0 || this.s[0] > 7)
-                     && (this.s[0] < 16 || this.s[0] > 23)
-                     && (this.s[0] < 57 || this.s[0] > 64)
-                     && this.s[0] != 54
-                     && this.s[0] != 55) {
-                     if (this.s[0] >= 32 && this.s[0] <= 39) {
-                        this.s[3] = 60 + (this.s[0] - 32);
-                        if (this.s[2] > 0) {
-                           this.s[3] = 66;
+                  if ((this.params[0] < 0 || this.params[0] > 7)
+                     && (this.params[0] < 16 || this.params[0] > 23)
+                     && (this.params[0] < 57 || this.params[0] > 64)
+                     && this.params[0] != 54
+                     && this.params[0] != 55) {
+                     if (this.params[0] >= 32 && this.params[0] <= 39) {
+                        this.params[3] = 60 + (this.params[0] - 32);
+                        if (this.params[2] > 0) {
+                           this.params[3] = 66;
                         }
 
-                        if (this.s[1] < 0) {
-                           this.s[3] = 64;
+                        if (this.params[1] < 0) {
+                           this.params[3] = 64;
                         }
 
-                        this.s[4] = this.s[0];
-                        this.s[5] = 16;
-                     } else if (this.s[0] >= 40 && this.s[0] <= 47) {
-                        this.s[3] = 4;
-                        this.s[4] = this.s[0];
-                        this.s[5] = 0;
+                        this.params[4] = this.params[0];
+                        this.params[5] = 16;
+                     } else if (this.params[0] >= 40 && this.params[0] <= 47) {
+                        this.params[3] = 4;
+                        this.params[4] = this.params[0];
+                        this.params[5] = 0;
                      }
                   } else {
-                     if (this.s[0] >= 0 && this.s[0] <= 7) {
-                        this.s[3] = 52 + this.s[0];
-                     } else if (this.s[0] >= 16 && this.s[0] <= 23) {
-                        this.s[3] = 52 + (this.s[0] - 16);
-                     } else if (this.s[0] >= 57 && this.s[0] <= 64) {
-                        this.s[3] = 52 + (this.s[0] - 57);
-                     } else if (this.s[0] == 54 || this.s[0] == 55) {
-                        this.s[3] = 54;
+                     if (this.params[0] >= 0 && this.params[0] <= 7) {
+                        this.params[3] = 52 + this.params[0];
+                     } else if (this.params[0] >= 16 && this.params[0] <= 23) {
+                        this.params[3] = 52 + (this.params[0] - 16);
+                     } else if (this.params[0] >= 57 && this.params[0] <= 64) {
+                        this.params[3] = 52 + (this.params[0] - 57);
+                     } else if (this.params[0] == 54 || this.params[0] == 55) {
+                        this.params[3] = 54;
                      }
 
-                     if (this.s[0] != 54 && this.s[0] != 55) {
-                        this.s[4] = this.s[0] + 8;
+                     if (this.params[0] != 54 && this.params[0] != 55) {
+                        this.params[4] = this.params[0] + 8;
                      } else {
-                        this.s[4] = this.s[0];
+                        this.params[4] = this.params[0];
                      }
 
-                     this.s[5] = 16;
-                     if (this.s[0] == 16 || this.s[0] == 20) {
-                        this.s[3] = 4;
-                        this.s[5] = 0;
+                     this.params[5] = 16;
+                     if (this.params[0] == 16 || this.params[0] == 20) {
+                        this.params[3] = 4;
+                        this.params[5] = 0;
                      }
                   }
 
-                  this.s[6] = 1;
-                  this.k = (byte)var2[4];
+                  this.params[6] = 1;
+                  this.layer = (byte)var2[4];
                   return;
                case 65538:
                   this.v(var2[0]);
-                  this.s = new int[var2.length];
-                  System.arraycopy(var2, 0, this.s, 0, var2.length);
-                  this.p = 0;
+                  this.params = new int[var2.length];
+                  System.arraycopy(var2, 0, this.params, 0, var2.length);
+                  this.state = 0;
                   super.drawFlags |= 1073741824;
-                  this.v |= 262144;
+                  this.flags |= 262144;
                   return;
                case 65539:
-                  this.p = 0;
-                  this.s = new int[30];
-                  this.s[0] = var2[1];
-                  this.k = 19;
+                  this.state = 0;
+                  this.params = new int[30];
+                  this.params[0] = var2[1];
+                  this.layer = 19;
                   this.I = 82;
-                  this.s[25] = 0;
+                  this.params[25] = 0;
                   return;
                case 65542:
-                  this.p = 1024;
+                  this.state = 1024;
                   this.v(var2[0]);
-                  this.s = new int[25];
-                  this.s[0] = this.g + (var2[2] << 8);
-                  this.s[1] = this.h + (var2[3] << 8);
-                  this.s[2] = this.s[0] + (var2[4] << 8);
-                  this.s[3] = this.s[1] + (var2[5] << 8);
-                  int var8 = this.s[0] + 12288;
-                  int var9 = this.s[2] - 12288;
+                  this.params = new int[25];
+                  this.params[0] = this.xFixed + (var2[2] << 8);
+                  this.params[1] = this.yFixed + (var2[3] << 8);
+                  this.params[2] = this.params[0] + (var2[4] << 8);
+                  this.params[3] = this.params[1] + (var2[5] << 8);
+                  int var8 = this.params[0] + 12288;
+                  int var9 = this.params[2] - 12288;
                   if (var8 < var9) {
-                     this.s[4] = var8;
-                     this.s[5] = var9;
+                     this.params[4] = var8;
+                     this.params[5] = var9;
                   } else {
-                     this.s[4] = this.s[0];
-                     this.s[5] = this.s[2];
+                     this.params[4] = this.params[0];
+                     this.params[5] = this.params[2];
                   }
 
-                  this.s[6] = 0;
-                  this.s[7] = this.h;
-                  this.s[16] = var2[7];
-                  this.s[17] = var2[8];
-                  this.s[18] = var2[9];
-                  this.s[21] = 0;
+                  this.params[6] = 0;
+                  this.params[7] = this.yFixed;
+                  this.params[16] = var2[7];
+                  this.params[17] = var2[8];
+                  this.params[18] = var2[9];
+                  this.params[21] = 0;
                   switch (var2[1]) {
                      case 0:
-                        this.s[8] = 0;
-                        this.s[9] = 1;
-                        this.s[10] = 2;
-                        this.s[11] = 3;
-                        this.s[12] = 4;
-                        this.s[13] = 5;
-                        this.s[14] = 6;
-                        this.s[15] = 8;
-                        this.s[22] = 13;
-                        this.s[23] = 14;
-                        this.s[24] = 15;
+                        this.params[8] = 0;
+                        this.params[9] = 1;
+                        this.params[10] = 2;
+                        this.params[11] = 3;
+                        this.params[12] = 4;
+                        this.params[13] = 5;
+                        this.params[14] = 6;
+                        this.params[15] = 8;
+                        this.params[22] = 13;
+                        this.params[23] = 14;
+                        this.params[24] = 15;
                      default:
-                        if (this.s[18] > 3) {
+                        if (this.params[18] > 3) {
                            this.I |= 128;
                         }
 
-                        this.k = (byte)var2[6];
-                        this.v |= 2359296;
+                        this.layer = (byte)var2[6];
+                        this.flags |= 2359296;
                         return;
                   }
                case 65543:
-                  this.p = 1;
+                  this.state = 1;
                   this.v(var2[0]);
-                  this.s = new int[10];
-                  this.s[0] = var2[1];
-                  this.s[1] = 0;
-                  this.s[2] = 0;
-                  this.s[3] = 0;
-                  this.s[4] = 256;
-                  this.s[5] = 0;
-                  this.s[6] = 0;
+                  this.params = new int[10];
+                  this.params[0] = var2[1];
+                  this.params[1] = 0;
+                  this.params[2] = 0;
+                  this.params[3] = 0;
+                  this.params[4] = 256;
+                  this.params[5] = 0;
+                  this.params[6] = 0;
                   if (var2.length > 3) {
-                     this.s[7] = var2[3];
-                     this.s[8] = var2[4];
-                     this.s[9] = var2[5];
+                     this.params[7] = var2[3];
+                     this.params[8] = var2[4];
+                     this.params[9] = var2[5];
                   }
 
-                  this.k = (byte)var2[2];
+                  this.layer = (byte)var2[2];
                   return;
                case 65545:
-                  this.p = 1;
+                  this.state = 1;
                   this.v(var2[0]);
-                  this.s = new int[5];
-                  this.s[0] = this.g + (var2[2] << 8);
-                  this.s[1] = this.h + (var2[3] << 8);
-                  this.s[2] = this.s[0] + (var2[4] << 8);
-                  this.s[3] = this.s[1] + (var2[5] << 8);
-                  this.s[4] = 0;
-                  this.k = (byte)var2[6];
+                  this.params = new int[5];
+                  this.params[0] = this.xFixed + (var2[2] << 8);
+                  this.params[1] = this.yFixed + (var2[3] << 8);
+                  this.params[2] = this.params[0] + (var2[4] << 8);
+                  this.params[3] = this.params[1] + (var2[5] << 8);
+                  this.params[4] = 0;
+                  this.layer = (byte)var2[6];
                   return;
                case 65547:
                   super.drawFlags |= 1082130432;
                   z = this;
-                  this.s = new int[5];
-                  System.arraycopy(var2, 0, this.s, 0, var2.length);
-                  this.k = 21;
+                  this.params = new int[5];
+                  System.arraycopy(var2, 0, this.params, 0, var2.length);
+                  this.layer = 21;
                   return;
                case 65548:
-                  this.p = 1024;
+                  this.state = 1024;
                   this.v(var2[0]);
-                  this.s = new int[25];
-                  this.s[0] = this.g + (var2[2] << 8);
-                  this.s[1] = this.h + (var2[3] << 8);
-                  this.s[2] = this.s[0] + (var2[4] << 8);
-                  this.s[3] = this.s[1] + (var2[5] << 8);
-                  int var6 = this.s[0] + 12288;
-                  int var7 = this.s[2] - 12288;
+                  this.params = new int[25];
+                  this.params[0] = this.xFixed + (var2[2] << 8);
+                  this.params[1] = this.yFixed + (var2[3] << 8);
+                  this.params[2] = this.params[0] + (var2[4] << 8);
+                  this.params[3] = this.params[1] + (var2[5] << 8);
+                  int var6 = this.params[0] + 12288;
+                  int var7 = this.params[2] - 12288;
                   if (var6 < var7) {
-                     this.s[4] = var6;
-                     this.s[5] = var7;
+                     this.params[4] = var6;
+                     this.params[5] = var7;
                   } else {
-                     this.s[4] = this.s[0];
-                     this.s[5] = this.s[2];
+                     this.params[4] = this.params[0];
+                     this.params[5] = this.params[2];
                   }
 
-                  this.s[6] = 0;
-                  this.s[7] = this.h;
-                  this.s[16] = var2[7];
-                  this.s[17] = var2[8];
-                  this.s[18] = var2[9];
-                  this.s[21] = 0;
+                  this.params[6] = 0;
+                  this.params[7] = this.yFixed;
+                  this.params[16] = var2[7];
+                  this.params[17] = var2[8];
+                  this.params[18] = var2[9];
+                  this.params[21] = 0;
                   switch (var2[1]) {
                      case 0:
-                        this.s[8] = 0;
-                        this.s[9] = 1;
-                        this.s[10] = 2;
-                        this.s[11] = 3;
-                        this.s[12] = 4;
-                        this.s[13] = 5;
-                        this.s[14] = 8;
-                        this.s[15] = 10;
+                        this.params[8] = 0;
+                        this.params[9] = 1;
+                        this.params[10] = 2;
+                        this.params[11] = 3;
+                        this.params[12] = 4;
+                        this.params[13] = 5;
+                        this.params[14] = 8;
+                        this.params[15] = 10;
                      default:
-                        if (this.s[18] > 3) {
+                        if (this.params[18] > 3) {
                            this.I |= 128;
                         }
 
-                        this.k = (byte)var2[6];
-                        this.v |= 2359296;
-                        this.l = 65542;
+                        this.layer = (byte)var2[6];
+                        this.flags |= 2359296;
+                        this.type = 65542;
                         return;
                   }
             }
@@ -909,8 +920,8 @@ public class Actor extends Entity {
    final void n() {
       super.drawFlags &= -2097153;
       super.drawFlags &= -1073741825;
-      if (this.l == 40 && this.p == 1 && Game.y == this) {
-         Game.y.p = 0;
+      if (this.type == 40 && this.state == 1 && Game.y == this) {
+         Game.y.state = 0;
          Game.y = null;
          this.A();
       }
@@ -959,141 +970,141 @@ public class Actor extends Entity {
    }
 
    final int[] p() {
-      if (this.l == 37 || this.l == 38) {
-         this.r[0] = this.g;
-         this.r[1] = this.h;
-         this.r[2] = this.g + (this.s[0] << 8);
-         this.r[3] = this.h + (this.s[1] << 8);
-      } else if (this.l == 40) {
-         this.r[0] = this.g + (this.s[3] << 8);
-         this.r[1] = this.h + (this.s[4] << 8);
-         this.r[2] = this.r[0] + (this.s[5] << 8);
-         this.r[3] = this.r[1] + (this.s[6] << 8);
-      } else if (this.l == 39) {
-         this.r[0] = this.g;
-         this.r[1] = this.h;
-         this.r[2] = this.g + 4096;
-         this.r[3] = this.h + 4096;
-      } else if (this.l == 43 || this.l == 47 || this.l == 57 || this.l == 48) {
-         this.r[0] = this.s[0];
-         this.r[1] = this.s[1];
-         this.r[2] = this.s[2];
-         this.r[3] = this.s[3];
+      if (this.type == 37 || this.type == 38) {
+         this.bbox[0] = this.xFixed;
+         this.bbox[1] = this.yFixed;
+         this.bbox[2] = this.xFixed + (this.params[0] << 8);
+         this.bbox[3] = this.yFixed + (this.params[1] << 8);
+      } else if (this.type == 40) {
+         this.bbox[0] = this.xFixed + (this.params[3] << 8);
+         this.bbox[1] = this.yFixed + (this.params[4] << 8);
+         this.bbox[2] = this.bbox[0] + (this.params[5] << 8);
+         this.bbox[3] = this.bbox[1] + (this.params[6] << 8);
+      } else if (this.type == 39) {
+         this.bbox[0] = this.xFixed;
+         this.bbox[1] = this.yFixed;
+         this.bbox[2] = this.xFixed + 4096;
+         this.bbox[3] = this.yFixed + 4096;
+      } else if (this.type == 43 || this.type == 47 || this.type == 57 || this.type == 48) {
+         this.bbox[0] = this.params[0];
+         this.bbox[1] = this.params[1];
+         this.bbox[2] = this.params[2];
+         this.bbox[3] = this.params[3];
       } else if (super.sprite != null) {
          this.F();
-         if (this.l != 196608
-            && this.l != 44
-            && this.l != 45
-            && this.l != 65543
-            && this.l != 65538
-            && this.l != 65539
-            && this.l != 53
-            && this.l != 54
-            && this.l != 65542
-            && this.l != 55
-            && this.l != 60
-            && (this.v & 524288) == 0) {
+         if (this.type != 196608
+            && this.type != 44
+            && this.type != 45
+            && this.type != 65543
+            && this.type != 65538
+            && this.type != 65539
+            && this.type != 53
+            && this.type != 54
+            && this.type != 65542
+            && this.type != 55
+            && this.type != 60
+            && (this.flags & 524288) == 0) {
             super.sprite
                .getAFrameRect(
                   GameLib.atLeastZero(this.getAnim(), 0),
                   GameLib.atLeastZero(this.o(), 0),
                   super.sprite.getFrameRectCount(super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0))) - 1,
-                  this.r,
+                  this.bbox,
                   super.drawFlags
                );
-            this.r[2] = this.r[2] + this.r[0];
-            this.r[3] = this.r[3] + this.r[1];
+            this.bbox[2] = this.bbox[2] + this.bbox[0];
+            this.bbox[3] = this.bbox[3] + this.bbox[1];
          } else {
-            super.sprite.getAFrameRect(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0), 0, this.r, super.drawFlags);
-            this.r[2] = this.r[2] + this.r[0];
-            this.r[3] = this.r[3] + this.r[1];
-            this.r[0] = this.r[0] - -(this.i >> 8);
-            this.r[2] = this.r[2] - -(this.i >> 8);
-            this.r[1] = this.r[1] - -(this.j >> 8);
-            this.r[3] = this.r[3] - -(this.j >> 8);
+            super.sprite.getAFrameRect(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0), 0, this.bbox, super.drawFlags);
+            this.bbox[2] = this.bbox[2] + this.bbox[0];
+            this.bbox[3] = this.bbox[3] + this.bbox[1];
+            this.bbox[0] = this.bbox[0] - -(this.i >> 8);
+            this.bbox[2] = this.bbox[2] - -(this.i >> 8);
+            this.bbox[1] = this.bbox[1] - -(this.j >> 8);
+            this.bbox[3] = this.bbox[3] - -(this.j >> 8);
          }
 
-         this.r[0] = this.r[0] << 8;
-         this.r[2] = this.r[2] << 8;
-         this.r[1] = this.r[1] << 8;
-         this.r[3] = this.r[3] << 8;
+         this.bbox[0] = this.bbox[0] << 8;
+         this.bbox[2] = this.bbox[2] << 8;
+         this.bbox[1] = this.bbox[1] << 8;
+         this.bbox[3] = this.bbox[3] << 8;
       }
 
-      return this.r;
+      return this.bbox;
    }
 
    private void w(int var1) {
       if (super.sprite != null) {
          this.F();
-         super.sprite.getAFrameRect(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0), var1, this.r, super.drawFlags);
-         this.r[2] = this.r[2] + this.r[0];
-         this.r[3] = this.r[3] + this.r[1];
-         this.r[0] = this.r[0] - -(this.i >> 8);
-         this.r[2] = this.r[2] - -(this.i >> 8);
-         this.r[1] = this.r[1] - -(this.j >> 8);
-         this.r[3] = this.r[3] - -(this.j >> 8);
-         this.r[0] = this.r[0] << 8;
-         this.r[2] = this.r[2] << 8;
-         this.r[1] = this.r[1] << 8;
-         this.r[3] = this.r[3] << 8;
+         super.sprite.getAFrameRect(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0), var1, this.bbox, super.drawFlags);
+         this.bbox[2] = this.bbox[2] + this.bbox[0];
+         this.bbox[3] = this.bbox[3] + this.bbox[1];
+         this.bbox[0] = this.bbox[0] - -(this.i >> 8);
+         this.bbox[2] = this.bbox[2] - -(this.i >> 8);
+         this.bbox[1] = this.bbox[1] - -(this.j >> 8);
+         this.bbox[3] = this.bbox[3] - -(this.j >> 8);
+         this.bbox[0] = this.bbox[0] << 8;
+         this.bbox[2] = this.bbox[2] << 8;
+         this.bbox[1] = this.bbox[1] << 8;
+         this.bbox[3] = this.bbox[3] << 8;
       }
    }
 
    private void b(int[] var1) {
       if (super.sprite != null) {
          super.sprite.getAFrameBounds(var1, GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0), 0, 0, super.drawFlags);
-         var1[0] = this.g + (var1[0] << 8);
-         var1[2] = this.g + (var1[2] << 8);
-         var1[1] = this.h + (var1[1] << 8);
-         var1[3] = this.h + (var1[3] << 8);
+         var1[0] = this.xFixed + (var1[0] << 8);
+         var1[2] = this.xFixed + (var1[2] << 8);
+         var1[1] = this.yFixed + (var1[1] << 8);
+         var1[3] = this.yFixed + (var1[3] << 8);
       }
    }
 
-   private static Sprite x(int var0) {
+   private static Sprite getSprite(int var0) {
       return var0 >= 0 && var0 <= 100 ? Game.E[var0] : null;
    }
 
    private void a(int var1, boolean var2, int var3) {
-      int var4 = this.u;
-      this.u = this.u + (this.u >= 0 ? var1 : -var1);
-      if (this.u * var4 < 0) {
-         this.u = 0;
+      int var4 = this.velY;
+      this.velY = this.velY + (this.velY >= 0 ? var1 : -var1);
+      if (this.velY * var4 < 0) {
+         this.velY = 0;
       }
    }
 
    public final void a(int var1, boolean var2, boolean var3, int var4) {
-      if (var4 == 2139062143 || Math.abs(this.t) <= var4) {
+      if (var4 == 2139062143 || Math.abs(this.velX) <= var4) {
          if (var2) {
             if ((super.drawFlags & 1) == 0) {
-               this.t += var1;
-               if (var3 && this.t < 0) {
-                  this.t = 0;
+               this.velX += var1;
+               if (var3 && this.velX < 0) {
+                  this.velX = 0;
                }
             } else {
-               this.t -= var1;
-               if (var3 && this.t > 0) {
-                  this.t = 0;
+               this.velX -= var1;
+               if (var3 && this.velX > 0) {
+                  this.velX = 0;
                }
             }
          } else if ((super.drawFlags & 1) == 0) {
-            this.t -= var1;
-            if (var3 && this.t < 0) {
-               this.t = 0;
+            this.velX -= var1;
+            if (var3 && this.velX < 0) {
+               this.velX = 0;
             }
          } else {
-            this.t += var1;
-            if (var3 && this.t > 0) {
-               this.t = 0;
+            this.velX += var1;
+            if (var3 && this.velX > 0) {
+               this.velX = 0;
             }
          }
 
          if (var4 != 2139062143) {
-            if (this.t > var4) {
-               this.t = var4;
+            if (this.velX > var4) {
+               this.velX = var4;
             }
 
-            if (this.t < -var4) {
-               this.t = -var4;
+            if (this.velX < -var4) {
+               this.velX = -var4;
             }
          }
       }
@@ -1102,7 +1113,7 @@ public class Actor extends Entity {
    void q() {
       if (Game.c(this)) {
          if (!this.t()) {
-            switch (this.l) {
+            switch (this.type) {
                case Integer.MIN_VALUE:
                   this.Y();
                   return;
@@ -1159,27 +1170,27 @@ public class Actor extends Entity {
                   if (!Game.W) {
                      Game.r = 11;
                      if (Game.s * Game.r / Game.p > (Game.r << 4) - Game.n) {
-                        this.s[21] = 170 - ((Game.r << 4) - Game.n) + Game.s << 8;
-                        this.s[22] = 261 - ((Game.r << 4) - Game.n) + Game.s << 8;
+                        this.params[21] = 170 - ((Game.r << 4) - Game.n) + Game.s << 8;
+                        this.params[22] = 261 - ((Game.r << 4) - Game.n) + Game.s << 8;
                      } else {
-                        this.s[21] = 170 - Game.s * Game.r / Game.p + Game.s << 8;
-                        this.s[22] = 261 - Game.s * Game.r / Game.p + Game.s << 8;
+                        this.params[21] = 170 - Game.s * Game.r / Game.p + Game.s << 8;
+                        this.params[22] = 261 - Game.s * Game.r / Game.p + Game.s << 8;
                      }
 
-                     switch (this.p) {
+                     switch (this.state) {
                         case 0:
                            this.setAnim(0, 128);
                            if (this.getAnim() == 0 && this.s()) {
-                              this.p = 13;
-                              this.s[10] = 19;
+                              this.state = 13;
+                              this.params[10] = 19;
                            }
                            break;
                         case 1:
-                           int var28 = this.s[1] > 1 ? 30 : 48;
-                           this.g = (this.s[21] + this.s[22]) / 2;
+                           int var28 = this.params[1] > 1 ? 30 : 48;
+                           this.xFixed = (this.params[21] + this.params[22]) / 2;
                            if (this.getAnim() == var28 && this.s()) {
-                              this.p = 13;
-                              this.s[10] = 2;
+                              this.state = 13;
+                              this.params[10] = 2;
                            }
                            break;
                         case 2:
@@ -1187,43 +1198,43 @@ public class Actor extends Entity {
                         case 4:
                         case 5:
                         case 17:
-                           this.g = (this.s[21] + this.s[22]) / 2;
-                           switch (this.p) {
+                           this.xFixed = (this.params[21] + this.params[22]) / 2;
+                           switch (this.state) {
                               case 2:
-                                 int var30 = this.s[1] > 1 ? 3 : 43;
+                                 int var30 = this.params[1] > 1 ? 3 : 43;
                                  this.setAnim(var30, 128);
-                                 this.p = 3;
+                                 this.state = 3;
                                  break;
                               case 3:
-                                 int var31 = this.s[1] > 1 ? 3 : 43;
-                                 int var32 = this.s[1] > 1 ? 4 : 44;
+                                 int var31 = this.params[1] > 1 ? 3 : 43;
+                                 int var32 = this.params[1] > 1 ? 4 : 44;
                                  if (this.getAnim() == var31 && this.s()) {
-                                    this.p = 17;
+                                    this.state = 17;
                                     this.setAnim(var32, 128);
-                                    this.s[15] = 0;
+                                    this.params[15] = 0;
                                     ae = new int[9];
                                  }
                               case 4:
                               default:
                                  break;
                               case 5:
-                                 this.p = 13;
-                                 this.s[10] = 27;
+                                 this.state = 13;
+                                 this.params[10] = 27;
                                  break;
                               case 17:
-                                 if (this.s[15] <= 24) {
-                                    this.s[16] = y.g - (Game.s << 8) - (y.t << 1) >> 8;
-                                    this.s[17] = y.h - 6400 >> 8;
-                                    if (this.s[15] % 8 == 0 && this.s[15] != 0) {
-                                       ae[(this.s[15] / 8 - 1) * 3] = y.g;
-                                       ae[(this.s[15] / 8 - 1) * 3 + 1] = y.h;
-                                       ae[(this.s[15] / 8 - 1) * 3 + 2] = 9;
+                                 if (this.params[15] <= 24) {
+                                    this.params[16] = player.xFixed - (Game.s << 8) - (player.velX << 1) >> 8;
+                                    this.params[17] = player.yFixed - 6400 >> 8;
+                                    if (this.params[15] % 8 == 0 && this.params[15] != 0) {
+                                       ae[(this.params[15] / 8 - 1) * 3] = player.xFixed;
+                                       ae[(this.params[15] / 8 - 1) * 3 + 1] = player.yFixed;
+                                       ae[(this.params[15] / 8 - 1) * 3 + 2] = 9;
                                     }
 
-                                    this.s[15]++;
+                                    this.params[15]++;
                                  } else {
-                                    this.p = 4;
-                                    this.s[15] = 0;
+                                    this.state = 4;
+                                    this.params[15] = 0;
                                     O();
                                  }
                            }
@@ -1249,42 +1260,42 @@ public class Actor extends Entity {
                            }
                            break;
                         case 13:
-                           this.p = this.s[10];
+                           this.state = this.params[10];
                            this.L();
                            break;
                         case 19:
                            if (this.o() != 1 && this.o() != 2 && this.o() != 3 && this.o() != 4) {
-                              this.t += 512;
-                              if (this.t > 2867) {
-                                 this.t = 2867;
+                              this.velX += 512;
+                              if (this.velX > 2867) {
+                                 this.velX = 2867;
                               }
                            } else {
-                              this.t = 0;
+                              this.velX = 0;
                            }
 
-                           this.h = this.h + this.u;
-                           this.g = this.g + this.t;
-                           if (this.g < Game.z[0]) {
-                              this.g = Game.z[0];
+                           this.yFixed = this.yFixed + this.velY;
+                           this.xFixed = this.xFixed + this.velX;
+                           if (this.xFixed < Game.z[0]) {
+                              this.xFixed = Game.z[0];
                            }
 
                            if (this.o() == 4) {
                               Game.a(3, 3, 3);
                            }
 
-                           if (a(this, y)) {
-                              y.a(this, 5);
+                           if (movingActorsOverlap(this, player)) {
+                              player.a(this, 5);
                            }
 
-                           if (this.g >= 205824) {
-                              this.g = 205824;
-                              this.u = 0;
-                              this.t = 0;
-                              B.g = 205824;
-                              B.t = 0;
+                           if (this.xFixed >= 205824) {
+                              this.xFixed = 205824;
+                              this.velY = 0;
+                              this.velX = 0;
+                              B.xFixed = 205824;
+                              B.velX = 0;
                               if (Game.y != null) {
-                                 this.p = 13;
-                                 this.s[10] = 1;
+                                 this.state = 13;
+                                 this.params[10] = 1;
                               }
                            }
                            break;
@@ -1301,30 +1312,30 @@ public class Actor extends Entity {
                            this.M();
                            break;
                         case 28:
-                           this.g = (this.s[21] + this.s[22]) / 2;
-                           this.h = 35840;
-                           if (Game.l % 5 == 0 && this.s[24] < 512000) {
+                           this.xFixed = (this.params[21] + this.params[22]) / 2;
+                           this.yFixed = 35840;
+                           if (Game.l % 5 == 0 && this.params[24] < 512000) {
                               short[] var25;
                               (var25 = new short[2])[0] = 18;
                               var25[1] = -1;
                               Actor var26;
-                              (var26 = a(58, 30, this.s[24] >> 8, 0, var25)).m();
+                              (var26 = createDynamicActor(58, 30, this.params[24] >> 8, 0, var25)).m();
                               var26.I = 82;
                            }
 
-                           this.s[24] = this.s[24] + 1638;
-                           if (y.t == 0 && this.s[24] < Game.z[0]) {
-                              this.s[24] = Game.z[0];
+                           this.params[24] = this.params[24] + 1638;
+                           if (player.velX == 0 && this.params[24] < Game.z[0]) {
+                              this.params[24] = Game.z[0];
                            }
 
                            if (Game.y != null) {
-                              this.p = 13;
-                              this.s[10] = 1;
+                              this.state = 13;
+                              this.params[10] = 1;
                            }
                      }
 
-                     this.k = 19;
-                     B.k = 19;
+                     this.layer = 19;
+                     B.layer = 19;
                   }
 
                   return;
@@ -1356,10 +1367,10 @@ public class Actor extends Entity {
                   return;
                case 65537:
                   Actor var1 = this;
-                  if (this.s[6] == 1) {
-                     this.setAnim(this.s[0], 0);
-                     this.s[6] = 0;
-                     this.s[7] = 0;
+                  if (this.params[6] == 1) {
+                     this.setAnim(this.params[0], 0);
+                     this.params[6] = 0;
+                     this.params[7] = 0;
                   }
 
                   if (super.sprite != null) {
@@ -1370,53 +1381,57 @@ public class Actor extends Entity {
                            super.sprite
                                  .getFrameRectCount(super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0)))
                               - 1,
-                           this.r,
+                           this.bbox,
                            super.drawFlags
                         );
-                     this.r[2] = this.r[2] + this.r[0];
-                     this.r[3] = this.r[3] + this.r[1];
-                     this.r[0] = this.r[0] << 8;
-                     this.r[2] = this.r[2] << 8;
-                     this.r[1] = this.r[1] << 8;
-                     this.r[3] = this.r[3] << 8;
+                     this.bbox[2] = this.bbox[2] + this.bbox[0];
+                     this.bbox[3] = this.bbox[3] + this.bbox[1];
+                     this.bbox[0] = this.bbox[0] << 8;
+                     this.bbox[2] = this.bbox[2] << 8;
+                     this.bbox[1] = this.bbox[1] << 8;
+                     this.bbox[3] = this.bbox[3] << 8;
                   }
 
-                  int var3 = (this.r[0] + this.r[2]) / 2;
-                  int var4 = (this.r[1] + this.r[3]) / 2;
-                  if (a(y, this)) {
-                     if (this.s[7] == 1) {
+                  int var3 = (this.bbox[0] + this.bbox[2]) / 2;
+                  int var4 = (this.bbox[1] + this.bbox[3]) / 2;
+                  if (movingActorsOverlap(player, this)) {
+                     if (this.params[7] == 1) {
                         int var5 = super.sprite
                            .getFrameRectCount(super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.o(), 0)));
 
                         for (int var6 = 0; var6 < var5; var6++) {
                            var1.w(var6);
-                           if (y.u > 0 && (y.h < var1.h + var1.r[1] || y.h - y.u < var1.h + var1.r[1])) {
-                              if (y.h + y.u > var1.h + var1.r[3]) {
-                                 y.h = var1.h + (var1.r[1] + var1.r[3]) / 2;
+                           if (player.velY > 0 && (player.yFixed < var1.yFixed + var1.bbox[1] || player.yFixed - player.velY < var1.yFixed + var1.bbox[1])) {
+                              if (player.yFixed + player.velY > var1.yFixed + var1.bbox[3]) {
+                                 player.yFixed = var1.yFixed + (var1.bbox[1] + var1.bbox[3]) / 2;
                               }
-                           } else if (y.u < 0 && y.h > var1.h + var1.r[3] && y.h + y.u < var1.h + var1.r[1]) {
-                              y.h = var1.h + (var1.r[1] + var1.r[3]) / 2;
+                           } else if (player.velY < 0 && player.yFixed > var1.yFixed + var1.bbox[3] && player.yFixed + player.velY < var1.yFixed + var1.bbox[1]
+                              )
+                            {
+                              player.yFixed = var1.yFixed + (var1.bbox[1] + var1.bbox[3]) / 2;
                            }
 
-                           if (y.t > 0 && y.g < var1.g + var1.r[0]) {
-                              if (y.g + y.t > var1.g + var1.r[2]) {
-                                 y.g = var1.g + (var1.r[0] + var1.r[2]) / 2;
+                           if (player.velX > 0 && player.xFixed < var1.xFixed + var1.bbox[0]) {
+                              if (player.xFixed + player.velX > var1.xFixed + var1.bbox[2]) {
+                                 player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
                               }
-                           } else if (y.t < 0 && y.g > var1.g + var1.r[2] && y.g + y.t < var1.g + var1.r[0]) {
-                              y.g = var1.g + (var1.r[0] + var1.r[2]) / 2;
+                           } else if (player.velX < 0 && player.xFixed > var1.xFixed + var1.bbox[2] && player.xFixed + player.velX < var1.xFixed + var1.bbox[0]
+                              )
+                            {
+                              player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
                            }
 
-                           if (b(y, var1)) {
-                              switch (var1.s[0]) {
+                           if (actorOriginInside(player, var1)) {
+                              switch (var1.params[0]) {
                                  case 1:
                                  case 3:
                                  case 5:
                                  case 7:
-                                    y.g = var1.g + var3;
-                                    y.h = var1.h + var4;
+                                    player.xFixed = var1.xFixed + var3;
+                                    player.yFixed = var1.yFixed + var4;
                                     break;
                                  case 2:
-                                    y.h = var1.h + var1.r[1];
+                                    player.yFixed = var1.yFixed + var1.bbox[1];
                                  case 4:
                                  case 6:
                                  case 8:
@@ -1458,49 +1473,49 @@ public class Actor extends Entity {
                                  case 44:
                                  case 57:
                                  case 61:
-                                    if ((y.drawFlags & 1) == 0 && var1.s[1] < 0 || (y.drawFlags & 1) != 0 && var1.s[1] > 0) {
-                                       y.I();
+                                    if ((player.drawFlags & 1) == 0 && var1.params[1] < 0 || (player.drawFlags & 1) != 0 && var1.params[1] > 0) {
+                                       player.I();
                                     }
 
                                     if (Player.ac == -1) {
-                                       y.z(4096);
+                                       player.z(4096);
                                     }
 
-                                    if (var1.s[1] > 0) {
-                                       y.g = var1.g + var1.r[2] + 2560;
-                                    } else if (var1.s[1] < 0) {
-                                       y.g = var1.g + var1.r[0] - 2560;
+                                    if (var1.params[1] > 0) {
+                                       player.xFixed = var1.xFixed + var1.bbox[2] + 2560;
+                                    } else if (var1.params[1] < 0) {
+                                       player.xFixed = var1.xFixed + var1.bbox[0] - 2560;
                                     }
                                     break;
                                  case 17:
                                  case 58:
-                                    y.g = var1.g + var1.r[2];
-                                    y.h = var1.h + var1.r[1];
+                                    player.xFixed = var1.xFixed + var1.bbox[2];
+                                    player.yFixed = var1.yFixed + var1.bbox[1];
                                     break;
                                  case 18:
                                  case 59:
-                                    y.g = var1.g + (var1.r[0] + var1.r[2]) / 2;
-                                    y.h = var1.h + var1.r[1];
+                                    player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
+                                    player.yFixed = var1.yFixed + var1.bbox[1];
                                     break;
                                  case 19:
                                  case 60:
-                                    y.g = var1.g + var1.r[0];
-                                    y.h = var1.h + var1.r[1];
+                                    player.xFixed = var1.xFixed + var1.bbox[0];
+                                    player.yFixed = var1.yFixed + var1.bbox[1];
                                     break;
                                  case 21:
                                  case 62:
-                                    y.g = var1.g + var1.r[0];
-                                    y.h = var1.h + var1.r[3];
+                                    player.xFixed = var1.xFixed + var1.bbox[0];
+                                    player.yFixed = var1.yFixed + var1.bbox[3];
                                     break;
                                  case 22:
                                  case 63:
-                                    y.g = var1.g + (var1.r[0] + var1.r[2]) / 2;
-                                    y.h = var1.h + var1.r[1];
+                                    player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
+                                    player.yFixed = var1.yFixed + var1.bbox[1];
                                     break;
                                  case 23:
                                  case 64:
-                                    y.g = var1.g + var1.r[2];
-                                    y.h = var1.h + var1.r[3];
+                                    player.xFixed = var1.xFixed + var1.bbox[2];
+                                    player.yFixed = var1.yFixed + var1.bbox[3];
                                     break;
                                  case 32:
                                  case 33:
@@ -1510,59 +1525,59 @@ public class Actor extends Entity {
                                  case 37:
                                  case 38:
                                  case 39:
-                                    y.g = var1.g + (var1.r[0] + var1.r[2]) / 2;
-                                    y.h = var1.h + (var1.r[1] + var1.r[3]) / 2;
+                                    player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
+                                    player.yFixed = var1.yFixed + (var1.bbox[1] + var1.bbox[3]) / 2;
                               }
 
-                              y.t = var1.s[1] << 8;
-                              y.u = var1.s[2] << 8;
-                              if (y.u == 0) {
-                                 if (y.t > 0) {
+                              player.velX = var1.params[1] << 8;
+                              player.velY = var1.params[2] << 8;
+                              if (player.velY == 0) {
+                                 if (player.velX > 0) {
                                     Game.r(4242);
-                                 } else if (y.t < 0) {
+                                 } else if (player.velX < 0) {
                                     Game.r(8776);
                                  }
                               }
 
-                              if (var1.s[5] == 16) {
+                              if (var1.params[5] == 16) {
                                  short var7 = 0;
-                                 if (var1.s[8] == 1) {
+                                 if (var1.params[8] == 1) {
                                     var7 = 256;
                                  }
 
-                                 if (var1.s[9] == 1) {
+                                 if (var1.params[9] == 1) {
                                     var7 |= 192;
                                  }
 
-                                 y.i(var1.s[5], var7);
-                                 if ((y.drawFlags & 1) != 0) {
-                                    y.drawFlags ^= 1;
+                                 player.i(var1.params[5], var7);
+                                 if ((player.drawFlags & 1) != 0) {
+                                    player.drawFlags ^= 1;
                                  }
                               } else {
-                                 y.i(var1.s[5], 0);
+                                 player.i(var1.params[5], 0);
                               }
 
-                              y.setAnim(var1.s[3], 6);
-                              var1.setAnim(var1.s[4], 4096);
-                              var1.s[7] = 0;
+                              player.setAnim(var1.params[3], 6);
+                              var1.setAnim(var1.params[4], 4096);
+                              var1.params[7] = 0;
                               Player.ac = -1;
                               Game.a(1, -1, false);
-                              if (y.F != null && y.F.l == 45) {
-                                 y.F.setAnim(2, 0);
-                                 y.F.p = 8;
+                              if (player.F != null && player.F.type == 45) {
+                                 player.F.setAnim(2, 0);
+                                 player.F.state = 8;
                                  Player.O();
-                                 y.F = null;
+                                 player.F = null;
                               }
                               break;
                            }
                         }
                      }
                   } else {
-                     this.s[7] = 1;
+                     this.params[7] = 1;
                   }
 
-                  if (var1.ad && var1.getAnim() != var1.s[0]) {
-                     var1.setAnim(var1.s[0], 0);
+                  if (var1.ad && var1.getAnim() != var1.params[0]) {
+                     var1.setAnim(var1.params[0], 0);
                   }
 
                   return;
@@ -1570,75 +1585,75 @@ public class Actor extends Entity {
                   this.I();
                   return;
                case 65539:
-                  switch (this.p) {
+                  switch (this.state) {
                      case 0:
                         this.setAnim(4, 128);
                         if (this.getAnim() != 4 || !this.s()) {
                            return;
                         }
 
-                        this.s[1] = 8;
-                        this.p = 13;
-                        this.s[10] = 1;
-                        this.g = 62464;
-                        this.h = 11520;
+                        this.params[1] = 8;
+                        this.state = 13;
+                        this.params[10] = 1;
+                        this.xFixed = 62464;
+                        this.yFixed = 11520;
                         super.drawFlags |= 1073741824;
                         super.drawFlags |= Integer.MIN_VALUE;
                         return;
                      case 1:
-                        if (this.s[2] < 60) {
-                           this.h = this.h - this.u;
-                           this.g = this.g + this.t;
-                           if (y.t == 0) {
-                              this.t = 2560;
+                        if (this.params[2] < 60) {
+                           this.yFixed = this.yFixed - this.velY;
+                           this.xFixed = this.xFixed + this.velX;
+                           if (player.velX == 0) {
+                              this.velX = 2560;
                            } else {
-                              this.t = 4096;
+                              this.velX = 4096;
                            }
 
                            label571: {
                               if ((super.drawFlags & 1) == 0) {
-                                 if (this.g <= Game.z[2]) {
+                                 if (this.xFixed <= Game.z[2]) {
                                     break label571;
                                  }
 
                                  super.drawFlags ^= 1;
-                              } else if (this.g < Game.z[0]) {
+                              } else if (this.xFixed < Game.z[0]) {
                                  super.drawFlags ^= 1;
                                  break label571;
                               }
 
-                              this.t = -this.t;
+                              this.velX = -this.velX;
                            }
 
-                           this.s[2]++;
+                           this.params[2]++;
                            return;
                         }
 
-                        this.s[2] = 0;
-                        this.p = 13;
-                        this.s[10] = 2;
+                        this.params[2] = 0;
+                        this.state = 13;
+                        this.params[10] = 2;
                         return;
                      case 2:
                      case 3:
                      case 4:
                      case 5:
-                        switch (this.p) {
+                        switch (this.state) {
                            case 2:
-                              this.h = this.h + this.u;
-                              this.g = this.g + this.t;
-                              if (this.g > this.s[7] + 3840) {
+                              this.yFixed = this.yFixed + this.velY;
+                              this.xFixed = this.xFixed + this.velX;
+                              if (this.xFixed > this.params[7] + 3840) {
                                  if ((super.drawFlags & 1) == 0) {
                                     super.drawFlags ^= 1;
                                  }
 
-                                 this.t = -2560;
+                                 this.velX = -2560;
                               } else {
-                                 if (this.g >= this.s[7] - 3840) {
-                                    this.t = 0;
-                                    this.u = 0;
-                                    this.g = this.s[7];
-                                    this.h = this.s[8];
-                                    this.p = 3;
+                                 if (this.xFixed >= this.params[7] - 3840) {
+                                    this.velX = 0;
+                                    this.velY = 0;
+                                    this.xFixed = this.params[7];
+                                    this.yFixed = this.params[8];
+                                    this.state = 3;
                                     this.setAnim(5, 128);
                                     return;
                                  }
@@ -1647,41 +1662,41 @@ public class Actor extends Entity {
                                     super.drawFlags ^= 1;
                                  }
 
-                                 this.t = 2560;
+                                 this.velX = 2560;
                               }
 
                               return;
                            case 3:
                               if (this.getAnim() == 5 && this.s()) {
-                                 this.p = 4;
+                                 this.state = 4;
                                  this.setAnim(6, 0);
-                                 this.s[20] = 1;
-                                 this.s[5] = this.s[7];
-                                 this.s[6] = this.s[8] + 13056;
-                                 if (y.g < this.g) {
-                                    this.s[29] = 0;
+                                 this.params[20] = 1;
+                                 this.params[5] = this.params[7];
+                                 this.params[6] = this.params[8] + 13056;
+                                 if (player.xFixed < this.xFixed) {
+                                    this.params[29] = 0;
                                  } else {
-                                    this.s[29] = 1;
+                                    this.params[29] = 1;
                                  }
 
-                                 if (this.s[29] == 0) {
-                                    this.s[16] = Game.y.r[0] >> 8;
-                                    this.s[17] = (Game.y.r[1] >> 8) + 178 - 60;
-                                    if (this.s[25] == 1) {
-                                       this.s[17] = (Game.y.r[1] >> 8) + 178 - 48;
+                                 if (this.params[29] == 0) {
+                                    this.params[16] = Game.y.bbox[0] >> 8;
+                                    this.params[17] = (Game.y.bbox[1] >> 8) + 178 - 60;
+                                    if (this.params[25] == 1) {
+                                       this.params[17] = (Game.y.bbox[1] >> 8) + 178 - 48;
                                     }
 
-                                    this.s[18] = -1;
-                                    this.s[19] = -1;
+                                    this.params[18] = -1;
+                                    this.params[19] = -1;
                                  } else {
-                                    this.s[16] = Game.y.r[2] >> 8;
-                                    this.s[17] = (Game.y.r[1] >> 8) + 178 - 60;
-                                    if (this.s[25] == 1) {
-                                       this.s[17] = (Game.y.r[1] >> 8) + 178 - 48;
+                                    this.params[16] = Game.y.bbox[2] >> 8;
+                                    this.params[17] = (Game.y.bbox[1] >> 8) + 178 - 60;
+                                    if (this.params[25] == 1) {
+                                       this.params[17] = (Game.y.bbox[1] >> 8) + 178 - 48;
                                     }
 
-                                    this.s[18] = -1;
-                                    this.s[19] = -1;
+                                    this.params[18] = -1;
+                                    this.params[19] = -1;
                                  }
 
                                  return;
@@ -1689,246 +1704,264 @@ public class Actor extends Entity {
 
                               return;
                            case 4:
-                              if (this.s[25] == 0) {
-                                 switch (this.s[20]) {
+                              if (this.params[25] == 0) {
+                                 switch (this.params[20]) {
                                     case 1:
-                                       this.s[17] = this.s[17] + 6;
-                                       if (this.s[17] == (Game.y.r[1] >> 8) + 178) {
-                                          this.s[20] = 2;
+                                       this.params[17] = this.params[17] + 6;
+                                       if (this.params[17] == (Game.y.bbox[1] >> 8) + 178) {
+                                          this.params[20] = 2;
                                        }
                                        break;
                                     case 2:
-                                       if (this.s[29] == 0) {
-                                          this.s[16] = this.s[16] + 10;
-                                          if (this.s[16] >= (Game.y.r[0] >> 8) + Game.y.s[5] * 3 / 4) {
-                                             this.p = 5;
+                                       if (this.params[29] == 0) {
+                                          this.params[16] = this.params[16] + 10;
+                                          if (this.params[16] >= (Game.y.bbox[0] >> 8) + Game.y.params[5] * 3 / 4) {
+                                             this.state = 5;
                                           }
                                        } else {
-                                          this.s[16] = this.s[16] - 10;
-                                          if (this.s[16] <= (Game.y.r[0] >> 8) + Game.y.s[5] / 4) {
-                                             this.p = 5;
+                                          this.params[16] = this.params[16] - 10;
+                                          if (this.params[16] <= (Game.y.bbox[0] >> 8) + Game.y.params[5] / 4) {
+                                             this.state = 5;
                                           }
                                        }
                                  }
-                              } else if (this.s[25] == 1) {
-                                 switch (this.s[20]) {
+                              } else if (this.params[25] == 1) {
+                                 switch (this.params[20]) {
                                     case 1:
-                                       if (this.s[29] == 0) {
-                                          this.s[16] = this.s[16] + 10;
-                                          if (this.s[16] >= (Game.y.r[0] >> 8) + 48) {
-                                             this.s[20] = 2;
+                                       if (this.params[29] == 0) {
+                                          this.params[16] = this.params[16] + 10;
+                                          if (this.params[16] >= (Game.y.bbox[0] >> 8) + 48) {
+                                             this.params[20] = 2;
                                           }
-                                       } else if (this.s[29] == 1) {
-                                          this.s[16] = this.s[16] - 10;
-                                          if (this.s[16] <= (Game.y.r[2] >> 8) - 42) {
-                                             this.s[20] = 2;
+                                       } else if (this.params[29] == 1) {
+                                          this.params[16] = this.params[16] - 10;
+                                          if (this.params[16] <= (Game.y.bbox[2] >> 8) - 42) {
+                                             this.params[20] = 2;
                                           }
                                        }
                                        break;
                                     case 2:
-                                       this.s[17] = this.s[17] + 6;
-                                       if (this.s[17] >= (Game.y.r[1] >> 8) + 178) {
-                                          this.s[20] = 3;
+                                       this.params[17] = this.params[17] + 6;
+                                       if (this.params[17] >= (Game.y.bbox[1] >> 8) + 178) {
+                                          this.params[20] = 3;
                                        }
                                        break;
                                     case 3:
-                                       if (this.s[29] == 0) {
-                                          this.s[16] = this.s[16] + 10;
-                                          if (this.s[16] >= (Game.y.r[0] + Game.y.r[2] >> 8) / 2) {
-                                             this.s[20] = 4;
-                                             this.s[18] = Game.y.r[2] >> 8;
-                                             this.s[19] = (Game.y.r[1] >> 8) + 178 - 48;
+                                       if (this.params[29] == 0) {
+                                          this.params[16] = this.params[16] + 10;
+                                          if (this.params[16] >= (Game.y.bbox[0] + Game.y.bbox[2] >> 8) / 2) {
+                                             this.params[20] = 4;
+                                             this.params[18] = Game.y.bbox[2] >> 8;
+                                             this.params[19] = (Game.y.bbox[1] >> 8) + 178 - 48;
                                           }
-                                       } else if (this.s[29] == 1) {
-                                          this.s[16] = this.s[16] - 10;
-                                          if (this.s[16] <= (Game.y.r[0] + Game.y.r[2] >> 8) / 2) {
-                                             this.s[20] = 4;
-                                             this.s[18] = Game.y.r[0] >> 8;
-                                             this.s[19] = (Game.y.r[1] >> 8) + 178 - 48;
+                                       } else if (this.params[29] == 1) {
+                                          this.params[16] = this.params[16] - 10;
+                                          if (this.params[16] <= (Game.y.bbox[0] + Game.y.bbox[2] >> 8) / 2) {
+                                             this.params[20] = 4;
+                                             this.params[18] = Game.y.bbox[0] >> 8;
+                                             this.params[19] = (Game.y.bbox[1] >> 8) + 178 - 48;
                                           }
                                        }
                                        break;
                                     case 4:
-                                       if (this.s[29] == 0) {
-                                          this.s[18] = this.s[18] - 10;
-                                          if (this.s[18] <= (Game.y.r[2] >> 8) - 48) {
-                                             this.s[20] = 5;
+                                       if (this.params[29] == 0) {
+                                          this.params[18] = this.params[18] - 10;
+                                          if (this.params[18] <= (Game.y.bbox[2] >> 8) - 48) {
+                                             this.params[20] = 5;
                                           }
 
-                                          if (this.s[16] <= (Game.y.r[0] + Game.y.r[2] >> 8) / 2 + 20) {
-                                             if (this.s[16] != -1) {
-                                                this.s[16] = this.s[16] + 10;
+                                          if (this.params[16] <= (Game.y.bbox[0] + Game.y.bbox[2] >> 8) / 2 + 20) {
+                                             if (this.params[16] != -1) {
+                                                this.params[16] = this.params[16] + 10;
                                              }
                                           } else {
-                                             this.s[16] = -1;
+                                             this.params[16] = -1;
                                           }
-                                       } else if (this.s[29] == 1) {
-                                          this.s[18] = this.s[18] + 10;
-                                          if (this.s[18] >= (Game.y.r[0] >> 8) + 42) {
-                                             this.s[20] = 5;
+                                       } else if (this.params[29] == 1) {
+                                          this.params[18] = this.params[18] + 10;
+                                          if (this.params[18] >= (Game.y.bbox[0] >> 8) + 42) {
+                                             this.params[20] = 5;
                                           }
 
-                                          if (this.s[16] >= (Game.y.r[0] + Game.y.r[2] >> 8) / 2 - 20) {
-                                             if (this.s[16] != -1) {
-                                                this.s[16] = this.s[16] - 10;
+                                          if (this.params[16] >= (Game.y.bbox[0] + Game.y.bbox[2] >> 8) / 2 - 20) {
+                                             if (this.params[16] != -1) {
+                                                this.params[16] = this.params[16] - 10;
                                              }
                                           } else {
-                                             this.s[16] = -1;
+                                             this.params[16] = -1;
                                           }
                                        }
                                        break;
                                     case 5:
-                                       this.s[19] = this.s[19] + 6;
-                                       if (this.s[19] >= (Game.y.r[1] >> 8) + 178) {
-                                          this.s[20] = 6;
+                                       this.params[19] = this.params[19] + 6;
+                                       if (this.params[19] >= (Game.y.bbox[1] >> 8) + 178) {
+                                          this.params[20] = 6;
                                        }
                                        break;
                                     case 6:
-                                       if (this.s[29] == 0) {
-                                          this.s[18] = this.s[18] - 10;
-                                          if (this.s[18] <= (Game.y.r[0] + Game.y.r[2] >> 8) / 2 - 48) {
-                                             this.p = 5;
+                                       if (this.params[29] == 0) {
+                                          this.params[18] = this.params[18] - 10;
+                                          if (this.params[18] <= (Game.y.bbox[0] + Game.y.bbox[2] >> 8) / 2 - 48) {
+                                             this.state = 5;
                                           }
-                                       } else if (this.s[29] == 1) {
-                                          this.s[18] = this.s[18] + 10;
-                                          if (this.s[18] >= (Game.y.r[0] + Game.y.r[2] >> 8) / 2 + 42) {
-                                             this.p = 5;
+                                       } else if (this.params[29] == 1) {
+                                          this.params[18] = this.params[18] + 10;
+                                          if (this.params[18] >= (Game.y.bbox[0] + Game.y.bbox[2] >> 8) / 2 + 42) {
+                                             this.state = 5;
                                           }
                                        }
                                  }
                               }
 
-                              if (this.s[16] != -1
-                                 && b(this.s[5], this.s[6], this.s[16] << 8, this.s[17] << 8, y.g + y.r[0], y.h + y.r[1], y.r[2] - y.r[0], y.r[3] - y.r[1])
+                              if (this.params[16] != -1
+                                 && b(
+                                       this.params[5],
+                                       this.params[6],
+                                       this.params[16] << 8,
+                                       this.params[17] << 8,
+                                       player.xFixed + player.bbox[0],
+                                       player.yFixed + player.bbox[1],
+                                       player.bbox[2] - player.bbox[0],
+                                       player.bbox[3] - player.bbox[1]
+                                    )
                                     != 0) {
-                                 y.a(this, 0);
+                                 player.a(this, 0);
                                  return;
                               }
 
-                              if (this.s[18] != -1
-                                 && b(this.s[5], this.s[6], this.s[18] << 8, this.s[19] << 8, y.g + y.r[0], y.h + y.r[1], y.r[2] - y.r[0], y.r[3] - y.r[1])
+                              if (this.params[18] != -1
+                                 && b(
+                                       this.params[5],
+                                       this.params[6],
+                                       this.params[18] << 8,
+                                       this.params[19] << 8,
+                                       player.xFixed + player.bbox[0],
+                                       player.yFixed + player.bbox[1],
+                                       player.bbox[2] - player.bbox[0],
+                                       player.bbox[3] - player.bbox[1]
+                                    )
                                     != 0) {
-                                 y.a(this, 0);
+                                 player.a(this, 0);
                                  return;
                               }
 
                               return;
                            case 5:
-                              this.p = 13;
-                              this.s[10] = 27;
+                              this.state = 13;
+                              this.params[10] = 27;
                               return;
                            default:
                               return;
                         }
                      case 6:
-                        if (this.s[9] >= 40) {
+                        if (this.params[9] >= 40) {
                            this.setAnim(7, 128);
-                           this.p = 7;
+                           this.state = 7;
                         } else {
-                           this.h = this.h + this.u;
-                           this.g = this.g + this.t;
-                           int var16 = y.g - this.g;
-                           int var17 = y.h - this.h;
+                           this.yFixed = this.yFixed + this.velY;
+                           this.xFixed = this.xFixed + this.velX;
+                           int var16 = player.xFixed - this.xFixed;
+                           int var17 = player.yFixed - this.yFixed;
                            if (var16 > 0 && (super.drawFlags & 1) != 0 || var16 < 0 && (super.drawFlags & 1) == 0) {
                               super.drawFlags ^= 1;
                            }
 
                            if (var16 != 0 || var17 != 0) {
-                              this.t = var16 * 1536 / c(var16, var17);
-                              this.u = var17 * 1536 / c(var16, var17);
+                              this.velX = var16 * 1536 / approxDistance(var16, var17);
+                              this.velY = var17 * 1536 / approxDistance(var16, var17);
                            }
 
-                           if (this.h > Game.y.r[1] + 12800) {
-                              this.u = 0;
+                           if (this.yFixed > Game.y.bbox[1] + 12800) {
+                              this.velY = 0;
                            }
                         }
 
-                        this.s[9]++;
+                        this.params[9]++;
                         return;
                      case 7:
                      case 8:
                      case 9:
                      case 10:
                      case 11:
-                        switch (this.p) {
+                        switch (this.state) {
                            case 7:
                               if (this.getAnim() == 7 && this.s()) {
-                                 this.p = 8;
+                                 this.state = 8;
                                  this.setAnim(8, 128);
-                                 this.t = 0;
-                                 this.u = 2048;
+                                 this.velX = 0;
+                                 this.velY = 2048;
                                  return;
                               }
 
                               return;
                            case 8:
-                              this.h = this.h + this.u;
-                              this.g = this.g + this.t;
+                              this.yFixed = this.yFixed + this.velY;
+                              this.xFixed = this.xFixed + this.velX;
                               this.p();
-                              if (a(this, y)) {
-                                 y.a(this, 0);
+                              if (movingActorsOverlap(this, player)) {
+                                 player.a(this, 0);
                               }
 
                               this.v();
                               if (this.u()) {
-                                 this.p = 10;
+                                 this.state = 10;
                                  this.setAnim(9, 128);
-                                 this.t = 0;
-                                 this.u = 0;
+                                 this.velX = 0;
+                                 this.velY = 0;
                                  return;
                               }
 
                               return;
                            case 9:
-                              if (a(this, y) && y.getAnim() != 6 && this.getAnim() == 26) {
-                                 y.a(this, 0);
+                              if (movingActorsOverlap(this, player) && player.getAnim() != 6 && this.getAnim() == 26) {
+                                 player.a(this, 0);
                               }
 
-                              if (this.getAnim() == 26 && this.s[1] >= 0 && a(this, y) && y.getAnim() == 6) {
-                                 this.a(y, 0);
+                              if (this.getAnim() == 26 && this.params[1] >= 0 && movingActorsOverlap(this, player) && player.getAnim() == 6) {
+                                 this.a(player, 0);
                               }
 
-                              if ((this.getAnim() == 26 && this.s[13] <= 0 || this.getAnim() == 12 && this.s()) && this.s[1] >= 0) {
-                                 this.p = 11;
+                              if ((this.getAnim() == 26 && this.params[13] <= 0 || this.getAnim() == 12 && this.s()) && this.params[1] >= 0) {
+                                 this.state = 11;
                                  this.setAnim(2, 128);
-                                 this.t = 0;
-                                 this.u = -2048;
+                                 this.velX = 0;
+                                 this.velY = -2048;
                               }
 
-                              if (this.s[1] <= 0) {
-                                 this.p = 12;
+                              if (this.params[1] <= 0) {
+                                 this.state = 12;
                                  this.setAnim(13, 128);
                               }
 
                               if (this.getAnim() == 26) {
-                                 this.s[13]--;
+                                 this.params[13]--;
                                  return;
                               }
 
                               return;
                            case 10:
-                              if (a(this, y)) {
-                                 y.a(this, 0);
+                              if (movingActorsOverlap(this, player)) {
+                                 player.a(this, 0);
                               }
 
                               if (this.getAnim() == 9 && this.s()) {
-                                 this.p = 9;
+                                 this.state = 9;
                                  this.setAnim(26, 0);
-                                 this.s[13] = 80;
+                                 this.params[13] = 80;
                                  return;
                               }
 
                               return;
                            case 11:
-                              this.h = this.h + this.u;
-                              this.g = this.g + this.t;
-                              if (a(this, y)) {
-                                 y.t = -y.t;
+                              this.yFixed = this.yFixed + this.velY;
+                              this.xFixed = this.xFixed + this.velX;
+                              if (movingActorsOverlap(this, player)) {
+                                 player.velX = -player.velX;
                               }
 
-                              if (this.h <= Game.y.r[1] + 11520) {
-                                 this.p = 13;
-                                 this.s[10] = 27;
+                              if (this.yFixed <= Game.y.bbox[1] + 11520) {
+                                 this.state = 13;
+                                 this.params[10] = 27;
                               }
 
                               return;
@@ -1942,72 +1975,72 @@ public class Actor extends Entity {
 
                         return;
                      case 13:
-                        this.p = this.s[10];
+                        this.state = this.params[10];
                         this.K();
                         return;
                      case 14:
                      case 15:
                      case 16:
-                        switch (this.p) {
+                        switch (this.state) {
                            case 13:
-                              this.p = this.s[10];
+                              this.state = this.params[10];
                               this.K();
                               break;
                            case 14:
-                              this.h = this.h + this.u;
-                              this.g = this.g + this.t;
-                              int var10 = this.t;
-                              if (this.g + this.r[2] < 0) {
-                                 this.h = 66048;
-                                 this.g = -25600;
-                                 this.p = 16;
-                                 this.s[12] = 15;
+                              this.yFixed = this.yFixed + this.velY;
+                              this.xFixed = this.xFixed + this.velX;
+                              int var10 = this.velX;
+                              if (this.xFixed + this.bbox[2] < 0) {
+                                 this.yFixed = 66048;
+                                 this.xFixed = -25600;
+                                 this.state = 16;
+                                 this.params[12] = 15;
                                  this.setAnim(11, 0);
-                                 this.t = -(var10 - 512);
+                                 this.velX = -(var10 - 512);
                                  if ((super.drawFlags & 1) != 0) {
                                     super.drawFlags ^= 1;
                                  }
 
-                                 this.u = 0;
-                              } else if (this.g > 204800) {
-                                 this.h = 66048;
-                                 this.g = 230400;
-                                 this.p = 16;
-                                 this.s[12] = 15;
+                                 this.velY = 0;
+                              } else if (this.xFixed > 204800) {
+                                 this.yFixed = 66048;
+                                 this.xFixed = 230400;
+                                 this.state = 16;
+                                 this.params[12] = 15;
                                  this.setAnim(11, 0);
-                                 this.t = -(var10 + 512);
+                                 this.velX = -(var10 + 512);
                                  if ((super.drawFlags & 1) == 0) {
                                     super.drawFlags ^= 1;
                                  }
 
-                                 this.u = 0;
+                                 this.velY = 0;
                               }
                               break;
                            case 15:
-                              this.h = this.h + this.u;
-                              this.g = this.g + this.t;
+                              this.yFixed = this.yFixed + this.velY;
+                              this.xFixed = this.xFixed + this.velX;
                               this.p();
-                              if (a(this, y)) {
-                                 y.a(this, 0);
+                              if (movingActorsOverlap(this, player)) {
+                                 player.a(this, 0);
                               }
 
-                              if (this.g + this.r[0] < 0 && this.t < 0) {
-                                 this.p = 14;
-                              } else if (this.g > 204800 && this.t > 0) {
-                                 this.p = 14;
+                              if (this.xFixed + this.bbox[0] < 0 && this.velX < 0) {
+                                 this.state = 14;
+                              } else if (this.xFixed > 204800 && this.velX > 0) {
+                                 this.state = 14;
                               }
                               break;
                            case 16:
-                              if (this.s[12] >= 0) {
-                                 this.s[12]--;
+                              if (this.params[12] >= 0) {
+                                 this.params[12]--;
                               } else {
-                                 this.p = 15;
+                                 this.state = 15;
                               }
                         }
 
                         if (Game.y != null) {
-                           this.p = 13;
-                           this.s[10] = 1;
+                           this.state = 13;
+                           this.params[10] = 1;
                            return;
                         }
 
@@ -2038,106 +2071,106 @@ public class Actor extends Entity {
                      case 38:
                      case 39:
                         Actor var19 = this;
-                        switch (this.p) {
+                        switch (this.state) {
                            case 35:
                               Actor var20 = this;
-                              this.h = this.h + this.u;
-                              this.g = this.g + this.t;
-                              if (this.g > y.g + 3840) {
+                              this.yFixed = this.yFixed + this.velY;
+                              this.xFixed = this.xFixed + this.velX;
+                              if (this.xFixed > player.xFixed + 3840) {
                                  if ((super.drawFlags & 1) == 0) {
                                     super.drawFlags ^= 1;
                                  }
 
-                                 this.t = -2560;
-                              } else if (this.g < y.g - 3840) {
+                                 this.velX = -2560;
+                              } else if (this.xFixed < player.xFixed - 3840) {
                                  if ((super.drawFlags & 1) != 0) {
                                     super.drawFlags ^= 1;
                                  }
 
-                                 this.t = 2560;
+                                 this.velX = 2560;
                               } else {
-                                 this.g = y.g;
+                                 this.xFixed = player.xFixed;
                                  this.setAnim(5, 128);
                               }
 
                               if (this.getAnim() == 5) {
-                                 this.g = y.g;
+                                 this.xFixed = player.xFixed;
                                  if (this.s()) {
-                                    this.p = 36;
+                                    this.state = 36;
                                     ae = new int[8];
                                     (af = new boolean[7])[0] = true;
                                     af[6] = true;
 
                                     for (int var21 = 0; var21 < 8; var21++) {
-                                       ae[var21] = var20.g;
+                                       ae[var21] = var20.xFixed;
                                     }
 
-                                    var20.s[28] = 0;
-                                    ae[7] = var20.h + 3840;
+                                    var20.params[28] = 0;
+                                    ae[7] = var20.yFixed + 3840;
                                     var20.setAnim(31, 0);
-                                    var20.s[12] = 0;
+                                    var20.params[12] = 0;
                                     return;
                                  }
                               }
 
                               return;
                            case 36:
-                              this.s[28] = this.s[28] + 512;
+                              this.params[28] = this.params[28] + 512;
                               ae[7] = ae[7] + 768;
-                              ae[0] = y.g - this.s[28] * 3;
-                              ae[1] = y.g - (this.s[28] << 1);
-                              ae[2] = y.g - this.s[28];
-                              ae[3] = y.g;
-                              ae[4] = y.g + this.s[28];
-                              ae[5] = y.g + (this.s[28] << 1);
-                              ae[6] = y.g + this.s[28] * 3;
-                              if (this.s[28] >= 7680) {
-                                 this.p = 37;
-                                 this.s[11] = 0;
+                              ae[0] = player.xFixed - this.params[28] * 3;
+                              ae[1] = player.xFixed - (this.params[28] << 1);
+                              ae[2] = player.xFixed - this.params[28];
+                              ae[3] = player.xFixed;
+                              ae[4] = player.xFixed + this.params[28];
+                              ae[5] = player.xFixed + (this.params[28] << 1);
+                              ae[6] = player.xFixed + this.params[28] * 3;
+                              if (this.params[28] >= 7680) {
+                                 this.state = 37;
+                                 this.params[11] = 0;
                                  System.arraycopy(ak[0], 0, af, 1, 5);
                                  return;
                               }
 
                               return;
                            case 37:
-                              if (this.s[11] < 190) {
-                                 if (this.s[11] % 38 == 0) {
-                                    System.arraycopy(ak[this.s[11] / 38], 0, af, 1, 5);
+                              if (this.params[11] < 190) {
+                                 if (this.params[11] % 38 == 0) {
+                                    System.arraycopy(ak[this.params[11] / 38], 0, af, 1, 5);
                                  }
 
-                                 this.s[11]++;
+                                 this.params[11]++;
                               } else {
-                                 this.p = 39;
+                                 this.state = 39;
                               }
 
                               for (int var22 = 0; var22 < 7; var22++) {
                                  if (af[var22]) {
-                                    if (var22 != 0 && var22 != 6 && var19.s[11] % 38 >= 0 && var19.s[11] % 38 <= 18) {
+                                    if (var22 != 0 && var22 != 6 && var19.params[11] % 38 >= 0 && var19.params[11] % 38 <= 18) {
                                        return;
                                     }
 
-                                    if (ae[var22] > y.g + y.r[0] && ae[var22] < y.g + y.r[2]) {
-                                       y.a(var19, 0);
-                                       var19.p = 38;
+                                    if (ae[var22] > player.xFixed + player.bbox[0] && ae[var22] < player.xFixed + player.bbox[2]) {
+                                       player.a(var19, 0);
+                                       var19.state = 38;
                                     }
                                  }
                               }
 
                               return;
                            case 38:
-                              if (y.s[17] > 0) {
-                                 ae[0] = y.g - this.s[28] * 3;
-                                 ae[1] = y.g - (this.s[28] << 1);
-                                 ae[2] = y.g - this.s[28];
-                                 ae[3] = y.g;
-                                 ae[4] = y.g + this.s[28];
-                                 ae[5] = y.g + (this.s[28] << 1);
-                                 ae[6] = y.g + this.s[28] * 3;
+                              if (player.params[17] > 0) {
+                                 ae[0] = player.xFixed - this.params[28] * 3;
+                                 ae[1] = player.xFixed - (this.params[28] << 1);
+                                 ae[2] = player.xFixed - this.params[28];
+                                 ae[3] = player.xFixed;
+                                 ae[4] = player.xFixed + this.params[28];
+                                 ae[5] = player.xFixed + (this.params[28] << 1);
+                                 ae[6] = player.xFixed + this.params[28] * 3;
                                  return;
                               }
 
-                              this.p = 37;
-                              this.s[11] = 0;
+                              this.state = 37;
+                              this.params[11] = 0;
 
                               for (int var23 = 1; var23 < 6; var23++) {
                                  if (var23 % 2 == 0) {
@@ -2149,13 +2182,13 @@ public class Actor extends Entity {
 
                               return;
                            case 39:
-                              if (this.s[12] < 20) {
-                                 this.s[12]++;
+                              if (this.params[12] < 20) {
+                                 this.params[12]++;
                                  return;
                               }
 
-                              this.p = 13;
-                              this.s[10] = 27;
+                              this.state = 13;
+                              this.params[10] = 27;
                               return;
                            default:
                               return;
@@ -2179,27 +2212,34 @@ public class Actor extends Entity {
    }
 
    void r() {
-      if (super.sprite != null || this.l == 43 || this.l == 47 || this.l == 57) {
+      if (super.sprite != null || this.type == 43 || this.type == 47 || this.type == 57) {
          if ((super.drawFlags & 8388608) == 0) {
             if ((super.drawFlags & 262144) == 0) {
-               if (this.l != 55 || !Game.W) {
-                  if ((this.l != 65543 || this.s[2] != 1 || Game.l % 2 != 1 || this.s[3] < y.s[22] * 3 / 5)
-                     && (this.l != 65542 || this.getAnim() != 9 && this.getAnim() != 7 || Game.l % 2 != 1)) {
-                     if (this.l == 42) {
+               if (this.type != 55 || !Game.W) {
+                  if ((this.type != 65543 || this.params[2] != 1 || Game.l % 2 != 1 || this.params[3] < player.params[22] * 3 / 5)
+                     && (this.type != 65542 || this.getAnim() != 9 && this.getAnim() != 7 || Game.l % 2 != 1)) {
+                     if (this.type == 42) {
                         Graphics var1 = GameLib.graphics;
                         Actor var2 = this;
-                        int var3 = (this.g >> 8) - Game.s;
-                        int var4 = (this.h >> 8) - (Game.t - Game.m);
-                        int var5 = this.s[6];
+                        int var3 = (this.xFixed >> 8) - Game.s;
+                        int var4 = (this.yFixed >> 8) - (Game.t - Game.m);
+                        int var5 = this.params[6];
                         int var6 = 2304 * GameLib.cos(var5 >> 8) >> 8;
                         int var7 = 2304 * GameLib.sin(var5 >> 8) >> 8;
-                        int var8 = this.s[3] - 1;
+                        int var8 = this.params[3] - 1;
                         int var9 = var3 << 8;
                         int var10 = var4 << 8;
-                        super.sprite.setPalette(this.s[4]);
+                        super.sprite.setPalette(this.params[4]);
                         super.sprite
                            .paintAFrame(
-                              var1, this.s[0], (Game.k != 13 ? 1 : Game.l) % super.sprite.getAFrameCount(this.s[0]), var3, var4, super.drawFlags, 0, 0
+                              var1,
+                              this.params[0],
+                              (Game.k != 13 ? 1 : Game.l) % super.sprite.getAFrameCount(this.params[0]),
+                              var3,
+                              var4,
+                              super.drawFlags,
+                              0,
+                              0
                            );
                         var10 += 2304;
 
@@ -2211,84 +2251,84 @@ public class Actor extends Entity {
                            var10 = (var13 = var10 + var7) + (var7 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
                         }
                      } else {
-                        int var14 = (this.g >> 8) - Entity.getScrollX(1);
-                        int var15 = (this.h >> 8) - (Entity.getScrollY(1) - Game.m);
-                        if (this.l != 65543 || this.s[5] != 1) {
+                        int var14 = (this.xFixed >> 8) - Entity.getScrollX(1);
+                        int var15 = (this.yFixed >> 8) - (Entity.getScrollY(1) - Game.m);
+                        if (this.type != 65543 || this.params[5] != 1) {
                            this.setPosition(var14, var15);
                         }
 
-                        if (this.l == 48 && this.s[11] == 1) {
-                           if (this.s[10] <= 30) {
-                              this.s[10]++;
+                        if (this.type == 48 && this.params[11] == 1) {
+                           if (this.params[10] <= 30) {
+                              this.params[10]++;
                            } else {
-                              this.s[8] = this.s[8];
-                              this.s[9] = this.s[9] + -2;
-                              if (this.s[8] >= 88) {
-                                 this.s[8] = 88;
+                              this.params[8] = this.params[8];
+                              this.params[9] = this.params[9] + -2;
+                              if (this.params[8] >= 88) {
+                                 this.params[8] = 88;
                               }
 
-                              if (this.s[9] <= 30) {
-                                 this.s[9] = 30;
+                              if (this.params[9] <= 30) {
+                                 this.params[9] = 30;
                               }
                            }
 
                            if (super.sprite != null) {
-                              super.sprite.paintAFrame(GameLib.graphics, 2, 0, this.s[8], this.s[9], 0, 0, 0);
+                              super.sprite.paintAFrame(GameLib.graphics, 2, 0, this.params[8], this.params[9], 0, 0, 0);
                            }
 
-                           int var17 = this.s[7] % 10;
-                           int var18 = this.s[7] / 10;
+                           int var17 = this.params[7] % 10;
+                           int var18 = this.params[7] / 10;
                            if (Game.E[22] != null) {
-                              Game.E[22].paintAFrame(GameLib.graphics, var17 + 12, 0, this.s[8] + 9, this.s[9] + 13, 0, 0, 0);
-                              Game.E[22].paintAFrame(GameLib.graphics, var18 + 12, 0, this.s[8] - 9, this.s[9] + 13, 0, 0, 0);
+                              Game.E[22].paintAFrame(GameLib.graphics, var17 + 12, 0, this.params[8] + 9, this.params[9] + 13, 0, 0, 0);
+                              Game.E[22].paintAFrame(GameLib.graphics, var18 + 12, 0, this.params[8] - 9, this.params[9] + 13, 0, 0, 0);
                            }
 
-                           if (this.s[15] == 1) {
-                              this.s[13] = this.s[13] + 2;
-                              if (this.s[13] >= 100) {
-                                 this.s[13] = 100;
+                           if (this.params[15] == 1) {
+                              this.params[13] = this.params[13] + 2;
+                              if (this.params[13] >= 100) {
+                                 this.params[13] = 100;
                               }
 
                               byte var19 = 0;
-                              if (this.s[14] > 2) {
+                              if (this.params[14] > 2) {
                                  var19 = 1;
                               }
 
                               int var20 = 0;
-                              if (this.s[13] >= 100) {
-                                 var20 = y.posX - this.s[12] >> 2;
+                              if (this.params[13] >= 100) {
+                                 var20 = player.posX - this.params[12] >> 2;
                               }
 
-                              super.sprite.paintAFrame(GameLib.graphics, 3, var19, this.s[12] + var20, this.s[13], 0, 0, 0);
-                              this.s[14]++;
-                              if (this.s[14] >= 6) {
-                                 this.s[14] = 0;
+                              super.sprite.paintAFrame(GameLib.graphics, 3, var19, this.params[12] + var20, this.params[13], 0, 0, 0);
+                              this.params[14]++;
+                              if (this.params[14] >= 6) {
+                                 this.params[14] = 0;
                               }
                            }
                         }
 
-                        if (this.l != 48 || this.p != 0 && this.p != 3) {
-                           if (this.l == 196608 && z != null && z.p != 0) {
-                              int var22 = (z.g >> 8) - Entity.getScrollX(1);
-                              int var23 = (z.h >> 8) - (Entity.getScrollY(1) - Game.m);
+                        if (this.type != 48 || this.state != 0 && this.state != 3) {
+                           if (this.type == 196608 && z != null && z.state != 0) {
+                              int var22 = (z.xFixed >> 8) - Entity.getScrollX(1);
+                              int var23 = (z.yFixed >> 8) - (Entity.getScrollY(1) - Game.m);
                               z.setPosition(var22, var23);
                               int var25;
-                              if ((var25 = t(GameLib.atan2(Math.abs(y.g - z.g), Math.abs(z.h - y.h)))) > 6) {
+                              if ((var25 = t(GameLib.atan2(Math.abs(player.xFixed - z.xFixed), Math.abs(z.yFixed - player.yFixed)))) > 6) {
                                  var25 = 6;
                               }
 
-                              int var26 = y.g < z.g ? 1 : -1;
+                              int var26 = player.xFixed < z.xFixed ? 1 : -1;
                               if (z.getAnim() == 10) {
                                  var25 = 7;
-                                 var26 = (y.drawFlags & 1) == 0 ? 1 : -1;
+                                 var26 = (player.drawFlags & 1) == 0 ? 1 : -1;
                               }
 
-                              int var27 = y.posX + (y.r[2] - y.r[0] >> 8);
+                              int var27 = player.posX + (player.bbox[2] - player.bbox[0] >> 8);
                               if ((super.drawFlags & 1) != 0) {
-                                 var27 = y.posX - (y.r[2] - y.r[0] >> 8);
+                                 var27 = player.posX - (player.bbox[2] - player.bbox[0] >> 8);
                               }
 
-                              int var28 = y.posY - (y.r[3] - y.r[1] >> 8);
+                              int var28 = player.posY - (player.bbox[3] - player.bbox[1] >> 8);
                               GameLib.graphics.setColor(1613039);
                               GameLib.fillTriangle(
                                  var27 + var26 * am[var25][0],
@@ -2309,79 +2349,99 @@ public class Actor extends Entity {
                               );
                            }
 
-                           if (this.l == 61
+                           if (this.type == 61
                               && (
-                                 A.p == 23 || A.p == 24 || A.p == 25 || A.p == 26 || A.p == 14 || A.p == 15 || A.p == 16 || A.p == 29 || A.p == 30 || A.p == 31
+                                 A.state == 23
+                                    || A.state == 24
+                                    || A.state == 25
+                                    || A.state == 26
+                                    || A.state == 14
+                                    || A.state == 15
+                                    || A.state == 16
+                                    || A.state == 29
+                                    || A.state == 30
+                                    || A.state == 31
                               )) {
-                              Game.E[30].paintAFrame(GameLib.graphics, 34, 0, (A.s[21] >> 8) - Game.s + 63, 175, 0, 0, 0);
+                              Game.E[30].paintAFrame(GameLib.graphics, 34, 0, (A.params[21] >> 8) - Game.s + 63, 175, 0, 0, 0);
                            }
 
                            this.paint();
-                           if (this.l == 45 && this.p == 4) {
-                              int var29 = (this.s[0] - this.s[3] / 2 + 1) / 3;
+                           if (this.type == 45 && this.state == 4) {
+                              int var29 = (this.params[0] - this.params[3] / 2 + 1) / 3;
                               Game.F[0].drawString(GameLib.graphics, "" + var29, super.posX - 5, super.posY - 45, 0);
-                           } else if (this.l == 65542 && (this.p == 256 || this.p == 512) && this.s[18] >= 1) {
-                              Game.F[0].drawString(GameLib.graphics, "" + this.s[18], super.posX - 5, (this.r[1] >> 8) + super.posY - 20, 0);
-                           } else if (this.l == 65539 && this.p == 4) {
-                              if (this.s[16] != -1) {
+                           } else if (this.type == 65542 && (this.state == 256 || this.state == 512) && this.params[18] >= 1) {
+                              Game.F[0].drawString(GameLib.graphics, "" + this.params[18], super.posX - 5, (this.bbox[1] >> 8) + super.posY - 20, 0);
+                           } else if (this.type == 65539 && this.state == 4) {
+                              if (this.params[16] != -1) {
                                  GameLib.setColor(16711680);
-                                 GameLib.drawLine((this.s[5] >> 8) - Game.s, (this.s[6] >> 8) - Game.t, this.s[16] - Game.s, this.s[17] - Game.t);
-                                 GameLib.drawLine((this.s[5] >> 8) - Game.s + 1, (this.s[6] >> 8) - Game.t, this.s[16] - Game.s + 1, this.s[17] - Game.t);
+                                 GameLib.drawLine(
+                                    (this.params[5] >> 8) - Game.s, (this.params[6] >> 8) - Game.t, this.params[16] - Game.s, this.params[17] - Game.t
+                                 );
+                                 GameLib.drawLine(
+                                    (this.params[5] >> 8) - Game.s + 1, (this.params[6] >> 8) - Game.t, this.params[16] - Game.s + 1, this.params[17] - Game.t
+                                 );
                               }
 
-                              if (this.s[25] == 0) {
-                                 Game.E[14].paintAFrame(GameLib.graphics, 28, Game.l % 3, this.s[16] - Game.s, this.s[17] - Game.t, 0, 0, 0);
-                              } else if (this.s[25] == 1) {
-                                 Game.E[14].paintAFrame(GameLib.graphics, 27, Game.l % 3, this.s[16] - Game.s, this.s[17] - Game.t, 0, 0, 0);
+                              if (this.params[25] == 0) {
+                                 Game.E[14].paintAFrame(GameLib.graphics, 28, Game.l % 3, this.params[16] - Game.s, this.params[17] - Game.t, 0, 0, 0);
+                              } else if (this.params[25] == 1) {
+                                 Game.E[14].paintAFrame(GameLib.graphics, 27, Game.l % 3, this.params[16] - Game.s, this.params[17] - Game.t, 0, 0, 0);
                               }
 
-                              if (this.s[25] == 1 && this.s[18] != -1) {
+                              if (this.params[25] == 1 && this.params[18] != -1) {
                                  GameLib.setColor(16711680);
-                                 GameLib.drawLine((this.s[5] >> 8) - Game.s, (this.s[6] >> 8) - Game.t, this.s[18] - Game.s, this.s[19] - Game.t);
-                                 GameLib.drawLine((this.s[5] >> 8) - Game.s + 1, (this.s[6] >> 8) - Game.t, this.s[18] - Game.s + 1, this.s[19] - Game.t);
-                                 Game.E[14].paintAFrame(GameLib.graphics, 27, Game.l % 3, this.s[18] - Game.s, this.s[19] - Game.t, 0, 0, 0);
+                                 GameLib.drawLine(
+                                    (this.params[5] >> 8) - Game.s, (this.params[6] >> 8) - Game.t, this.params[18] - Game.s, this.params[19] - Game.t
+                                 );
+                                 GameLib.drawLine(
+                                    (this.params[5] >> 8) - Game.s + 1, (this.params[6] >> 8) - Game.t, this.params[18] - Game.s + 1, this.params[19] - Game.t
+                                 );
+                                 Game.E[14].paintAFrame(GameLib.graphics, 27, Game.l % 3, this.params[18] - Game.s, this.params[19] - Game.t, 0, 0, 0);
                               }
-                           } else if (this.l == 65539 && this.p == 16 && y.h <= 45568) {
-                              if (this.s[12] >= 0) {
-                                 int var30 = this.g < 0 ? 10 : 230;
-                                 Game.E[22].paintAFrame(GameLib.graphics, 35, this.s[12], var30, 140, 0, 0, 0);
+                           } else if (this.type == 65539 && this.state == 16 && player.yFixed <= 45568) {
+                              if (this.params[12] >= 0) {
+                                 int var30 = this.xFixed < 0 ? 10 : 230;
+                                 Game.E[22].paintAFrame(GameLib.graphics, 35, this.params[12], var30, 140, 0, 0, 0);
                               }
-                           } else if (this.l == 65539 && (this.p == 7 || this.p == 8 || this.p == 9 || this.p == 11 || this.p == 10 || this.p == 6)) {
-                              if (this.p == 9) {
-                                 Game.E[22].paintAFrame(GameLib.graphics, 32, this.s[11] % 4, super.posX, super.posY - 20, 0, 0, 0);
+                           } else if (this.type == 65539
+                              && (this.state == 7 || this.state == 8 || this.state == 9 || this.state == 11 || this.state == 10 || this.state == 6)) {
+                              if (this.state == 9) {
+                                 Game.E[22].paintAFrame(GameLib.graphics, 32, this.params[11] % 4, super.posX, super.posY - 20, 0, 0, 0);
                               }
 
-                              Game.E[14].paintAFrame(GameLib.graphics, 15, this.s[11] % 18, super.posX, this.p == 6 ? super.posY : 50, 0, 0, 0);
-                              this.s[11]++;
+                              Game.E[14].paintAFrame(GameLib.graphics, 15, this.params[11] % 18, super.posX, this.state == 6 ? super.posY : 50, 0, 0, 0);
+                              this.params[11]++;
                            }
 
-                           if (this.l == 65539 && (this.p == 36 || this.p == 38)) {
+                           if (this.type == 65539 && (this.state == 36 || this.state == 38)) {
                               for (int var31 = 0; var31 < 7; var31++) {
                                  Game.E[14].paintAFrame(GameLib.graphics, 16, Game.l % 3, (ae[var31] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                               }
                            }
 
-                           if (this.l == 65539 && (this.p == 37 || this.p == 38 && y.s[17] == 50)) {
+                           if (this.type == 65539 && (this.state == 37 || this.state == 38 && player.params[17] == 50)) {
                               GameLib.setColor(16711680);
-                              y.s[20] = 20000 - GameLib.frameDeltaMs;
+                              player.params[20] = 20000 - GameLib.frameDeltaMs;
 
                               for (int var32 = 0; var32 < 7; var32++) {
                                  if (af[var32]) {
-                                    if (var32 != 0 && var32 != 6 && this.s[11] % 38 >= 0 && this.s[11] % 38 <= 18) {
+                                    if (var32 != 0 && var32 != 6 && this.params[11] % 38 >= 0 && this.params[11] % 38 <= 18) {
                                        Game.E[14].paintAFrame(GameLib.graphics, 30, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                     } else {
                                        GameLib.drawLine(
-                                          (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, (ae[var32] >> 8) - Game.s, (Game.y.r[1] >> 8) + 178 - Game.t
+                                          (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, (ae[var32] >> 8) - Game.s, (Game.y.bbox[1] >> 8) + 178 - Game.t
                                        );
                                        GameLib.drawLine(
                                           (ae[var32] >> 8) - Game.s + 1,
                                           (ae[7] >> 8) - Game.t,
                                           (ae[var32] >> 8) - Game.s + 1,
-                                          (Game.y.r[1] >> 8) + 178 - Game.t
+                                          (Game.y.bbox[1] >> 8) + 178 - Game.t
                                        );
                                        Game.E[14].paintAFrame(GameLib.graphics, 30, 0, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
                                        Game.E[14]
-                                          .paintAFrame(GameLib.graphics, 27, Game.l % 3, (ae[var32] >> 8) - Game.s, (Game.y.r[1] >> 8) + 178 - Game.t, 0, 0, 0);
+                                          .paintAFrame(
+                                             GameLib.graphics, 27, Game.l % 3, (ae[var32] >> 8) - Game.s, (Game.y.bbox[1] >> 8) + 178 - Game.t, 0, 0, 0
+                                          );
                                     }
                                  } else {
                                     Game.E[14].paintAFrame(GameLib.graphics, 16, Game.l % 3, (ae[var32] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
@@ -2389,7 +2449,7 @@ public class Actor extends Entity {
                               }
                            }
 
-                           if (this.l == 65539 && this.p == 39) {
+                           if (this.type == 65539 && this.state == 39) {
                               for (int var33 = 0; var33 < 7; var33++) {
                                  if (Game.l % 2 != 0) {
                                     Game.E[14].paintAFrame(GameLib.graphics, 16, 0, (ae[var33] >> 8) - Game.s, (ae[7] >> 8) - Game.t, 0, 0, 0);
@@ -2397,19 +2457,19 @@ public class Actor extends Entity {
                               }
                            }
 
-                           if (this.l == 196608 && A != null && A.p == 17) {
-                              Game.E[35].paintAFrame(GameLib.graphics, 0, A.s[15] % 5, A.s[16] - Game.s, A.s[17] - Game.t, 0, 0, 0);
+                           if (this.type == 196608 && A != null && A.state == 17) {
+                              Game.E[35].paintAFrame(GameLib.graphics, 0, A.params[15] % 5, A.params[16] - Game.s, A.params[17] - Game.t, 0, 0, 0);
                            }
 
-                           if (this.l == 55 && this.p == 21) {
-                              Game.E[30].paintAFrame(GameLib.graphics, 27, 0, this.s[7] - Game.s, this.s[8], 0, 0, 0);
+                           if (this.type == 55 && this.state == 21) {
+                              Game.E[30].paintAFrame(GameLib.graphics, 27, 0, this.params[7] - Game.s, this.params[8], 0, 0, 0);
                            }
 
-                           if (this.l == 55 && this.p == 22) {
-                              Game.E[30].paintAFrame(GameLib.graphics, 9, 0, this.s[7] - Game.s, this.s[8], this.s[25] == 0 ? 0 : 1, 0, 0);
+                           if (this.type == 55 && this.state == 22) {
+                              Game.E[30].paintAFrame(GameLib.graphics, 9, 0, this.params[7] - Game.s, this.params[8], this.params[25] == 0 ? 0 : 1, 0, 0);
                            }
 
-                           if (this.l == 196608 && Game.p(Game.B) && (A.p == 17 || A.p == 4)) {
+                           if (this.type == 196608 && Game.p(Game.B) && (A.state == 17 || A.state == 4)) {
                               for (int var34 = 0; var34 < 3; var34++) {
                                  if (ae[var34 * 3] != 0) {
                                     if (ae[var34 * 3 + 2] >= 0) {
@@ -2437,35 +2497,40 @@ public class Actor extends Entity {
 
                            if (Game.s(1)
                               && (
-                                 this.l == 196608
-                                    || this.l == 65545
-                                    || this.l == 65542
-                                    || this.l == 65543
-                                    || this.l == 41
-                                    || this.l == 43
-                                    || this.l == 57
-                                    || this.l == 44
-                                    || this.l == 47
-                                    || this.l == 49
-                                    || this.l == 65538
-                                    || this.l == 53
-                                    || this.l == 55
-                                    || this.l == 60
+                                 this.type == 196608
+                                    || this.type == 65545
+                                    || this.type == 65542
+                                    || this.type == 65543
+                                    || this.type == 41
+                                    || this.type == 43
+                                    || this.type == 57
+                                    || this.type == 44
+                                    || this.type == 47
+                                    || this.type == 49
+                                    || this.type == 65538
+                                    || this.type == 53
+                                    || this.type == 55
+                                    || this.type == 60
                               )) {
                               this.p();
                               GameLib.graphics.setColor(16711680);
                               GameLib.graphics
                                  .drawRect(
-                                    (this.r[0] + this.g >> 8) - Game.s,
-                                    (this.r[1] + this.h >> 8) - (Game.t - Game.m),
-                                    this.r[2] - this.r[0] >> 8,
-                                    this.r[3] - this.r[1] >> 8
+                                    (this.bbox[0] + this.xFixed >> 8) - Game.s,
+                                    (this.bbox[1] + this.yFixed >> 8) - (Game.t - Game.m),
+                                    this.bbox[2] - this.bbox[0] >> 8,
+                                    this.bbox[3] - this.bbox[1] >> 8
                                  );
-                              GameLib.graphics.drawRect((this.g >> 8) - Game.s, (this.h >> 8) - (Game.t - Game.m), 1, 1);
-                              if (this.l == 65545 || this.l == 65542 || this.l == 43 || this.l == 47 || this.l == 53 || this.l == 57) {
+                              GameLib.graphics.drawRect((this.xFixed >> 8) - Game.s, (this.yFixed >> 8) - (Game.t - Game.m), 1, 1);
+                              if (this.type == 65545 || this.type == 65542 || this.type == 43 || this.type == 47 || this.type == 53 || this.type == 57) {
                                  GameLib.graphics.setColor(16711680);
                                  GameLib.graphics
-                                    .drawRect((this.s[0] >> 8) - Game.s, (this.s[1] >> 8) - Game.t, this.s[2] - this.s[0] >> 8, this.s[3] - this.s[1] >> 8);
+                                    .drawRect(
+                                       (this.params[0] >> 8) - Game.s,
+                                       (this.params[1] >> 8) - Game.t,
+                                       this.params[2] - this.params[0] >> 8,
+                                       this.params[3] - this.params[1] >> 8
+                                    );
                               }
                            }
                         }
@@ -2556,8 +2621,8 @@ public class Actor extends Entity {
                      }
                   }
 
-                  if ((this.v & 16384) != 0 && y.F == this && y.p == 3) {
-                     y.h = this.h + this.r[1] - 256;
+                  if ((this.flags & 16384) != 0 && player.F == this && player.state == 3) {
+                     player.yFixed = this.yFixed + this.bbox[1] - 256;
                   }
                }
             }
@@ -2570,13 +2635,13 @@ public class Actor extends Entity {
    }
 
    final void setAnim(int var1, int var2) {
-      switch (this.l) {
+      switch (this.type) {
          case 196608:
-            if ((var2 & 256) == 0 && y.D()) {
+            if ((var2 & 256) == 0 && player.D()) {
                if ((var1 == 0 || var1 == 10 || var1 == 11) && Player.x(this.getAnim()) != this.getAnim()) {
                   return;
                } else {
-                  var1 = y.y(var1);
+                  var1 = player.y(var1);
                   super.drawFlags = G[0];
                }
             }
@@ -2584,7 +2649,7 @@ public class Actor extends Entity {
             if (var1 != super.getAnim() || (var2 & 1) != 0) {
                this.ad = false;
                if ((var2 & 32) != 0) {
-                  this.h = this.h + this.r[3];
+                  this.yFixed = this.yFixed + this.bbox[3];
                }
 
                super.setAnim(var1, -1);
@@ -2593,11 +2658,11 @@ public class Actor extends Entity {
                this.i = 0;
                this.j = 0;
                if ((var2 & 2) == 0) {
-                  this.t = 0;
+                  this.velX = 0;
                }
 
                if ((var2 & 4) == 0) {
-                  this.u = 0;
+                  this.velY = 0;
                }
 
                if ((var2 & 8) == 0) {
@@ -2618,21 +2683,21 @@ public class Actor extends Entity {
 
             this.p();
             if ((var2 & 32) != 0) {
-               this.h = this.h + this.r[3];
+               this.yFixed = this.yFixed + this.bbox[3];
             }
 
-            if ((this.v & 16384) != 0 && y.F == this && y.p == 3) {
-               y.h = this.h + this.r[1] - 256;
+            if ((this.flags & 16384) != 0 && player.F == this && player.state == 3) {
+               player.yFixed = this.yFixed + this.bbox[1] - 256;
             }
       }
    }
 
    public final boolean t() {
-      if ((this.v & 1073741824) != 0 && this.ad) {
+      if ((this.flags & 1073741824) != 0 && this.ad) {
          Game.b(this);
          return true;
       } else {
-         if ((this.v & 262144) != 0 || (this.v & 1048576) != 0 || (this.v & 2097152) != 0) {
+         if ((this.flags & 262144) != 0 || (this.flags & 1048576) != 0 || (this.flags & 2097152) != 0) {
             Actor var2 = this;
             int var3 = 0;
 
@@ -2645,8 +2710,8 @@ public class Actor extends Entity {
 
                label235: {
                   Actor var4 = Game.M[var3];
-                  if ((var2.v & 262144) != 0 && var4.l == 65547) {
-                     if (var4.p == 0 || var4.p == 3) {
+                  if ((var2.flags & 262144) != 0 && var4.type == 65547) {
+                     if (var4.state == 0 || var4.state == 3) {
                         break label235;
                      }
 
@@ -2658,21 +2723,21 @@ public class Actor extends Entity {
                      }
                   }
 
-                  if ((var2.v & 1048576) != 0 && var4.l == 49) {
+                  if ((var2.flags & 1048576) != 0 && var4.type == 49) {
                      if (var2.b(var4, false)) {
                         var2.a(var4, 3);
                         var10000 = true;
                         break;
                      }
 
-                     if (a(var4, y)) {
-                        y.a(var4, 3);
+                     if (movingActorsOverlap(var4, player)) {
+                        player.a(var4, 3);
                         var10000 = true;
                         break;
                      }
                   }
 
-                  if ((var2.v & 2097152) != 0 && var4.l == 50 && var2.b(var4, false)) {
+                  if ((var2.flags & 2097152) != 0 && var4.type == 50 && var2.b(var4, false)) {
                      var2.a(var4, 4);
                      var10000 = true;
                      break;
@@ -2687,128 +2752,128 @@ public class Actor extends Entity {
             }
          }
 
-         if ((this.v & 495) != 0) {
+         if ((this.flags & 495) != 0) {
             boolean var16;
             label248: {
-               Player var5 = y;
-               int var6 = this.v;
-               if ((var5.drawFlags & 8388608) == 0 && this != var5 && (this.r[1] > 0 || this.l != 45)) {
-                  if (this.r[2] <= this.r[0] || this.r[3] <= this.r[1]) {
+               Player var5 = player;
+               int var6 = this.flags;
+               if ((var5.drawFlags & 8388608) == 0 && this != var5 && (this.bbox[1] > 0 || this.type != 45)) {
+                  if (this.bbox[2] <= this.bbox[0] || this.bbox[3] <= this.bbox[1]) {
                      var16 = false;
                      break label248;
                   }
 
-                  if (var5.r[2] <= var5.r[0] || var5.r[3] <= var5.r[1]) {
+                  if (var5.bbox[2] <= var5.bbox[0] || var5.bbox[3] <= var5.bbox[1]) {
                      var16 = false;
                      break label248;
                   }
 
-                  if (var5 != y || var5.p != 20) {
+                  if (var5 != player || var5.state != 20) {
                      E.c(var5);
                      int var9 = this.b(var5, var6);
-                     if (y.p == 3 && y.F == this || var9 != 0) {
-                        if ((this.v & 524288) != 0) {
-                           y.a(this, 0);
+                     if (player.state == 3 && player.F == this || var9 != 0) {
+                        if ((this.flags & 524288) != 0) {
+                           player.a(this, 0);
                            Game.a(1, -1, false);
                         }
 
-                        switch (this.l) {
+                        switch (this.type) {
                            case 44:
-                              if (y.F != this) {
-                                 if (this.s[0] != 15) {
-                                    this.setAnim(this.s[0] + 1, 0);
+                              if (player.F != this) {
+                                 if (this.params[0] != 15) {
+                                    this.setAnim(this.params[0] + 1, 0);
                                  }
 
-                                 y.F = this;
-                                 y.a(this, 1, 0);
+                                 player.F = this;
+                                 player.a(this, 1, 0);
                               }
                               break;
                            case 45:
-                              y.F = this;
-                              y.g = this.g;
-                              y.a(this, 1, 0);
+                              player.F = this;
+                              player.xFixed = this.xFixed;
+                              player.a(this, 1, 0);
                               break;
                            case 47:
-                              if (y.F != this) {
-                                 y.F = this;
-                                 y.a(this, 1, 0);
+                              if (player.F != this) {
+                                 player.F = this;
+                                 player.a(this, 1, 0);
                               }
                               break;
                            case 55:
-                              if (y.F != this) {
-                                 y.F = this;
-                                 y.a(this, 1, 0);
+                              if (player.F != this) {
+                                 player.F = this;
+                                 player.a(this, 1, 0);
                               }
                         }
                      }
 
                      int var10;
                      int var11 = (var10 = var6 >> 5) & 511;
-                     if (E.t * var5.t < 0) {
-                        E.t = var5.t;
+                     if (E.velX * var5.velX < 0) {
+                        E.velX = var5.velX;
                      }
 
-                     if (E.u * var5.u < 0) {
-                        E.u = var5.u;
+                     if (E.velY * var5.velY < 0) {
+                        E.velY = var5.velY;
                      }
 
                      int var12;
                      if ((var12 = this.b(E, var11)) != 0) {
-                        if (this.l == 65538 && this.p == 1 && (y.getAnim() == 4 || y.getAnim() == 6 || y.getAnim() == 181)) {
-                           this.a(y, 0);
+                        if (this.type == 65538 && this.state == 1 && (player.getAnim() == 4 || player.getAnim() == 6 || player.getAnim() == 181)) {
+                           this.a(player, 0);
                            var16 = true;
                            break label248;
                         }
 
                         boolean var13 = (super.drawFlags & 1) == 0;
                         if ((var12 & 12) != 0 && var5.F != this) {
-                           if ((this.v & 32768) == 0) {
-                              y.a(0, true);
-                           } else if (Math.abs(y.x()) > 1792) {
-                              y.a(1792, true);
+                           if ((this.flags & 32768) == 0) {
+                              player.a(0, true);
+                           } else if (Math.abs(player.x()) > 1792) {
+                              player.a(1792, true);
                            }
 
                            int var14 = 2139062143;
                            if ((var12 & 4) != 0) {
                               if (var13) {
-                                 var14 = this.g + this.r[2] - y.r[0] + 512;
+                                 var14 = this.xFixed + this.bbox[2] - player.bbox[0] + 512;
                               } else {
-                                 var14 = this.g + this.r[0] - y.r[2] - 512;
+                                 var14 = this.xFixed + this.bbox[0] - player.bbox[2] - 512;
                               }
                            }
 
                            if ((var12 & 8) != 0) {
                               if (!var13) {
-                                 var14 = this.g + this.r[2] - y.r[0] + 512;
+                                 var14 = this.xFixed + this.bbox[2] - player.bbox[0] + 512;
                               } else {
-                                 var14 = this.g + this.r[0] - y.r[2] - 512;
+                                 var14 = this.xFixed + this.bbox[0] - player.bbox[2] - 512;
                               }
                            }
 
                            if (var14 != 2139062143) {
-                              E.c(y);
+                              E.c(player);
                               E.I = 33;
-                              E.t = var14 - E.g;
-                              E.u = 0;
+                              E.velX = var14 - E.xFixed;
+                              E.velY = 0;
                               E.P = -1;
                               E.w();
-                              y.g = E.g;
+                              player.xFixed = E.xFixed;
                            }
                         }
 
-                        if (var5 == y && (var12 & 3) != 0) {
-                           int var15 = y.h + y.r[3] - (this.h + this.r[1]);
-                           if ((var12 & 1) != 0 && y.F != this && (var15 <= 0 || var15 < this.u + y.u)) {
-                              y.a(this, 1, 0);
-                              if ((this.v & 65536) == 0) {
-                                 y.u = 0;
+                        if (var5 == player && (var12 & 3) != 0) {
+                           int var15 = player.yFixed + player.bbox[3] - (this.yFixed + this.bbox[1]);
+                           if ((var12 & 1) != 0 && player.F != this && (var15 <= 0 || var15 < this.velY + player.velY)) {
+                              player.a(this, 1, 0);
+                              if ((this.flags & 65536) == 0) {
+                                 player.velY = 0;
                               }
                            }
 
                            if ((var12 & 2) != 0) {
-                              y.h = this.h + this.r[3] - y.r[1];
-                              if ((this.v & 65536) == 0) {
-                                 y.u = 0;
+                              player.yFixed = this.yFixed + this.bbox[3] - player.bbox[1];
+                              if ((this.flags & 65536) == 0) {
+                                 player.velY = 0;
                               }
                            }
                         }
@@ -2834,21 +2899,21 @@ public class Actor extends Entity {
          return false;
       } else {
          byte[] var2;
-         if (((var2 = this.H[0])[0] & 16) != 0 && this.t != 0 && (this.H[0][2] != 0 || this.H[2][0] != 0)) {
+         if (((var2 = this.H[0])[0] & 16) != 0 && this.velX != 0 && (this.H[0][2] != 0 || this.H[2][0] != 0)) {
             if ((this.I & 32) != 0) {
-               if (this.t > 0) {
-                  if (this.t >= 4096) {
-                     this.g = ((this.g + this.r[2] + 256 >> 8) / 16 << 8 << 4) - 256 - this.r[2] - (this.t - 4096 >> 2);
+               if (this.velX > 0) {
+                  if (this.velX >= 4096) {
+                     this.xFixed = ((this.xFixed + this.bbox[2] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[2] - (this.velX - 4096 >> 2);
                   } else {
-                     this.g = ((this.g + this.r[2] + 256 >> 8) / 16 << 8 << 4) - 256 - this.r[2] - 768;
+                     this.xFixed = ((this.xFixed + this.bbox[2] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[2] - 768;
                   }
                } else {
-                  this.g = ((this.g + this.r[0] - 256 + 4096 >> 8) / 16 << 8 << 4) + 256 - this.r[0];
+                  this.xFixed = ((this.xFixed + this.bbox[0] - 256 + 4096 >> 8) / 16 << 8 << 4) + 256 - this.bbox[0];
                }
             }
 
             if ((this.I & 8) != 0) {
-               this.t = 0;
+               this.velX = 0;
                var1 = true;
             } else {
                var1 = this.d(true);
@@ -2861,22 +2926,22 @@ public class Actor extends Entity {
          byte var5;
          if (((var5 = (var4 = this.H[1])[0]) & 16) != 0) {
             if ((this.I & 64) != 0) {
-               if (this.u > 0) {
-                  this.h = ((this.h + this.r[3] + 256 >> 8) / 16 << 8 << 4) - 256 - this.r[3];
+               if (this.velY > 0) {
+                  this.yFixed = ((this.yFixed + this.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[3];
                } else {
-                  this.h = ((this.h + this.r[1] - 256 + 4096 >> 8) / 16 << 8 << 4) + 256 - this.r[1];
+                  this.yFixed = ((this.yFixed + this.bbox[1] - 256 + 4096 >> 8) / 16 << 8 << 4) + 256 - this.bbox[1];
                }
             }
 
             if ((this.I & 16) != 0) {
-               if (this.l == 65543) {
-                  if (this.s[2] == 1 && this.u > 0) {
-                     this.u = -(this.u - (this.u >> 1));
+               if (this.type == 65543) {
+                  if (this.params[2] == 1 && this.velY > 0) {
+                     this.velY = -(this.velY - (this.velY >> 1));
                   } else {
-                     this.u = 0;
+                     this.velY = 0;
                   }
                } else {
-                  this.u = 0;
+                  this.velY = 0;
                }
 
                var1 = true;
@@ -2896,8 +2961,8 @@ public class Actor extends Entity {
          return false;
       } else {
          ai = true;
-         if (this.l == 196608 && var1 && (this.p == 0 || this.p == 3 || y.D())) {
-            this.t = 0;
+         if (this.type == 196608 && var1 && (this.state == 0 || this.state == 3 || player.D())) {
+            this.velX = 0;
          }
 
          ai = false;
@@ -2906,19 +2971,19 @@ public class Actor extends Entity {
    }
 
    private boolean G() {
-      if (this.u == 0 && this.t == 0) {
+      if (this.velY == 0 && this.velX == 0) {
          return false;
       } else {
          int var1 = -1;
          int var2 = -1;
-         int var3 = this.g;
-         int var4 = this.h;
+         int var3 = this.xFixed;
+         int var4 = this.yFixed;
 
          for (int var5 = 0; var5 < K; var5++) {
             int var6 = r(var5);
-            if ((this.l != 196608 || (var6 & 16384) != 16384) && a(var3, var4, J[var5][2], J[var5][3], J[var5][4], J[var5][5])) {
+            if ((this.type != 196608 || (var6 & 16384) != 16384) && pointInRect(var3, var4, J[var5][2], J[var5][3], J[var5][4], J[var5][5])) {
                for (int var7 = 0; var7 < J[var5][1]; var7++) {
-                  if (b(var3, var4, var5, var7, this.t, this.u) && (var3 != G[0] || var4 != G[1])) {
+                  if (b(var3, var4, var5, var7, this.velX, this.velY) && (var3 != G[0] || var4 != G[1])) {
                      var1 = var5;
                      var2 = var7;
                      break;
@@ -2934,18 +2999,18 @@ public class Actor extends Entity {
          if (var1 >= 0) {
             this.P = (short)var1;
             this.Q = (short)var2;
-            this.g = G[0];
-            this.h = G[1];
+            this.xFixed = G[0];
+            this.yFixed = G[1];
             this.T = (super.drawFlags & 1) == 0;
-            this.a(this.P, this.Q, this.t, this.u, (super.drawFlags & 1) == 0);
+            this.a(this.P, this.Q, this.velX, this.velY, (super.drawFlags & 1) == 0);
             this.U = G[0];
-            this.R = this.g;
-            this.S = this.h;
+            this.R = this.xFixed;
+            this.S = this.yFixed;
             this.z(0);
-            this.u = 0;
-            this.t = 0;
-            if (this.l == 65543 && this.s[2] == 1) {
-               this.s[4] = 0;
+            this.velY = 0;
+            this.velX = 0;
+            if (this.type == 65543 && this.params[2] == 1) {
+               this.params[4] = 0;
             }
 
             return true;
@@ -2961,13 +3026,13 @@ public class Actor extends Entity {
       this.T = var1.T;
       this.R = var1.R;
       this.S = var1.S;
-      this.g = var1.g;
-      this.h = var1.h;
-      this.t = var1.t;
-      this.u = var1.u;
+      this.xFixed = var1.xFixed;
+      this.yFixed = var1.yFixed;
+      this.velX = var1.velX;
+      this.velY = var1.velY;
 
       for (int var2 = 0; var2 < 4; var2++) {
-         this.r[var2] = var1.r[var2];
+         this.bbox[var2] = var1.bbox[var2];
       }
    }
 
@@ -2986,19 +3051,19 @@ public class Actor extends Entity {
             byte var8;
             byte var9;
             if ((super.drawFlags & 1) == 0) {
-               var7 = (var1.t < 0 || this.t > 0) && var1.g >= this.g;
+               var7 = (var1.velX < 0 || this.velX > 0) && var1.xFixed >= this.xFixed;
                var8 = 0;
                var9 = 6;
             } else {
-               var7 = (var1.t > 0 || this.t < 0) && var1.g <= this.g;
+               var7 = (var1.velX > 0 || this.velX < 0) && var1.xFixed <= this.xFixed;
                var8 = 2;
                var9 = 4;
             }
 
             if (var6 || var7) {
                if (var7) {
-                  G[var8] = G[var8] + var1.t;
-                  G[var9] = G[var9] + this.t;
+                  G[var8] = G[var8] + var1.velX;
+                  G[var9] = G[var9] + this.velX;
                }
 
                if (a(G, 0, G, 4)) {
@@ -3006,8 +3071,8 @@ public class Actor extends Entity {
                }
 
                if (var7) {
-                  G[var8] = G[var8] - var1.t;
-                  G[var9] = G[var9] - this.t;
+                  G[var8] = G[var8] - var1.velX;
+                  G[var9] = G[var9] - this.velX;
                }
             }
          }
@@ -3017,19 +3082,19 @@ public class Actor extends Entity {
             byte var11;
             byte var12;
             if ((super.drawFlags & 1) == 0) {
-               var10 = (var1.t > 0 || this.t < 0) && var1.g <= this.g;
+               var10 = (var1.velX > 0 || this.velX < 0) && var1.xFixed <= this.xFixed;
                var11 = 2;
                var12 = 4;
             } else {
-               var10 = (var1.t < 0 || this.t > 0) && var1.g >= this.g;
+               var10 = (var1.velX < 0 || this.velX > 0) && var1.xFixed >= this.xFixed;
                var11 = 0;
                var12 = 6;
             }
 
             if (var6 || var10) {
                if (var10) {
-                  G[var11] = G[var11] + var1.t;
-                  G[var12] = G[var12] + this.t;
+                  G[var11] = G[var11] + var1.velX;
+                  G[var12] = G[var12] + this.velX;
                }
 
                if (a(G, 0, G, 4)) {
@@ -3037,18 +3102,18 @@ public class Actor extends Entity {
                }
 
                if (var10) {
-                  G[var11] = G[var11] - var1.t;
-                  G[var12] = G[var12] - this.t;
+                  G[var11] = G[var11] - var1.velX;
+                  G[var12] = G[var12] - this.velX;
                }
             }
          }
 
          if ((var2 & 1) == 1) {
-            boolean var13 = (var1.u > 0 || this.u < 0) && this.h + (this.r[1] + this.r[3]) / 2 >= var1.h + var1.r[3];
+            boolean var13 = (var1.velY > 0 || this.velY < 0) && this.yFixed + (this.bbox[1] + this.bbox[3]) / 2 >= var1.yFixed + var1.bbox[3];
             if (var6 || var13) {
                if (var13) {
-                  G[3] = G[3] + var1.u;
-                  G[5] = G[5] + this.u;
+                  G[3] = G[3] + var1.velY;
+                  G[5] = G[5] + this.velY;
                }
 
                if (a(G, 0, G, 4)) {
@@ -3056,18 +3121,18 @@ public class Actor extends Entity {
                }
 
                if (var13) {
-                  G[3] = G[3] - var1.u;
-                  G[5] = G[5] - this.u;
+                  G[3] = G[3] - var1.velY;
+                  G[5] = G[5] - this.velY;
                }
             }
          }
 
          if ((var2 & 2) == 2) {
-            boolean var14 = (var1.u < 0 || this.u > 0) && this.h + (this.r[3] + this.r[1]) / 2 <= var1.h + var1.r[1];
+            boolean var14 = (var1.velY < 0 || this.velY > 0) && this.yFixed + (this.bbox[3] + this.bbox[1]) / 2 <= var1.yFixed + var1.bbox[1];
             if (var6 || var14) {
                if (var14) {
-                  G[1] = G[1] + var1.u;
-                  G[7] = G[7] + this.u;
+                  G[1] = G[1] + var1.velY;
+                  G[7] = G[7] + this.velY;
                }
 
                if (a(G, 0, G, 4)) {
@@ -3075,8 +3140,8 @@ public class Actor extends Entity {
                }
 
                if (var14) {
-                  G[1] = G[1] - var1.u;
-                  G[7] = G[7] - this.u;
+                  G[1] = G[1] - var1.velY;
+                  G[7] = G[7] - this.velY;
                }
             }
          }
@@ -3086,7 +3151,7 @@ public class Actor extends Entity {
    }
 
    public final boolean b(int var1, int var2, int var3) {
-      int var4 = c(var1 - this.g, var2 - this.h);
+      int var4 = approxDistance(var1 - this.xFixed, var2 - this.yFixed);
       int var5;
       if ((var5 = Math.abs(var3)) > var4) {
          var5 = var4;
@@ -3095,30 +3160,30 @@ public class Actor extends Entity {
       if (var4 >> 8 == 0) {
          return true;
       } else if (var5 == 0) {
-         return this.g == var1 && this.h == var2;
+         return this.xFixed == var1 && this.yFixed == var2;
       } else {
-         int var6 = var5 * (var1 - this.g >> 8) / (var4 >> 8);
-         int var7 = var5 * (var2 - this.h >> 8) / (var4 >> 8);
+         int var6 = var5 * (var1 - this.xFixed >> 8) / (var4 >> 8);
+         int var7 = var5 * (var2 - this.yFixed >> 8) / (var4 >> 8);
          if (var6 == 0) {
-            this.g = var1;
+            this.xFixed = var1;
          }
 
          if (var7 == 0) {
-            this.h = var2;
+            this.yFixed = var2;
          }
 
-         int var8 = var6 + this.g;
-         int var9 = var7 + this.h;
-         if (this.g <= var1 != var8 <= var1) {
+         int var8 = var6 + this.xFixed;
+         int var9 = var7 + this.yFixed;
+         if (this.xFixed <= var1 != var8 <= var1) {
             var8 = var1;
          }
 
-         if (this.h <= var2 != var9 <= var2) {
+         if (this.yFixed <= var2 != var9 <= var2) {
             var9 = var2;
          }
 
-         this.g = var8;
-         this.h = var9;
+         this.xFixed = var8;
+         this.yFixed = var9;
          return var8 >> 8 == var1 >> 8 && var9 >> 8 == var2 >> 8;
       }
    }
@@ -3127,9 +3192,9 @@ public class Actor extends Entity {
       var1.y(0);
       this.y(4);
       if (var2) {
-         G[3] = G[3] + var1.u;
+         G[3] = G[3] + var1.velY;
       } else {
-         G[3] = this.h + this.r[3] - 256;
+         G[3] = this.yFixed + this.bbox[3] - 256;
       }
 
       return a(G, 0, G, 4);
@@ -3142,16 +3207,16 @@ public class Actor extends Entity {
    }
 
    private void y(int var1) {
-      if (this.l == 47) {
-         G[var1] = this.r[0];
-         G[var1 + 1] = this.r[1];
-         G[var1 + 2] = this.r[2];
-         G[var1 + 3] = this.r[3];
+      if (this.type == 47) {
+         G[var1] = this.bbox[0];
+         G[var1 + 1] = this.bbox[1];
+         G[var1 + 2] = this.bbox[2];
+         G[var1 + 3] = this.bbox[3];
       } else {
-         G[var1] = this.g + this.r[0];
-         G[var1 + 1] = this.h + this.r[1];
-         G[var1 + 2] = this.g + this.r[2];
-         G[var1 + 3] = this.h + this.r[3];
+         G[var1] = this.xFixed + this.bbox[0];
+         G[var1 + 1] = this.yFixed + this.bbox[1];
+         G[var1 + 2] = this.xFixed + this.bbox[2];
+         G[var1 + 3] = this.yFixed + this.bbox[3];
       }
    }
 
@@ -3165,8 +3230,8 @@ public class Actor extends Entity {
             }
          }
 
-         if (this.r[2] > this.r[0] && this.r[3] > this.r[1]) {
-            if ((this.I & 2) != 0 && this.u > 0) {
+         if (this.bbox[2] > this.bbox[0] && this.bbox[3] > this.bbox[1]) {
+            if ((this.I & 2) != 0 && this.velY > 0) {
                var1 = 1;
             }
 
@@ -3179,14 +3244,14 @@ public class Actor extends Entity {
                boolean var6 = true;
                byte var7 = 0;
                short var8 = 256;
-               if (this.l == 196608 && this.p == 0 && this.u == 0) {
+               if (this.type == 196608 && this.state == 0 && this.velY == 0) {
                   var8 = 1024;
                }
 
-               int var9 = (this.h + this.r[3] + var8 >> 8) / 16;
-               int var10 = (this.g + this.r[0] >> 8) / 16;
-               int var11 = (this.g + this.r[2] + 4096 - 256 >> 8) / 16;
-               if (var10 == var11 && this.r[0] != this.r[2]) {
+               int var9 = (this.yFixed + this.bbox[3] + var8 >> 8) / 16;
+               int var10 = (this.xFixed + this.bbox[0] >> 8) / 16;
+               int var11 = (this.xFixed + this.bbox[2] + 4096 - 256 >> 8) / 16;
+               if (var10 == var11 && this.bbox[0] != this.bbox[2]) {
                   var11++;
                }
 
@@ -3229,14 +3294,14 @@ public class Actor extends Entity {
                }
             }
 
-            if ((this.I & 2) != 0 && this.u < 0) {
+            if ((this.I & 2) != 0 && this.velY < 0) {
                int var15 = 0;
                boolean var16 = true;
                byte var17 = 0;
-               int var18 = (this.h + this.r[1] - 256 >> 8) / 16;
-               int var19 = (this.g + this.r[0] >> 8) / 16;
-               int var20 = (this.g + this.r[2] + 4096 - 256 >> 8) / 16;
-               if (var19 == var20 && this.r[0] != this.r[2]) {
+               int var18 = (this.yFixed + this.bbox[1] - 256 >> 8) / 16;
+               int var19 = (this.xFixed + this.bbox[0] >> 8) / 16;
+               int var20 = (this.xFixed + this.bbox[2] + 4096 - 256 >> 8) / 16;
+               if (var19 == var20 && this.bbox[0] != this.bbox[2]) {
                   var20++;
                }
 
@@ -3259,24 +3324,24 @@ public class Actor extends Entity {
                this.H[1][0] = (byte)var23;
             }
 
-            if ((this.I & 1) != 0 && this.t != 0) {
+            if ((this.I & 1) != 0 && this.velX != 0) {
                int var24 = 0;
                boolean var25 = true;
                byte var26 = 0;
                int var27;
-               if (this.t > 0) {
-                  var27 = (this.g + this.r[2] + 256 >> 8) / 16;
+               if (this.velX > 0) {
+                  var27 = (this.xFixed + this.bbox[2] + 256 >> 8) / 16;
                } else {
                   int var28;
-                  var27 = (var28 = this.g + this.r[0] - 256 >> 8) / 16;
+                  var27 = (var28 = this.xFixed + this.bbox[0] - 256 >> 8) / 16;
                   if (var28 < 0 && var27 == 0) {
                      var27 = -1;
                   }
                }
 
-               int var29 = (this.h + this.r[1] >> 8) / 16;
-               int var30 = (this.h + this.r[3] + 4096 - 256 >> 8) / 16;
-               if (var29 == var30 && this.r[1] != this.r[3]) {
+               int var29 = (this.yFixed + this.bbox[1] >> 8) / 16;
+               int var30 = (this.yFixed + this.bbox[3] + 4096 - 256 >> 8) / 16;
+               if (var29 == var30 && this.bbox[1] != this.bbox[3]) {
                   var30++;
                }
 
@@ -3309,14 +3374,14 @@ public class Actor extends Entity {
    public final void w() {
       if (!this.ac) {
          this.ac = true;
-         if (this.l == 196608) {
-            if (y.D()) {
-               y.G();
+         if (this.type == 196608) {
+            if (player.D()) {
+               player.G();
                this.ac = false;
                return;
             }
 
-            if (y.p == 5 || y.p == 16 && (y.q & 2048) != 0) {
+            if (player.state == 5 || player.state == 16 && (player.q & 2048) != 0) {
                this.ac = false;
                return;
             }
@@ -3326,13 +3391,13 @@ public class Actor extends Entity {
             return;
          }
 
-         if (this.t == 0 && this.u == 0 && (this.I & 4) == 0) {
+         if (this.velX == 0 && this.velY == 0 && (this.I & 4) == 0) {
             this.ac = false;
          } else {
             boolean var1 = false;
             boolean var2 = false;
-            int var3 = this.t;
-            int var4 = this.u;
+            int var3 = this.velX;
+            int var4 = this.velY;
             int var5;
             if ((var5 = Math.abs(var3)) < Math.abs(var4)) {
                var5 = Math.abs(var4);
@@ -3341,11 +3406,11 @@ public class Actor extends Entity {
             short var6 = 3840;
             short var7 = 3840;
             int var8 = var5 / 3840;
-            int var9 = this.g;
-            int var10 = this.h;
+            int var9 = this.xFixed;
+            int var10 = this.yFixed;
             int var11 = var9;
-            if (this.l == 196608) {
-               if (y.L()) {
+            if (this.type == 196608) {
+               if (player.L()) {
                   var8 = -1;
                   Player.ac = -1;
                } else {
@@ -3369,7 +3434,7 @@ public class Actor extends Entity {
                }
 
                var3 -= var13;
-               this.g += var13;
+               this.xFixed += var13;
                int var14 = var7;
                if (var4 < 0) {
                   var14 = -var7;
@@ -3380,10 +3445,10 @@ public class Actor extends Entity {
                }
 
                var4 -= var14;
-               this.h += var14;
+               this.yFixed += var14;
                this.v();
-               if (this.l == 196608) {
-                  if (!y.J()) {
+               if (this.type == 196608) {
+                  if (!player.J()) {
                      break;
                   }
                } else {
@@ -3392,18 +3457,18 @@ public class Actor extends Entity {
                   }
 
                   this.u();
-                  if ((this.v & 1024) != 0 && y.F == this) {
-                     y.g = y.g + (this.g - var9);
-                     y.h = y.h + (this.h - var10);
+                  if ((this.flags & 1024) != 0 && player.F == this) {
+                     player.xFixed = player.xFixed + (this.xFixed - var9);
+                     player.yFixed = player.yFixed + (this.yFixed - var10);
                   }
                }
 
-               if (this.t == 0) {
+               if (this.velX == 0) {
                   var3 = 0;
                   var6 = 0;
                }
 
-               if (this.u == 0) {
+               if (this.velY == 0) {
                   var4 = 0;
                   var7 = 0;
                }
@@ -3412,29 +3477,29 @@ public class Actor extends Entity {
                   break;
                }
 
-               var9 = this.g;
-               var10 = this.h;
+               var9 = this.xFixed;
+               var10 = this.yFixed;
             }
 
-            if (this.g != var11 && this.l == 196608) {
+            if (this.xFixed != var11 && this.type == 196608) {
                E.c(this);
                E.I = 33;
-               E.t = E.g - var11;
+               E.velX = E.xFixed - var11;
                int var15 = 256;
-               if (256 > Math.abs(E.t)) {
-                  var15 = Math.abs(E.t);
+               if (256 > Math.abs(E.velX)) {
+                  var15 = Math.abs(E.velX);
                }
 
-               int var16 = E.t;
-               int var17 = -(E.t < 0 ? -1 : (var16 > 0 ? 1 : 0)) * var15;
-               E.g += var17;
-               int var18 = E.g;
-               E.u = 0;
+               int var16 = E.velX;
+               int var17 = -(E.velX < 0 ? -1 : (var16 > 0 ? 1 : 0)) * var15;
+               E.xFixed += var17;
+               int var18 = E.xFixed;
+               E.velY = 0;
                E.P = -1;
                E.v();
                E.u();
-               if (var18 != E.g) {
-                  this.g = E.g;
+               if (var18 != E.xFixed) {
+                  this.xFixed = E.xFixed;
                }
             }
 
@@ -3446,17 +3511,17 @@ public class Actor extends Entity {
    public final int d(int var1, int var2) {
       int var3 = this.R;
       int var4 = this.S;
-      int var5 = this.g;
-      int var6 = this.h;
+      int var5 = this.xFixed;
+      int var6 = this.yFixed;
       int var7 = 0;
       if (var1 > 0 && this.P >= 0) {
          a(this.R, this.S, var1, this.P, this.Q, this.T);
          int var8 = G[0] - this.R;
          int var9 = G[1] - this.S;
-         this.t = var8;
-         this.u = var9;
-         int var10 = this.t;
-         int var11 = this.u;
+         this.velX = var8;
+         this.velY = var9;
+         int var10 = this.velX;
+         int var11 = this.velY;
          byte var12 = 2;
          int var13;
          if ((var13 = Math.max(Math.abs(var8), Math.abs(var9)) >> 8) > 16) {
@@ -3491,7 +3556,7 @@ public class Actor extends Entity {
                }
 
                var8 -= var16;
-               this.g += var16;
+               this.xFixed += var16;
                this.R += var16;
                int var17 = var15;
                if (var9 < 0) {
@@ -3503,10 +3568,10 @@ public class Actor extends Entity {
                }
 
                var9 -= var17;
-               this.h += var17;
+               this.yFixed += var17;
                this.S += var17;
                if (a(this.R, this.S, this.P, this.Q, this.T, (var2 & 1) != 0)) {
-                  if (this.l != 196608 || !y.E() && !y.F()) {
+                  if (this.type != 196608 || !player.E() && !player.F()) {
                      this.U = a(this.P, this.Q, this.U, this.T);
                   }
 
@@ -3515,28 +3580,28 @@ public class Actor extends Entity {
                   }
 
                   this.Q = (short)G[0];
-                  if (this.l == 196608) {
-                     if ((this.p & -2147483648) == 0) {
+                  if (this.type == 196608) {
+                     if ((this.state & -2147483648) == 0) {
                         if ((r(this.P) & 15) == 1 && (f(this.P, this.Q) & 4096) == 0) {
-                           y.i(2, this.q);
+                           player.i(2, this.q);
                         } else {
-                           y.i(1, this.q);
+                           player.i(1, this.q);
                         }
                      }
 
-                     y.H();
-                     this.setAnim(y.y(this.getAnim()), 14);
+                     player.H();
+                     this.setAnim(player.y(this.getAnim()), 14);
                      super.drawFlags = G[0];
                   }
 
                   this.R = G[1];
                   this.S = G[2];
-                  this.g = this.R;
-                  this.h = this.S;
-                  int var19 = var1 - c(var3 - this.R, var4 - this.S) + this.V;
-                  if ((this.v & 1024) != 0 && y.F == this) {
-                     y.g = y.g + (this.g - var5);
-                     y.h = y.h + (this.h - var6);
+                  this.xFixed = this.R;
+                  this.yFixed = this.S;
+                  int var19 = var1 - approxDistance(var3 - this.R, var4 - this.S) + this.V;
+                  if ((this.flags & 1024) != 0 && player.F == this) {
+                     player.xFixed = player.xFixed + (this.xFixed - var5);
+                     player.yFixed = player.yFixed + (this.yFixed - var6);
                   }
 
                   int var20 = this.d(var19, var2);
@@ -3545,17 +3610,17 @@ public class Actor extends Entity {
                }
 
                if ((this.I & 3) != 0) {
-                  this.r[3] = this.r[3] - 512;
+                  this.bbox[3] = this.bbox[3] - 512;
                   this.v();
-                  this.r[3] = this.r[3] + 512;
-                  if (this.l == 196608) {
-                     y.K();
+                  this.bbox[3] = this.bbox[3] + 512;
+                  if (this.type == 196608) {
+                     player.K();
                   }
                }
 
-               if (var10 == this.t && var11 == this.u) {
-                  if (this.l == 196608 && (this.p & -2147483648) == 0) {
-                     if (y.J()) {
+               if (var10 == this.velX && var11 == this.velY) {
+                  if (this.type == 196608 && (this.state & -2147483648) == 0) {
+                     if (player.J()) {
                         continue;
                      }
                   } else {
@@ -3566,8 +3631,8 @@ public class Actor extends Entity {
                      if ((var2 & 6) != 0) {
                         boolean var21 = this.T;
                         this.A(this.P);
-                        this.g = this.R;
-                        this.h = this.S;
+                        this.xFixed = this.R;
+                        this.yFixed = this.S;
                         if ((var2 & 4) != 0) {
                            this.T = var21;
                         }
@@ -3580,17 +3645,17 @@ public class Actor extends Entity {
                   break;
                }
 
-               this.g -= var16;
+               this.xFixed -= var16;
                this.R -= var16;
-               this.h -= var17;
+               this.yFixed -= var17;
                this.S -= var17;
                this.U = 0;
                break;
             }
 
-            if ((this.v & 1024) != 0 && y.F == this) {
-               y.g = y.g + (this.g - var5);
-               y.h = y.h + (this.h - var6);
+            if ((this.flags & 1024) != 0 && player.F == this) {
+               player.xFixed = player.xFixed + (this.xFixed - var5);
+               player.yFixed = player.yFixed + (this.yFixed - var6);
             }
 
             return var7;
@@ -3602,9 +3667,9 @@ public class Actor extends Entity {
 
    public final void a(int var1, boolean var2) {
       if (this.P < 0) {
-         this.t = var1;
+         this.velX = var1;
          if (var2 && (super.drawFlags & 1) != 0 || !var2 && (super.drawFlags & 1) == 0) {
-            this.t = -var1;
+            this.velX = -var1;
             return;
          }
       } else {
@@ -3614,7 +3679,7 @@ public class Actor extends Entity {
 
    public final int x() {
       if (this.P < 0) {
-         return this.t;
+         return this.velX;
       } else {
          return this.T ? this.U : -this.U;
       }
@@ -3675,7 +3740,7 @@ public class Actor extends Entity {
          g(var1, var2);
          int var3 = Math.abs(L - M);
          int var4 = Math.abs(N - O);
-         int var5 = c(var3, var4);
+         int var5 = approxDistance(var3, var4);
          var6 = var0 * var4 / var5;
          var7 = var0 * var3 / var5;
          if (var3 != 0 && var4 != 0) {
@@ -3870,7 +3935,7 @@ public class Actor extends Entity {
 
    public static boolean b(int var0, int var1, int var2, int var3, int var4, int var5) {
       g(var2, var3);
-      if (c(var0, L, M, 32768) && c(var1, N, O, 32768)) {
+      if (betweenWithMargin(var0, L, M, 32768) && betweenWithMargin(var1, N, O, 32768)) {
          int var6 = var0 + var4;
          int var7 = var1 + var5;
          int var8 = var0 + 128 >> 8;
@@ -3884,7 +3949,7 @@ public class Actor extends Entity {
          if (Math.abs(N - O) <= 1 && Math.abs((var9 + var11) / 2 - N) <= 1) {
             G[0] = var10 << 8;
             G[1] = N << 8;
-            return d(var10, L, M);
+            return between(var10, L, M);
          } else {
             int var12 = O;
             int var13 = M;
@@ -3905,11 +3970,11 @@ public class Actor extends Entity {
             boolean var10000;
             if (var32 == 0L && var36 == 0L) {
                var10000 = false;
-            } else if (var32 == 0L && var38 == 0L && d(var8, var15, var13) && d(var14, var9, var11)) {
+            } else if (var32 == 0L && var38 == 0L && between(var8, var15, var13) && between(var14, var9, var11)) {
                G[0] = var8;
                G[1] = var14;
                var10000 = true;
-            } else if (var34 == 0L && var36 == 0L && d(var15, var8, var10) && d(var9, var14, var12)) {
+            } else if (var34 == 0L && var36 == 0L && between(var15, var8, var10) && between(var9, var14, var12)) {
                G[0] = var15;
                G[1] = var9;
                var10000 = true;
@@ -3948,7 +4013,7 @@ public class Actor extends Entity {
             if (var10000) {
                G[0] = G[0] << 8;
                G[1] = G[1] << 8;
-               return a(G[0] >> 8, G[1] >> 8, var8, var9, var10, var11) && a(G[0] >> 8, G[1] >> 8, L, N, M, O);
+               return pointInRect(G[0] >> 8, G[1] >> 8, var8, var9, var10, var11) && pointInRect(G[0] >> 8, G[1] >> 8, L, N, M, O);
             } else {
                return false;
             }
@@ -3964,7 +4029,7 @@ public class Actor extends Entity {
       int var6 = J[var2][var4 + 1];
       int var7 = J[var2][var4 + 2];
       int var8 = J[var2][var4 + 3];
-      return (Math.abs(var5 - var7) < 512 || d(var0, var5, var7)) && (Math.abs(var6 - var8) < 512 || d(var1, var6, var8));
+      return (Math.abs(var5 - var7) < 512 || between(var0, var5, var7)) && (Math.abs(var6 - var8) < 512 || between(var1, var6, var8));
    }
 
    public static int a(int var0, int var1, int var2, boolean var3) {
@@ -4051,13 +4116,13 @@ public class Actor extends Entity {
       int var2 = s(var1);
       this.P = (short)var1;
       g(var1, 0);
-      int var3 = c(this.g - L >> 8, this.h - N >> 8);
+      int var3 = approxDistance(this.xFixed - L >> 8, this.yFixed - N >> 8);
       this.Q = 0;
       this.T = true;
       this.R = L;
       this.S = N;
       g(var1, var2 - 1);
-      int var4 = c(this.g - M >> 8, this.h - O >> 8);
+      int var4 = approxDistance(this.xFixed - M >> 8, this.yFixed - O >> 8);
       if (var3 > var4) {
          this.Q = (short)(var2 - 1);
          this.T = false;
@@ -4071,8 +4136,8 @@ public class Actor extends Entity {
       boolean var4 = false;
       boolean var5 = true;
       short var9 = 512;
-      int var10 = this.h;
-      int var11 = this.g;
+      int var10 = this.yFixed;
+      int var11 = this.xFixed;
       if (var1 >= 0 && var2 >= 0) {
          G[0] = var2;
          G[1] = var11;
@@ -4098,7 +4163,7 @@ public class Actor extends Entity {
          boolean var10000 = false;
       }
 
-      if (G[2] < this.h) {
+      if (G[2] < this.yFixed) {
          var3 = !var3;
       }
 
@@ -4106,18 +4171,18 @@ public class Actor extends Entity {
    }
 
    private void H() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
-            this.setAnim(this.s[1], 0);
-            this.p = 2;
+            this.setAnim(this.params[1], 0);
+            this.state = 2;
             return;
          case 2:
             if (Game.o(Game.B)) {
                this.Y++;
             }
 
-            if (a(this, y)) {
-               y.a(this, 3);
+            if (movingActorsOverlap(this, player)) {
+               player.a(this, 3);
                return;
             } else if (Game.o(Game.B) && this.Y > 25) {
                this.Y = 0;
@@ -4127,27 +4192,27 @@ public class Actor extends Entity {
    }
 
    private void I() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
-            this.setAnim(this.s[1], 0);
-            this.p = 1;
-            this.v |= 262144;
+            this.setAnim(this.params[1], 0);
+            this.state = 1;
+            this.flags |= 262144;
             return;
          case 1:
-            ((Actor)y).b(G);
+            ((Actor)player).b(G);
             this.y(4);
             if (a(G, 0, G, 4) && (ag() || this.S())) {
-               this.a(y, 0);
+               this.a(player, 0);
                return;
             }
 
-            if (A != null && a(this, A)) {
+            if (A != null && movingActorsOverlap(this, A)) {
                this.a(A, 0);
                return;
             }
 
-            if (this.ad && this.getAnim() == this.s[1] + 1) {
-               this.p = 3;
+            if (this.ad && this.getAnim() == this.params[1] + 1) {
+               this.state = 3;
                this.setAnim(6, 0);
                if (A != null) {
                   Game.b(this);
@@ -4158,40 +4223,40 @@ public class Actor extends Entity {
          default:
             break;
          case 3:
-            if (!a(this.g, this.h, Game.A)) {
-               this.p = 0;
+            if (!pointInRect(this.xFixed, this.yFixed, Game.A)) {
+               this.state = 0;
             }
       }
    }
 
    private void J() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
-            this.setAnim(this.s[1], 0);
-            this.p = 1;
+            this.setAnim(this.params[1], 0);
+            this.state = 1;
             return;
          case 1:
-            switch (this.s[1]) {
+            switch (this.params[1]) {
                case 0:
-                  if (A.p != 32) {
+                  if (A.state != 32) {
                      return;
                   }
 
-                  this.p = 2;
-                  A.u = -3072;
-                  if (A.g >= this.g - 3840 && A.g <= this.g + 3840) {
-                     A.t = 0;
+                  this.state = 2;
+                  A.velY = -3072;
+                  if (A.xFixed >= this.xFixed - 3840 && A.xFixed <= this.xFixed + 3840) {
+                     A.velX = 0;
                   } else {
-                     A.t = (this.g - A.g) * A.u / (this.h - A.h);
+                     A.velX = (this.xFixed - A.xFixed) * A.velY / (this.yFixed - A.yFixed);
                   }
 
-                  A.v &= -386;
+                  A.flags &= -386;
                   return;
                case 1:
-                  if (a(this, y) && this.getAnim() == 1 && A.p == 25) {
-                     A.p = 32;
+                  if (movingActorsOverlap(this, player) && this.getAnim() == 1 && A.state == 25) {
+                     A.state = 32;
                      this.setAnim(2, 128);
-                     this.p = 2;
+                     this.state = 2;
                      A.setAnim(10, 0);
                   }
 
@@ -4200,33 +4265,33 @@ public class Actor extends Entity {
                   return;
             }
          case 2:
-            switch (this.s[1]) {
+            switch (this.params[1]) {
                case 0:
-                  if (A.p == 32 && a(this, A) && A.u != 0) {
-                     A.t = 0;
-                     A.u = 0;
+                  if (A.state == 32 && movingActorsOverlap(this, A) && A.velY != 0) {
+                     A.velX = 0;
+                     A.velY = 0;
                      Game.b(Game.y);
                      A.setAnim(12, 128);
                   }
 
-                  if (A.p == 33) {
-                     this.p = 1;
+                  if (A.state == 33) {
+                     this.state = 1;
                   }
 
-                  if (A.p == 32 && B.getAnim() != 56) {
-                     if (B.g < this.g - 2560) {
-                        B.g += 1280;
+                  if (A.state == 32 && B.getAnim() != 56) {
+                     if (B.xFixed < this.xFixed - 2560) {
+                        B.xFixed += 1280;
                      }
 
-                     if (B.g > this.g + 2560) {
-                        B.g -= 1280;
+                     if (B.xFixed > this.xFixed + 2560) {
+                        B.xFixed -= 1280;
                         return;
                      }
                   }
                   break;
                case 1:
-                  if (A.p == 33) {
-                     this.p = 1;
+                  if (A.state == 33) {
+                     this.state = 1;
                      this.setAnim(1, 0);
                   }
             }
@@ -4235,74 +4300,74 @@ public class Actor extends Entity {
    }
 
    private void K() {
-      switch (this.p) {
+      switch (this.state) {
          case 1:
             this.setAnim(3, 0);
-            this.u = 0;
-            this.t = 2560;
-            this.s[2] = 0;
-            this.h = Game.y.r[1] + 11520;
+            this.velY = 0;
+            this.velX = 2560;
+            this.params[2] = 0;
+            this.yFixed = Game.y.bbox[1] + 11520;
             return;
          case 2:
             this.setAnim(3, 0);
-            this.s[7] = (Game.y.r[0] + Game.y.r[2]) / 2;
-            this.s[8] = Game.y.r[1] + 11520;
-            this.h = Game.y.r[1] + 11520;
+            this.params[7] = (Game.y.bbox[0] + Game.y.bbox[2]) / 2;
+            this.params[8] = Game.y.bbox[1] + 11520;
+            this.yFixed = Game.y.bbox[1] + 11520;
             return;
          case 6:
             this.setAnim(31, 0);
-            this.s[9] = 0;
-            this.s[11] = 0;
-            this.h = Game.y.r[1] + 11520;
-            this.t = 0;
-            this.u = 0;
+            this.params[9] = 0;
+            this.params[11] = 0;
+            this.yFixed = Game.y.bbox[1] + 11520;
+            this.velX = 0;
+            this.velY = 0;
             return;
          case 7:
             this.setAnim(7, 128);
-            this.s[9] = 0;
+            this.params[9] = 0;
             return;
          case 27:
-            if (this.s[25] == 0) {
+            if (this.params[25] == 0) {
                X = 0;
-               if (this.s[1] == 5) {
-                  this.p = 14;
-                  this.t = -2560;
+               if (this.params[1] == 5) {
+                  this.state = 14;
+                  this.velX = -2560;
                   if ((super.drawFlags & 1) == 0) {
                      super.drawFlags ^= 1;
                   }
 
                   Game.b(Game.y);
-                  this.s[25] = 1;
-                  this.s[23] = 0;
+                  this.params[25] = 1;
+                  this.params[23] = 0;
                   X = 10;
                   return;
                }
             }
 
-            this.s[23]++;
-            this.p = 13;
+            this.params[23]++;
+            this.state = 13;
             int var1;
-            switch (var1 = aj[this.s[23] % aj.length]) {
+            switch (var1 = aj[this.params[23] % aj.length]) {
                case 0:
-                  this.s[10] = 1;
+                  this.params[10] = 1;
                   return;
                case 1:
-                  this.s[10] = 6;
+                  this.params[10] = 6;
                   return;
                case 2:
-                  if (this.s[25] == 0) {
-                     this.s[10] = 1;
+                  if (this.params[25] == 0) {
+                     this.params[10] = 1;
                      return;
-                  } else if (this.s[25] == 1) {
-                     this.s[10] = 35;
+                  } else if (this.params[25] == 1) {
+                     this.params[10] = 35;
                   }
             }
          default:
             return;
          case 35:
             this.setAnim(3, 0);
-            this.u = 0;
-            this.t = 2560;
+            this.velY = 0;
+            this.velX = 2560;
       }
    }
 
@@ -4371,70 +4436,70 @@ public class Actor extends Entity {
    }
 
    private void L() {
-      switch (this.p) {
+      switch (this.state) {
          case 1:
-            int var1 = this.s[1] > 1 ? 30 : 48;
+            int var1 = this.params[1] > 1 ? 30 : 48;
             this.setAnim(var1, 0);
-            this.u = 0;
-            this.t = 0;
-            this.s[2] = 0;
-            this.h = 35840;
-            this.g = (this.s[21] + this.s[22]) / 2;
-            B.p = 1;
-            B.s[1] = -1;
-            this.s[23] = 1;
+            this.velY = 0;
+            this.velX = 0;
+            this.params[2] = 0;
+            this.yFixed = 35840;
+            this.xFixed = (this.params[21] + this.params[22]) / 2;
+            B.state = 1;
+            B.params[1] = -1;
+            this.params[23] = 1;
             return;
          case 2:
-            this.s[23] = 1;
+            this.params[23] = 1;
             return;
          case 19:
             this.setAnim(23, 0);
-            this.t = 1024;
-            this.h = 47513;
-            this.u = 0;
-            B.g = 38400;
-            B.h = 34816;
-            B.s[1] = 2;
+            this.velX = 1024;
+            this.yFixed = 47513;
+            this.velY = 0;
+            B.xFixed = 38400;
+            B.yFixed = 34816;
+            B.params[1] = 2;
             B.setAnim(15, 0);
-            B.t = 2560;
-            B.u = 0;
+            B.velX = 2560;
+            B.velY = 0;
             return;
          case 20:
-            this.s[23] = 2;
-            int var3 = this.s[1] > 1 ? 7 : 45;
+            this.params[23] = 2;
+            int var3 = this.params[1] > 1 ? 7 : 45;
             this.setAnim(var3, 128);
-            this.h = 35840;
-            this.g = (this.s[21] + this.s[22]) / 2;
+            this.yFixed = 35840;
+            this.xFixed = (this.params[21] + this.params[22]) / 2;
             break;
          case 27:
-            if (this.s[25] == 0 && this.s[1] == 1) {
-               this.p = 28;
-               this.s[24] = Game.s << 8;
+            if (this.params[25] == 0 && this.params[1] == 1) {
+               this.state = 28;
+               this.params[24] = Game.s << 8;
                Game.b(Game.y);
                this.setAnim(3, 0);
-               B.p = 1;
-               B.s[1] = -1;
+               B.state = 1;
+               B.params[1] = -1;
                if (C != null) {
                   for (int var2 = 0; var2 < 2; var2++) {
-                     C[var2].p = 2;
+                     C[var2].state = 2;
                      Game.b(C[var2]);
                   }
 
                   C = null;
                }
 
-               this.v &= -386;
-               this.s[25] = 1;
-               this.s[26] = 0;
+               this.flags &= -386;
+               this.params[25] = 1;
+               this.params[26] = 0;
                return;
             }
 
-            if (this.s[23] == 1) {
-               this.p = 13;
-               this.s[10] = 20;
-            } else if (this.s[23] == 2) {
-               this.p = 13;
-               this.s[10] = 1;
+            if (this.params[23] == 1) {
+               this.state = 13;
+               this.params[10] = 20;
+            } else if (this.params[23] == 2) {
+               this.state = 13;
+               this.params[10] = 1;
             }
 
             if ((super.drawFlags & 1) != 0) {
@@ -4445,128 +4510,128 @@ public class Actor extends Entity {
    }
 
    private void M() {
-      int var1 = this.s[1] > 1 ? 7 : 45;
-      int var2 = this.s[1] > 1 ? 8 : 46;
-      switch (this.p) {
+      int var1 = this.params[1] > 1 ? 7 : 45;
+      int var2 = this.params[1] > 1 ? 8 : 46;
+      switch (this.state) {
          case 20:
-            this.g = (this.s[21] + this.s[22]) / 2;
+            this.xFixed = (this.params[21] + this.params[22]) / 2;
             if (this.getAnim() == var1 && this.ad) {
-               this.p = 21;
-               this.s[7] = this.g >> 8;
-               this.s[8] = 107;
+               this.state = 21;
+               this.params[7] = this.xFixed >> 8;
+               this.params[8] = 107;
                return;
             }
             break;
          case 21:
-            this.g = (this.s[21] + this.s[22]) / 2;
+            this.xFixed = (this.params[21] + this.params[22]) / 2;
             if (this.getAnim() != var2) {
-               this.s[7] = this.s[7] - 12;
-               if (this.s[7] < (Game.z[0] >> 8) - 30) {
+               this.params[7] = this.params[7] - 12;
+               if (this.params[7] < (Game.z[0] >> 8) - 30) {
                   this.setAnim(var2, 128);
                }
             }
 
             if (this.getAnim() == var2 && this.ad) {
-               this.p = 22;
-               if (this.s[25] == 0) {
-                  this.s[7] = (this.g >> 8) - 27;
+               this.state = 22;
+               if (this.params[25] == 0) {
+                  this.params[7] = (this.xFixed >> 8) - 27;
                } else {
-                  this.s[7] = (this.g >> 8) + 27;
+                  this.params[7] = (this.xFixed >> 8) + 27;
                }
 
-               this.s[8] = 116;
+               this.params[8] = 116;
                return;
             }
             break;
          case 22:
-            this.g = (this.s[21] + this.s[22]) / 2;
-            if (this.s[25] == 0) {
-               this.s[7] = this.s[7] - 12;
+            this.xFixed = (this.params[21] + this.params[22]) / 2;
+            if (this.params[25] == 0) {
+               this.params[7] = this.params[7] - 12;
             } else {
-               this.s[7] = this.s[7] + 12;
+               this.params[7] = this.params[7] + 12;
             }
 
-            if (this.s[7] >= (Game.z[0] >> 8) - 30 && this.s[7] <= (Game.z[2] >> 8) + 30) {
+            if (this.params[7] >= (Game.z[0] >> 8) - 30 && this.params[7] <= (Game.z[2] >> 8) + 30) {
                break;
             }
 
-            this.p = 23;
+            this.state = 23;
             this.setAnim(10, 0);
-            this.g = Game.z[0] - 7680;
-            this.h = this.s[1] > 1 ? 29696 : 25600;
-            this.t = 3481;
-            this.s[9] = 0;
-            this.u = 0;
-            B.s[1] = 3;
-            int var5 = this.s[1] > 3 ? 15 : 37;
-            if (this.s[1] <= 1) {
+            this.xFixed = Game.z[0] - 7680;
+            this.yFixed = this.params[1] > 1 ? 29696 : 25600;
+            this.velX = 3481;
+            this.params[9] = 0;
+            this.velY = 0;
+            B.params[1] = 3;
+            int var5 = this.params[1] > 3 ? 15 : 37;
+            if (this.params[1] <= 1) {
                var5 = 38;
             }
 
             B.setAnim(var5, 0);
-            B.g = Game.z[0] - 30720;
-            int var10001 = this.s[1];
+            B.xFixed = Game.z[0] - 30720;
+            int var10001 = this.params[1];
             boolean var10002 = true;
-            B.h = 30720;
-            B.t = 1280;
-            B.u = 0;
+            B.yFixed = 30720;
+            B.velX = 1280;
+            B.velY = 0;
             return;
          case 23:
-            if (this.s[9] < 40) {
-               this.h = this.h + this.u;
-               this.g = this.g + this.t;
-               if (this.g >= 753920) {
-                  this.g = 753920;
+            if (this.params[9] < 40) {
+               this.yFixed = this.yFixed + this.velY;
+               this.xFixed = this.xFixed + this.velX;
+               if (this.xFixed >= 753920) {
+                  this.xFixed = 753920;
                }
 
-               int var6 = y.g - this.g;
-               int var7 = y.h - this.h;
+               int var6 = player.xFixed - this.xFixed;
+               int var7 = player.yFixed - this.yFixed;
                if (var6 > 0 && (super.drawFlags & 1) != 0 || var6 < 0 && (super.drawFlags & 1) == 0) {
                   super.drawFlags ^= 1;
                }
 
-               this.t = var6 * 3481 / c(var6, var7);
-               this.s[9]++;
+               this.velX = var6 * 3481 / approxDistance(var6, var7);
+               this.params[9]++;
                return;
             }
 
             this.setAnim(36, 128);
             if (this.getAnim() == 36 && this.ad) {
-               this.s[9] = 0;
-               this.p = 24;
-               this.t = 0;
-               this.u = 3481;
-               this.v |= 385;
+               this.params[9] = 0;
+               this.state = 24;
+               this.velX = 0;
+               this.velY = 3481;
+               this.flags |= 385;
                return;
             }
             break;
          case 24:
-            this.h = this.h + this.u;
-            this.g = this.g + this.t;
-            if (a(this, y)) {
-               y.a(this, 0);
+            this.yFixed = this.yFixed + this.velY;
+            this.xFixed = this.xFixed + this.velX;
+            if (movingActorsOverlap(this, player)) {
+               player.a(this, 0);
             }
 
             this.v();
             if (this.u()) {
-               this.p = 25;
+               this.state = 25;
                this.setAnim(11, 128);
-               this.t = 0;
-               this.u = 0;
+               this.velX = 0;
+               this.velY = 0;
                Game.a(3, 3, 3);
                Game.a(1, -1, false);
-               if (this.s[1] > 1) {
-                  if (B.g < this.g - 17920) {
-                     B.t = (this.g - 17920 - B.g << 9) / (this.s[1] > 1 ? 29696 : 25600 - B.h);
+               if (this.params[1] > 1) {
+                  if (B.xFixed < this.xFixed - 17920) {
+                     B.velX = (this.xFixed - 17920 - B.xFixed << 9) / (this.params[1] > 1 ? 29696 : 25600 - B.yFixed);
                      return;
                   }
 
-                  if (B.g > this.g + 17920) {
-                     B.t = (B.g - (this.g + 17920) << 9) / (this.s[1] > 1 ? 29696 : 25600 - B.h);
+                  if (B.xFixed > this.xFixed + 17920) {
+                     B.velX = (B.xFixed - (this.xFixed + 17920) << 9) / (this.params[1] > 1 ? 29696 : 25600 - B.yFixed);
                      return;
                   }
 
-                  B.t = 0;
+                  B.velX = 0;
                   return;
                }
             }
@@ -4579,9 +4644,9 @@ public class Actor extends Entity {
                   short[] var11;
                   (var11 = new short[2])[0] = (short)(var10 + 13);
                   var11[1] = (short)var10;
-                  int var12 = A.g;
+                  int var12 = A.xFixed;
                   Actor var13;
-                  (var13 = a(59, 30, var12 >> 8, 225, var11)).m();
+                  (var13 = createDynamicActor(59, 30, var12 >> 8, 225, var11)).m();
                   var13.drawFlags |= 8388608;
                   var13.drawFlags |= 1073741824;
                   C[var10] = var13;
@@ -4591,50 +4656,50 @@ public class Actor extends Entity {
             }
 
             if (this.getAnim() == 12 && this.ad) {
-               this.p = 26;
+               this.state = 26;
                this.setAnim(10, 0);
-               this.t = 0;
-               this.u = -2048;
-               int var15 = this.s[1] > 3 ? 15 : 37;
-               if (this.s[1] <= 1) {
+               this.velX = 0;
+               this.velY = -2048;
+               int var15 = this.params[1] > 3 ? 15 : 37;
+               if (this.params[1] <= 1) {
                   var15 = 38;
                }
 
                B.setAnim(var15, 0);
-               B.t = 2560;
-               B.u = 0;
-               this.v &= -386;
-               y.F = null;
+               B.velX = 2560;
+               B.velY = 0;
+               this.flags &= -386;
+               player.F = null;
                return;
             }
             break;
          case 26:
-            if (this.s[1] != 1 || this.s[25] != 0) {
-               this.g = this.g + this.t;
-               this.h = this.h + this.u;
+            if (this.params[1] != 1 || this.params[25] != 0) {
+               this.xFixed = this.xFixed + this.velX;
+               this.yFixed = this.yFixed + this.velY;
             }
 
-            B.g = B.g + B.t;
-            B.h = B.h + B.u;
-            if (this.h <= 12800) {
-               this.t = 2560;
-               this.u = 0;
+            B.xFixed = B.xFixed + B.velX;
+            B.yFixed = B.yFixed + B.velY;
+            if (this.yFixed <= 12800) {
+               this.velX = 2560;
+               this.velY = 0;
             }
 
             boolean var16 = false;
             boolean var17;
-            if (this.s[1] == 1 && this.s[25] == 0) {
-               var17 = a(B, Game.z);
+            if (this.params[1] == 1 && this.params[25] == 0) {
+               var17 = actorOverlapsRect(B, Game.z);
             } else {
-               var17 = a(this, Game.z);
+               var17 = actorOverlapsRect(this, Game.z);
             }
 
             if (!var17) {
-               this.p = 13;
-               this.s[10] = 27;
+               this.state = 13;
+               this.params[10] = 27;
                this.setAnim(35, 0);
-               this.h = 37376;
-               this.g = (this.s[21] + this.s[22]) / 2;
+               this.yFixed = 37376;
+               this.xFixed = (this.params[21] + this.params[22]) / 2;
                if ((super.drawFlags & 1) != 0) {
                   super.drawFlags ^= 1;
                   return;
@@ -4648,11 +4713,11 @@ public class Actor extends Entity {
          default:
             break;
          case 32:
-            this.g = this.g + this.t;
-            this.h = this.h + this.u;
-            if (a(this, B) && B.getAnim() == 38) {
+            this.xFixed = this.xFixed + this.velX;
+            this.yFixed = this.yFixed + this.velY;
+            if (movingActorsOverlap(this, B) && B.getAnim() == 38) {
                B.setAnim(56, 128);
-               a(1073741824, 7, 5, this.g >> 8, this.h >> 8, this.k + 1, 0);
+               a(1073741824, 7, 5, this.xFixed >> 8, this.yFixed >> 8, this.layer + 1, 0);
             }
 
             if (B.getAnim() == 56) {
@@ -4662,48 +4727,48 @@ public class Actor extends Entity {
                }
             }
 
-            if (this.u == 0) {
+            if (this.velY == 0) {
                if (this.getAnim() == 12 && this.ad) {
-                  this.p = 33;
+                  this.state = 33;
                   this.setAnim(10, 0);
-                  this.u = 2048;
-                  this.t = 0;
+                  this.velY = 2048;
+                  this.velX = 0;
                   B.setAnim(38, 0);
-                  B.u = 0;
-                  B.t = 2560;
+                  B.velY = 0;
+                  B.velX = 2560;
                   return;
                }
 
-               if (a(this, y) && y.getAnim() == 6) {
+               if (movingActorsOverlap(this, player) && player.getAnim() == 6) {
                   this.setAnim(36, 128);
-                  a(1073741824, 7, 5, this.g >> 8, this.h >> 8, this.k + 1, 0);
+                  a(1073741824, 7, 5, this.xFixed >> 8, this.yFixed >> 8, this.layer + 1, 0);
                }
 
                if (this.getAnim() == 36 && this.ad) {
-                  this.p = 34;
+                  this.state = 34;
                   this.setAnim(10, 0);
-                  this.t = 0;
-                  this.u = 0;
+                  this.velX = 0;
+                  this.velY = 0;
                   return;
                }
             }
             break;
          case 33:
-            this.g = this.g + this.t;
-            this.h = this.h + this.u;
-            B.g = B.g + B.t;
-            B.h = B.h + B.u;
-            if (this.h >= 12800) {
-               this.t = 2560;
-               this.u = 0;
+            this.xFixed = this.xFixed + this.velX;
+            this.yFixed = this.yFixed + this.velY;
+            B.xFixed = B.xFixed + B.velX;
+            B.yFixed = B.yFixed + B.velY;
+            if (this.yFixed >= 12800) {
+               this.velX = 2560;
+               this.velY = 0;
             }
 
-            if (!a(this, Game.z)) {
-               this.p = 13;
-               this.s[10] = 27;
+            if (!actorOverlapsRect(this, Game.z)) {
+               this.state = 13;
+               this.params[10] = 27;
                this.setAnim(35, 0);
-               this.h = 37376;
-               this.g = (this.s[21] + this.s[22]) / 2;
+               this.yFixed = 37376;
+               this.xFixed = (this.params[21] + this.params[22]) / 2;
                if ((super.drawFlags & 1) != 0) {
                   super.drawFlags ^= 1;
                   return;
@@ -4711,78 +4776,78 @@ public class Actor extends Entity {
             }
             break;
          case 34:
-            this.g = this.g + this.t;
-            this.h = this.h + this.u;
-            this.u += 1024;
-            if (a(this, B)) {
-               B.p = 5;
+            this.xFixed = this.xFixed + this.velX;
+            this.yFixed = this.yFixed + this.velY;
+            this.velY += 1024;
+            if (movingActorsOverlap(this, B)) {
+               B.state = 5;
                B.setAnim(57, 128);
-               a(49, 21, 0, B.g >> 8, B.h >> 8, 30, 0);
+               a(49, 21, 0, B.xFixed >> 8, B.yFixed >> 8, 30, 0);
             }
 
             this.v();
             if (this.u()) {
-               this.t = 0;
-               this.u = 0;
+               this.velX = 0;
+               this.velY = 0;
             }
       }
    }
 
    private void N() {
-      if (a(this, y)) {
-         y.a(this, 0);
+      if (movingActorsOverlap(this, player)) {
+         player.a(this, 0);
       }
 
-      switch (this.p) {
+      switch (this.state) {
          case 1:
-            if (this.s[1] != -1) {
-               this.p = 2;
+            if (this.params[1] != -1) {
+               this.state = 2;
                return;
             }
 
-            this.p = 4;
+            this.state = 4;
             return;
          case 2:
-            if (A.p == 4) {
-               this.p = 4;
+            if (A.state == 4) {
+               this.state = 4;
                return;
             }
             break;
          case 4:
-            this.setAnim(this.s[0], 0);
+            this.setAnim(this.params[0], 0);
             super.drawFlags &= -8388609;
-            this.t = 0;
-            this.u = 3481;
-            this.p = 8;
+            this.velX = 0;
+            this.velY = 3481;
+            this.state = 8;
             Game.a(1, -1, false);
             return;
          case 8:
-            this.h = this.h + this.u;
-            this.g = this.g + this.t;
-            if (this.s[1] != -1) {
-               if (this.h >= ae[3 * this.s[1] + 1]) {
-                  this.p = 16;
+            this.yFixed = this.yFixed + this.velY;
+            this.xFixed = this.xFixed + this.velX;
+            if (this.params[1] != -1) {
+               if (this.yFixed >= ae[3 * this.params[1] + 1]) {
+                  this.state = 16;
                   this.setAnim(24, 128);
-                  this.h = ae[3 * this.s[1] + 1];
-                  a(49, 21, 0, this.g >> 8, this.h >> 8, 30, 0);
+                  this.yFixed = ae[3 * this.params[1] + 1];
+                  a(49, 21, 0, this.xFixed >> 8, this.yFixed >> 8, 30, 0);
                   return;
                }
             } else {
                this.v();
                if (this.u()) {
-                  this.p = 16;
+                  this.state = 16;
                   this.setAnim(24, 128);
-                  this.t = 0;
-                  this.u = 0;
-                  a(49, 21, 0, this.g >> 8, this.h >> 8, 30, 0);
+                  this.velX = 0;
+                  this.velY = 0;
+                  a(49, 21, 0, this.xFixed >> 8, this.yFixed >> 8, 30, 0);
                   return;
                }
             }
             break;
          case 16:
             if (this.getAnim() == 24 && this.ad) {
-               this.p = 32;
-               if (this.s[1] == -1) {
+               this.state = 32;
+               if (this.params[1] == -1) {
                   short[] var2;
                   (var2 = new short[3])[0] = 0;
                   var2[1] = 3;
@@ -4792,26 +4857,26 @@ public class Actor extends Entity {
             }
             break;
          case 32:
-            if (this.s[1] == -1) {
+            if (this.params[1] == -1) {
                Game.b(this);
                return;
             }
 
-            this.p = 64;
+            this.state = 64;
             super.drawFlags |= 8388608;
-            this.g = 0;
-            this.h = 0;
+            this.xFixed = 0;
+            this.yFixed = 0;
             boolean var3 = true;
 
             for (int var4 = 0; var4 < 3; var4++) {
-               if (C[var4].p != 64) {
+               if (C[var4].state != 64) {
                   var3 = false;
                   break;
                }
             }
 
             if (var3) {
-               A.p = 5;
+               A.state = 5;
 
                for (int var5 = 0; var5 < 3; var5++) {
                   Game.b(C[var5]);
@@ -4831,7 +4896,7 @@ public class Actor extends Entity {
          var1[1] = (short)var0;
          int var2 = ae[var0 * 3];
          Actor var3;
-         (var3 = a(58, 30, var2 >> 8, -10, var1)).I = 4;
+         (var3 = createDynamicActor(58, 30, var2 >> 8, -10, var1)).I = 4;
          var3.m();
          var3.drawFlags |= 1073741824;
          C[var0] = var3;
@@ -4839,32 +4904,32 @@ public class Actor extends Entity {
    }
 
    private void P() {
-      switch (this.p) {
+      switch (this.state) {
          case 1:
-            this.p = 2;
+            this.state = 2;
             return;
          case 2:
-            if (A.p == 25) {
-               this.p = 4;
+            if (A.state == 25) {
+               this.state = 4;
                return;
             }
             break;
          case 4:
-            this.setAnim(this.s[0], 0);
+            this.setAnim(this.params[0], 0);
             super.drawFlags &= -8388609;
-            this.t = 3072 * (this.s[1] == 0 ? 1 : -1);
-            this.u = 0;
-            this.p = 8;
+            this.velX = 3072 * (this.params[1] == 0 ? 1 : -1);
+            this.velY = 0;
+            this.state = 8;
             return;
          case 8:
-            this.h = this.h + this.u;
-            this.g = this.g + this.t;
-            if (a(this, y)) {
-               y.a(this, 0);
+            this.yFixed = this.yFixed + this.velY;
+            this.xFixed = this.xFixed + this.velX;
+            if (movingActorsOverlap(this, player)) {
+               player.a(this, 0);
             }
 
             if (this.Y++ > 15) {
-               this.p = 32;
+               this.state = 32;
                return;
             }
 
@@ -4872,100 +4937,100 @@ public class Actor extends Entity {
                return;
             }
 
-            if (!a(this, Game.y.r)) {
-               this.p = 32;
+            if (!actorOverlapsRect(this, Game.y.bbox)) {
+               this.state = 32;
                return;
             }
             break;
          case 32:
-            this.p = 64;
+            this.state = 64;
             super.drawFlags |= 8388608;
-            this.t = 0;
-            this.u = 0;
+            this.velX = 0;
+            this.velY = 0;
             this.Y = 0;
             Game.b(this);
       }
    }
 
    private void Q() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
-            this.p = 1;
+            this.state = 1;
             return;
          case 1:
-            if (this.s[1] == -1) {
+            if (this.params[1] == -1) {
                super.drawFlags |= 8388608;
                return;
             }
 
             super.drawFlags &= -8388609;
-            this.p = this.s[1];
-            this.s[1] = -1;
+            this.state = this.params[1];
+            this.params[1] = -1;
             return;
          case 2:
-            this.g = A.g;
+            this.xFixed = A.xFixed;
             return;
          case 3:
-            switch (A.p) {
+            switch (A.state) {
                case 23:
-                  this.g = this.g + this.t;
-                  if (this.g < A.g - 12800) {
-                     this.t = 1280;
-                  } else if (this.g > A.g + 12800) {
-                     this.t += -1280;
+                  this.xFixed = this.xFixed + this.velX;
+                  if (this.xFixed < A.xFixed - 12800) {
+                     this.velX = 1280;
+                  } else if (this.xFixed > A.xFixed + 12800) {
+                     this.velX += -1280;
                   } else {
-                     this.t = (A.g - this.g) * 1280 / 12800;
+                     this.velX = (A.xFixed - this.xFixed) * 1280 / 12800;
                   }
                case 24:
                   break;
                case 25:
-                  if (A.s[25] == 0) {
-                     if (this.h < 29696) {
-                        this.h += 512;
-                        this.g = this.g + this.t;
+                  if (A.params[25] == 0) {
+                     if (this.yFixed < 29696) {
+                        this.yFixed += 512;
+                        this.xFixed = this.xFixed + this.velX;
                      } else {
-                        this.h = 29696;
+                        this.yFixed = 29696;
                         if (this.getAnim() == 15 || this.getAnim() == 37) {
                            this.setAnim(49, 0);
                         }
 
-                        this.u = 0;
-                        this.t = 0;
+                        this.velY = 0;
+                        this.velX = 0;
                      }
 
-                     int var1 = A.s[1] > 3 ? 15 : 37;
-                     if (a(this, y) && (this.getAnim() == var1 || this.getAnim() == 49)) {
-                        A.a(y, 0);
-                        a(1073741824, 7, 5, this.g >> 8, (this.h >> 8) + 4, this.k + 1, 0);
+                     int var1 = A.params[1] > 3 ? 15 : 37;
+                     if (movingActorsOverlap(this, player) && (this.getAnim() == var1 || this.getAnim() == 49)) {
+                        A.a(player, 0);
+                        a(1073741824, 7, 5, this.xFixed >> 8, (this.yFixed >> 8) + 4, this.layer + 1, 0);
                      }
 
                      if ((this.getAnim() == 19 || this.getAnim() == 39) && this.ad) {
                         this.setAnim(var1, 0);
                         A.setAnim(10, 0);
-                        A.p = 26;
-                        A.v &= -386;
-                        y.F = null;
-                        this.t = 2560;
-                        this.u = 0;
-                        A.t = 0;
-                        A.u = -2048;
-                        this.p = 4;
+                        A.state = 26;
+                        A.flags &= -386;
+                        player.F = null;
+                        this.velX = 2560;
+                        this.velY = 0;
+                        A.velX = 0;
+                        A.velY = -2048;
+                        this.state = 4;
                         break;
                      }
-                  } else if (a(this, y)) {
-                     if (y.g + y.r[0] < this.g + this.r[0] || y.g + y.r[2] > this.g + this.r[2]) {
-                        y.t = -y.t;
-                        if (y.g + y.r[0] < this.g + this.r[0]) {
-                           y.g = this.g + this.r[0] - y.r[2];
+                  } else if (movingActorsOverlap(this, player)) {
+                     if (player.xFixed + player.bbox[0] < this.xFixed + this.bbox[0] || player.xFixed + player.bbox[2] > this.xFixed + this.bbox[2]) {
+                        player.velX = -player.velX;
+                        if (player.xFixed + player.bbox[0] < this.xFixed + this.bbox[0]) {
+                           player.xFixed = this.xFixed + this.bbox[0] - player.bbox[2];
                         }
 
-                        if (y.g + y.r[2] > this.g + this.r[2]) {
-                           y.g = this.g + this.r[2] - y.r[0];
+                        if (player.xFixed + player.bbox[2] > this.xFixed + this.bbox[2]) {
+                           player.xFixed = this.xFixed + this.bbox[2] - player.bbox[0];
                            break;
                         }
                      } else {
-                        y.u = -y.u;
-                        y.h = this.h + this.r[3] - y.r[1];
+                        player.velY = -player.velY;
+                        player.yFixed = this.yFixed + this.bbox[3] - player.bbox[1];
                      }
 
                      return;
@@ -4980,7 +5045,7 @@ public class Actor extends Entity {
             break;
          case 5:
             if (this.getAnim() == 57 && this.ad) {
-               A.p = 12;
+               A.state = 12;
             }
       }
    }
@@ -4991,20 +5056,20 @@ public class Actor extends Entity {
          (var1 = new short[2])[0] = 15;
          var1[1] = -1;
          Actor var2;
-         (var2 = a(60, 30, 0, 0, var1)).m();
+         (var2 = createDynamicActor(60, 30, 0, 0, var1)).m();
          var2.drawFlags |= 8388608;
          var2.drawFlags |= 1073741824;
-         this.k = 19;
+         this.layer = 19;
          B = var2;
       }
    }
 
    private static boolean R() {
-      if (y.D()) {
-         if (y.U >= 5824) {
+      if (player.D()) {
+         if (player.U >= 5824) {
             return true;
          }
-      } else if (Math.abs(y.t) > 5824) {
+      } else if (Math.abs(player.velX) > 5824) {
          return true;
       }
 
@@ -5012,15 +5077,15 @@ public class Actor extends Entity {
    }
 
    private boolean S() {
-      return y.getAnim() == 226
-         || y.getAnim() == 227
-         || y.getAnim() == 228
-         || y.getAnim() == 230
-         || y.getAnim() == 231
-         || y.getAnim() == 232
-         || y.getAnim() == 233
-         || y.p == 10 && y.q == 1
-         || this.l == 65542 && this.p == 512;
+      return player.getAnim() == 226
+         || player.getAnim() == 227
+         || player.getAnim() == 228
+         || player.getAnim() == 230
+         || player.getAnim() == 231
+         || player.getAnim() == 232
+         || player.getAnim() == 233
+         || player.state == 10 && player.q == 1
+         || this.type == 65542 && this.state == 512;
    }
 
    private void T() {
@@ -5028,32 +5093,32 @@ public class Actor extends Entity {
       int var2;
       label278: {
          var1 = (super.drawFlags & 1) == 0;
-         var2 = this.g;
-         if (y.p == 10 && y.q == 1) {
-            Player var5 = y;
-            if ((y.drawFlags & 1) != 0 && this.g < var5.g || (var5.drawFlags & 1) == 0 && this.g > var5.g) {
+         var2 = this.xFixed;
+         if (player.state == 10 && player.q == 1) {
+            Player var5 = player;
+            if ((player.drawFlags & 1) != 0 && this.xFixed < var5.xFixed || (var5.drawFlags & 1) == 0 && this.xFixed > var5.xFixed) {
                boolean var10000;
                label262: {
-                  ((Actor)y).b(G);
+                  ((Actor)player).b(G);
                   this.y(4);
-                  boolean var7 = (y.drawFlags & 1) == 0;
-                  if ((this.v & 262144) != 0) {
-                     if (GameLib.abs(this.h - y.h) > 12288) {
+                  boolean var7 = (player.drawFlags & 1) == 0;
+                  if ((this.flags & 262144) != 0) {
+                     if (GameLib.abs(this.yFixed - player.yFixed) > 12288) {
                         var10000 = false;
                         break label262;
                      }
 
                      if (var7) {
-                        if (this.g < y.g) {
+                        if (this.xFixed < player.xFixed) {
                            var10000 = false;
                            break label262;
                         }
-                     } else if (this.g > y.g) {
+                     } else if (this.xFixed > player.xFixed) {
                         var10000 = false;
                         break label262;
                      }
 
-                     if (c(y.g - this.g, y.h - this.h) > 16384) {
+                     if (approxDistance(player.xFixed - this.xFixed, player.yFixed - this.yFixed) > 16384) {
                         var10000 = false;
                         break label262;
                      }
@@ -5063,7 +5128,7 @@ public class Actor extends Entity {
                }
 
                if (var10000) {
-                  this.a(y, 2);
+                  this.a(player, 2);
                   var10000 = true;
                   break label278;
                }
@@ -5073,43 +5138,43 @@ public class Actor extends Entity {
          boolean var18 = false;
       }
 
-      if (!this.S() && a(this, y) && this.p != 16 && this.p != 32 && this.p != 256) {
-         if ((R() || y.getAnim() == 6 || y.getAnim() == 181 || y.getAnim() == 182 || ag()) && this.getAnim() != 72) {
-            this.a(y, 0);
-         } else if (y.getAnim() != 180) {
-            y.a(this, 0);
+      if (!this.S() && movingActorsOverlap(this, player) && this.state != 16 && this.state != 32 && this.state != 256) {
+         if ((R() || player.getAnim() == 6 || player.getAnim() == 181 || player.getAnim() == 182 || ag()) && this.getAnim() != 72) {
+            this.a(player, 0);
+         } else if (player.getAnim() != 180) {
+            player.a(this, 0);
          }
       }
 
-      switch (this.p) {
+      switch (this.state) {
          case 1:
-            this.setAnim(this.s[8], 6);
-            this.v |= 262144;
+            this.setAnim(this.params[8], 6);
+            this.flags |= 262144;
             if (var1) {
-               this.t = 512;
+               this.velX = 512;
             } else {
-               this.t = -512;
+               this.velX = -512;
             }
 
-            if (a(y, this.s)
-               && (y.g - var2 < 0 && !var1 || y.g - var2 > 0 && var1)
-               && Math.abs(y.g - var2) <= 20480
-               && y.s[17] <= 0
-               && this.g < this.s[2]
-               && this.g > this.s[0]) {
-               this.setAnim(this.s[10], 0);
-               this.p = 4;
+            if (actorOverlapsRect(player, this.params)
+               && (player.xFixed - var2 < 0 && !var1 || player.xFixed - var2 > 0 && var1)
+               && Math.abs(player.xFixed - var2) <= 20480
+               && player.params[17] <= 0
+               && this.xFixed < this.params[2]
+               && this.xFixed > this.params[0]) {
+               this.setAnim(this.params[10], 0);
+               this.state = 4;
                return;
             }
 
             int var9;
-            if (((var9 = var2 + this.t) <= this.s[5] || !var1) && (var9 >= this.s[4] || var1)) {
-               this.g = this.g + this.t;
+            if (((var9 = var2 + this.velX) <= this.params[5] || !var1) && (var9 >= this.params[4] || var1)) {
+               this.xFixed = this.xFixed + this.velX;
                return;
             }
 
-            this.setAnim(this.s[9], 0);
-            this.p = 2;
+            this.setAnim(this.params[9], 0);
+            this.state = 2;
             return;
          case 2:
             if (this.o() < this.getAFrameCount() - 1) {
@@ -5117,66 +5182,66 @@ public class Actor extends Entity {
             }
 
             if (var1) {
-               this.t = -512;
+               this.velX = -512;
                this.c(true);
             } else {
-               this.t = 512;
+               this.velX = 512;
                this.c(false);
             }
 
-            if (this.h != this.s[7]) {
-               this.t = this.s[6] - this.g >> 4;
-               this.u = this.s[7] - this.h >> 4;
-               this.setAnim(this.s[8], 6);
-               this.p = 64;
+            if (this.yFixed != this.params[7]) {
+               this.velX = this.params[6] - this.xFixed >> 4;
+               this.velY = this.params[7] - this.yFixed >> 4;
+               this.setAnim(this.params[8], 6);
+               this.state = 64;
                return;
             }
 
-            this.p = 1;
+            this.state = 1;
             return;
          case 4:
             if (this.o() < this.getAFrameCount() - 1) {
                return;
             }
 
-            this.setAnim(this.s[11], 134);
-            this.p = 8;
-            this.s[6] = this.g;
+            this.setAnim(this.params[11], 134);
+            this.state = 8;
+            this.params[6] = this.xFixed;
             return;
          case 8:
-            if (Math.abs(this.g - this.s[6]) < 20480 && this.getAnim() != 72 || !this.ad && this.getAnim() == 72) {
+            if (Math.abs(this.xFixed - this.params[6]) < 20480 && this.getAnim() != 72 || !this.ad && this.getAnim() == 72) {
                if (var1) {
-                  this.t = 1536;
+                  this.velX = 1536;
                } else {
-                  this.t = -1536;
+                  this.velX = -1536;
                }
 
                int var11;
-               if ((var11 = var2 + this.t) <= this.s[2] && var11 >= this.s[0]) {
-                  this.g = this.g + this.t;
+               if ((var11 = var2 + this.velX) <= this.params[2] && var11 >= this.params[0]) {
+                  this.xFixed = this.xFixed + this.velX;
                   return;
                }
 
-               this.t = 0;
-               this.p = 1;
+               this.velX = 0;
+               this.state = 1;
                return;
             }
 
-            this.p = 1;
+            this.state = 1;
             return;
          case 16:
-            this.g = this.g + this.t;
-            this.h = this.h - this.u;
+            this.xFixed = this.xFixed + this.velX;
+            this.yFixed = this.yFixed - this.velY;
             if (this.ad) {
                Game.D++;
-               this.setAnim(this.s[13], 0);
-               this.p = 32;
+               this.setAnim(this.params[13], 0);
+               this.state = 32;
                return;
             }
             break;
          case 32:
             if (this.o() == this.getAFrameCount() - 1) {
-               if (this.s[21] > 0) {
+               if (this.params[21] > 0) {
                   Game.k(0);
                   Game.l(0);
                   Game.o();
@@ -5187,90 +5252,90 @@ public class Actor extends Entity {
             }
             break;
          case 64:
-            if (GameLib.abs(this.h - this.s[7]) <= GameLib.abs(this.u)) {
-               this.g = this.s[6];
-               this.h = this.s[7];
-               this.p = 1;
+            if (GameLib.abs(this.yFixed - this.params[7]) <= GameLib.abs(this.velY)) {
+               this.xFixed = this.params[6];
+               this.yFixed = this.params[7];
+               this.state = 1;
                return;
             }
 
-            this.g = this.g + this.t;
-            this.h = this.h + this.u;
+            this.xFixed = this.xFixed + this.velX;
+            this.yFixed = this.yFixed + this.velY;
             return;
          case 128:
             if (this.ad) {
-               this.setAnim(this.s[9], 0);
-               this.p = 2;
+               this.setAnim(this.params[9], 0);
+               this.state = 2;
                return;
             }
             break;
          case 256:
-            if (this.s[15] != 10 && this.s[15] != 8) {
-               this.g = this.g + this.t;
-               this.h = this.h - this.u;
+            if (this.params[15] != 10 && this.params[15] != 8) {
+               this.xFixed = this.xFixed + this.velX;
+               this.yFixed = this.yFixed - this.velY;
             }
 
             if (this.ad) {
-               if (this.s[15] != 10 && this.s[15] != 8) {
-                  this.v |= 262144;
-                  if (this.s[18] < 1) {
-                     this.setAnim(this.s[13], 0);
-                     this.p = 32;
-                     this.s[18] = 0;
+               if (this.params[15] != 10 && this.params[15] != 8) {
+                  this.flags |= 262144;
+                  if (this.params[18] < 1) {
+                     this.setAnim(this.params[13], 0);
+                     this.state = 32;
+                     this.params[18] = 0;
                      return;
                   }
 
-                  if ((y.g >= this.g || !var1) && (y.g <= this.g || var1)) {
-                     this.p = 1;
+                  if ((player.xFixed >= this.xFixed || !var1) && (player.xFixed <= this.xFixed || var1)) {
+                     this.state = 1;
                      return;
                   }
 
-                  this.setAnim(this.s[9], 0);
-                  this.p = 2;
+                  this.setAnim(this.params[9], 0);
+                  this.state = 2;
                   return;
                }
 
-               if (this.s[15] == 10) {
-                  this.s[15] = 9;
-               } else if (this.s[15] == 8) {
-                  this.s[15] = 7;
+               if (this.params[15] == 10) {
+                  this.params[15] = 9;
+               } else if (this.params[15] == 8) {
+                  this.params[15] = 7;
                }
 
-               this.setAnim(this.s[15], 6);
+               this.setAnim(this.params[15], 6);
                return;
             }
             break;
          case 512:
             boolean var15 = false;
-            if (this.getAnim() == this.s[24] && this.o() >= 10) {
+            if (this.getAnim() == this.params[24] && this.o() >= 10) {
                var15 = true;
-               if (this.g > y.g) {
-                  this.t = 2048;
+               if (this.xFixed > player.xFixed) {
+                  this.velX = 2048;
                } else {
-                  this.t = -2048;
+                  this.velX = -2048;
                }
 
-               this.g = this.g + this.t;
+               this.xFixed = this.xFixed + this.velX;
                Game.a(3, 2, 5);
             }
 
-            this.v |= 262144;
+            this.flags |= 262144;
             if (this.ad) {
-               if ((this.s[21] > 0 || !var15) && this.s[18] >= 1) {
-                  this.p = 1;
+               if ((this.params[21] > 0 || !var15) && this.params[18] >= 1) {
+                  this.state = 1;
                   return;
                }
 
-               this.s[18] = 0;
+               this.params[18] = 0;
                Game.D++;
-               this.setAnim(this.s[13], 0);
-               this.p = 32;
+               this.setAnim(this.params[13], 0);
+               this.state = 32;
                return;
             }
             break;
          case 1024:
-            this.p = 1;
-            if (this.s[21] > 0) {
+            this.state = 1;
+            if (this.params[21] > 0) {
                Game.k(0);
                Game.l(0);
                Game.a(0, 4, true);
@@ -5279,30 +5344,30 @@ public class Actor extends Entity {
             break;
          case 2048:
             if (this.ad) {
-               this.p = 1;
+               this.state = 1;
             }
       }
    }
 
    private void U() {
-      if (this.s[2] == 1) {
-         this.s[3] = this.s[3] + GameLib.frameDeltaMs;
+      if (this.params[2] == 1) {
+         this.params[3] = this.params[3] + GameLib.frameDeltaMs;
       }
 
-      switch (this.p) {
+      switch (this.state) {
          case 1:
-            this.setAnim(this.s[0], 6);
-            switch (this.s[0]) {
+            this.setAnim(this.params[0], 6);
+            switch (this.params[0]) {
                case 0:
-                  this.s[1] = 4;
-                  this.p = 2;
+                  this.params[1] = 4;
+                  this.state = 2;
                   return;
                case 2:
                case 5:
                case 12:
                case 15:
                case 16:
-                  this.p = 8;
+                  this.state = 8;
                case 1:
                case 4:
                case 7:
@@ -5312,74 +5377,74 @@ public class Actor extends Entity {
                default:
                   return;
                case 3:
-                  this.s[1] = 2;
-                  this.p = 2;
+                  this.params[1] = 2;
+                  this.state = 2;
                   return;
                case 6:
-                  this.s[1] = 16;
-                  this.p = 2;
+                  this.params[1] = 16;
+                  this.state = 2;
                   return;
                case 8:
-                  this.s[1] = 1;
-                  this.p = 2;
+                  this.params[1] = 1;
+                  this.state = 2;
                   return;
                case 10:
-                  this.s[1] = 8;
-                  this.p = 2;
+                  this.params[1] = 8;
+                  this.state = 2;
                   return;
                case 13:
-                  this.s[1] = 32;
-                  this.p = 2;
+                  this.params[1] = 32;
+                  this.state = 2;
                   return;
             }
          case 2:
             this.w(0);
-            if (this.s[2] == 1) {
-               this.g = this.g + this.t;
-               this.h = this.h + this.u;
-               this.u = this.u + this.s[4];
-               this.t = this.t - (this.t >> 4);
+            if (this.params[2] == 1) {
+               this.xFixed = this.xFixed + this.velX;
+               this.yFixed = this.yFixed + this.velY;
+               this.velY = this.velY + this.params[4];
+               this.velX = this.velX - (this.velX >> 4);
                this.G();
                this.v();
                this.u();
-               if (this.s[3] < 8 * GameLib.frameDeltaMs) {
+               if (this.params[3] < 8 * GameLib.frameDeltaMs) {
                   return;
                }
 
-               if (this.s[3] >= y.s[22]) {
+               if (this.params[3] >= player.params[22]) {
                   Game.b(this);
                   return;
                }
             }
 
-            if (this.s[1] == 1) {
-               if (GameLib.abs(y.g - this.g) < y.s[21] && GameLib.abs(y.h - this.h) < y.s[21]) {
-                  this.s[6] = 1;
+            if (this.params[1] == 1) {
+               if (GameLib.abs(player.xFixed - this.xFixed) < player.params[21] && GameLib.abs(player.yFixed - this.yFixed) < player.params[21]) {
+                  this.params[6] = 1;
                }
 
-               if (this.s[6] == 1) {
-                  int var1 = GameLib.abs(y.g - this.g) / 3;
-                  int var2 = GameLib.abs(y.h - this.h) / 3;
-                  if (GameLib.abs(y.g - this.g) < 2560 || GameLib.abs(y.h - this.h) < 2560) {
-                     var1 = GameLib.abs(y.g - this.g);
-                     var2 = GameLib.abs(y.h - this.h);
+               if (this.params[6] == 1) {
+                  int var1 = GameLib.abs(player.xFixed - this.xFixed) / 3;
+                  int var2 = GameLib.abs(player.yFixed - this.yFixed) / 3;
+                  if (GameLib.abs(player.xFixed - this.xFixed) < 2560 || GameLib.abs(player.yFixed - this.yFixed) < 2560) {
+                     var1 = GameLib.abs(player.xFixed - this.xFixed);
+                     var2 = GameLib.abs(player.yFixed - this.yFixed);
                   }
 
-                  if (y.g < this.g) {
+                  if (player.xFixed < this.xFixed) {
                      var1 = -var1;
                   }
 
-                  if (y.h < this.h) {
+                  if (player.yFixed < this.yFixed) {
                      var2 = -var2;
                   }
 
-                  this.g += var1;
-                  this.h += var2;
+                  this.xFixed += var1;
+                  this.yFixed += var2;
                }
             }
 
-            if (a(y, this)) {
-               this.a(y, 0);
+            if (movingActorsOverlap(player, this)) {
+               this.a(player, 0);
                return;
             }
          case 3:
@@ -5395,15 +5460,15 @@ public class Actor extends Entity {
             }
             break;
          case 8:
-            if (this.s[1] != 1) {
-               if (super.posY - this.u < 55) {
-                  Game.f(this.s[0], 3000);
+            if (this.params[1] != 1) {
+               if (super.posY - this.velY < 55) {
+                  Game.f(this.params[0], 3000);
                   Game.b(this);
                   return;
                }
 
-               super.posX = super.posX - this.t;
-               super.posY = super.posY - this.u;
+               super.posX = super.posX - this.velX;
+               super.posY = super.posY - this.velY;
             }
       }
    }
@@ -5414,50 +5479,50 @@ public class Actor extends Entity {
       var1[1] = var0;
       var1[2] = 10;
       Actor var2;
-      (var2 = a(65543, 6, y.g >> 8, y.h >> 8, var1)).posX = y.posX;
-      var2.posY = y.posY - 35;
-      var2.t = var2.posX - 10 >> 2;
-      var2.u = var2.posY - 55 >> 2;
-      var2.s[5] = 1;
+      (var2 = createDynamicActor(65543, 6, player.xFixed >> 8, player.yFixed >> 8, var1)).posX = player.posX;
+      var2.posY = player.posY - 35;
+      var2.velX = var2.posX - 10 >> 2;
+      var2.velY = var2.posY - 55 >> 2;
+      var2.params[5] = 1;
       var2.m();
    }
 
    private void V() {
-      switch (this.p) {
+      switch (this.state) {
          case 1:
             this.setAnim(0, 0);
             this.p();
-            y.p();
-            if (this.r != null && y.r != null) {
+            player.p();
+            if (this.bbox != null && player.bbox != null) {
                if (R()) {
-                  if (a(this, y)) {
-                     this.a(y, 0);
+                  if (movingActorsOverlap(this, player)) {
+                     this.a(player, 0);
                      return;
                   }
-               } else if (a(y, this.s)) {
-                  this.u = 5120;
-                  this.t = 0;
-                  this.s[4] = 0;
-                  this.p = 2;
+               } else if (actorOverlapsRect(player, this.params)) {
+                  this.velY = 5120;
+                  this.velX = 0;
+                  this.params[4] = 0;
+                  this.state = 2;
                   return;
                }
             }
             break;
          case 2:
-            this.h = this.h - this.u;
-            this.g = this.g + this.t;
-            this.u -= 512;
-            if (this.u < 0 && this.s[4] == 1) {
+            this.yFixed = this.yFixed - this.velY;
+            this.xFixed = this.xFixed + this.velX;
+            this.velY -= 512;
+            if (this.velY < 0 && this.params[4] == 1) {
                this.setAnim(4, 0);
-               this.p = 4;
-            } else if (Math.abs(this.u) == 5632 && this.s[4] == 0) {
+               this.state = 4;
+            } else if (Math.abs(this.velY) == 5632 && this.params[4] == 0) {
                this.setAnim(0, 0);
-               this.p = 1;
-            } else if (this.s[4] == 1) {
+               this.state = 1;
+            } else if (this.params[4] == 1) {
                this.setAnim(3, 6);
             } else {
-               if (this.u <= 0) {
-                  if (this.u < 0) {
+               if (this.velY <= 0) {
+                  if (this.velY < 0) {
                      this.setAnim(2, 4);
                   }
 
@@ -5481,18 +5546,18 @@ public class Actor extends Entity {
       Actor[] var3 = new Actor[3];
 
       for (int var4 = 0; var4 < 3; var4++) {
-         var2[var4] = Game.q(this.s[var4 + 3]);
+         var2[var4] = Game.q(this.params[var4 + 3]);
       }
 
       for (int var5 = 0; var5 < 3; var5++) {
-         var3[var5] = Game.q(this.s[var5 + 6]);
+         var3[var5] = Game.q(this.params[var5 + 6]);
       }
 
       boolean var6 = false;
 
       for (int var7 = 0; var7 < 3; var7++) {
          if (var2[var7] != null) {
-            if (!a(var2[var7].g, var2[var7].h, this.r[0], this.r[1], this.r[2], this.r[3])) {
+            if (!pointInRect(var2[var7].xFixed, var2[var7].yFixed, this.bbox[0], this.bbox[1], this.bbox[2], this.bbox[3])) {
                var6 = false;
                break;
             }
@@ -5502,21 +5567,21 @@ public class Actor extends Entity {
       }
 
       if (var6) {
-         switch (this.s[2]) {
+         switch (this.params[2]) {
             case 0:
             case 1:
                for (int var8 = 0; var8 < 3; var8++) {
                   if (var1) {
-                     if (this.s[var8 + 6] >= 0) {
-                        if (this.s[2] == 0) {
-                           Game.u(this.s[var8 + 6]);
-                        } else if (this.s[2] == 1) {
+                     if (this.params[var8 + 6] >= 0) {
+                        if (this.params[2] == 0) {
+                           Game.u(this.params[var8 + 6]);
+                        } else if (this.params[2] == 1) {
                            Game.s();
                         }
                         break;
                      }
                   } else if (var3[var8] != null) {
-                     if (this.s[2] == 0) {
+                     if (this.params[2] == 0) {
                         var3[var8].m();
                      } else {
                         var3[var8].n();
@@ -5532,7 +5597,7 @@ public class Actor extends Entity {
                Game.t();
          }
 
-         if (this.s[2] != 1 && this.s[2] != 0 || var1) {
+         if (this.params[2] != 1 && this.params[2] != 0 || var1) {
             Game.b(this);
          }
       }
@@ -5543,18 +5608,18 @@ public class Actor extends Entity {
       Actor[] var2 = new Actor[3];
 
       for (int var3 = 0; var3 < 3; var3++) {
-         var1[var3] = Game.q(this.s[var3 + 1]);
+         var1[var3] = Game.q(this.params[var3 + 1]);
       }
 
       boolean var4 = false;
-      boolean var5 = this.s[0] < 10;
-      boolean var6 = this.s[0] % 10 <= 2;
-      int var7 = this.s[0] % 10;
+      boolean var5 = this.params[0] < 10;
+      boolean var6 = this.params[0] % 10 <= 2;
+      int var7 = this.params[0] % 10;
 
       for (int var8 = 0; var8 < 3; var8++) {
          if (var7 != 0 && var7 != 3) {
             if (var7 != 4 && var7 != 1) {
-               if ((var7 == 5 || var7 == 2) && this.s[var8 + 1] >= 0) {
+               if ((var7 == 5 || var7 == 2) && this.params[var8 + 1] >= 0) {
                   if (var1[var8] == null || var1[var8].E()) {
                      var4 = false;
                      break;
@@ -5562,7 +5627,7 @@ public class Actor extends Entity {
 
                   var4 = true;
                }
-            } else if (this.s[var8 + 1] >= 0) {
+            } else if (this.params[var8 + 1] >= 0) {
                if (var1[var8] == null || !var1[var8].E()) {
                   var4 = false;
                   break;
@@ -5570,7 +5635,7 @@ public class Actor extends Entity {
 
                var4 = true;
             }
-         } else if (this.s[var8 + 1] >= 0) {
+         } else if (this.params[var8 + 1] >= 0) {
             if (var1[var8] != null && !var1[var8].z()) {
                var4 = false;
                break;
@@ -5583,7 +5648,7 @@ public class Actor extends Entity {
       if (var4) {
          if (var6) {
             for (int var9 = 0; var9 < 3; var9++) {
-               var2[var9] = Game.q(this.s[var9 + 4]);
+               var2[var9] = Game.q(this.params[var9 + 4]);
                if (var2[var9] != null) {
                   if (var5) {
                      var2[var9].m();
@@ -5594,9 +5659,9 @@ public class Actor extends Entity {
             }
          } else {
             for (int var10 = 0; var10 < 3; var10++) {
-               if (this.s[var10 + 4] >= 0) {
+               if (this.params[var10 + 4] >= 0) {
                   if (var5) {
-                     Game.u(this.s[var10 + 4]);
+                     Game.u(this.params[var10 + 4]);
                      return;
                   }
 
@@ -5614,7 +5679,7 @@ public class Actor extends Entity {
 
    public final void A() {
       int var1;
-      if (((var1 = this.s[2]) & 1) != 0) {
+      if (((var1 = this.params[2]) & 1) != 0) {
          Game.w = 0;
       }
 
@@ -5633,177 +5698,177 @@ public class Actor extends Entity {
 
    public final void a(Actor var1) {
       int var2;
-      if (((var2 = this.s[2]) & 1) != 0 && var1.g < (Game.w << 8) + 6144) {
-         var1.g = (Game.w << 8) + 6144;
-         var1.t = 0;
+      if (((var2 = this.params[2]) & 1) != 0 && var1.xFixed < (Game.w << 8) + 6144) {
+         var1.xFixed = (Game.w << 8) + 6144;
+         var1.velX = 0;
       }
 
-      if ((var2 & 4) != 0 && var1.g > (Game.u + Game.n << 8) - 6144) {
-         var1.g = (Game.u + Game.n << 8) - 6144;
-         var1.t = 0;
+      if ((var2 & 4) != 0 && var1.xFixed > (Game.u + Game.n << 8) - 6144) {
+         var1.xFixed = (Game.u + Game.n << 8) - 6144;
+         var1.velX = 0;
       }
    }
 
    private void X() {
-      if (this.p == 0) {
-         if (this.D()) {
-            this.p = 1;
+      if (this.state == 0) {
+         if (this.containsPlayer()) {
+            this.state = 1;
             if (Game.y != this) {
                Game.r();
             }
 
             Game.y = this;
             int var2;
-            if (((var2 = this.s[2]) & 1) != 0) {
-               Game.w = this.g >> 8;
+            if (((var2 = this.params[2]) & 1) != 0) {
+               Game.w = this.xFixed >> 8;
             }
 
             if ((var2 & 4) != 0) {
-               Game.u = (this.g >> 8) + this.s[0] - Game.n;
+               Game.u = (this.xFixed >> 8) + this.params[0] - Game.n;
             }
 
             if ((var2 & 2) != 0) {
-               Game.x = this.h >> 8;
+               Game.x = this.yFixed >> 8;
             }
 
             if ((var2 & 8) != 0) {
-               Game.v = (this.h >> 8) + this.s[1] - Game.o;
+               Game.v = (this.yFixed >> 8) + this.params[1] - Game.o;
             }
 
             return;
          }
-      } else if (this.p == 1 && !this.D()) {
+      } else if (this.state == 1 && !this.containsPlayer()) {
          if (Game.y == this) {
             Game.r();
          }
 
          this.A();
-         this.p = 0;
+         this.state = 0;
       }
    }
 
    private void Y() {
-      this.setAnim(this.s[1], 0);
+      this.setAnim(this.params[1], 0);
    }
 
    private void Z() {
       this.Y();
       if (Game.s * Game.r / Game.p > (Game.r << 4) - Game.n) {
-         this.g = this.s[2] - ((Game.r << 4) - Game.n) + Game.s << 8;
-         this.h = this.s[3] - 0 / Game.q + Game.t << 8;
+         this.xFixed = this.params[2] - ((Game.r << 4) - Game.n) + Game.s << 8;
+         this.yFixed = this.params[3] - 0 / Game.q + Game.t << 8;
       } else {
-         this.g = this.s[2] - Game.s * Game.r / Game.p + Game.s << 8;
-         this.h = this.s[3] - 0 / Game.q + Game.t << 8;
+         this.xFixed = this.params[2] - Game.s * Game.r / Game.p + Game.s << 8;
+         this.yFixed = this.params[3] - 0 / Game.q + Game.t << 8;
       }
    }
 
    public static Actor a(int var0, int var1, int var2, int var3, int var4, int var5, int var6) {
       Actor var7;
-      (var7 = a(var0, var1, var3, var4, null)).k = (byte)var5;
+      (var7 = createDynamicActor(var0, var1, var3, var4, null)).layer = (byte)var5;
       var7.drawFlags |= -1073741824 | var6;
       var7.setAnim(var2, 128);
       return var7;
    }
 
    public final void B() {
-      if (this.s != null && (this.s[0] != 0 || this.s[1] != 0)) {
-         this.g = this.g + this.s[0];
-         this.h = this.h + this.s[1];
+      if (this.params != null && (this.params[0] != 0 || this.params[1] != 0)) {
+         this.xFixed = this.xFixed + this.params[0];
+         this.yFixed = this.yFixed + this.params[1];
          this.p();
       }
    }
 
    private void aa() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
-            this.setAnim(this.s[1], 0);
-            if (a(this, y)) {
-               this.setAnim(this.s[1] + 1, 128);
-               this.p = 1;
+            this.setAnim(this.params[1], 0);
+            if (movingActorsOverlap(this, player)) {
+               this.setAnim(this.params[1] + 1, 128);
+               this.state = 1;
                return;
             }
             break;
          case 1:
             if (this.ad) {
-               this.setAnim(this.s[1] + 2, 128);
-               this.p = 2;
+               this.setAnim(this.params[1] + 2, 128);
+               this.state = 2;
                return;
             }
             break;
          case 2:
-            if (!a(this, Game.z)) {
-               this.setAnim(this.s[1], 128);
-               this.p = 0;
+            if (!actorOverlapsRect(this, Game.z)) {
+               this.setAnim(this.params[1], 128);
+               this.state = 0;
             }
       }
    }
 
    private void ab() {
-      int var1 = y.sprite.getAFrameCount(81);
-      if (this.s[9] == 0) {
-         this.s[8] = 2275;
+      int var1 = player.sprite.getAFrameCount(81);
+      if (this.params[9] == 0) {
+         this.params[8] = 2275;
       } else {
-         this.s[8] = -2275;
+         this.params[8] = -2275;
       }
 
-      this.s[6] = this.s[6] + this.s[8];
-      if (this.s[6] < -2275 * (var1 / 2)) {
-         this.s[9] = 0;
-         this.s[6] = -2275 * (var1 / 2);
-      } else if (this.s[6] > 2275 * (var1 / 2)) {
-         this.s[9] = 1;
-         this.s[6] = 2275 * (var1 / 2);
+      this.params[6] = this.params[6] + this.params[8];
+      if (this.params[6] < -2275 * (var1 / 2)) {
+         this.params[9] = 0;
+         this.params[6] = -2275 * (var1 / 2);
+      } else if (this.params[6] > 2275 * (var1 / 2)) {
+         this.params[9] = 1;
+         this.params[6] = 2275 * (var1 / 2);
       }
 
-      if (this.p == 0 && y.F != this && y.p != 7 && Player.v(2) && y.p != 20) {
-         this.s[7] = this.s[3] - 1;
-         Player var2 = y;
+      if (this.state == 0 && player.F != this && player.state != 7 && Player.v(2) && player.state != 20) {
+         this.params[7] = this.params[3] - 1;
+         Player var2 = player;
          int var10000;
-         if (var2.h < this.h) {
+         if (var2.yFixed < this.yFixed) {
             var10000 = -1;
          } else {
-            int var4 = 2304 * this.s[3];
-            if (var2.g > this.g + var4) {
+            int var4 = 2304 * this.params[3];
+            if (var2.xFixed > this.xFixed + var4) {
                var10000 = -1;
-            } else if (var2.g < this.g - var4) {
+            } else if (var2.xFixed < this.xFixed - var4) {
                var10000 = -1;
-            } else if (var2.h > this.h + var4 + 10240) {
+            } else if (var2.yFixed > this.yFixed + var4 + 10240) {
                var10000 = -1;
             } else {
                var2.y(0);
                if ((super.drawFlags & 1) != 0) {
-                  G[0] = var2.g - 4096;
-                  G[2] = var2.g;
+                  G[0] = var2.xFixed - 4096;
+                  G[2] = var2.xFixed;
                } else {
-                  G[0] = var2.g;
-                  G[2] = var2.g + 4096;
+                  G[0] = var2.xFixed;
+                  G[2] = var2.xFixed + 4096;
                }
 
-               int var5 = 2304 * this.s[7];
-               int var6 = this.s[6] >> 8;
+               int var5 = 2304 * this.params[7];
+               int var6 = this.params[6] >> 8;
                int var7 = var5 * GameLib.cos(var6) >> 8;
                int var8 = var5 * GameLib.sin(var6) >> 8;
                if (var7 > 0) {
-                  this.r[0] = this.g - 1024;
-                  this.r[2] = this.g + var7 + 1024;
+                  this.bbox[0] = this.xFixed - 1024;
+                  this.bbox[2] = this.xFixed + var7 + 1024;
                } else {
-                  this.r[0] = this.g + var7 - 1024;
-                  this.r[2] = this.g + 1024;
+                  this.bbox[0] = this.xFixed + var7 - 1024;
+                  this.bbox[2] = this.xFixed + 1024;
                }
 
-               this.r[1] = this.h;
-               this.r[3] = this.h + var8 + var4 - var5;
-               if (!a(G, this.r)) {
+               this.bbox[1] = this.yFixed;
+               this.bbox[3] = this.yFixed + var8 + var4 - var5;
+               if (!rectsOverlap(G, this.bbox)) {
                   var10000 = -1;
                } else {
                   int var9 = 2304 * GameLib.sin(var6) >> 8;
                   int var10;
-                  if ((var10 = (var2.h - this.h) / var9) < 0) {
+                  if ((var10 = (var2.yFixed - this.yFixed) / var9) < 0) {
                      var10 = 0;
                   }
 
-                  if (var10 > this.s[3] - 2) {
-                     var10 = this.s[3] - 2;
+                  if (var10 > this.params[3] - 2) {
+                     var10 = this.params[3] - 2;
                   }
 
                   var10000 = var10 < 0 ? -1 : var10 & 65534;
@@ -5813,43 +5878,43 @@ public class Actor extends Entity {
 
          int var11 = var10000;
          if (var10000 >= 0) {
-            this.s[7] = var11;
-            y.F = this;
-            this.p = 1;
-            this.b(y);
-            y.p = 7;
-            y.setAnim(81, 0);
+            this.params[7] = var11;
+            player.F = this;
+            this.state = 1;
+            this.b(player);
+            player.state = 7;
+            player.setAnim(81, 0);
             this.C();
             return;
          }
       } else {
-         if (this.p == 1) {
-            if (this.s[7] < this.s[3] - 1) {
-               this.s[7]++;
+         if (this.state == 1) {
+            if (this.params[7] < this.params[3] - 1) {
+               this.params[7]++;
             }
 
-            this.b(y);
+            this.b(player);
             this.C();
             return;
          }
 
-         if (this.p == 2) {
-            this.s[10]++;
-            if (this.s[10] > 5) {
-               this.s[10] = 0;
-               this.p = 0;
+         if (this.state == 2) {
+            this.params[10]++;
+            if (this.params[10] > 5) {
+               this.params[10] = 0;
+               this.state = 0;
             }
          }
       }
    }
 
    final void C() {
-      int var1 = y.sprite.getAFrameCount(81);
-      int var3 = this.s[6] / 2275 + var1 / 2;
-      if (this.s[9] == 0) {
-         y.c(false);
+      int var1 = player.sprite.getAFrameCount(81);
+      int var3 = this.params[6] / 2275 + var1 / 2;
+      if (this.params[9] == 0) {
+         player.c(false);
       } else {
-         y.c(true);
+         player.c(true);
          var3 = var1 - var3;
       }
 
@@ -5859,18 +5924,18 @@ public class Actor extends Entity {
          var3 = var1 - 1;
       }
 
-      y.setAnim(81, 0);
-      y.setAFrame(var3);
+      player.setAnim(81, 0);
+      player.setAFrame(var3);
    }
 
    public final void b(Actor var1) {
       if (!Game.s(0)) {
-         int var2 = this.s[7] * 2304;
-         int var3 = this.s[6] >> 8;
+         int var2 = this.params[7] * 2304;
+         int var3 = this.params[6] >> 8;
          int var4 = var2 * GameLib.cos(var3) >> 8;
          int var5 = var2 * GameLib.sin(var3) >> 8;
-         var1.g = this.g + var4;
-         var1.h = this.h + var5;
+         var1.xFixed = this.xFixed + var4;
+         var1.yFixed = this.yFixed + var5;
       }
    }
 
@@ -5879,113 +5944,113 @@ public class Actor extends Entity {
          switch (this.getAnim() % 3) {
             case 0:
             case 2:
-               this.setAnim(this.s[0], 0);
+               this.setAnim(this.params[0], 0);
                break;
             case 1:
-               this.setAnim(this.s[0] + 2, 0);
+               this.setAnim(this.params[0] + 2, 0);
          }
       }
 
-      switch (this.p) {
+      switch (this.state) {
          case 0:
-            this.setAnim(this.s[0], 0);
-            this.p = 1;
+            this.setAnim(this.params[0], 0);
+            this.state = 1;
             break;
          case 1:
-            if (this.s[0] != 15 && this.s[0] != 21) {
-               this.s[9]++;
-               if (this.s[9] > this.s[5]) {
-                  this.p = 2;
-                  this.s[9] = 0;
+            if (this.params[0] != 15 && this.params[0] != 21) {
+               this.params[9]++;
+               if (this.params[9] > this.params[5]) {
+                  this.state = 2;
+                  this.params[9] = 0;
                }
-            } else if (y.F == this) {
+            } else if (player.F == this) {
                this.setAnim(16, 0);
-               this.p = 3;
-               this.s[9] = 0;
+               this.state = 3;
+               this.params[9] = 0;
             }
 
-            this.t = this.u = 0;
+            this.velX = this.velY = 0;
             break;
          case 2:
-            if (this.s[3] == 0) {
-               this.u = 0;
-               int var2 = this.g;
-               if (Math.abs(Math.abs(this.g - this.s[7]) - Math.abs(this.s[6])) <= this.s[4]) {
-                  this.p = 1;
-                  this.g = this.s[7] + this.s[6];
-                  this.s[7] = this.g;
-                  this.s[6] = -this.s[6];
+            if (this.params[3] == 0) {
+               this.velY = 0;
+               int var2 = this.xFixed;
+               if (Math.abs(Math.abs(this.xFixed - this.params[7]) - Math.abs(this.params[6])) <= this.params[4]) {
+                  this.state = 1;
+                  this.xFixed = this.params[7] + this.params[6];
+                  this.params[7] = this.xFixed;
+                  this.params[6] = -this.params[6];
                } else {
-                  this.g = this.g + (this.s[6] > 0 ? this.s[4] : -this.s[4]);
+                  this.xFixed = this.xFixed + (this.params[6] > 0 ? this.params[4] : -this.params[4]);
                }
 
-               this.t = this.g - var2;
-            } else if (this.s[3] == 1) {
-               this.t = 0;
-               int var3 = this.h;
-               if (Math.abs(Math.abs(this.h - this.s[8]) - Math.abs(this.s[6])) <= this.s[4]) {
-                  this.p = 1;
-                  this.h = this.s[8] + this.s[6];
-                  this.s[8] = this.h;
-                  this.s[6] = -this.s[6];
+               this.velX = this.xFixed - var2;
+            } else if (this.params[3] == 1) {
+               this.velX = 0;
+               int var3 = this.yFixed;
+               if (Math.abs(Math.abs(this.yFixed - this.params[8]) - Math.abs(this.params[6])) <= this.params[4]) {
+                  this.state = 1;
+                  this.yFixed = this.params[8] + this.params[6];
+                  this.params[8] = this.yFixed;
+                  this.params[6] = -this.params[6];
                } else {
-                  this.h = this.h + (this.s[6] > 0 ? this.s[4] : -this.s[4]);
+                  this.yFixed = this.yFixed + (this.params[6] > 0 ? this.params[4] : -this.params[4]);
                }
 
-               this.u = this.h - var3;
+               this.velY = this.yFixed - var3;
             }
             break;
          case 3:
-            if (this.ad || this.g < Game.z[0] + 16640 || this.g > Game.z[2] - 16640) {
-               if (y.F == this) {
-                  y.F = null;
+            if (this.ad || this.xFixed < Game.z[0] + 16640 || this.xFixed > Game.z[2] - 16640) {
+               if (player.F == this) {
+                  player.F = null;
                }
 
-               a(49, 21, 0, this.g >> 8, this.h >> 8, 30, 0);
+               a(49, 21, 0, this.xFixed >> 8, this.yFixed >> 8, 30, 0);
                Game.b(this);
             }
       }
 
-      if (y.F == this) {
-         y.g = y.g + this.t;
-         y.h = y.h + this.u;
-         y.p();
+      if (player.F == this) {
+         player.xFixed = player.xFixed + this.velX;
+         player.yFixed = player.yFixed + this.velY;
+         player.p();
       }
    }
 
    private void ad() {
-      switch (this.p) {
+      switch (this.state) {
          case 1:
             this.setAnim(1, 6);
-            this.p = 2;
+            this.state = 2;
             return;
          case 2:
-            if (a(y, this) || y.F == this) {
-               this.p = 4;
-               y.F = this;
-               y.p = 3;
+            if (movingActorsOverlap(player, this) || player.F == this) {
+               this.state = 4;
+               player.F = this;
+               player.state = 3;
                Player.j(293872, -1);
-               y.t = 0;
-               y.u = 0;
-               y.g = this.g;
-               y.h = this.h + 4608;
-               y.setAnim(160, 6);
+               player.velX = 0;
+               player.velY = 0;
+               player.xFixed = this.xFixed;
+               player.yFixed = this.yFixed + 4608;
+               player.setAnim(160, 6);
                return;
             }
             break;
          case 4:
             if (A == null) {
-               this.h -= 2048;
-               y.h -= 2048;
+               this.yFixed -= 2048;
+               player.yFixed -= 2048;
             }
 
-            this.s[3]++;
-            y.s[20] = 20000;
-            if (this.s[3] / 2 >= this.s[0] || Game.a(1038, true)) {
+            this.params[3]++;
+            player.params[20] = 20000;
+            if (this.params[3] / 2 >= this.params[0] || Game.a(1038, true)) {
                this.setAnim(2, 0);
-               this.p = 8;
+               this.state = 8;
                Player.O();
-               y.F = null;
+               player.F = null;
                return;
             }
             break;
@@ -5998,100 +6063,102 @@ public class Actor extends Entity {
                super.drawFlags &= -8388609;
                this.Y = 0;
                this.setAnim(0, 0);
-               this.p = 16;
-               this.g = this.s[1];
-               this.h = this.s[2];
+               this.state = 16;
+               this.xFixed = this.params[1];
+               this.yFixed = this.params[2];
                return;
             }
             break;
          case 16:
             if (this.o() == this.getAFrameCount() - 1) {
                this.setAnim(1, 0);
-               this.p = 2;
-               this.s[3] = 0;
+               this.state = 2;
+               this.params[3] = 0;
             }
       }
    }
 
    private void d(Actor var1) {
-      this.p = 3;
-      if (var1.l == 42) {
-         this.p = 4;
+      this.state = 3;
+      if (var1.type == 42) {
+         this.state = 4;
          this.F = var1;
       }
 
-      y.i(5, 0);
-      y.setAnim(175, 0);
-      this.t = this.u = 0;
-      this.g = var1.g;
-      this.h = var1.h;
-      y.h += -7168;
-      y.g = y.g + (((super.drawFlags & 1) == 0 ? 1 : -1) * 10 << 8);
+      player.i(5, 0);
+      player.setAnim(175, 0);
+      this.velX = this.velY = 0;
+      this.xFixed = var1.xFixed;
+      this.yFixed = var1.yFixed;
+      player.yFixed += -7168;
+      player.xFixed = player.xFixed + (((super.drawFlags & 1) == 0 ? 1 : -1) * 10 << 8);
       this.setAnim(10, 0);
-      y.s[23] = this.s[3];
+      player.params[23] = this.params[3];
    }
 
    private void e(Actor var1) {
       boolean var2 = false;
-      switch (this.p) {
+      switch (this.state) {
          case 0:
             this.setAnim(0, 0);
             super.drawFlags |= 8388608;
             return;
          case 1:
             if (var1 != null) {
-               if ((var1.v & 8192) != 0) {
+               if ((var1.flags & 8192) != 0) {
                   this.d(var1);
                   return;
                }
 
-               if (var1.l == 47) {
-                  if (this.t > 0) {
-                     this.g = var1.r[0];
+               if (var1.type == 47) {
+                  if (this.velX > 0) {
+                     this.xFixed = var1.bbox[0];
                   } else {
-                     this.g = var1.r[2];
+                     this.xFixed = var1.bbox[2];
                   }
-               } else if (this.t > 0) {
-                  this.g = var1.g + var1.r[0];
+               } else if (this.velX > 0) {
+                  this.xFixed = var1.xFixed + var1.bbox[0];
                } else {
-                  this.g = var1.g + var1.r[2];
+                  this.xFixed = var1.xFixed + var1.bbox[2];
                }
 
                var2 = true;
             }
 
-            if (this.t == 0 && this.u == 0 || this.t > 0 && this.g + this.r[2] + this.t >= Game.z[2] || this.t < 0 && this.g + this.r[0] + this.t <= Game.z[0]) {
+            if (this.velX == 0 && this.velY == 0
+               || this.velX > 0 && this.xFixed + this.bbox[2] + this.velX >= Game.z[2]
+               || this.velX < 0 && this.xFixed + this.bbox[0] + this.velX <= Game.z[0]) {
                var2 = true;
             }
 
             if (var2) {
-               this.t = -this.t;
-               this.u = -this.u;
-               this.p = 2;
+               this.velX = -this.velX;
+               this.velY = -this.velY;
+               this.state = 2;
                super.drawFlags &= -33554433;
                return;
-            } else if (this.u == 0) {
+            } else if (this.velY == 0) {
                this.a(4096, false, true, 2139062143);
                return;
             } else {
-               if (this.t == 0) {
+               if (this.velX == 0) {
                   this.a(-4096, true, 2139062143);
                   return;
                }
 
-               int var3 = 4096 * GameLib.sin(this.s[3]) >> 8;
-               int var4 = 4096 * GameLib.cos(this.s[3]) >> 8;
+               int var3 = 4096 * GameLib.sin(this.params[3]) >> 8;
+               int var4 = 4096 * GameLib.cos(this.params[3]) >> 8;
                this.a(Math.abs(var3), false, true, 2139062143);
                this.a(-Math.abs(var4), true, 2139062143);
                return;
             }
          case 2:
-            if (var1 != null && (var1.v & 8192) != 0) {
+            if (var1 != null && (var1.flags & 8192) != 0) {
                this.d(var1);
                return;
             } else {
-               if (this.b(y.g, y.h, this.t)) {
-                  this.p = 0;
+               if (this.b(player.xFixed, player.yFixed, this.velX)) {
+                  this.state = 0;
                   super.drawFlags |= 8388608;
                   return;
                }
@@ -6101,38 +6168,38 @@ public class Actor extends Entity {
             }
          case 3:
             this.setAnim(10, 0);
-            this.t = this.u = 0;
-            if (y.b(this.g, this.h, y.t)) {
-               this.p = 0;
+            this.velX = this.velY = 0;
+            if (player.b(this.xFixed, this.yFixed, player.velX)) {
+               this.state = 0;
                super.drawFlags |= 8388608;
-               y.setAnim(176, 128);
+               player.setAnim(176, 128);
                return;
             }
 
-            y.a(896, true, true, 3360);
+            player.a(896, true, true, 3360);
             return;
          case 4:
             this.setAnim(10, 0);
-            this.t = this.u = 0;
-            if (y.b(this.g, this.h, y.t)) {
-               if (c(y.g - this.g, y.h - this.h) <= 13516) {
-                  this.F.s[7] = 0;
-                  y.F = this.F;
-                  this.F.p = 1;
-                  this.F.b(y);
-                  this.F.s[9] = (y.drawFlags & 1) == 0 ? 0 : 1;
-                  this.F.s[6] = ((y.drawFlags & 1) == 0 ? -1 : 1) * (Math.abs(this.s[3]) % GameLib.ANGLE_90);
-                  this.F.s[6] = this.F.s[6] << 8;
-                  y.p = 7;
-                  y.setAnim(81, 0);
+            this.velX = this.velY = 0;
+            if (player.b(this.xFixed, this.yFixed, player.velX)) {
+               if (approxDistance(player.xFixed - this.xFixed, player.yFixed - this.yFixed) <= 13516) {
+                  this.F.params[7] = 0;
+                  player.F = this.F;
+                  this.F.state = 1;
+                  this.F.b(player);
+                  this.F.params[9] = (player.drawFlags & 1) == 0 ? 0 : 1;
+                  this.F.params[6] = ((player.drawFlags & 1) == 0 ? -1 : 1) * (Math.abs(this.params[3]) % GameLib.ANGLE_90);
+                  this.F.params[6] = this.F.params[6] << 8;
+                  player.state = 7;
+                  player.setAnim(81, 0);
                   this.F.C();
-                  this.p = 0;
+                  this.state = 0;
                   super.drawFlags |= 8388608;
                   this.F = null;
                   return;
                }
             } else {
-               y.a(896, true, true, 3360);
+               player.a(896, true, true, 3360);
             }
       }
    }
@@ -6148,60 +6215,60 @@ public class Actor extends Entity {
    }
 
    private void ae() {
-      if (a(y, this.s)) {
-         this.s[7] = 0;
+      if (actorOverlapsRect(player, this.params)) {
+         this.params[7] = 0;
 
          for (int var1 = 0; var1 < Game.K; var1++) {
             Actor var2;
-            if ((var2 = Game.G[var1]).l == 65542 && var2.s[16] == this.m) {
-               this.s[7]++;
+            if ((var2 = Game.G[var1]).type == 65542 && var2.params[16] == this.actorId) {
+               this.params[7]++;
             }
          }
       }
 
-      switch (this.p) {
+      switch (this.state) {
          case 0:
             this.setAnim(0, 0);
-            if (!a(y, this.s)) {
-               this.s[11] = 0;
+            if (!actorOverlapsRect(player, this.params)) {
+               this.params[11] = 0;
                return;
             }
 
-            this.s[11] = 1;
-            this.s[6] = 0;
-            if (this.s[13] != 100 && this.s[15] == 1) {
+            this.params[11] = 1;
+            this.params[6] = 0;
+            if (this.params[13] != 100 && this.params[15] == 1) {
                return;
             }
 
             for (int var3 = 0; var3 < Game.K; var3++) {
                Actor var4;
-               if ((var4 = Game.G[var3]).l == 65542 && var4.s[16] == this.m && var4.s[17] == this.s[4]) {
-                  if (var4.s[17] == this.s[4]) {
-                     this.s[6] = 1;
+               if ((var4 = Game.G[var3]).type == 65542 && var4.params[16] == this.actorId && var4.params[17] == this.params[4]) {
+                  if (var4.params[17] == this.params[4]) {
+                     this.params[6] = 1;
                   }
 
                   if (!var4.E()) {
-                     if (var4.s[21] > 0 && this.s[15] == 0) {
-                        this.s[15] = 1;
+                     if (var4.params[21] > 0 && this.params[15] == 0) {
+                        this.params[15] = 1;
                         return;
                      }
 
                      ag = var4;
-                     this.g = ag.g;
-                     this.h = ag.h - 5120;
+                     this.xFixed = ag.xFixed;
+                     this.yFixed = ag.yFixed - 5120;
                      this.setAnim(0, 0);
-                     this.p = 1;
+                     this.state = 1;
                      return;
                   }
                }
             }
 
-            if (this.s[6] == 0) {
-               this.s[4]++;
+            if (this.params[6] == 0) {
+               this.params[4]++;
             }
 
-            if (this.s[4] > this.s[5]) {
-               this.p = 3;
+            if (this.params[4] > this.params[5]) {
+               this.state = 3;
                return;
             }
             break;
@@ -6210,24 +6277,24 @@ public class Actor extends Entity {
                this.setAnim(1, 0);
                ag.m();
                boolean var5 = (ag.drawFlags & 1) == 0;
-               if (y.g - ag.g < 0 && var5 || y.g - ag.g > 0 && !var5) {
-                  ag.setAnim(ag.s[9], 0);
-                  ag.p = 2;
+               if (player.xFixed - ag.xFixed < 0 && var5 || player.xFixed - ag.xFixed > 0 && !var5) {
+                  ag.setAnim(ag.params[9], 0);
+                  ag.state = 2;
                }
 
-               this.p = 2;
+               this.state = 2;
                return;
             }
             break;
          case 2:
             if (this.o() == this.getAFrameCount() - 1) {
-               this.p = 0;
+               this.state = 0;
                return;
             }
             break;
          case 3:
-            this.s[13] = this.s[13] - 8;
-            if (this.s[13] <= 0 || this.s[15] != 1) {
+            this.params[13] = this.params[13] - 8;
+            if (this.params[13] <= 0 || this.params[15] != 1) {
                Game.b(this);
                ag = null;
                D = null;
@@ -6236,63 +6303,63 @@ public class Actor extends Entity {
    }
 
    private void af() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
-            if (a(y, this)) {
-               y.a(this, 0);
+            if (movingActorsOverlap(player, this)) {
+               player.a(this, 0);
             }
             break;
          case 1:
          case 2:
-            if (a(y, this)) {
-               y.setAnim(80, 128);
-               y.i(20, 0);
-               y.F = null;
+            if (movingActorsOverlap(player, this)) {
+               player.setAnim(80, 128);
+               player.i(20, 0);
+               player.F = null;
             }
       }
 
-      switch (this.p) {
+      switch (this.state) {
          case 0:
             this.setAnim(0, 0);
-            if (a(y, this.s)) {
+            if (actorOverlapsRect(player, this.params)) {
                this.setAnim(1, 0);
-               this.p = 1;
+               this.state = 1;
                return;
             }
             break;
          case 1:
             if (this.ad) {
                this.setAnim(3, 6);
-               this.p = 2;
+               this.state = 2;
                super.drawFlags |= Integer.MIN_VALUE;
                return;
             }
             break;
          case 2:
-            if (a(this.g, this.h, Game.A)) {
+            if (pointInRect(this.xFixed, this.yFixed, Game.A)) {
                Game.a(1, 1, 3);
             }
 
             if ((super.drawFlags & 1) != 0) {
-               this.t -= 1024;
+               this.velX -= 1024;
             } else {
-               this.t += 1024;
+               this.velX += 1024;
             }
 
-            this.u += 768;
-            if (a(this.g, this.h, Game.z)) {
-               if (this.t > 1241) {
-                  this.t = 1241;
-               } else if (this.t < -1241) {
-                  this.t = -1241;
+            this.velY += 768;
+            if (pointInRect(this.xFixed, this.yFixed, Game.z)) {
+               if (this.velX > 1241) {
+                  this.velX = 1241;
+               } else if (this.velX < -1241) {
+                  this.velX = -1241;
                }
-            } else if (this.t > 3226) {
-               this.t = 3226;
-            } else if (this.t < -3226) {
-               this.t = -3226;
+            } else if (this.velX > 3226) {
+               this.velX = 3226;
+            } else if (this.velX < -3226) {
+               this.velX = -3226;
             }
 
-            if (GameLib.abs(this.t) > 620) {
+            if (GameLib.abs(this.velX) > 620) {
                this.setAnim(4, 6);
             }
 
@@ -6324,8 +6391,8 @@ public class Actor extends Entity {
             this.c(!this.T);
             this.d(this.U, 0);
             if (this.P == -1) {
-               this.g = this.g + this.t;
-               this.h = this.h + this.u;
+               this.xFixed = this.xFixed + this.velX;
+               this.yFixed = this.yFixed + this.velY;
             }
 
             this.v();
@@ -6334,36 +6401,36 @@ public class Actor extends Entity {
    }
 
    void a(Actor var1, int var2) {
-      switch (this.l) {
+      switch (this.type) {
          case 47:
-            this.s[12]--;
-            if (this.s[12] >= 1) {
-               this.p = 16;
+            this.params[12]--;
+            if (this.params[12] >= 1) {
+               this.state = 16;
             } else {
-               this.p = 2;
-               this.s[12] = 0;
+               this.state = 2;
+               this.params[12] = 0;
             }
             break;
          case 55:
-            if (y.getAnim() == 6) {
+            if (player.getAnim() == 6) {
                label323: {
-                  if (this.p == 30) {
-                     if (y.u <= 0) {
+                  if (this.state == 30) {
+                     if (player.velY <= 0) {
                         break label323;
                      }
-                  } else if (y.g + y.r[0] < B.g + B.r[0] || y.g + y.r[2] > B.g + B.r[2]) {
-                     y.t = -y.t;
+                  } else if (player.xFixed + player.bbox[0] < B.xFixed + B.bbox[0] || player.xFixed + player.bbox[2] > B.xFixed + B.bbox[2]) {
+                     player.velX = -player.velX;
                      break label323;
                   }
 
-                  y.u = -y.u;
+                  player.velY = -player.velY;
                }
 
-               this.s[1]--;
+               this.params[1]--;
             }
 
-            int var8 = this.s[1] > 3 ? 19 : 39;
-            if (this.p == 30) {
+            int var8 = this.params[1] > 3 ? 19 : 39;
+            if (this.state == 30) {
                this.setAnim(32, 128);
                return;
             }
@@ -6377,153 +6444,154 @@ public class Actor extends Entity {
                Game.a(3, 3, 7);
                Game.m(300);
             } else {
-               this.setAnim(this.s[1] + 1, 128);
+               this.setAnim(this.params[1] + 1, 128);
                Game.a(3, 3, 7);
                Game.m(300);
-               this.v &= -262145;
+               this.flags &= -262145;
             }
 
             this.B(var2);
             return;
          case 65539:
-            if (y.getAnim() == 6 && y.u > 0) {
-               y.u = -y.u;
+            if (player.getAnim() == 6 && player.velY > 0) {
+               player.velY = -player.velY;
             }
 
-            this.s[1]--;
+            this.params[1]--;
             this.setAnim(12, 128);
             break;
          case 65542:
-            if (this.p != 16 && this.p != 32 && this.p != 256 && this.getAnim() != 72) {
-               if ((var2 != 0 || ag() || this.s[21] > 0) && var2 != 4) {
-                  if (var2 != 1 && !ag() && this.s[8] != 33) {
+            if (this.state != 16 && this.state != 32 && this.state != 256 && this.getAnim() != 72) {
+               if ((var2 != 0 || ag() || this.params[21] > 0) && var2 != 4) {
+                  if (var2 != 1 && !ag() && this.params[8] != 33) {
                      if (var2 == 2) {
-                        this.c((y.drawFlags & 1) == 0);
-                        if ((this.I & 128) != 0 && this.s[18] >= 1) {
-                           if (y.getAnim() == 230 && this.getAnim() != this.s[22]) {
-                              this.setAnim(this.s[22], 130);
-                              this.s[18]--;
-                           } else if (y.getAnim() == 231 && this.getAnim() != this.s[23]) {
-                              this.setAnim(this.s[23], 130);
-                              this.s[18]--;
-                           } else if (y.getAnim() == 232 && this.getAnim() != this.s[24]) {
-                              this.setAnim(this.s[24], 130);
-                              this.s[18]--;
-                           } else if (this.getAnim() != this.s[15] && (y.getAnim() == 226 || y.getAnim() == 227 || y.getAnim() == 228 || y.getAnim() == 229)) {
-                              this.setAnim(this.s[15], 130);
-                              this.s[18]--;
+                        this.c((player.drawFlags & 1) == 0);
+                        if ((this.I & 128) != 0 && this.params[18] >= 1) {
+                           if (player.getAnim() == 230 && this.getAnim() != this.params[22]) {
+                              this.setAnim(this.params[22], 130);
+                              this.params[18]--;
+                           } else if (player.getAnim() == 231 && this.getAnim() != this.params[23]) {
+                              this.setAnim(this.params[23], 130);
+                              this.params[18]--;
+                           } else if (player.getAnim() == 232 && this.getAnim() != this.params[24]) {
+                              this.setAnim(this.params[24], 130);
+                              this.params[18]--;
+                           } else if (this.getAnim() != this.params[15]
+                              && (player.getAnim() == 226 || player.getAnim() == 227 || player.getAnim() == 228 || player.getAnim() == 229)) {
+                              this.setAnim(this.params[15], 130);
+                              this.params[18]--;
                            }
-                        } else if (this.s[18] >= 1) {
-                           if (y.getAnim() == 226 && this.getAnim() != 9) {
+                        } else if (this.params[18] >= 1) {
+                           if (player.getAnim() == 226 && this.getAnim() != 9) {
                               this.setAnim(9, 130);
-                              this.s[18]--;
-                           } else if (y.getAnim() == 227 && this.getAnim() != 10) {
+                              this.params[18]--;
+                           } else if (player.getAnim() == 227 && this.getAnim() != 10) {
                               this.setAnim(10, 130);
-                              this.s[18]--;
-                           } else if (y.getAnim() == 228 && this.getAnim() != 11) {
+                              this.params[18]--;
+                           } else if (player.getAnim() == 228 && this.getAnim() != 11) {
                               this.setAnim(11, 130);
-                              this.s[18]--;
-                           } else if (y.getAnim() == 229 && this.getAnim() != 12) {
+                              this.params[18]--;
+                           } else if (player.getAnim() == 229 && this.getAnim() != 12) {
                               this.setAnim(12, 130);
-                              this.s[18]--;
-                           } else if (y.getAnim() == 232) {
-                              this.s[18] = 0;
+                              this.params[18]--;
+                           } else if (player.getAnim() == 232) {
+                              this.params[18] = 0;
                            }
                         }
 
-                        if (y.getAnim() != 226 && y.getAnim() != 227 && y.getAnim() != 228 && y.getAnim() != 229) {
-                           y.y(0);
+                        if (player.getAnim() != 226 && player.getAnim() != 227 && player.getAnim() != 228 && player.getAnim() != 229) {
+                           player.y(0);
                         }
 
                         if (a(G, 0, G, 4)) {
                            boolean var4 = false;
-                           int var5 = (this.h + this.r[1] - 256) / 4096;
-                           if ((y.drawFlags & 1) != 0) {
-                              if (this.g > G[0] + 256) {
+                           int var5 = (this.yFixed + this.bbox[1] - 256) / 4096;
+                           if ((player.drawFlags & 1) != 0) {
+                              if (this.xFixed > G[0] + 256) {
                                  do {
-                                    this.g -= 1536;
-                                 } while (Game.e((this.g + this.r[0]) / 4096, var5) != 1 && this.g >= G[0] + 256);
+                                    this.xFixed -= 1536;
+                                 } while (Game.e((this.xFixed + this.bbox[0]) / 4096, var5) != 1 && this.xFixed >= G[0] + 256);
 
-                                 this.g += 1536;
+                                 this.xFixed += 1536;
                               }
-                           } else if (this.g < G[2] - 256) {
+                           } else if (this.xFixed < G[2] - 256) {
                               do {
-                                 this.g += 1536;
-                              } while (Game.e((this.g + this.r[2]) / 4096, var5) != 1 && this.g <= G[2] - 256);
+                                 this.xFixed += 1536;
+                              } while (Game.e((this.xFixed + this.bbox[2]) / 4096, var5) != 1 && this.xFixed <= G[2] - 256);
 
-                              this.g -= 1536;
+                              this.xFixed -= 1536;
                            }
                         }
 
-                        this.p = 512;
+                        this.state = 512;
                         return;
                      }
                   } else {
-                     if (this.g > var1.g) {
-                        this.t = 2048;
+                     if (this.xFixed > var1.xFixed) {
+                        this.velX = 2048;
                      } else {
-                        this.t = -2048;
+                        this.velX = -2048;
                      }
 
-                     this.u = 0;
-                     if (var1.s[4] >= 3
-                        && this.s[8] != 33
-                        && y.getAnim() != 197
-                        && y.getAnim() != 199
-                        && y.getAnim() != 200
-                        && y.getAnim() != 201
-                        && y.getAnim() != 202) {
-                        this.s[18] = 0;
-                        this.t = this.t + (this.t * (var1.s[4] - 3) >> 2);
-                        this.u = 640;
+                     this.velY = 0;
+                     if (var1.params[4] >= 3
+                        && this.params[8] != 33
+                        && player.getAnim() != 197
+                        && player.getAnim() != 199
+                        && player.getAnim() != 200
+                        && player.getAnim() != 201
+                        && player.getAnim() != 202) {
+                        this.params[18] = 0;
+                        this.velX = this.velX + (this.velX * (var1.params[4] - 3) >> 2);
+                        this.velY = 640;
                      } else {
-                        this.s[18]--;
+                        this.params[18]--;
                      }
 
-                     if (y.getAnim() == 197) {
+                     if (player.getAnim() == 197) {
                         Game.a(3, 3, 7);
-                        if (this.s[15] == 9) {
-                           this.s[15] = 10;
-                        } else if (this.s[15] == 7) {
-                           this.s[15] = 8;
+                        if (this.params[15] == 9) {
+                           this.params[15] = 10;
+                        } else if (this.params[15] == 7) {
+                           this.params[15] = 8;
                         }
-                     } else if (this.s[15] == 10) {
-                        this.s[15] = 9;
-                     } else if (this.s[15] == 8) {
-                        this.s[15] = 7;
+                     } else if (this.params[15] == 10) {
+                        this.params[15] = 9;
+                     } else if (this.params[15] == 8) {
+                        this.params[15] = 7;
                      }
 
-                     this.setAnim(this.s[15], 6);
+                     this.setAnim(this.params[15], 6);
                   }
                } else {
-                  this.s[18] = 0;
-                  if ((var1.l != 196608 || var1.getAnim() != 6) && var2 != 4) {
-                     this.t = (var1.t * 6 / 5 << 3) / 10;
-                     this.u = 1280;
-                     this.setAnim(this.s[14], 6);
+                  this.params[18] = 0;
+                  if ((var1.type != 196608 || var1.getAnim() != 6) && var2 != 4) {
+                     this.velX = (var1.velX * 6 / 5 << 3) / 10;
+                     this.velY = 1280;
+                     this.setAnim(this.params[14], 6);
                   } else {
-                     this.t = 0;
-                     this.u = 0;
-                     this.setAnim(this.s[12], 134);
+                     this.velX = 0;
+                     this.velY = 0;
+                     this.setAnim(this.params[12], 134);
                   }
                }
 
-               if (this.s[18] >= 1) {
-                  this.p = 256;
+               if (this.params[18] >= 1) {
+                  this.state = 256;
                } else {
-                  this.p = 16;
-                  this.s[18] = 0;
+                  this.state = 16;
+                  this.params[18] = 0;
                }
 
-               if (y.getAnim() == 6) {
-                  if ((y.q & 2048) != 0) {
-                     y.q &= -2049;
-                     y.t = (-y.s[11] + y.g) / 2;
-                     y.u = -y.s[12] + y.h;
+               if (player.getAnim() == 6) {
+                  if ((player.q & 2048) != 0) {
+                     player.q &= -2049;
+                     player.velX = (-player.params[11] + player.xFixed) / 2;
+                     player.velY = -player.params[12] + player.yFixed;
                   }
 
-                  if (y.u > 0) {
-                     y.u = -y.u;
+                  if (player.velY > 0) {
+                     player.velY = -player.velY;
                   }
                }
 
@@ -6534,59 +6602,59 @@ public class Actor extends Entity {
 
             return;
          case 65543:
-            switch (this.s[1]) {
+            switch (this.params[1]) {
                case 1:
                   this.setAnim(9, 0);
-                  if (y.s[13] < 0) {
-                     y.s[13] = 0;
+                  if (player.params[13] < 0) {
+                     player.params[13] = 0;
                   }
 
-                  if (this.o == 29999) {
-                     y.s[13] = y.s[13] + Player.ag;
-                  } else if (this.o == 29998) {
-                     y.s[13] = y.s[13] + 5;
+                  if (this.uniqueId == 29999) {
+                     player.params[13] = player.params[13] + Player.ag;
+                  } else if (this.uniqueId == 29998) {
+                     player.params[13] = player.params[13] + 5;
                   } else {
-                     y.s[13]++;
+                     player.params[13]++;
                   }
 
-                  if (y.s[13] > 999) {
-                     y.s[13] = 999;
+                  if (player.params[13] > 999) {
+                     player.params[13] = 999;
                   }
 
-                  y.s[15]++;
-                  if (y.s[15] > 100) {
-                     y.s[15] = 100;
+                  player.params[15]++;
+                  if (player.params[15] > 100) {
+                     player.params[15] = 100;
                   }
                   break;
                case 2:
                   this.setAnim(4, 0);
                   a((short)5);
-                  y.s[15] = y.s[15] + 30;
-                  if (y.s[15] > 100) {
-                     y.s[15] = 100;
+                  player.params[15] = player.params[15] + 30;
+                  if (player.params[15] > 100) {
+                     player.params[15] = 100;
                   }
                   break;
                case 4:
                   this.setAnim(1, 0);
                   a((short)2);
-                  if (y.s[13] < 0) {
-                     y.s[13] = 0;
+                  if (player.params[13] < 0) {
+                     player.params[13] = 0;
                   }
 
-                  y.s[13] = y.s[13] + 5;
-                  if (y.s[13] > 999) {
-                     y.s[13] = 999;
+                  player.params[13] = player.params[13] + 5;
+                  if (player.params[13] > 999) {
+                     player.params[13] = 999;
                   }
 
-                  y.s[15] = y.s[15] + 5;
-                  if (y.s[15] > 100) {
-                     y.s[15] = 100;
+                  player.params[15] = player.params[15] + 5;
+                  if (player.params[15] > 100) {
+                     player.params[15] = 100;
                   }
                   break;
                case 8:
                   this.setAnim(11, 0);
                   a((short)12);
-                  y.s[25] = 200;
+                  player.params[25] = 200;
                   Game.k(0);
                   Game.l(0);
                   Game.a(0, -1, false);
@@ -6594,7 +6662,7 @@ public class Actor extends Entity {
                case 16:
                   this.setAnim(7, 0);
                   a((short)16);
-                  y.s[24] = 1;
+                  player.params[24] = 1;
                   Game.a(1, -1, false);
                   break;
                case 32:
@@ -6603,24 +6671,24 @@ public class Actor extends Entity {
                   Game.k(0);
                   Game.l(0);
                   Game.a(0, -1, false);
-                  y.s[14]++;
-                  if (y.s[14] > 99) {
-                     y.s[14] = 99;
+                  player.params[14]++;
+                  if (player.params[14] > 99) {
+                     player.params[14] = 99;
                   }
             }
 
-            this.p = 4;
-            if (this.s[1] != 1) {
+            this.state = 4;
+            if (this.params[1] != 1) {
                Game.C++;
                return;
             }
 
             return;
          case 65545:
-            this.u = 3840;
-            this.t = var1.t;
-            this.s[4] = 1;
-            this.p = 2;
+            this.velY = 3840;
+            this.velX = var1.velX;
+            this.params[4] = 1;
+            this.state = 2;
             Game.D++;
             Game.a(1, -1, false);
             return;
@@ -6632,40 +6700,40 @@ public class Actor extends Entity {
    }
 
    private void B(int var1) {
-      int var2 = this.h;
-      if (this.l == 47) {
+      int var2 = this.yFixed;
+      if (this.type == 47) {
          var2 += 33280;
       }
 
       if (var1 == 1) {
-         a(1073741824, 7, 5, this.g >> 8, var2 >> 8, z.k, z.drawFlags);
+         a(1073741824, 7, 5, this.xFixed >> 8, var2 >> 8, z.layer, z.drawFlags);
       } else if (ag()) {
-         a(1073741824, 7, 6, this.g >> 8, var2 >> 8, this.k + 1, super.drawFlags);
-      } else if (this.l == 65539) {
-         a(1073741824, 7, 7, this.g >> 8, var2 >> 8, this.k + 1, super.drawFlags);
+         a(1073741824, 7, 6, this.xFixed >> 8, var2 >> 8, this.layer + 1, super.drawFlags);
+      } else if (this.type == 65539) {
+         a(1073741824, 7, 7, this.xFixed >> 8, var2 >> 8, this.layer + 1, super.drawFlags);
       } else {
-         a(1073741824, 7, 5, this.g >> 8, var2 >> 8, this.k + 1, super.drawFlags);
+         a(1073741824, 7, 5, this.xFixed >> 8, var2 >> 8, this.layer + 1, super.drawFlags);
       }
    }
 
    private static boolean ag() {
-      return y.getAnim() == 197
-         || y.getAnim() == 198
-         || y.getAnim() == 199
-         || y.getAnim() == 200
-         || y.getAnim() == 201
-         || y.getAnim() == 202
-         || y.getAnim() == 181
-         || y.getAnim() == 182;
+      return player.getAnim() == 197
+         || player.getAnim() == 198
+         || player.getAnim() == 199
+         || player.getAnim() == 200
+         || player.getAnim() == 201
+         || player.getAnim() == 202
+         || player.getAnim() == 181
+         || player.getAnim() == 182;
    }
 
    private void ah() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
             this.setAnim(3, 0);
-            if (b(y, this)) {
+            if (actorOriginInside(player, this)) {
                this.setAnim(4, 0);
-               this.p = 1;
+               this.state = 1;
                return;
             }
             break;
@@ -6673,8 +6741,8 @@ public class Actor extends Entity {
             if (this.ad) {
                Game.a(1, -1, false);
                Z = 1;
-               y.d(this.g, this.h, 10);
-               this.p = 2;
+               player.d(this.xFixed, this.yFixed, 10);
+               this.state = 2;
                return;
             }
             break;
@@ -6684,22 +6752,22 @@ public class Actor extends Entity {
    }
 
    private void ai() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
-            this.setAnim(this.s[1], 0);
-            if (a(this, y)) {
-               this.setAnim(this.s[1] + 1, 128);
-               this.p = 1;
+            this.setAnim(this.params[1], 0);
+            if (movingActorsOverlap(this, player)) {
+               this.setAnim(this.params[1] + 1, 128);
+               this.state = 1;
                Game.q();
                return;
             }
             break;
          case 1:
             if (this.ad) {
-               this.setAnim(this.s[1] + 2, 128);
-               this.p = 2;
-               Game.I[this.x][8] = (short)(this.s[1] + 2);
-               aa = this.x;
+               this.setAnim(this.params[1] + 2, 128);
+               this.state = 2;
+               Game.I[this.dynamicSlot][8] = (short)(this.params[1] + 2);
+               aa = this.dynamicSlot;
                return;
             }
             break;
@@ -6711,119 +6779,120 @@ public class Actor extends Entity {
    private void aj() {
       this.p();
       int[] var1 = new int[4];
-      int var2 = this.t;
-      int var3 = this.u;
-      switch (this.p) {
+      int var2 = this.velX;
+      int var3 = this.velY;
+      switch (this.state) {
          case 0:
-            if (this.s[4] == 1) {
-               this.t = this.s[6];
-               this.u = 0;
+            if (this.params[4] == 1) {
+               this.velX = this.params[6];
+               this.velY = 0;
             } else {
-               this.t = 0;
-               this.u = this.s[6];
+               this.velX = 0;
+               this.velY = this.params[6];
             }
 
             this.setAnim(0, 6);
-            this.p = 1;
+            this.state = 1;
             break;
          case 1:
-            this.g = this.g + this.t;
-            this.h = this.h + this.u;
-            int var4 = this.g;
-            int var5 = this.h;
-            var1[0] = this.g + this.r[0];
-            var1[1] = this.h + this.r[1];
-            var1[2] = this.g + this.r[2];
-            var1[3] = this.h + this.r[3];
-            if (this.s[4] == 1) {
-               if (var1[0] <= this.s[0]) {
-                  this.g = this.s[0] - this.r[0];
-                  var2 = this.t - (var4 - this.g);
-                  this.t = -this.t;
-               } else if (var1[2] >= this.s[2]) {
-                  this.g = this.s[2] - this.r[2];
-                  var2 = this.t - (var4 - this.g);
-                  this.t = -this.t;
+            this.xFixed = this.xFixed + this.velX;
+            this.yFixed = this.yFixed + this.velY;
+            int var4 = this.xFixed;
+            int var5 = this.yFixed;
+            var1[0] = this.xFixed + this.bbox[0];
+            var1[1] = this.yFixed + this.bbox[1];
+            var1[2] = this.xFixed + this.bbox[2];
+            var1[3] = this.yFixed + this.bbox[3];
+            if (this.params[4] == 1) {
+               if (var1[0] <= this.params[0]) {
+                  this.xFixed = this.params[0] - this.bbox[0];
+                  var2 = this.velX - (var4 - this.xFixed);
+                  this.velX = -this.velX;
+               } else if (var1[2] >= this.params[2]) {
+                  this.xFixed = this.params[2] - this.bbox[2];
+                  var2 = this.velX - (var4 - this.xFixed);
+                  this.velX = -this.velX;
                }
-            } else if (var1[1] <= this.s[1]) {
-               this.h = this.s[1] - this.r[1];
-               var3 = this.u - (var5 - this.h);
-               this.u = -this.u;
-            } else if (var1[3] >= this.s[3]) {
-               this.h = this.s[3] - this.r[3];
-               var3 = this.u - (var5 - this.h);
-               this.u = -this.u;
+            } else if (var1[1] <= this.params[1]) {
+               this.yFixed = this.params[1] - this.bbox[1];
+               var3 = this.velY - (var5 - this.yFixed);
+               this.velY = -this.velY;
+            } else if (var1[3] >= this.params[3]) {
+               this.yFixed = this.params[3] - this.bbox[3];
+               var3 = this.velY - (var5 - this.yFixed);
+               this.velY = -this.velY;
             }
       }
 
-      if (y.F == this) {
-         y.g += var2;
-         y.h += var3;
-         y.p();
+      if (player.F == this) {
+         player.xFixed += var2;
+         player.yFixed += var3;
+         player.p();
       }
 
       int[] var7 = new int[4];
       int[] var8 = new int[4];
-      if (this.s[4] == 1) {
-         var7[0] = this.s[0];
-         var7[1] = this.s[1];
-         var7[2] = this.g + this.r[0];
-         var7[3] = this.s[3];
-         var8[0] = this.g + this.r[2];
-         var8[1] = this.s[1];
-         var8[2] = this.s[2];
-         var8[3] = this.s[3];
-         if (a(y.g, y.h - 3840, var7) && var7[2] - var7[0] <= 2560 || a(y.g, y.h - 3840, var8) && var8[2] - var8[0] <= 2560) {
-            y.setAnim(80, 128);
+      if (this.params[4] == 1) {
+         var7[0] = this.params[0];
+         var7[1] = this.params[1];
+         var7[2] = this.xFixed + this.bbox[0];
+         var7[3] = this.params[3];
+         var8[0] = this.xFixed + this.bbox[2];
+         var8[1] = this.params[1];
+         var8[2] = this.params[2];
+         var8[3] = this.params[3];
+         if (pointInRect(player.xFixed, player.yFixed - 3840, var7) && var7[2] - var7[0] <= 2560
+            || pointInRect(player.xFixed, player.yFixed - 3840, var8) && var8[2] - var8[0] <= 2560) {
+            player.setAnim(80, 128);
             Game.a(1, -1, false);
-            y.i(20, 0);
-            y.F = null;
+            player.i(20, 0);
+            player.F = null;
             return;
          }
       } else {
-         var7[0] = this.s[0];
-         var7[1] = this.s[1];
-         var7[2] = this.s[2];
-         var7[3] = this.h + this.r[1];
-         var8[0] = this.s[0];
-         var8[1] = this.h + this.r[3];
-         var8[2] = this.s[2];
-         var8[3] = this.s[3];
-         if (a(y, var7) && var7[3] - var7[1] <= 7680 || a(y, var8) && var8[3] - var8[1] <= 7680) {
-            y.setAnim(80, 128);
+         var7[0] = this.params[0];
+         var7[1] = this.params[1];
+         var7[2] = this.params[2];
+         var7[3] = this.yFixed + this.bbox[1];
+         var8[0] = this.params[0];
+         var8[1] = this.yFixed + this.bbox[3];
+         var8[2] = this.params[2];
+         var8[3] = this.params[3];
+         if (actorOverlapsRect(player, var7) && var7[3] - var7[1] <= 7680 || actorOverlapsRect(player, var8) && var8[3] - var8[1] <= 7680) {
+            player.setAnim(80, 128);
             Game.a(1, -1, false);
-            y.i(20, 0);
-            y.F = null;
+            player.i(20, 0);
+            player.F = null;
          }
       }
    }
 
    static void u(int var0) {
-      A.g = Game.X[var0].g;
-      A.h = Game.X[var0].h;
-      A.p = 13;
-      A.s[10] = 1;
+      A.xFixed = Game.X[var0].xFixed;
+      A.yFixed = Game.X[var0].yFixed;
+      A.state = 13;
+      A.params[10] = 1;
    }
 
    private void ak() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
             this.setAnim(1, 0);
-            this.p = 1;
+            this.state = 1;
             return;
          case 1:
             if (this.ad) {
                if (Game.E[4] != null) {
                   short[] var2;
-                  (var2 = new short[1])[0] = (short)(this.h >> 8);
-                  a(64, 4, this.g >> 8, Game.z[1] >> 8, var2).m();
+                  (var2 = new short[1])[0] = (short)(this.yFixed >> 8);
+                  createDynamicActor(64, 4, this.xFixed >> 8, Game.z[1] >> 8, var2).m();
                }
 
-               this.s[0]--;
-               if (this.s[0] > 0) {
-                  this.g = y.g;
-                  this.h = y.h;
-                  this.p = 0;
+               this.params[0]--;
+               if (this.params[0] > 0) {
+                  this.xFixed = player.xFixed;
+                  this.yFixed = player.yFixed;
+                  this.state = 0;
                   return;
                } else {
                   Game.b(this);
@@ -6833,55 +6902,55 @@ public class Actor extends Entity {
    }
 
    private void al() {
-      switch (this.p) {
+      switch (this.state) {
          case 0:
             this.setAnim(99, 14);
-            this.p = 1;
+            this.state = 1;
             return;
          case 1:
-            this.h += 6144;
-            if (a(this, y) || this.h >= this.s[0] << 8) {
-               a(49, 21, 0, this.g >> 8, this.h >> 8, 30, 0);
+            this.yFixed += 6144;
+            if (movingActorsOverlap(this, player) || this.yFixed >= this.params[0] << 8) {
+               a(49, 21, 0, this.xFixed >> 8, this.yFixed >> 8, 30, 0);
                Game.b(this);
             }
       }
    }
 
    private void am() {
-      if (a(this, y)) {
-         y.a(this, 0);
+      if (movingActorsOverlap(this, player)) {
+         player.a(this, 0);
       }
 
       this.v();
-      switch (this.p) {
+      switch (this.state) {
          case 0:
             if (this.ad) {
                this.setAnim(9, 6);
-               this.p = 1;
-               this.u = 3840;
+               this.state = 1;
+               this.velY = 3840;
                return;
             }
             break;
          case 1:
-            this.g = this.g + this.t;
-            this.h = this.h - this.u;
-            this.u -= 768;
+            this.xFixed = this.xFixed + this.velX;
+            this.yFixed = this.yFixed - this.velY;
+            this.velY -= 768;
             if (this.u()) {
                this.setAnim(10, 0);
-               this.p = 2;
+               this.state = 2;
                return;
             }
             break;
          case 2:
             if (this.ad) {
-               this.p = 4;
+               this.state = 4;
                return;
             }
             break;
          case 3:
-            this.g = this.g + this.t;
-            if (!a(this.g, this.h, Game.z) || this.u()) {
-               this.p = 4;
+            this.xFixed = this.xFixed + this.velX;
+            if (!pointInRect(this.xFixed, this.yFixed, Game.z) || this.u()) {
+               this.state = 4;
                return;
             }
             break;
