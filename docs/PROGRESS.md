@@ -1,6 +1,6 @@
 # Match report
 
-**277 of 451 methods match (61.42%).**
+**279 of 451 methods match (61.86%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -13,8 +13,8 @@ never read.
 | `Constants` | 1 | 1 |
 | `GameLib` | 54 | 68 |
 | `Actor` | 69 | 127 |
-| `Game` | 64 | 112 |
-| `Player` | 30 | 51 |
+| `Game` | 65 | 112 |
+| `Player` | 31 | 51 |
 | `GloftSOUN` | 5 | 5 |
 
 ## Not matched
@@ -148,7 +148,6 @@ never read.
 | `Game` | `J()V` | MISMATCH | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `Game` | `B(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFNE (operands differ) | **unexplained** |
 | `Game` | `C(I)V` | MISMATCH | instruction 36: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
-| `Game` | `D(I)I` | MISMATCH | instruction 8: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Game` | `F(I)V` | MISMATCH | instruction 34: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
 | `Game` | `<init>(Ljava/lang/Object;Ljava/lang/Object;)V` | MISMATCH | instruction 76: original BIPUSH, rebuild DUP | **unexplained** |
 | `Game` | `a()V` | MISMATCH | instruction 0: original ALOAD, rebuild GETSTATIC | **unexplained** |
@@ -187,7 +186,6 @@ never read.
 | `Player` | `K()Z` | MISMATCH | instruction 11: original IFNE, rebuild IFNE (operands differ) | **unexplained** |
 | `Player` | `y(I)I` | MISMATCH | instruction 7: original IFLT, rebuild IFLT (operands differ) | **unexplained** |
 | `Player` | `L()Z` | MISMATCH | instruction 51: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
-| `Player` | `b(IZ)Z` | MISMATCH | instruction 19: original GOTO, rebuild GOTO (operands differ) | **unexplained** |
 | `Player` | `X()V` | MISMATCH | instruction 48: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Player` | `D(I)V` | MISMATCH | instruction 2: original IFNE, rebuild IFEQ | **unexplained** |
 | `Player` | `a(LActor;I)V` | MISMATCH | instruction 2: original IFEQ, rebuild IFNE | **unexplained** |

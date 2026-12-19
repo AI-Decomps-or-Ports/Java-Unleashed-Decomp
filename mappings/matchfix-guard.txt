@@ -1,4 +1,4 @@
-# Methods (original names) that get guard-clause rewrites; see MatchFix.
+# Methods (original names) that get this selective rewrite; see MatchFix.
 f.s()V
 d.b()V
 b.a(IIII)V

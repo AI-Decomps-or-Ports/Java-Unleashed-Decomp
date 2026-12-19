@@ -141,4 +141,14 @@ class MatchFixTest {
         assertFalse(out.contains("default"), out);
         assertEquals(MethodResult.Status.MATCH, compareF(original, out));
     }
+
+    @Test
+    void earlyReturnInvertsIntoIfElse() {
+        String original = "class T { static int[][] bb; static int f(int a) { int n = 0; int r = a; "
+                + "for (int i = 0; i < 3; i++) { if ((r -= bb[i].length) >= 0) { n++; } else { return n; } } return 3; } }";
+        String decompiled = "class T { static int[][] bb; static int f(int a) { int n = 0; int r = a; "
+                + "for (int i = 0; i < 3; i++) { if ((r -= bb[i].length) < 0) { return n; } n++; } return 3; } }";
+        String out = MatchFix.invertEarlyReturns(decompiled, m -> true);
+        assertEquals(MethodResult.Status.MATCH, compareF(original, out), out);
+    }
 }

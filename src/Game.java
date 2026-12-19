@@ -2867,11 +2867,12 @@ public final class Game extends GameLib implements Constants {
       int var2 = var0;
 
       for (int var3 = 0; var3 < 3; var3++) {
-         if ((var2 -= bb[var3].length) < 0) {
+         if ((var2 -= bb[var3].length) >= 0) {
+             var1++;
+         } else {
             return var1;
          }
 
-         var1++;
       }
 
       return 3;

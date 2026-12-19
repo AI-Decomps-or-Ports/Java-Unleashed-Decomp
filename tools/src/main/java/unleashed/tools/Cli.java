@@ -92,13 +92,13 @@ public final class Cli {
         return 0;
     }
 
-    // matchfix <srcDir> [--try-all-guards]: source rewrites that reproduce the original's layout
+    // matchfix <srcDir> [--try-all <rule>] [--original <jar>]: source rewrites that reproduce the original's layout
     private static int matchfix(String[] args, Path root) throws Exception {
         if (args.length < 1) return usage();
-        boolean tryAll = false;
+        String tryAll = null;
         Path originalJar = null;
         for (int i = 1; i < args.length; i++) {
-            if (args[i].equals("--try-all-guards")) tryAll = true;
+            if (args[i].equals("--try-all") && i + 1 < args.length) tryAll = args[++i];
             else if (args[i].equals("--original") && i + 1 < args.length) originalJar = Path.of(args[++i]);
             else return usage();
         }
@@ -119,17 +119,22 @@ public final class Cli {
             }
             System.out.println("matchfix: reordered switches in " + n + " files");
         }
-        java.util.Set<String> guarded = null;
-        if (!tryAll) {
-            Mapping m = loadMapping(root);
-            guarded = new java.util.HashSet<>();
-            for (String key : JarRemapper.readThrowsList(root.resolve("mappings/guard-clauses.txt"))) {
+        Mapping m = loadMapping(root);
+        Map<String, java.util.Set<String>> rules = new java.util.HashMap<>();
+        for (String rule : MatchFix.RULES) {
+            if (rule.equals(tryAll)) {
+                rules.put(rule, null);
+                continue;
+            }
+            java.util.Set<String> keys = new java.util.HashSet<>();
+            for (String key : JarRemapper.readThrowsList(root.resolve("mappings/matchfix-" + rule + ".txt"))) {
                 int dot = key.indexOf('.'), paren = key.indexOf('(');
                 String owner = key.substring(0, dot), name = key.substring(dot + 1, paren), desc = key.substring(paren);
-                guarded.add(m.mapClass(owner) + "." + m.mapMethod(owner, name, desc) + Mapping.mapMethodDesc(desc, m::mapClass));
+                keys.add(m.mapClass(owner) + "." + m.mapMethod(owner, name, desc) + Mapping.mapMethodDesc(desc, m::mapClass));
             }
+            rules.put(rule, keys);
         }
-        System.out.println("matchfix: rewrote " + MatchFix.rewriteDir(Path.of(args[0]), guarded) + " files");
+        System.out.println("matchfix: rewrote " + MatchFix.rewriteDir(Path.of(args[0]), rules) + " files");
         return 0;
     }
 
@@ -148,7 +153,7 @@ public final class Cli {
             String orig = inv.mapClass(owner) + "." + inv.mapMethod(owner, name, desc) + Mapping.mapMethodDesc(desc, inv::mapClass);
             if (list.add(orig)) added++;
         }
-        StringBuilder sb = new StringBuilder("# Methods (original names) that get guard-clause rewrites; see MatchFix.\n");
+        StringBuilder sb = new StringBuilder("# Methods (original names) that get this selective rewrite; see MatchFix.\n");
         for (String k : list) sb.append(k).append('\n');
         Files.writeString(Path.of(args[2]), sb.toString());
         System.out.println("keep-new-matches: " + added + " added, " + list.size() + " total");
@@ -197,7 +202,7 @@ public final class Cli {
     }
 
     private static int usage() {
-        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir> | matchfix <srcDir> [--try-all-guards] | keep-new-matches <before.json> <after.json> <list> | mapping-doc | platform-doc <rebuiltDir>");
+        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir> | matchfix <srcDir> [--try-all <rule>] [--original <jar>] | keep-new-matches <before.json> <after.json> <list> | mapping-doc | platform-doc <rebuiltDir>");
         return 2;
     }
 

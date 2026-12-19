@@ -2379,11 +2379,12 @@ final class Player extends Actor {
          } else if (var1 >= 448) {
             this.setAnim(2, 14);
          } else {
-            if (!var2) {
+            if (var2) {
+                this.setAnim(0, 0);
+            } else {
                return false;
             }
 
-            this.setAnim(0, 0);
          }
 
          return true;

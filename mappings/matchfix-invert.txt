@@ -1,0 +1,3 @@
+# Methods (original names) that get this selective rewrite; see MatchFix.
+g.b(IZ)Z
+f.D(I)I

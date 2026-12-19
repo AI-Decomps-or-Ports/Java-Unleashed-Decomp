@@ -207,6 +207,43 @@ public final class MatchFix {
         return null;
     }
 
+    /**
+     * Turns {@code if (c) { return x; } rest...} into {@code if (!c) { rest... } else { return x; }}
+     * inside the selected methods: the original often kept the return in the else branch.
+     */
+    public static String invertEarlyReturns(String source, java.util.function.Predicate<MethodDeclaration> select) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+            if (m.getBody().isEmpty() || !select.test(m)) continue;
+            boolean again = true;
+            while (again) {
+                again = false;
+                for (BlockStmt b : m.findAll(BlockStmt.class)) {
+                    NodeList<Statement> st = b.getStatements();
+                    for (int i = 0; i < st.size() - 1; i++) {
+                        if (!(st.get(i) instanceof IfStmt s) || s.getElseStmt().isPresent()) continue;
+                        Statement then = s.getThenStmt();
+                        Statement last = then instanceof BlockStmt tb && !tb.getStatements().isEmpty()
+                                ? tb.getStatements().getLast().get() : then;
+                        if (!(last instanceof ReturnStmt || last instanceof ThrowStmt)) continue;
+                        NodeList<Statement> rest = new NodeList<>();
+                        while (st.size() > i + 1) rest.add(st.remove(i + 1));
+                        st.set(i, new IfStmt(negate(s.getCondition()), new BlockStmt(rest), then.clone()));
+                        again = true;
+                        changed = true;
+                        break;
+                    }
+                    if (again) break;
+                }
+            }
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
     static boolean guardClause(MethodDeclaration m) {
         BlockStmt body = m.getBody().get();
         if (body.getStatements().isEmpty()) return false;
@@ -264,12 +301,14 @@ public final class MatchFix {
         return base.substring(base.lastIndexOf('.') + 1) + dims;
     }
 
+    /** Selective rules: applied only to listed methods because they help some and not others. */
+    public static final List<String> RULES = List.of("guard", "invert");
+
     /**
-     * Rewrites every .java file under {@code srcDir}: {@link #rewrite} everywhere, plus guard
-     * clauses for the methods in {@code guarded} (readable {@code Class.name+desc} keys), or for
-     * every eligible method when {@code guarded} is null.
+     * Rewrites every .java file under {@code srcDir}: {@link #rewrite} everywhere, plus each
+     * selective rule for its methods (readable {@code Class.name+desc} keys; null = every method).
      */
-    public static int rewriteDir(Path srcDir, java.util.Set<String> guarded) throws IOException {
+    public static int rewriteDir(Path srcDir, java.util.Map<String, java.util.Set<String>> rules) throws IOException {
         int n = 0;
         List<Path> files;
         try (Stream<Path> s = Files.walk(srcDir)) {
@@ -279,16 +318,21 @@ public final class MatchFix {
             String cls = srcDir.relativize(p).toString().replace(".java", "");
             String before = Files.readString(p, StandardCharsets.UTF_8);
             String after = rewrite(before);
-            after = guardClauses(after, m -> guarded == null || guarded.stream().anyMatch(k -> {
-                int dot = k.indexOf('.'), paren = k.indexOf('(');
-                return k.substring(0, dot).equals(cls) && sameMethod(m, k.substring(dot + 1, paren), k.substring(paren));
-            }));
+            after = guardClauses(after, selector(cls, rules.get("guard")));
+            after = invertEarlyReturns(after, selector(cls, rules.get("invert")));
             if (!after.equals(before)) {
                 Files.writeString(p, after, StandardCharsets.UTF_8);
                 n++;
             }
         }
         return n;
+    }
+
+    private static java.util.function.Predicate<MethodDeclaration> selector(String cls, java.util.Set<String> keys) {
+        return m -> keys == null || keys.stream().anyMatch(k -> {
+            int dot = k.indexOf('.'), paren = k.indexOf('(');
+            return k.substring(0, dot).equals(cls) && sameMethod(m, k.substring(dot + 1, paren), k.substring(paren));
+        });
     }
 
     /** Rewrites every .java file under {@code srcDir} in place; returns how many changed. */
