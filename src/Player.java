@@ -2204,56 +2204,58 @@ final class Player extends Actor {
                }
 
                switch (var9) {
-                  case 1:
-                  case 3:
-                     if (var3) {
-                        var8 += 5;
-                     }
-
-                     var8 = 9 - var8;
-                     break;
                   case 2:
                   case 4:
                      if (var3) {
-                        var8 += 5;
+                        var8 = var8 + 5;
                      }
+                     break;
+                  case 1:
+                  case 3:
+                     if (var3) {
+                        var8 = var8 + 5;
+                     }
+
+                     var8 = 9 - var8;
                }
             }
 
-            if (var2 != 10 && var2 != 11) {
-               if (var8 != 0 && var8 != 9) {
-                  if (!var5) {
-                     var8 = 9 - var8;
+            if (var2 == 10 || var2 == 11) {
+               if (var5) {
+                  if (var9 == 2 || var9 == 4) {
+                     return 11;
                   }
 
-                  switch (var2) {
-                     case 2:
-                        return var8 + 17 - 1;
-                     case 3:
-                        return var8 + 26 - 1;
-                     case 4:
-                     case 6:
-                        return var8 + 35 - 1;
-                     case 69:
-                        return var8 + 70 - 1;
-                     default:
-                        return var2;
-                  }
-               } else {
+                  return 10;
+               }
+
+               if (var9 == 2 || var9 == 4) {
+                  return 10;
+               }
+
+               return 11;
+            }
+
+            if (var8 == 0 || var8 == 9) {
+               return var2;
+            }
+
+            if (!var5) {
+               var8 = 9 - var8;
+            }
+
+            switch (var2) {
+               case 2:
+                  return var8 + 17 - 1;
+               case 3:
+                  return var8 + 26 - 1;
+               case 4:
+               case 6:
+                  return var8 + 35 - 1;
+               case 69:
+                  return var8 + 70 - 1;
+               default:
                   return var2;
-               }
-            } else if (var5) {
-               if (var9 != 2 && var9 != 4) {
-                   return 10;
-               } else {
-                   return 11;
-               }
-            } else {
-               if (var9 != 2 && var9 != 4) {
-                   return 11;
-               } else {
-                   return 10;
-               }
             }
          }
       }
