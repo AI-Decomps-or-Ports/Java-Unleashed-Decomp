@@ -83,3 +83,25 @@ jobs:
             build/report.json
             build/report.md
           if-no-files-found: ignore
+
+  # Standalone synthetic tests: no game JAR, private repository, or match report.
+  extract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21 (runs the extractor)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+          cache-disabled: true
+
+      - name: Build and check the extractor (synthetic tests)
+        run: gradle -p extract check
