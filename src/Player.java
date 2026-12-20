@@ -2817,27 +2817,29 @@ final class Player extends Actor {
          var1 = GameLib.atan2(aimTarget.xFixed - super.xFixed, super.yFixed - aimTarget.yFixed);
       }
 
-      int var10001 = Actor.playerLinkActor.params[4];
-      int var3 = var1;
-      int var5 = var10001;
-      if (var5 > 6) {
-         var5 = 6;
+      this.launchLinkActor(Actor.playerLinkActor.params[4], 0, var1);
+      return var1;
+   }
+
+   /** Throws the link actor at {@code angle} with a speed from {@code power}. Inlined by the original's optimizer. */
+   private void launchLinkActor(int power, int baseAnim, int angle) {
+      if (power > 6) {
+         power = 6;
       }
 
-      Actor.playerLinkActor.setAnim(0 + Actor.getLinkAngleIndex(var3), 0);
-      int var7 = 14336 + var5 * 768;
+      Actor.playerLinkActor.setAnim(baseAnim + Actor.getLinkAngleIndex(angle), 0);
+      int speed = 14336 + power * 768;
       Actor.playerLinkActor.drawFlags &= -2;
-      Actor.playerLinkActor.drawFlags = Actor.playerLinkActor.drawFlags | super.drawFlags & 1;
-      Actor.playerLinkActor.velX = var7 * GameLib.sin(var3) >> 8;
-      Actor.playerLinkActor.velY = -var7 * GameLib.cos(var3) >> 8;
-      Actor.playerLinkActor.params[3] = var3;
+      Actor.playerLinkActor.drawFlags |= super.drawFlags & 1;
+      Actor.playerLinkActor.velX = speed * GameLib.sin(angle) >> 8;
+      Actor.playerLinkActor.velY = -speed * GameLib.cos(angle) >> 8;
+      Actor.playerLinkActor.params[3] = angle;
       Actor.playerLinkActor.xFixed = super.xFixed;
       Actor.playerLinkActor.yFixed = super.yFixed + super.bbox[3];
       Actor.playerLinkActor.state = 1;
       Actor.playerLinkActor.drawFlags &= -8388609;
       Actor.playerLinkActor.drawFlags |= 33554432;
       Actor.playerLinkActor.updateBoundingBox();
-      return var1;
    }
 
    private Actor findNearestDirectionalTarget(boolean var1, boolean var2) {
