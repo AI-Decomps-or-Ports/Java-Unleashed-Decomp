@@ -607,33 +607,37 @@ public final class Sprite {
    final void getAFrameRect(int var1, int var2, int var3, int[] var4, int var5) {
       int var6 = this.animFirstAFrame[var1] + var2;
       int var8 = this.aframeFrame[var6] & 255 | (this.aframeFlags[var6] & 192) << 2;
-      int var9 = var5 ^ this.aframeFlags[var6] & 15;
-      if (this.frameFirstRect != null && var4 != null) {
-         short var14 = this.frameFirstRect[var8];
-         short var15;
-         int var16;
-         if ((var16 = (var15 = this.frameFirstRect[var8 + 1]) - var14) > 0 && var3 < var16) {
-            int var17 = var14 + var3 << 2;
+      this.getFrameRect(var8, var3, var4, var5 ^ this.aframeFlags[var6] & 15);
+   }
+
+   /** Copies rectangle {@code rect} of frame {@code frame}, flipped by {@code flags}, into {@code out}. Inlined by the original's optimizer. */
+   private void getFrameRect(int frame, int rect, int[] out, int flags) {
+      if (this.frameFirstRect != null && out != null) {
+         short first = this.frameFirstRect[frame];
+         short end;
+         int count;
+         int offset;
+         if ((count = (end = this.frameFirstRect[frame + 1]) - first) > 0 && rect < count) {
+            offset = first + rect << 2;
             if (this.frameRects != null) {
-               var4[0] = this.frameRects[var17];
-               var4[1] = this.frameRects[var17 + 1];
-               var4[2] = this.frameRects[var17 + 2] & 255;
-               var4[3] = this.frameRects[var17 + 3] & 255;
+               out[0] = this.frameRects[offset];
+               out[1] = this.frameRects[offset + 1];
+               out[2] = this.frameRects[offset + 2] & 255;
+               out[3] = this.frameRects[offset + 3] & 255;
             }
 
-            if ((var9 & 1) != 0) {
-               var4[0] = -var4[0] - var4[2];
+            if ((flags & 1) != 0) {
+               out[0] = -out[0] - out[2];
             }
 
-            if ((var9 & 2) != 0) {
-               var4[1] = -var4[1] - var4[3];
-               return;
+            if ((flags & 2) != 0) {
+               out[1] = -out[1] - out[3];
             }
          } else {
-            var4[0] = 0;
-            var4[1] = 0;
-            var4[2] = 0;
-            var4[3] = 0;
+            out[0] = 0;
+            out[1] = 0;
+            out[2] = 0;
+            out[3] = 0;
          }
       }
    }
