@@ -19,10 +19,10 @@
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
 | ✅ | Bytecode matching | 447 of 451 methods (99.11%); the other 4 can't be reproduced with the tools available |
 | ✅ | Class names | 8 of 8 |
-| 🚧 | Field and method names | 920 of 927 (the rest are uncertain and kept as-is until their purpose is clear) |
+| 🚧 | Field and method names | 923 of 927 (the rest are uncertain and kept as-is until their purpose is clear) |
 | ✅ | Local variable names, named constants, `switch` state labels | Done for every class (a few values whose meaning is unsure stay as numbers) |
 | ✅ | Javadoc comments | Every method |
-| 🚧 | CI on GitHub | Compiles on every push and pull request; full verification also needs the private game-file setup |
+| ✅ | CI on GitHub | Every push and pull request: tool tests, game-file guard, compile, full verification against the retail game, and the emulator boot test (pull requests from forks get compile and tests only, since they can't access the private game file) |
 
 A decompilation of **Sonic Unleashed for J2ME mobile phones** (Gameloft, 2009): the 2D
 version of Sonic Unleashed.

@@ -838,6 +838,7 @@ in the original `.class` files.
 
 | Original | Clean name | Signature |
 | --- | --- | --- |
+| `a` | `onFrame` | `() void` |
 | `p` | `findFreeActorSlot` | `() byte` |
 | `a` | `addLevelActor` | `(Actor) void` |
 | `o` | `ensureLevelMusic` | `() void` |
@@ -968,6 +969,8 @@ in the original `.class` files.
 
 | Original | Clean name | Signature |
 | --- | --- | --- |
+| `a` | `isPressingAgainstFacing` | `(boolean) boolean` |
+| `b` | `isPressingTowardFacing` | `(boolean) boolean` |
 | `v` | `hasAbilityFlag` | `(int) boolean` |
 | `j` | `resetPlayerStatics` | `() void` |
 | `a` | `initPlayer` | `(int, int, int, boolean, int) void` |

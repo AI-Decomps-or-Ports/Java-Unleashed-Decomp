@@ -830,7 +830,7 @@
     int getLevelRowInSelectedGroup(int);
     void runRewardDisplayPhase(int);
     <init>(java.lang.Object,java.lang.Object);
-    void a();
+    void onFrame();
     void initializeSpriteSlots();
     void releaseLevelResources();
     void ensureTitleBackgroundLoaded();
@@ -927,8 +927,8 @@
     boolean isActionChainAnimation(int);
     void beginActionChain();
     void forceTowardFacingInputForFrames(int);
-    boolean a(boolean);
-    boolean b(boolean);
+    boolean isPressingAgainstFacing(boolean);
+    boolean isPressingTowardFacing(boolean);
     void updatePathSlopeAcceleration();
     int getBaseAnimationId(int);
     void handleGroundControls();

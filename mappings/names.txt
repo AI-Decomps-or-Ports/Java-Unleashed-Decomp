@@ -510,6 +510,7 @@ Actor -> e:
     int[] bossEffectData -> ae
     int cameraSmoothingCountdown -> X
 Game -> f:
+    void onFrame() -> a
     int frameCounter -> l
     int viewOffsetY -> m
     int viewWidth -> n
@@ -863,6 +864,8 @@ Game -> f:
     boolean progressRecordFlagByte0 -> bu
     boolean progressRecordFlagByte1 -> bv
 Player -> g:
+    boolean isPressingAgainstFacing(boolean) -> a
+    boolean isPressingTowardFacing(boolean) -> b
     int previousState -> ah
     int previousStateArg -> ai
     int maxMoveSpeedFixed -> aj
