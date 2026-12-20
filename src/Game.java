@@ -2557,11 +2557,6 @@ public final class Game extends GameLib implements Constants {
       return var8;
    }
 
-   /** Clears the credits-advance request and returns the new value (always false). Inlined by the original's optimizer. */
-   private static boolean clearCreditsAdvance() {
-      return creditsAdvanceRequested = false;
-   }
-
    /** Returns a text in upper case. Inlined by the original's optimizer. */
    private static String getUpperCaseText(int textId) {
       return GameLib.getText(textId).toUpperCase();
@@ -2610,7 +2605,8 @@ public final class Game extends GameLib implements Constants {
          creditsTextLines = splitTextLines(
             currentWrappedText = formatText(currentWrappedText = getUpperCaseText(136), GameLib.midlet.getAppProperty("MIDlet-Version"))
          );
-         if (clearCreditsAdvance()) {
+         creditsAdvanceRequested = false;
+         if (creditsAdvanceRequested) {
             setSoftKeyLabels(-1, 43, false);
          } else {
             setSoftKeyLabels(41, -1, false);
@@ -2625,6 +2621,7 @@ public final class Game extends GameLib implements Constants {
       }
 
       if (var1 == 1) {
+         int var13 = 0; // never read: the original stores this 0 too
          byte var14 = 2;
          if (isKeyMaskActive(65536, false) && !creditsAdvanceRequested) {
             pendingMenuAction = 4;
