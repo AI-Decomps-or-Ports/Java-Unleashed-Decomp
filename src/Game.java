@@ -2048,43 +2048,38 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static void saveProgressRecord() {
+      writeProgressRecord();
+   }
+
+   /** Writes the progress record into the record store. Inlined by the original's optimizer. */
+   private static void writeProgressRecord() {
       try {
          byte[] var0 = new byte[203];
          RecordStore var1 = RecordStore.openRecordStore("sn", true);
          int var2 = 0;
-         var2++;
-         var0[0] = (byte)(bu ? 1 : 0);
-         var2++;
-         var0[1] = (byte)(bv ? 1 : 0);
-         var2++;
-         var0[2] = (byte)(soundEnabled ? 1 : 0);
-         var2++;
-         var0[3] = (byte)an;
-         var2++;
-         var0[4] = (byte)am;
-         var2++;
-         var0[5] = 0;
-         var2++;
-         var0[6] = (byte)(ai ? 1 : 0);
-         var2++;
-         var0[7] = (byte)levelIndex;
-         var2++;
-         var0[8] = (byte)highestUnlockedLevel;
-         var2++;
-         var0[9] = (byte)unlockedRewardBits;
+         var0[var2++] = (byte)(bu ? 1 : 0);
+         var0[var2++] = (byte)(bv ? 1 : 0);
+         var0[var2++] = (byte)(soundEnabled ? 1 : 0);
+         var0[var2++] = (byte)an;
+         var0[var2++] = (byte)am;
+         var0[var2++] = 0;
+         var0[var2++] = (byte)(ai ? 1 : 0);
+         var0[var2++] = (byte)levelIndex;
+         var0[var2++] = (byte)highestUnlockedLevel;
+         var0[var2++] = (byte)unlockedRewardBits;
 
          for (int var3 = 0; var3 < 8; var3++) {
             var0[var2++] = (byte)bestLevelRanks[var3];
-            var0[var2++] = (byte)(bestLevelRanks[var3] >> 8 & 0xFF);
-            var0[var2++] = (byte)(bestLevelRanks[var3] >> 16 & 0xFF);
-            var0[var2++] = (byte)(bestLevelRanks[var3] >> 24);
+            var0[var2++] = toByte(bestLevelRanks[var3] >> 8 & 0xFF);
+            var0[var2++] = toByte(bestLevelRanks[var3] >> 16 & 0xFF);
+            var0[var2++] = toByte(bestLevelRanks[var3] >> 24);
          }
 
          for (int var4 = 0; var4 < 40; var4++) {
             var0[var2++] = (byte)bestLevelTimesMs[var4];
-            var0[var2++] = (byte)(bestLevelTimesMs[var4] >> 8 & 0xFF);
-            var0[var2++] = (byte)(bestLevelTimesMs[var4] >> 16 & 0xFF);
-            var0[var2++] = (byte)(bestLevelTimesMs[var4] >> 24);
+            var0[var2++] = toByte(bestLevelTimesMs[var4] >> 8 & 0xFF);
+            var0[var2++] = toByte(bestLevelTimesMs[var4] >> 16 & 0xFF);
+            var0[var2++] = toByte(bestLevelTimesMs[var4] >> 24);
          }
 
          var0[var2] = (byte)timeTrialLevelIndex;
@@ -2092,6 +2087,11 @@ public final class Game extends GameLib implements Constants {
       } catch (Exception var6) {
          var6.printStackTrace();
       }
+   }
+
+   /** Narrows a value to a byte. Inlined by the original's optimizer. */
+   private static byte toByte(int value) {
+      return (byte)value;
    }
 
    private static void loadProgressRecord() {
@@ -2547,46 +2547,60 @@ public final class Game extends GameLib implements Constants {
       return var8;
    }
 
+   /** Clears the credits-advance request and returns the new value (always false). Inlined by the original's optimizer. */
+   private static boolean clearCreditsAdvance() {
+      return creditsAdvanceRequested = false;
+   }
+
+   /** Returns a text in upper case. Inlined by the original's optimizer. */
+   private static String getUpperCaseText(int textId) {
+      return GameLib.getText(textId).toUpperCase();
+   }
+
+   /** Fills a text's single "%s0" placeholder. Inlined by the original's optimizer. */
+   private static String formatText(String pattern, String arg) {
+      return formatText(pattern, new String[]{arg});
+   }
+
+   /** Replaces each "%sN" in a pattern with args[N]. Inlined by the original's optimizer. */
+   private static String formatText(String pattern, String[] args) {
+      String result = "";
+      if (pattern.indexOf(37) < 0) {
+         return pattern;
+      }
+
+      int start = 0;
+      int pos = 0;
+
+      do {
+         if ((pos = pattern.indexOf(37, pos)) < 0 || pos == pattern.length() - 1) {
+            result = result + pattern.substring(start);
+            pos = -1;
+         } else {
+            if (pattern.charAt(pos + 1) != 's') {
+               new StringBuffer().append("Invalid string format pattern '").append(pattern).append("'").toString();
+            }
+
+            int digit;
+            if ((digit = pattern.charAt(pos + 2) - '0') >= 0 && digit <= 9) {
+               result = result + pattern.substring(start, pos);
+               result = result + args[digit];
+               pos = start = pos + 3;
+            } else {
+               pos++;
+            }
+         }
+      } while (pos >= 0);
+
+      return result;
+   }
+
    private void runCreditsPhase(int var1) {
       if (var1 == 0) {
-         String var10000 = currentWrappedText = GameLib.getText(136).toUpperCase();
-         String var3 = GameLib.midlet.getAppProperty("MIDlet-Version");
-         String[] var5 = new String[]{var3};
-         String var6 = var10000;
-         String var7 = "";
-         if (var6.indexOf(37) < 0) {
-            var10000 = var6;
-         } else {
-            int var9 = 0;
-            int var21 = 0;
-
-            do {
-               if ((var21 = var6.indexOf(37, var21)) >= 0 && var21 != var6.length() - 1) {
-                  if (var6.charAt(var21 + 1) != 's') {
-                     new StringBuffer().append("Invalid string format pattern '").append(var6).append("'").toString();
-                  }
-
-                  int var11;
-                  if ((var11 = var6.charAt(var21 + 2) - '0') >= 0 && var11 <= 9) {
-                     String var12 = var7 + var6.substring(var9, var21);
-                     var7 = var12 + var5[var11];
-                     var21 = var9 = var21 + 3;
-                  } else {
-                     var21++;
-                  }
-               } else {
-                  var7 = var7 + var6.substring(var9);
-                  var21 = -1;
-               }
-            } while (var21 >= 0);
-
-            var10000 = var7;
-         }
-
-         currentWrappedText = var10000;
-         creditsTextLines = splitTextLines(var10000);
-         creditsAdvanceRequested = false;
-         if (false) {
+         creditsTextLines = splitTextLines(
+            currentWrappedText = formatText(currentWrappedText = getUpperCaseText(136), GameLib.midlet.getAppProperty("MIDlet-Version"))
+         );
+         if (clearCreditsAdvance()) {
             setSoftKeyLabels(-1, 43, false);
          } else {
             setSoftKeyLabels(41, -1, false);
@@ -2638,7 +2652,7 @@ public final class Game extends GameLib implements Constants {
          if (this.showAlternateAboutText) {
             GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
             GameLib.fillRect(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
-            currentWrappedText = GameLib.getText(225).toUpperCase();
+            currentWrappedText = getUpperCaseText(225);
             currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 40);
             fontSprites[0].measureText(currentWrappedText);
             currentTextHeight = Sprite.getTextHeight();
@@ -2647,7 +2661,7 @@ public final class Game extends GameLib implements Constants {
                .drawMultilineString(
                   GameLib.graphics, currentWrappedText, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() - currentTextHeight >> 1) - 5, 3
                );
-            currentWrappedText = GameLib.getText(226).toUpperCase();
+            currentWrappedText = getUpperCaseText(226);
             currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 40);
             fontSprites[0].measureText(currentWrappedText);
             currentTextHeight = Sprite.getTextHeight();
@@ -2661,8 +2675,7 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (screenDirty || GameLib.justResumed) {
-            Sprite var23 = fontSprites[0];
-            var23.drawString(GameLib.graphics, GameLib.getText(75).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+            fontSprites[0].drawString(GameLib.graphics, getUpperCaseText(75), GameLib.getScreenWidth() >> 1, 8, 3);
          }
 
          GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
@@ -2940,6 +2953,7 @@ public final class Game extends GameLib implements Constants {
                }
             }
 
+            int var4;
             switch(rewardDisplayState) {
                 case 3:
                     for (int var3 = 0; var3 < levelRewardAnimationIds[levelIndex].length; var3++) {
@@ -2956,7 +2970,7 @@ public final class Game extends GameLib implements Constants {
                     if (rewardDisplayActor.getClampedAFrame() == rewardDisplayActor.getAFrameCount() - 1) {
                         rewardDisplayActor.setAnim(rewardRevealAnimationId, 0);
                         rewardDisplayState = 1;
-                        for (int var4 = 0; var4 < rewardSlotAnimationIds.length; var4++) {
+                        for (var4 = 0; var4 < rewardSlotAnimationIds.length; var4++) {
                             rewardSlotX = 28 + var4 * 20;
                             if (rewardSlotAnimationIds[var4] == rewardRevealAnimationId) {
                                 break;
@@ -3008,23 +3022,14 @@ public final class Game extends GameLib implements Constants {
             if (rewardDisplayState == 0) {
                rewardDisplayActor.setPosition(GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1);
                rewardDisplayActor.paint();
-               return;
-            }
-
-            if (rewardDisplayState == 1) {
+            } else if (rewardDisplayState == 1) {
                rewardDisplayActor.setPosition(rewardSlotX, 146);
                rewardDisplayActor.paint();
-               return;
-            }
-
-            if (rewardDisplayState == 2) {
+            } else if (rewardDisplayState == 2) {
                fontSprites[0].drawString(
                   GameLib.graphics, GameLib.getText(199).toUpperCase(), GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 3
                );
-               return;
-            }
-
-            if (rewardDisplayState == 4) {
+            } else if (rewardDisplayState == 4) {
                fontSprites[0].drawString(GameLib.graphics, GameLib.getText(221).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
             }
          }
