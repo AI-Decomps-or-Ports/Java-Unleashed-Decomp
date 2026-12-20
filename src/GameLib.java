@@ -533,7 +533,7 @@ public abstract class GameLib extends Canvas implements Runnable {
       packEntryOffsets = new int[var0 + 1];
 
       for (int var1 = 0; var1 < var0 + 1; var1++) {
-         packEntryOffsets[var1] = readByte() & 0xFF | (readByte() & 0xFF) << 8 | (readByte() & 0xFF) << 16 | (readByte() & 0xFF) << 24;
+         packEntryOffsets[var1] = readByte() & 0xFF | (readByte() & 0xFF) << 8 | ((readByte() & 0xFF) << 16 | (readByte() & 0xFF) << 24);
       }
    }
 
@@ -873,7 +873,7 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    private static int readIntCounted(InputStream var0) throws Exception {
-      return readByteCounted(var0) & 0xFF | (readByteCounted(var0) & 0xFF) << 8 | (readByteCounted(var0) & 0xFF) << 16 | (readByteCounted(var0) & 0xFF) << 24;
+      return readByteCounted(var0) & 0xFF | (readByteCounted(var0) & 0xFF) << 8 | ((readByteCounted(var0) & 0xFF) << 16 | (readByteCounted(var0) & 0xFF) << 24);
    }
 
    private static int readBytesCounted(InputStream var0, byte[] var1, int var2, int var3) {
