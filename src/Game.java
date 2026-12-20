@@ -1645,30 +1645,30 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static void drawSoftKeyLabels(Graphics var0) {
-      if (levelDrawWarmupCounter <= 0) {
-         if (fontSprites[0] != null) {
-            fontSprites[0].setPalette(0);
-            if (leftSoftKeyTextId != -1) {
-               if (leftSoftKeyTextId == -2) {
-                  GameLib.setColor(16777215);
-                  GameLib.fillTriangle(0, GameLib.getScreenHeight() - 10 + 1, 10, GameLib.getScreenHeight() - 10 + 1, 5, GameLib.getScreenHeight() - 1);
-               } else {
-                  if (menuSprites != null && (gameState != 6 || dialogVisible)) {
-                     menuSprites.paintAFrame(var0, 4, 0, 0, GameLib.getScreenHeight(), 0, 0, 0);
-                  }
-
-                  fontSprites[0].drawString(var0, GameLib.getText(leftSoftKeyTextId).toUpperCase(), 4, GameLib.getScreenHeight() - 5, 36);
-               }
-            }
-
-            if (rightSoftKeyTextId != -1 && rightSoftKeyTextId != -2) {
+      if (levelDrawWarmupCounter > 0) {
+         return;
+      }
+      if (fontSprites[0] != null) {
+         fontSprites[0].setPalette(0);
+         if (leftSoftKeyTextId != -1) {
+            if (leftSoftKeyTextId == -2) {
+               GameLib.setColor(16777215);
+               GameLib.fillTriangle(0, GameLib.getScreenHeight() - 10 + 1, 10, GameLib.getScreenHeight() - 10 + 1, 5, GameLib.getScreenHeight() - 1);
+            } else {
                if (menuSprites != null && (gameState != 6 || dialogVisible)) {
-                  menuSprites.paintAFrame(var0, 5, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight(), 0, 0, 0);
+                  menuSprites.paintAFrame(var0, 4, 0, 0, GameLib.getScreenHeight(), 0, 0, 0);
                }
 
-               Sprite var3 = fontSprites[0];
-               var3.drawString(var0, GameLib.getText(rightSoftKeyTextId).toUpperCase(), GameLib.getScreenWidth() - 4, GameLib.getScreenHeight() - 5, 40);
+               fontSprites[0].drawString(var0, GameLib.getText(leftSoftKeyTextId).toUpperCase(), 4, GameLib.getScreenHeight() - 5, 36);
             }
+         }
+
+         if (rightSoftKeyTextId != -1 && rightSoftKeyTextId != -2) {
+            if (menuSprites != null && (gameState != 6 || dialogVisible)) {
+               menuSprites.paintAFrame(var0, 5, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight(), 0, 0, 0);
+            }
+
+            fontSprites[0].drawString(var0, GameLib.getText(rightSoftKeyTextId).toUpperCase(), GameLib.getScreenWidth() - 4, GameLib.getScreenHeight() - 5, 40);
          }
       }
    }
@@ -1917,7 +1917,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    private void updateStageSelectionMenu() {
-      int var1 = maxSelectableStageGroup <= 2 && maxSelectableStageGroup >= 0 ? maxSelectableStageGroup : 2;
+      int var1 = maxSelectableStageGroup > 2 || maxSelectableStageGroup < 0 ? 2 : maxSelectableStageGroup;
       if (isKeyMaskActive(4112, false)) {
          if (--selectedStageGroup < 0) {
             selectedStageGroup = var1;
@@ -1963,7 +1963,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static void drawStageSelectionMenu() {
-      int var0 = maxSelectableStageGroup <= 2 && maxSelectableStageGroup >= 0 ? maxSelectableStageGroup : 2;
+      int var0 = maxSelectableStageGroup > 2 || maxSelectableStageGroup < 0 ? 2 : maxSelectableStageGroup;
       setRgbColor(11857407);
       fillClippedRect(0, 58, GameLib.getScreenWidth(), 125);
 
@@ -2083,25 +2083,16 @@ public final class Game extends GameLib implements Constants {
          if ((var1 = RecordStore.openRecordStore("sn", true)) != null && var1.getNumRecords() > 0) {
             var1.getRecord(1, var0, 0);
             int var2 = 0;
+            bu = (var0[var2++] & 255) == 0 ? false : true;
+            bv = (var0[var2++] & 255) == 0 ? false : true;
+            soundEnabled = (var0[var2++] & 255) == 0 ? false : true;
+            an = var0[var2++];
+            am = var0[var2++];
             var2++;
-            bu = (var0[0] & 255) != 0;
-            var2++;
-            bv = (var0[1] & 255) != 0;
-            var2++;
-            soundEnabled = (var0[2] & 255) != 0;
-            var2++;
-            an = var0[3];
-            var2++;
-            am = var0[4];
-            var2++;
-            var2++;
-            ai = (var0[6] & 255) != 0;
-            var2++;
-            levelIndex = var0[7];
-            var2++;
-            highestUnlockedLevel = var0[8] & 255;
-            var2++;
-            unlockedRewardBits = var0[9] & 255;
+            ai = (var0[var2++] & 255) == 0 ? false : true;
+            levelIndex = var0[var2++];
+            highestUnlockedLevel = var0[var2++] & 255;
+            unlockedRewardBits = var0[var2++] & 255;
 
             for (int var3 = 0; var3 < 8; var3++) {
                bestLevelRanks[var3] = (var0[var2++] & 255) + ((var0[var2++] & 255) << 8) + ((var0[var2++] & 255) << 16) + ((var0[var2++] & 255) << 24);
@@ -3587,64 +3578,67 @@ public final class Game extends GameLib implements Constants {
    }
 
    static void removeActorPermanently(Actor var0) {
-      if (var0 != null) {
-         if (var0.uniqueId != -1 && removedActorIdCount < removedActorIds.length) {
-            removedActorIds[removedActorIdCount++] = (short)var0.uniqueId;
+      if (var0 == null) {
+         return;
+      }
+      if (var0.uniqueId != -1 && removedActorIdCount < removedActorIds.length) {
+         removedActorIds[removedActorIdCount++] = (short)var0.uniqueId;
+      }
+
+      short[][] var1 = levelActorParams;
+      if (var0.uniqueId > 20000) {
+         var1 = dynamicActorParams;
+      }
+
+      var0.drawFlags |= 262144;
+      if (var0.dynamicSlot != -1 && var1[var0.dynamicSlot] != null) {
+         var1[var0.dynamicSlot][0] |= 4;
+      }
+
+      removeLevelActor(var0);
+      if (var0.uniqueId > 20000) {
+         if (var0.dynamicSlot != -1) {
+            var1[var0.dynamicSlot] = null;
          }
 
-         short[][] var1 = levelActorParams;
-         if (var0.uniqueId > 20000) {
-            var1 = dynamicActorParams;
-         }
+         dynamicActorCount--;
+      }
 
-         var0.drawFlags |= 262144;
-         if (var0.dynamicSlot != -1 && var1[var0.dynamicSlot] != null) {
-            var1[var0.dynamicSlot][0] = (short)(var1[var0.dynamicSlot][0] | 4);
-         }
-
-         removeLevelActor(var0);
-         if (var0.uniqueId > 20000) {
-            if (var0.dynamicSlot != -1) {
-               var1[var0.dynamicSlot] = null;
-            }
-
-            dynamicActorCount--;
-         }
-
-         if (var0.type == 40 && var0.state == 1 && activeCameraRegionActor == var0) {
-            activeCameraRegionActor.state = 0;
-            activeCameraRegionActor = null;
-            var0.resetCameraBounds();
-         }
+      if (var0.type == 40 && var0.state == 1 && activeCameraRegionActor == var0) {
+         activeCameraRegionActor.state = 0;
+         activeCameraRegionActor = null;
+         var0.resetCameraBounds();
       }
    }
 
    private static void removeLevelActor(Actor var0) {
-      if (var0 != null) {
-         short[][] var1 = levelActorParams;
-         if (var0.uniqueId > 20000) {
-            var1 = dynamicActorParams;
-         }
+      if (var0 == null) {
+         return;
+      }
+      short[][] var1 = levelActorParams;
+      if (var0.uniqueId > 20000) {
+         var1 = dynamicActorParams;
+      }
 
-         byte var2;
-         if ((var2 = usedActorSlot[var0.poolIndex]) >= 0) {
-            levelActors[var2] = levelActors[levelActorCount - 1];
-            if (var0.dynamicSlot != -1 && var1[var0.dynamicSlot] != null) {
-               var1[var0.dynamicSlot][0] = (short)(var1[var0.dynamicSlot][0] & -3);
-            }
+      byte var2;
+      if ((var2 = usedActorSlot[var0.poolIndex]) < 0) {
+         return;
+      }
+      levelActors[var2] = levelActors[levelActorCount - 1];
+      if (var0.dynamicSlot != -1 && var1[var0.dynamicSlot] != null) {
+         var1[var0.dynamicSlot][0] &= -3;
+      }
 
-            usedActorSlot[levelActors[var2].poolIndex] = var2;
-            usedActorSlot[var0.poolIndex] = -1;
-            levelActors[levelActorCount - 1] = null;
-            levelActorCount--;
-            if (var0 == Actor.bossActor) {
-               Actor.bossActor = null;
-            }
+      usedActorSlot[levelActors[var2].poolIndex] = var2;
+      usedActorSlot[var0.poolIndex] = -1;
+      levelActors[levelActorCount - 1] = null;
+      levelActorCount--;
+      if (var0 == Actor.bossActor) {
+         Actor.bossActor = null;
+      }
 
-            if (var0 == Actor.bossAuxiliaryActor) {
-               Actor.bossAuxiliaryActor = null;
-            }
-         }
+      if (var0 == Actor.bossAuxiliaryActor) {
+         Actor.bossAuxiliaryActor = null;
       }
    }
 
@@ -4105,18 +4099,17 @@ public final class Game extends GameLib implements Constants {
    }
 
    static int getCollisionTileCode(int var0, int var1) {
-      if (var0 >= 0 && var0 < mapWidthTiles && var1 >= 0 && var1 < layerHeightTiles) {
-         int var2 = var0 + var1 * mapWidthTiles;
-
-         try {
-            int var3 = var2 % 4 << 1;
-            return (collisionTileData[var2 / 4] & 3 << var3) >> var3;
-         } catch (Exception var5) {
-            var5.printStackTrace();
-            return 0;
-         }
-      } else {
+      if (var0 < 0 || var0 >= mapWidthTiles || var1 < 0 || var1 >= layerHeightTiles) {
          return 1;
+      }
+      int var2 = var0 + var1 * mapWidthTiles;
+
+      try {
+         int var3 = var2 % 4 << 1;
+         return (collisionTileData[var2 / 4] & 3 << var3) >> var3;
+      } catch (Exception var5) {
+         var5.printStackTrace();
+         return 0;
       }
    }
 
