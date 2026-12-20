@@ -1824,15 +1824,9 @@ public final class Game extends GameLib implements Constants {
       for (int var4 = 0; var4 < (menuItemCount < menuVisibleItemLimit ? menuItemCount : menuVisibleItemLimit); var4++) {
          int var5;
          if ((var5 = (menuFirstVisibleIndex + var4) % menuItemCount) >= 0) {
-            String var10000;
-            if (menuSourceTextIds != null) {
-               var10000 = GameLib.getText(menuTextIds[var5] & 268435455).toUpperCase();
-            } else {
-               StringBuffer var13 = new StringBuffer();
-               var10000 = var13.append(GameLib.getText(0).toUpperCase()).append(" ").append(var5 + 1).toString();
-            }
-
-            String var8 = var10000;
+            String var8 = menuSourceTextIds != null
+               ? GameLib.getText(menuTextIds[var5] & 268435455).toUpperCase()
+               : GameLib.getText(0).toUpperCase() + " " + (var5 + 1);
             fontSprites[0].measureText(var8.toUpperCase());
             byte var9 = 6;
             if (gameState == 10) {
@@ -1872,8 +1866,7 @@ public final class Game extends GameLib implements Constants {
             menuSprites.paintAFrame(var0, var11, var10, GameLib.getScreenWidth() >> 1, var2 - 15, 0, 0, 0);
             fontSprites[0].drawString(var0, var8.toUpperCase(), (GameLib.getScreenWidth() >> 1) - var3, var2 - 5, 3);
             if (gameState == 10) {
-               Sprite var14 = fontSprites[0];
-               var14.drawString(var0, GameLib.getText(159).toUpperCase(), (GameLib.getScreenWidth() >> 1) + 15, var2 - 5, 3);
+               fontSprites[0].drawString(var0, GameLib.getText(159).toUpperCase(), (GameLib.getScreenWidth() >> 1) + 15, var2 - 5, 3);
                if (bestLevelRanks[getLevelIndexForGroupRow(var4)] != 0) {
                   if (var4 + menuFirstVisibleIndex != menuSelectionIndex) {
                      fontSprites[0].setPalette(4);
@@ -2711,6 +2704,10 @@ public final class Game extends GameLib implements Constants {
 
    private static void dispatchStageRoute() {
       switch (nextStageRoute) {
+         case 2:
+            pendingMenuAction = 4;
+            deferredGameState = 25;
+            return;
          case 0:
             requestedLoadKind = 2;
             deferredGameState = 26;
@@ -2719,11 +2716,6 @@ public final class Game extends GameLib implements Constants {
          case 1:
             pendingMenuAction = 4;
             deferredGameState = 24;
-         default:
-            return;
-         case 2:
-            pendingMenuAction = 4;
-            deferredGameState = 25;
       }
    }
 
