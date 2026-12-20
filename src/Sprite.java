@@ -7,6 +7,10 @@ public final class Sprite {
    private static byte[] PNG_PLTE = new byte[]{80, 76, 84, 69};
    private static byte[] PNG_TRNS = new byte[]{116, 82, 78, 83};
    private static byte[] PNG_IDAT = new byte[]{73, 68, 65, 84};
+   /** Chunk type "IEND"; unused, so the original's optimizer removed the field. */
+   private static byte[] PNG_IEND_TYPE = new byte[]{73, 69, 78, 68};
+   /** IHDR tail for 8-bit RGBA images; unused, so the original's optimizer removed the field. */
+   private static byte[] PNG_IHDR_TAIL_RGBA = new byte[]{8, 6, 0, 0, 0};
    private static byte[] PNG_IHDR_TAIL = new byte[]{8, 3, 0, 0, 0};
    private static byte[] PNG_IEND = new byte[]{0, 0, 0, 0, 73, 69, 78, 68, -82, 66, 96, -126};
    private static byte[] ZLIB_HEADER = new byte[]{120, -100, 1};
@@ -1503,10 +1507,5 @@ public final class Sprite {
    }
 
    Sprite() {
-   }
-
-   static {
-      byte[] var10000 = new byte[]{73, 69, 78, 68};
-      var10000 = new byte[]{8, 6, 0, 0, 0};
    }
 }
