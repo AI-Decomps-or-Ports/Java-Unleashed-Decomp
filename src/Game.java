@@ -3043,7 +3043,13 @@ public final class Game extends GameLib implements Constants {
       this.runFrame();
    }
 
-   /** Clips drawing to a full-height band of the given width centered on the screen and returns the band's top edge (always 0; callers ignore it). Inlined by the original's optimizer. */
+   /**
+    * Clips drawing to a full-height band of the given width centered on the screen.
+    * MATCHING AID (not original code): the int result, always 0, which the caller ignores.
+    * Gameloft's optimizer left a pushed-and-popped constant 0 right after this clip, but our
+    * ProGuard replay would delete a plain unused constant; returning it from this method keeps it,
+    * so the bytecode matches. Behavior is unaffected and the optimizer removes the call.
+    */
    private static int clipToCenteredWidth(int width) {
       GameLib.setClip(GameLib.getScreenWidth() - width >> 1, 0, width, GameLib.getScreenHeight());
       return 0;
