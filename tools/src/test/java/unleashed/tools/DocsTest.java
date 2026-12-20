@@ -49,4 +49,18 @@ class DocsTest {
         assertFalse(s.contains("## `Game`"), "classes without J2ME calls are not listed");
         assertFalse(s.contains("Thread.yield"), "only javax.microedition calls are listed");
     }
+
+    @Test
+    void nonMatchingDocListsEveryMethodThatDiffers() throws Exception {
+        Report r = new Report(java.util.List.of(
+                new Report.Entry("Game", "run", "()V", MethodResult.Status.MATCH, "", null),
+                new Report.Entry("Game", "draw", "(I)V", MethodResult.Status.MISMATCH, "instruction 3: original IFEQ, rebuild IFNE", "optimizer leftover"),
+                new Report.Entry("Sprite", "load", "([BI)V", MethodResult.Status.MISMATCH, "instruction 9: original POP, rebuild ICONST_0", null)));
+        Path out = tmp.resolve("NONMATCHING.md");
+        Docs.writeNonMatchingDoc(r, out);
+        String s = Files.readString(out);
+        assertTrue(s.contains("| `Game` | `draw(I)V` | optimizer leftover |"), s);
+        assertTrue(s.contains("| `Sprite` | `load([BI)V` | not solved yet"), s);
+        assertFalse(s.contains("`run()V`"), s);
+    }
 }

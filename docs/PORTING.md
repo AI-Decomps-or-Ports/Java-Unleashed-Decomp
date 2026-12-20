@@ -12,7 +12,7 @@ calls rather than rewrite the game.
 
 - `src/`: the game's code, readable and compilable. Most methods are proven identical to the
   retail game (see the README); the ones that aren't are listed in
-  `mappings/nonmatching.tsv` with the reason. Those behave the same as far as anyone knows,
+  `docs/NONMATCHING.md`, with the reason where it is known. Those behave the same as far as anyone knows,
   but they are the first place to look if your port behaves differently from the original.
 - `docs/PLATFORM.md`: every place the code calls J2ME, method by method.
 - `docs/formats/`: the layout of the game's data files (sprites, tile maps, levels, text,

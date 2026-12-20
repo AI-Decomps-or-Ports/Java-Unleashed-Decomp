@@ -71,6 +71,36 @@ public final class Cli {
                 Docs.writeMappingDoc(loadMapping(root), root.resolve("MAPPING.md"));
                 yield 0;
             }
+            case "nonmatching-doc" -> { // nonmatching-doc <game.jar> <rebuiltDir>
+                if (rest.length != 2) yield usage();
+                if (!targetOk(Path.of(rest[0]), root)) yield 1;
+                Docs.writeNonMatchingDoc(Verifier.run(Path.of(rest[0]), Path.of(rest[1]), optimizedNextTo(Path.of(rest[1])),
+                        VARIANT_LABELS, loadMapping(root), root.resolve("mappings/nonmatching.tsv")), root.resolve("docs/NONMATCHING.md"));
+                yield 0;
+            }
+            case "annotate-unmatched" -> { // annotate-unmatched <game.jar> <rebuiltDir> <srcDir>
+                if (rest.length != 3) yield usage();
+                if (!targetOk(Path.of(rest[0]), root)) yield 1;
+                Report rep = Verifier.run(Path.of(rest[0]), Path.of(rest[1]), optimizedNextTo(Path.of(rest[1])),
+                        VARIANT_LABELS, loadMapping(root), root.resolve("mappings/nonmatching.tsv"));
+                Map<String, Map<String, String>> byClass = new java.util.HashMap<>();
+                for (Report.Entry e : rep.entries()) {
+                    if (e.status() == MethodResult.Status.MATCH || e.reason() == null) continue;
+                    byClass.computeIfAbsent(e.owner(), k -> new java.util.HashMap<>()).put(e.name() + e.desc(), e.reason());
+                }
+                int n = 0;
+                for (var e : byClass.entrySet()) {
+                    Path f = Path.of(rest[2]).resolve(e.getKey() + ".java");
+                    if (!Files.exists(f)) continue;
+                    String a = Files.readString(f), b = MatchFix.annotateUnmatched(a, e.getKey(), e.getValue());
+                    if (!a.equals(b)) {
+                        Files.writeString(f, b);
+                        n++;
+                    }
+                }
+                System.out.println("annotate-unmatched: updated " + n + " files");
+                yield 0;
+            }
             case "platform-doc" -> {
                 if (rest.length != 1) yield usage();
                 Docs.writePlatformDoc(Path.of(rest[0]), root.resolve("docs/PLATFORM.md"));

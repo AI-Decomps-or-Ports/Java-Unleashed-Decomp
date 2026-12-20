@@ -547,6 +547,55 @@ public final class MatchFix {
         return m.findAncestor(com.github.javaparser.ast.body.ClassOrInterfaceDeclaration.class).map(c -> c.getNameAsString()).orElse("");
     }
 
+    /**
+     * Adds "// ORIGINAL BEHAVIOR (not byte-identical): reason" above each listed method of class
+     * {@code cls} (keys "name(desc)"), unless an ORIGINAL BEHAVIOR comment is already there.
+     */
+    public static String annotateUnmatched(String source, String cls, java.util.Map<String, String> reasons) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        java.util.List<String> lines = new java.util.ArrayList<>(java.util.Arrays.asList(source.split("\n", -1)));
+        java.util.TreeMap<Integer, String> inserts = new java.util.TreeMap<>(java.util.Comparator.reverseOrder());
+        for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+            if (!owner(m).equals(cls) || m.getBegin().isEmpty()) continue;
+            String reason = null;
+            for (var e : reasons.entrySet()) {
+                String k = e.getKey();
+                int paren = k.indexOf('(');
+                if (paren > 0 && sameMethod(m, k.substring(0, paren), k.substring(paren))) reason = e.getValue();
+            }
+            if (reason == null) continue;
+            int at = m.getComment().filter(c -> c.getBegin().isPresent()).map(c -> c.getBegin().get().line)
+                    .orElse(m.getBegin().get().line) - 1; // 0-based line of the method or its comment
+            // include the whole block of comment lines right above it
+            while (at > 0) {
+                String prev = lines.get(at - 1).strip();
+                if (prev.startsWith("//") || prev.startsWith("*") || prev.startsWith("/*")) at--;
+                else break;
+            }
+            boolean already = false;
+            for (int i = at; i < m.getBegin().get().line - 1; i++) already |= lines.get(i).contains("ORIGINAL BEHAVIOR");
+            if (already) continue;
+            String line = lines.get(m.getBegin().get().line - 1);
+            String indent = line.substring(0, line.length() - line.stripLeading().length());
+            StringBuilder block = new StringBuilder();
+            String first = "// ORIGINAL BEHAVIOR (not byte-identical): ";
+            StringBuilder cur = new StringBuilder(indent + first);
+            for (String word : reason.strip().split("\\s+")) {
+                if (cur.length() + word.length() + 1 > 100 && cur.length() > (indent + first).length()) {
+                    block.append(cur.toString().stripTrailing()).append('\n');
+                    cur = new StringBuilder(indent + "//   ");
+                }
+                cur.append(word).append(' ');
+            }
+            block.append(cur.toString().stripTrailing());
+            inserts.put(at, block.toString());
+        }
+        for (var e : inserts.entrySet()) lines.add(e.getKey(), e.getValue());
+        return String.join("\n", lines);
+    }
+
     /** Removes the {@code Keep.x(...)} markers left by {@link KeepCopies} (and their casts). */
     public static String stripKeeps(String source) {
         if (!source.contains(KeepCopies.OWNER + ".")) return source;

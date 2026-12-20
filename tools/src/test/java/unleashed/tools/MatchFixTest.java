@@ -220,4 +220,14 @@ class MatchFixTest {
         String out = norm(MatchFix.restoreMethods(after, before, java.util.Set.of("T.g()V")));
         assertTrue(out.contains("void f() { }") && out.contains("int b = 2;"), out);
     }
+
+    @Test
+    void annotateUnmatchedAddsOneCommentAboveTheMethod() {
+        String src = "class T {\n   /** Does f. */\n   void f(int a) {\n   }\n\n   void g() {\n   }\n}\n";
+        String out = MatchFix.annotateUnmatched(src, "T", Map.of("f(I)V", "the optimizer kept a dead store"));
+        assertTrue(out.contains("   // ORIGINAL BEHAVIOR (not byte-identical): the optimizer kept a dead store\n   /** Does f. */\n   void f(int a) {"), out);
+        assertEquals(out, MatchFix.annotateUnmatched(out, "T", Map.of("f(I)V", "the optimizer kept a dead store")));
+        String manual = "class T {\n   // ORIGINAL BEHAVIOR: explained by hand\n   void f(int a) {\n   }\n}\n";
+        assertEquals(manual, MatchFix.annotateUnmatched(manual, "T", Map.of("f(I)V", "x")));
+    }
 }

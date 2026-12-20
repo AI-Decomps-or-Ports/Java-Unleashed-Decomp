@@ -8,8 +8,8 @@ source "$(dirname "$0")/common.sh"
 "$ROOT/scripts/rebuild.sh"
 (cd "$ROOT" && "$TOOLS" verify "$1" build/rebuilt > /dev/null)   # build/report.json for the README step
 (cd "$ROOT" && "$TOOLS" progress "$1" build/rebuilt)
-(cd "$ROOT" && "$TOOLS" mapping-doc && "$TOOLS" platform-doc build/rebuilt)
-echo "Updated docs/PROGRESS.md, progress.json, progress-history.csv, progress.svg, PLATFORM.md and MAPPING.md."
+(cd "$ROOT" && "$TOOLS" mapping-doc && "$TOOLS" platform-doc build/rebuilt && "$TOOLS" nonmatching-doc "$1" build/rebuilt)
+echo "Updated docs/PROGRESS.md, progress.json, progress-history.csv, progress.svg, PLATFORM.md, NONMATCHING.md and MAPPING.md."
 
 # Keep the README's figures in step with the verifier.
 python3 - "$ROOT" <<'PY'

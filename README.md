@@ -106,6 +106,8 @@ correctness is checked" below).
 
 - **[docs/PORTING.md](docs/PORTING.md): start here if you want to port the game.** How the
   game is put together, what a port has to replace, and what's easy to get wrong.
+- [docs/NONMATCHING.md](docs/NONMATCHING.md): every method that isn't byte-identical yet, and
+  why. Generated automatically.
 - [MAPPING.md](MAPPING.md): every clean name mapped back to its original obfuscated name.
   Generated automatically.
 - [docs/PLATFORM.md](docs/PLATFORM.md): every class and method that uses the phone's APIs
