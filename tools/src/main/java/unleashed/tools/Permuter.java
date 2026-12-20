@@ -8,6 +8,7 @@ import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.expr.BinaryExpr;
+import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.IfStmt;
@@ -92,10 +93,11 @@ public final class Permuter {
      * For "x = v;" followed by a statement that uses the local v, the first such use (which
      * "nest" replaces by "(x = v)"), else null.
      */
-    private static NameExpr nestTarget(com.github.javaparser.ast.stmt.ExpressionStmt st) {
+    private static Expression nestTarget(com.github.javaparser.ast.stmt.ExpressionStmt st) {
         if (!(st.getExpression() instanceof com.github.javaparser.ast.expr.AssignExpr a)
                 || a.getOperator() != com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN
-                || !(a.getValue() instanceof NameExpr v)) return null;
+                || !(a.getValue() instanceof NameExpr || a.getValue() instanceof com.github.javaparser.ast.expr.LiteralExpr)) return null;
+        Expression v = a.getValue();
         if (!(st.getParentNode().orElse(null) instanceof com.github.javaparser.ast.nodeTypes.NodeWithStatements<?> parent)) return null;
         var list = parent.getStatements();
         int i = list.indexOf(st);
@@ -105,7 +107,7 @@ public final class Permuter {
                 || next instanceof IfStmt || next instanceof com.github.javaparser.ast.stmt.SwitchStmt)) return null;
         var head = next instanceof IfStmt is ? is.getCondition() : next instanceof com.github.javaparser.ast.stmt.SwitchStmt sw
                 ? sw.getSelector() : next;
-        return head.findFirst(NameExpr.class, n -> n.getNameAsString().equals(v.getNameAsString())
+        return (Expression) head.findFirst(Expression.class, n -> n.getClass() == v.getClass() && n.toString().equals(v.toString())
                 && !(n.getParentNode().orElse(null) instanceof com.github.javaparser.ast.expr.AssignExpr pa && pa.getTarget() == n))
                 .orElse(null);
     }
@@ -203,7 +205,8 @@ public final class Permuter {
                 boolean bare = parentNode instanceof com.github.javaparser.ast.expr.MethodCallExpr mc && mc.getArguments().contains(use)
                         || parentNode instanceof com.github.javaparser.ast.expr.ObjectCreationExpr oc && oc.getArguments().contains(use)
                         || parentNode instanceof com.github.javaparser.ast.expr.ArrayAccessExpr aa && aa.getIndex() == use
-                        || parentNode instanceof com.github.javaparser.ast.expr.AssignExpr pa && pa.getValue() == use;
+                        || parentNode instanceof com.github.javaparser.ast.expr.AssignExpr pa && pa.getValue() == use
+                        || parentNode instanceof com.github.javaparser.ast.ArrayCreationLevel;
                 use.replace(bare ? assign.clone() : new com.github.javaparser.ast.expr.EnclosedExpr(assign.clone()));
                 st.remove();
             }

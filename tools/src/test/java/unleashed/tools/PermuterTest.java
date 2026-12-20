@@ -141,4 +141,12 @@ class PermuterTest {
         assertTrue(Permuter.apply(m, "nest", 0));
         assertTrue(norm(m.toString()).contains("{ o = g(n = v); }"), m.toString());
     }
+
+    @Test
+    void nestAlsoMovesAConstantAssignmentIntoItsNextUse() {
+        MethodDeclaration m = method("class T { static int n; static int[] a; void f() { n = 10; a = new int[10]; } }");
+        assertEquals(1, Permuter.count(m, "nest"));
+        assertTrue(Permuter.apply(m, "nest", 0));
+        assertTrue(norm(m.toString()).contains("{ a = new int[n = 10]; }"), m.toString());
+    }
 }
