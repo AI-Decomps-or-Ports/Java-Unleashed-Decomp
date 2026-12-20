@@ -4194,35 +4194,41 @@ public class Actor extends Entity {
 
    public final boolean getPathTraversalDirection(int var1, int var2) {
       boolean var3 = this.pathForward;
-      int var10 = this.yFixed;
-      int var11 = this.xFixed;
-      if (var1 >= 0 && var2 >= 0) {
-         scratchInts[0] = var2;
-         scratchInts[1] = var11;
-         scratchInts[2] = var10;
-         if (!isWithinSegmentBounds(var11, var10, var1, var2)) {
-} else {
-            writePositionAlongSegment(var11, var10, 512, var1, var2, var3);
-            scratchInts[2] = scratchInts[1];
-            scratchInts[1] = scratchInts[0];
-            scratchInts[0] = this.pathSegmentIndex;
-            if (!isWithinSegmentBounds(scratchInts[1], scratchInts[2], var1, scratchInts[0])
-               && !tryAdvancePathSegment(scratchInts[1], scratchInts[2], var1, var2, var3, false)) {
-               this.attachToNearestPathEndpoint(var1);
-               scratchInts[0] = this.pathSegmentIndex;
-               scratchInts[1] = this.pathXFixed;
-               scratchInts[2] = this.pathYFixed;
-            } else {
-}
-         }
-      } else {
-}
-
+      this.projectAlongPath(this.xFixed, this.yFixed, 512, var1, var2, var3, true, false);
       if (scratchInts[2] < this.yFixed) {
          var3 = !var3;
       }
 
       return var3;
+   }
+
+   /**
+    * Moves the point ({@code x}, {@code y}) {@code step} along segment {@code segment} of path
+    * {@code path} and leaves the resulting segment and position in scratchInts[0..2]. Inlined by the original's optimizer.
+    */
+   private boolean projectAlongPath(int x, int y, int step, int path, int segment, boolean forward, boolean checkBounds, boolean wrap) {
+      if (path < 0 || segment < 0) {
+         return false;
+      }
+      scratchInts[0] = segment;
+      scratchInts[1] = x;
+      scratchInts[2] = y;
+      if (checkBounds && !isWithinSegmentBounds(x, y, path, segment)) {
+         return false;
+      }
+      writePositionAlongSegment(x, y, step, path, segment, forward);
+      scratchInts[2] = scratchInts[1];
+      scratchInts[1] = scratchInts[0];
+      scratchInts[0] = this.pathSegmentIndex;
+      if (!isWithinSegmentBounds(scratchInts[1], scratchInts[2], path, scratchInts[0])
+         && !tryAdvancePathSegment(scratchInts[1], scratchInts[2], path, segment, forward, wrap)) {
+         this.attachToNearestPathEndpoint(path);
+         scratchInts[0] = this.pathSegmentIndex;
+         scratchInts[1] = this.pathXFixed;
+         scratchInts[2] = this.pathYFixed;
+         return false;
+      }
+      return true;
    }
 
    private void H() {
