@@ -193,7 +193,8 @@ class Entity implements Runnable {
    }
 
    /** Loads sound {@code index} from pack {@code packName}. Inlined by the original's optimizer. */
-   private static void loadSoundFromPack(String packName, int index, boolean unused) {
+   private static void loadSoundFromPack(String packName, int index, boolean option) {
+      ignoreOption(option);
       if (soundEnabled && index >= 0) {
          GameLib.openPack(packName);
          byte[] data = GameLib.readPackEntry(index);
@@ -202,11 +203,16 @@ class Entity implements Runnable {
    }
 
    /** Stores a loaded sound and its format in slot {@code index}. Inlined by the original's optimizer. */
-   private static void setSoundData(byte[] data, int format, int index, boolean unused) {
+   private static void setSoundData(byte[] data, int format, int index, boolean option) {
+      ignoreOption(option);
       if (soundEnabled) {
          soundData[index] = data;
          soundFormat[index] = format;
       }
+   }
+
+   /** Does nothing: the original passed this option along but never read it. Inlined by the original's optimizer. */
+   private static void ignoreOption(boolean option) {
    }
 
    static void unloadSound(int var0) {
@@ -239,7 +245,12 @@ class Entity implements Runnable {
    // the optimizer deleted first. That code isn't in the retail game, so it isn't recreated
    // here, and the game doesn't need it. See mappings/nonmatching.tsv.
    static final void stopChannel(int var0) {
-      queueSoundCommand(var0, 4, -1, -1, -1, -1);
+      queueChannelCommand(var0, 4);
+   }
+
+   /** Queues sound command {@code command} for {@code channel} with no arguments. Inlined by the original's optimizer. */
+   private static void queueChannelCommand(int channel, int command) {
+      queueSoundCommand(channel, command, -1, -1, -1, -1);
    }
 
    private static void prepareChannel(int var0) throws Exception {
@@ -801,11 +812,14 @@ class Entity implements Runnable {
       }
    }
 
+   /** Returns the vertical scroll to store for {@code y}, mirrored when {@code layer} has flag 8. Inlined by the original's optimizer. */
+   private static int toLayerScrollY(int layer, int y) {
+      return hasLayerFlag(layer, 8) ? layerInfo[layer][5] - tilemapParams[1] - y : y;
+   }
+
    static final void setLayerScroll(int var0, int var1, int var2) {
       layerInfo[var0][12] = var1;
-      int[] var10000 = layerInfo[var0];
-      int var3 = var2;
-      var10000[13] = hasLayerFlag(var0, 8) ? layerInfo[var0][5] - tilemapParams[1] - var3 : var3;
+      layerInfo[var0][13] = toLayerScrollY(var0, var2);
       if (!hasLayerFlag(var0, 1)) {
          if (layerInfo[var0][12] < 0) {
             layerInfo[var0][12] = 0;
