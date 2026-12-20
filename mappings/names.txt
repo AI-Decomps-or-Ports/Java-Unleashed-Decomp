@@ -327,6 +327,7 @@ GameLib -> d:
     void setTextEncoding(java.lang.String) -> c
     java.lang.String getText(int) -> j
 Actor -> e:
+    void setAnim(int,int) -> b
     int xFixed -> g
     int yFixed -> h
     byte layer -> k
@@ -509,6 +510,8 @@ Actor -> e:
     void updateProjectile() -> am
     int[] bossEffectData -> ae
     int cameraSmoothingCountdown -> X
+    int hitPoints -> ab
+    boolean checkDestroyed() -> z
 Game -> f:
     void onFrame() -> a
     int frameCounter -> l
@@ -926,6 +929,7 @@ Player -> g:
     Actor findNearestDirectionalTarget(boolean,boolean) -> a
     void updateComboAnimation(boolean) -> d
     int syntheticDirectionInputFlags -> ak
+    boolean checkDestroyed() -> z
 GloftSOUN -> GloftSOUN:
     Game game -> b
     GloftSOUN instance -> a

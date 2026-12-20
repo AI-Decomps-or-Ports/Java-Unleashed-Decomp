@@ -12,7 +12,7 @@ public class Actor extends Entity {
    int uniqueId = -1;
    int state;
    int stateArg;
-   private int ab = 1;
+   private int hitPoints = 1;
    int[] bbox;
    int[] params;
    private boolean isUpdatingMotion;
@@ -415,7 +415,7 @@ public class Actor extends Entity {
       this.uniqueId = -1;
       this.state = 0;
       this.stateArg = 0;
-      this.ab = 1;
+      this.hitPoints = 1;
       this.bbox = null;
       this.params = null;
       this.isUpdatingMotion = false;
@@ -6415,7 +6415,7 @@ public class Actor extends Entity {
       for (int j = 0; j < 3; j++) {
          if (condition == 0 || condition == 3) {
             if (this.params[j + 1] >= 0) {
-               if (watched[j] == null || watched[j].z()) {
+               if (watched[j] == null || watched[j].checkDestroyed()) {
                   conditionMet = true;
                } else {
                   conditionMet = false;
@@ -6471,12 +6471,12 @@ public class Actor extends Entity {
    }
 
    /**
-    * Returns true if the actor counts as destroyed (field ab is 0 or less). Nothing lowers ab from
+    * Returns true if the actor counts as destroyed (hitPoints is 0 or less). Nothing lowers hitPoints from
     * 1, so this is always false for ordinary actors; triggers see removed actors as destroyed
     * because their lookup returns null. Player overrides this.
     */
-   boolean z() {
-      if (this.ab <= 0) {
+   boolean checkDestroyed() {
+      if (this.hitPoints <= 0) {
           return true;
       } else {
           return false;

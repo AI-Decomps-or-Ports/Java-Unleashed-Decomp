@@ -355,7 +355,7 @@
     int uniqueId;
     int state;
     int stateArg;
-    int ab;
+    int hitPoints;
     int[] bbox;
     int[] params;
     boolean isUpdatingMotion;
@@ -450,7 +450,7 @@
     void drawPathSegments(javax.microedition.lcdui.Graphics);
     void advanceAnimation(int);
     boolean hasAnimationCompleted();
-    void b(int,int);
+    void setAnim(int,int);
     boolean handleActorCollisions();
     boolean resolveTileCollisions();
     boolean handleTileCollisionCallback(boolean);
@@ -502,7 +502,7 @@
     void updateLeapingEnemy();
     void updateRegionActorTrigger(boolean);
     void updateActorStateTrigger();
-    boolean z();
+    boolean checkDestroyed();
     void resetCameraBounds();
     void enforceHorizontalCameraBounds(Actor);
     void updateCameraBoundsTrigger();
@@ -946,7 +946,7 @@
     void resumeControlUpdate();
     void moveToTaskActorPosition(int);
     void onActorInteraction(Actor,int);
-    boolean z();
+    boolean checkDestroyed();
     boolean checkLethalTileContact();
     void startDeathSequence();
     boolean scatterRingsOrUseProtection(int,int,int);

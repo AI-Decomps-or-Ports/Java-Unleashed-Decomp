@@ -451,11 +451,13 @@ in the original `.class` files.
 | `aa` | `updatedDynamicSlot` | `int` |
 | `ae` | `bossEffectData` | `int[]` |
 | `X` | `cameraSmoothingCountdown` | `int` |
+| `ab` | `hitPoints` | `int` |
 
 ### Methods
 
 | Original | Clean name | Signature |
 | --- | --- | --- |
+| `b` | `setAnim` | `(int, int) void` |
 | `i` | `resetActor` | `() void` |
 | `j` | `clearStaticActors` | `() void` |
 | `k` | `saveState` | `() int[]` |
@@ -578,6 +580,7 @@ in the original `.class` files.
 | `ag` | `isPlayerSpecialContactAnimation` | `() boolean` |
 | `ak` | `updateFallingHazardEmitter` | `() void` |
 | `am` | `updateProjectile` | `() void` |
+| `z` | `checkDestroyed` | `() boolean` |
 
 ## `Game` (original `f`)
 
@@ -1017,6 +1020,7 @@ in the original `.class` files.
 | `ab` | `launchAimedActor` | `() int` |
 | `a` | `findNearestDirectionalTarget` | `(boolean, boolean) Actor` |
 | `d` | `updateComboAnimation` | `(boolean) void` |
+| `z` | `checkDestroyed` | `() boolean` |
 
 ## `GloftSOUN` (original `GloftSOUN`)
 

@@ -897,7 +897,7 @@ final class Player extends Actor {
          this.yFixed = ((this.yFixed + this.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[3];
          this.setPlayerState(STATE_GROUND, 0);
          this.setAnim(ANIM_IDLE, 0);
-         if (this.z()) {
+         if (this.checkDestroyed()) {
             return;
          }
       }
@@ -3355,7 +3355,7 @@ final class Player extends Actor {
       if (!this.scatterRingsOrUseProtection(super.xFixed, super.yFixed, 0)) {
          super.params[P_KILLED] = 1;
          super.params[P_HURT_COOLDOWN] = 0;
-         if (this.z()) {
+         if (this.checkDestroyed()) {
             return;
          }
       }
@@ -3376,7 +3376,7 @@ final class Player extends Actor {
     * If params[P_KILLED] is set, starts the death (animation 80, state 20) and returns true; otherwise
     * false.
     */
-   final boolean z() {
+   final boolean checkDestroyed() {
       if (super.params[P_KILLED] != 0) {
          this.setAnim(ANIM_DEATH, ANIM_PLAY_ONCE);
          Game.playGameSound(1, -1, false);
