@@ -147,6 +147,34 @@ class VerifierTest {
     }
 
     @Test
+    void aHelperThatTheOptimizerInlinesAwayIsNotExtra() throws Exception {
+        // the source has a helper the original doesn't (it was inlined); the optimized build doesn't have it either
+        Path plain = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 1; } int d() { return b * 2; } int e() { return h(); } int h() { return 7; } }",
+                "b", ORIGINAL.get("b")));
+        Path optimized = rebuiltDir(ORIGINAL);
+        Report r = Verifier.run(originalJar(), plain, optimized, Mapping.empty(), noReasons());
+        assertEquals(100.0, r.matchPercent());
+        assertTrue(r.entries().stream().noneMatch(e -> e.status() == MethodResult.Status.EXTRA), r.entries().toString());
+    }
+
+    @Test
+    void cliWritesProguardKeepRulesInReadableNames() throws Exception {
+        Path root = Files.createDirectories(tmp.resolve("repo3"));
+        Files.createDirectories(root.resolve("mappings"));
+        Files.writeString(root.resolve("mappings/names.txt"), String.join("\n",
+                "Player -> a:", "    int health -> b", "    int heal() -> c", "Ring -> b:", ""));
+        Path out = tmp.resolve("keep.pro");
+        assertEquals(0, Cli.run(new String[] {"proguard-keeps", originalJar().toString(), out.toString()}, root));
+        String pro = Files.readString(out);
+        assertTrue(pro.contains("-keep class Player {"), pro);
+        assertTrue(pro.contains("    int health;"), pro);
+        assertTrue(pro.contains("    int heal();"), pro);
+        assertTrue(pro.contains("    int d();"), pro);
+        assertTrue(pro.contains("    <init>();"), pro);
+        assertTrue(pro.contains("-keep class Ring {"), pro);
+    }
+
+    @Test
     void cliRejectsWrongBuild() throws Exception {
         Path root = Files.createDirectories(tmp.resolve("repo"));
         Files.createDirectories(root.resolve("docs"));

@@ -36,6 +36,8 @@ public final class Verifier {
         if (optimizedClassesDir != null && Files.isDirectory(optimizedClassesDir)) {
             Map<String, MethodResult> opt = new java.util.HashMap<>();
             for (MethodResult r : compareAll(original, optimizedClassesDir, mapping)) opt.put(r.owner() + "." + r.name() + r.desc(), r);
+            // a helper only the source has, which the optimizer inlined away, is not an extra method
+            results.removeIf(r -> r.status() == MethodResult.Status.EXTRA && !opt.containsKey(r.owner() + "." + r.name() + r.desc()));
             for (int i = 0; i < results.size(); i++) {
                 MethodResult r = results.get(i);
                 MethodResult o = opt.get(r.owner() + "." + r.name() + r.desc());
