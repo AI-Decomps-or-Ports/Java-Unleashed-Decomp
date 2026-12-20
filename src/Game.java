@@ -426,329 +426,61 @@ public final class Game extends GameLib implements Constants {
       try {
          switch (gameState) {
             case 1:
-               int var2 = var1;
-               if (var2 == 0) {
-                  Sprite.initImageCachePools(2);
-                  Sprite.createImageCachePool(0, 40);
-                  Sprite.createImageCachePool(1, 50);
-                  GameLib.loadMathTables("/1", 0, 1);
-                  GameLib.openPack("/1");
-                  GameLib.closePack();
-                  GameLib.setTextEncoding("UTF-8");
-                  sprites = new Sprite[64];
-                  fontSprites = new Sprite[1];
-                  soundEnabled = false;
-                  this.unusedStartupValue = 0;
-                  hasAutoPaused = false;
-                  GameLib.atan2(5, 5);
-               }
-
-               if (var2 == 1) {
-                  requestGameState(2);
-               }
+               this.runStartupPhase(var1);
                break;
             case 2:
-               int var5 = var1;
-               Game var6 = this;
-
-               try {
-                  if (var5 == 0) {
-                     var6.bootLoadStep = 0;
-
-                     try {
-                        GameLib.loadText("/" + GameLib.getLanguageCode(0), 0);
-                        startupTextLines = splitTextLines(GameLib.getText(202).toUpperCase());
-                        GameLib.openPack("/2");
-                        fontSprites[0] = loadSpriteFromPack(0, 7, false, false);
-                        fontSprites[0].useImageCachePool(0);
-                        short[] var10 = (short[])GameLib.readPackArray(1);
-                        fontSprites[0].setCharMap(var10);
-                        GameLib.closePack();
-                     } catch (Exception var93) {
-                        var93.printStackTrace();
-                     }
-                  }
-
-                  if (var5 == 1) {
-                     switch (var6.bootLoadStep) {
-                        case 0:
-                           GameLib.openPack("/5");
-                           splashSprites = loadSpriteFromPack(0, 1, true, true);
-                           GameLib.closePack();
-                           screenDirty = true;
-                           GameLib.loadMathTables("/1", 0, 1);
-                           loadProgressRecord();
-                           soundEnabled = false;
-                           break;
-                        case 1:
-                           GameLib.openPack("/5");
-                           if (menuSprites == null) {
-                              menuSprites = loadSpriteFromPack(3, 3, true, true);
-                           }
-                           break;
-                        case 2:
-                           if (hudSprites == null) {
-                              hudSprites = loadSpriteFromPack(2, 1, true, true);
-                           }
-
-                           GameLib.closePack();
-                           break;
-                        case 3:
-                           initializeSoundEngine();
-                     }
-
-                     var6.bootLoadStep++;
-                     if (stateElapsedMs > 16000 && !tryFinishLoadTransition() && var6.bootLoadStep >= 4) {
-                        deferredGameState = 3;
-                        requestedLoadKind = 0;
-                        requestGameState(4);
-                     }
-                  }
-
-                  if (var5 == 2) {
-                     if (stateElapsedMs < 4000) {
-                        GameLib.setColor(-1);
-                        GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                        splashSprites.paintFrame(
-                           GameLib.graphics,
-                           0,
-                           GameLib.getScreenWidth() - splashSprites.getFrameWidth(0) >> 1,
-                           GameLib.getScreenHeight() - splashSprites.getFrameHeight(0) >> 1,
-                           0
-                        );
-                     } else if (stateElapsedMs < 8000) {
-                        GameLib.setColor(-1);
-                        GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                        splashSprites.paintFrame(
-                           GameLib.graphics,
-                           1,
-                           GameLib.getScreenWidth() - splashSprites.getFrameWidth(1) >> 1,
-                           GameLib.getScreenHeight() - splashSprites.getFrameHeight(1) >> 1,
-                           0
-                        );
-                     } else if (stateElapsedMs < 12000 && fontSprites[0] != null) {
-                        GameLib.setColor(0);
-                        GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                        int var12 = fontSprites[0].getLineHeight();
-
-                        for (int var13 = 0; var13 < startupTextLines.length; var13++) {
-                           fontSprites[0].setPalette(5);
-                           fontSprites[0].drawString(GameLib.graphics, startupTextLines[var13], GameLib.getScreenWidth() >> 1, 40 + var13 * (var12 + 8), 17);
-                        }
-                     }
-
-                     screenDirty = false;
-                  }
-
-                  if (var5 == 3) {
-                     splashSprites = null;
-                     startupTextLines = null;
-                  }
-               } catch (Exception var95) {
-               }
-               break;
-            case 3:
-               int var35 = var1;
-               if (var35 == 0) {
-                  setSoftKeyLabels(-1, -1, false);
-                  prepareConfirmationDialog(51, 1, false);
-                  dialogVisible = true;
-                  menuTransitionDirection = 1;
-                  menuTransitionElapsedMs = 0L;
-               }
-
-               if (var35 == 1) {
-                  if (dialogResultPending) {
-                     dialogResultPending = false;
-                     if (dialogTextId == 51) {
-                        if (dialogSelection == 1) {
-                           soundEnabled = true;
-                           an = 2;
-                           am = 2;
-                           playGameSound(0, 0, true);
-                           saveProgressRecord();
-                        } else {
-                           soundEnabled = false;
-                           saveProgressRecord();
-                           an = 2;
-                           am = 2;
-                        }
-                     }
-                  }
-
-                  if (isKeyMaskActive(16416, false)) {
-                     requestGameState(6);
-                  }
-               }
-
-               if (var35 == 2) {
-                  if (titleBackgroundSprite != null && !dialogVisible) {
-                     titleBackgroundSprite.paintAFrame(GameLib.graphics, 0, 0, 88, 110, 0, 0, 0);
-                  } else {
-                     titleBackgroundSprite.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
-                  }
-
-                  if (!dialogVisible && (System.currentTimeMillis() & 512L) != 0L) {
-                     this.drawCenteredText(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
-                  }
-               }
+               this.runBootLoadPhase(var1);
                break;
             case 4:
-               int var14 = var1;
-               if (var14 == 0) {
-                  loadingScreenDirty = true;
-                  setSoftKeyLabels(-1, -1, false);
-                  int var16 = requestedLoadKind;
-                  loadComplete = false;
-                  loadTransitionPending = true;
-                  screenStepOrScrollY = 0;
-                  activeLoadKind = var16;
-                  rawPathSegmentCount = 0;
-                  loadStatusText = "";
-                  switch (activeLoadKind) {
-                     case 0:
-                        loadStepCount = 8;
-                        break;
-                     case 1:
-                        loadStepCount = 100;
-                        unloadAllLevelSteps();
-                        break;
-                     case 2:
-                        loadStepCount = 10;
-                  }
-
-                  drawLoadingProgress = true;
-                  aC = true;
-                  loadingTipState = 0;
-                  stopPrimarySound(0);
-                  if (activeLoadKind == 1) {
-                     titleBackgroundSprite = null;
-                  }
-               }
-
-               if (var14 == 3) {
-                  requestedLoadKind = 5;
-               }
-
-               if (var14 == 1) {
-                  switch (0) {
-                     case 0:
-                        break;
-                     case 1:
-                        break;
-                     case 2:
-                        break;
-                     case 3:
-                     default:
-                        break;
-                     case 4:
-                        
-                  }
-
-                  if (activeLoadKind == 0) {
-                     switch(screenStepOrScrollY) {
-                         case 1:
-                             GameLib.openPack("/5");
-                             titleBackgroundSprite = loadSpriteFromPack(1, 3, true, true);
-                             hudSprites = loadSpriteFromPack(2, 1, false, false);
-                             GameLib.closePack();
-                         }
-                  } else if (activeLoadKind == 1) {
-                     this.loadLevelStep();
-                  } else if (activeLoadKind == 2) {
-                     unloadLevelStep();
-                  }
-
-                  if (!loadComplete && ++screenStepOrScrollY >= loadStepCount) {
-                     loadComplete = true;
-                  }
-
-                  if (loadComplete) {
-                     tryFinishLoadTransition();
-                  }
-               }
-
-               if (var14 == 2 && drawLoadingProgress) {
-                  GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                  if (aC && loadingScreenDirty || GameLib.justResumed) {
-                     drawMenuBackground();
-                  }
-
-                  if (drawLoadingProgress) {
-                     int var23;
-                     if ((var23 = 134 * screenStepOrScrollY / loadStepCount) > 134) {
-                        var23 = 134;
-                     }
-
-                     if (menuSprites == null) {
-                        GameLib.setColor(16777215);
-                        GameLib.drawRect(21, 192, 134, 16);
-                        GameLib.setColor(9437184);
-                        GameLib.fillRect(22, 193, var23 - 2, 14);
-                     } else {
-                        if (requestedLoadKind == 1 && (loadingScreenDirty || GameLib.justResumed) && activeLoadKind != 0) {
-                           setRgbColor(11857407);
-                           fillClippedRect(0, 18, GameLib.getScreenWidth(), 165);
-                           menuSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 40, 0, 0, 0);
-                           menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 0, 0, 0);
-                           fontSprites[0].setPalette(4);
-                           Sprite var110 = fontSprites[0];
-                           var110.drawString(GameLib.graphics, GameLib.getText(197).toUpperCase(), GameLib.getScreenWidth() >> 1, 25, 3);
-                        }
-
-                        if (activeLoadKind != 0) {
-                           if (requestedLoadKind == 1) {
-                              GameLib.setColor(238075);
-                           } else {
-                              GameLib.setColor(0);
-                           }
-
-                           GameLib.fillRect(118, 172, 15, 8);
-                           fontSprites[0].setPalette(1);
-                           Sprite var111 = fontSprites[0];
-                           var111.drawString(GameLib.graphics, GameLib.getText(61).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 10, 176, 3);
-                           fontSprites[0]
-                              .drawString(GameLib.graphics, "" + screenStepOrScrollY * (100 / loadStepCount), (GameLib.getScreenWidth() >> 1) + 40, 176, 3);
-                        }
-
-                        if (activeLoadKind == 1 && (loadingScreenDirty || GameLib.justResumed) && activeLoadKind != 0) {
-                           switch (loadingTipState) {
-                              case 0:
-                                 int var27;
-                                 byte var28;
-                                 if (!isAlternateModeStage(levelIndex)) {
-                                    var27 = GameLib.abs(GameLib.randomInt()) % 4;
-                                    var28 = 0;
-                                 } else {
-                                    var27 = GameLib.abs(GameLib.randomInt()) % 4;
-                                    var28 = 4;
-                                 }
-
-                                 int var29;
-                                 currentWrappedText = GameLib.getText(var29 = this.loadingTipTextIds[var28 + var27]).toUpperCase();
-                                 currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 40);
-                                 fontSprites[0].measureText(currentWrappedText);
-                                 loadingTipState = 1;
-                              default:
-                                 fontSprites[0].setPalette(4);
-                                 fontSprites[0]
-                                    .drawMultilineString(
-                                       GameLib.graphics, currentWrappedText, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) + 5 - 20, 3
-                                    );
-                           }
-                        }
-
-                        if (loadingScreenDirty || GameLib.justResumed) {
-                           menuSprites.paintAFrame(GameLib.graphics, 13, 0, GameLib.getScreenWidth() >> 1, 192, 0, 0, 0);
-                           loadingScreenDirty = false;
-                        }
-
-                        GameLib.setClip(21, 184, var23, 16);
-                        menuSprites.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, 192, 0, 0, 0);
-                        GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                     }
-                  }
-               }
+               this.runLoadingPhase(var1);
+               break;
+            case 13:
+               this.runLevelPhase(var1);
+               break;
+            case 3:
+               this.runSoundPromptPhase(var1);
+               break;
+            case 6:
+               this.runMainMenuPhase(var1);
+               break;
+            case 7:
+               this.runSettingsPhase(var1);
+               break;
+            case 11:
+               this.runPauseMenuPhase(var1);
+               break;
+            case 14:
+               this.runCreditsPhase(var1);
+               break;
+            case 15:
+               runHelpPhase(var1);
+               break;
+            case 18:
+               this.runLevelResultsPhase(var1);
+               break;
+            case 19:
+               this.runStageClearPhase(var1);
+               break;
+            case 10:
+               this.runStageSelectPhase(var1);
+               break;
+            case 21:
+               this.runTimeTrialSelectionPhase(var1);
+               break;
+            case 22:
+               runTimeTrialRecordPhase(var1);
+               break;
+            case 23:
+               this.runTimeTrialResultPhase(var1);
+               break;
+            case 24:
+               this.runStageIntroPhase(var1);
+               break;
+            case 25:
+               this.runRewardDisplayPhase(var1);
+               break;
+            case 26:
+               runEndingPhase(var1);
                break;
             case 5:
             case 8:
@@ -760,860 +492,1255 @@ public final class Game extends GameLib implements Constants {
             default:
                new StringBuffer().append("State [").append(gameState).append("] is undefined.").toString();
                break;
-            case 6:
-               int var40 = var1;
-               fontSprites[0].setLineSpacing(5);
-               if (var40 == 0) {
-                  if (restartMenuMusic == 1) {
-                     playGameSound(0, 0, true);
-                     restartMenuMusic = 0;
-                  }
-
-                  initializeMenuItems(0, mainMenuTextIds, 5);
-                  if (!hasSavedLevel()) {
-                     removeMenuItem(91, true);
-                  }
-
-                  if ((unlockedRewardBits & 1) == 0) {
-                     removeMenuItem(152, true);
-                  }
-
-                  setSoftKeyLabels(-1, 39, false);
-                  timeTrialMode = false;
-                  menuTransitionDirection = 1;
-                  menuTransitionElapsedMs = 0L;
-                  screenDirty = true;
-                  ensureTitleBackgroundLoaded();
-                  showMenuScrollArrows = true;
-               }
-
-               if (var40 == 3) {
-                  savedMenuSelectionIndices[0] = menuSelectionIndex;
-                  showMenuScrollArrows = false;
-               }
-
-               if (var40 == 1) {
-                  if (isDebugFlagSet(5)) {
-                     levelIndex = 7;
-                     highestUnlockedLevel = 7;
-                     unlockedRewardBits = 127;
-                  }
-
-                  if (dialogResultPending) {
-                     dialogResultPending = false;
-                     menuTransitionElapsedMs = 0L;
-                     menuTransitionDirection = 1;
-                     if (dialogTextId == 64 && dialogSelection == 1) {
-                        GameLib.requestExit();
-                        break;
-                     }
-
-                     if (dialogTextId == 87 && dialogSelection == 1) {
-                        resetProgress();
-                        levelIndex = 0;
-                        saveProgressRecord();
-                        requestGameState(24);
-                        break;
-                     }
-                  } else {
-                     updateMenuSelection();
-                     if (isKeyMaskActive(49184, false)) {
-                        if ((menuTextIds[menuSelectionIndex] & 268435455) == 69) {
-                           if (hasSavedLevel()) {
-                              pendingMenuAction = 2;
-                              prepareConfirmationDialog(87, 0, true);
-                           } else {
-                              pendingMenuAction = 4;
-                              deferredGameState = 24;
-                              levelIndex = 0;
-                              highestUnlockedLevel = 0;
-                           }
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 72) {
-                           pendingMenuAction = 4;
-                           deferredGameState = 7;
-                           menuReturnState = 6;
-                           savedMenuSelectionIndices[2] = 0;
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 73) {
-                           pendingMenuAction = 4;
-                           deferredGameState = 15;
-                           menuReturnState = 6;
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 75) {
-                           pendingMenuAction = 4;
-                           deferredGameState = 14;
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 91) {
-                           pendingMenuAction = 4;
-                           deferredGameState = 10;
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 77) {
-                           pendingMenuAction = 2;
-                           prepareConfirmationDialog(64, 0, true);
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 152) {
-                           pendingMenuAction = 4;
-                           deferredGameState = 21;
-                        }
-                     }
-                  }
-
-                  updateMenuTransition(true);
-               }
-
-               if (var40 == 2) {
-                  if (dialogResultPending && dialogTextId == 64 && dialogSelection == 1) {
-                     GameLib.requestExit();
-                  } else if (screenDirty || GameLib.justResumed) {
-                     drawMenuBackground();
-                     if (!dialogVisible) {
-                        menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-                        fontSprites[0].setPalette(0);
-                        Sprite var109 = fontSprites[0];
-                        var109.drawString(GameLib.graphics, GameLib.getText(68).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
-                        drawMenuItems(GameLib.graphics, 114);
-                        menuSprites.paintAFrame(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight(), 0, 0, 0);
-                        GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                     }
-
-                     screenDirty = false;
-                  }
-               }
-               break;
-            case 7:
-               int var43 = var1;
-               if (var43 == 0) {
-                  settingsSelectionIndex = 0;
-                  setSoftKeyLabels(41, 39, false);
-                  screenDirty = true;
-               }
-
-               if (var43 == 3) {
-                  saveProgressRecord();
-               }
-
-               if (var43 == 1) {
-                  byte var45 = 1;
-                  if (menuReturnState == 11 || !hasSavedLevel()) {
-                     var45 = 0;
-                  }
-
-                  if (dialogResultPending) {
-                     dialogResultPending = false;
-                     menuTransitionElapsedMs = 0L;
-                     menuTransitionDirection = 1;
-                     if (dialogTextId == 87 && dialogSelection == 1) {
-                        resetProgress();
-                        saveProgressRecord();
-                        savedMenuSelectionIndices[0] = 1;
-                        String var47 = GameLib.getText(88).toUpperCase();
-                        dialogKind = 0;
-                        dialogTextId = -1;
-                        dialogRawText = var47;
-                        currentWrappedText = fontSprites[0].wrapText(dialogRawText, 156);
-                        fontSprites[0].measureText(currentWrappedText);
-                        dialogTextHeight = Sprite.getTextHeight();
-                        screenDirty = true;
-                        dialogVisible = true;
-                     }
-                  } else {
-                     if (isKeyMaskActive(1028, false)) {
-                        if (--settingsSelectionIndex < 0) {
-                           settingsSelectionIndex = var45;
-                        }
-
-                        screenDirty = true;
-                     }
-
-                     if (isKeyMaskActive(2304, false)) {
-                        if (++settingsSelectionIndex > var45) {
-                           settingsSelectionIndex = 0;
-                        }
-
-                        screenDirty = true;
-                     }
-
-                     if (isKeyMaskActive(65536, false)) {
-                        pendingMenuAction = 4;
-                        if ((deferredGameState = menuReturnState) == 6 && !isPrimarySoundPlaying(0)) {
-                           playGameSound(0, 0, true);
-                        }
-                     }
-
-                     switch (settingsSelectionIndex) {
-                        case 0:
-                           if (isKeyMaskActive(8256, false) || isKeyMaskActive(4112, false) || isKeyMaskActive(49184, false)) {
-                              soundEnabled = !soundEnabled;
-                              screenDirty = true;
-                              if (soundEnabled) {
-                                 playGameSound(1, 1, false);
-                                 restartMenuMusic = 1;
-                              } else {
-                                 stopGameSounds();
-                                 restartMenuMusic = 0;
-                              }
-                           }
-                           break;
-                        case 1:
-                           if (isKeyMaskActive(49184, false)) {
-                              pendingMenuAction = 2;
-                              prepareConfirmationDialog(87, 0, true);
-                              screenDirty = true;
-                           }
-                     }
-
-                     updateMenuTransition(true);
-                  }
-               }
-
-               if (var43 == 2 && (screenDirty || GameLib.justResumed)) {
-                  drawMenuBackground();
-                  if (!dialogVisible) {
-                     drawSettingsMenu();
-                     GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                  }
-
-                  screenDirty = false;
-               }
-               break;
-            case 10:
-               int var72 = var1;
-               if (var72 == 0) {
-                  setSoftKeyLabels(41, 39, false);
-                  menuTransitionDirection = 1;
-                  menuTransitionElapsedMs = 0L;
-                  selectedStageGroup = getStageGroupForLevel(levelIndex);
-                  savedMenuSelectionIndices[8] = getLevelRowInSelectedGroup(levelIndex);
-                  maxSelectableStageGroup = getStageGroupForLevel(highestUnlockedLevel);
-                  initializeStageSelectionMenu();
-                  screenDirty = true;
-               }
-
-               if (var72 == 1) {
-                  this.updateStageSelectionMenu();
-                  if (isKeyMaskActive(49184, false) && hasEnabledMenuItems) {
-                     levelIndex = getLevelIndexForGroupRow(menuSelectionIndex);
-                     pendingMenuAction = 4;
-                     deferredGameState = 24;
-                  }
-
-                  if (isKeyMaskActive(65536, false)) {
-                     requestGameState(6);
-                  }
-
-                  updateMenuTransition(true);
-               }
-
-               if (var72 == 2 && (screenDirty || GameLib.justResumed)) {
-                  drawMenuBackground();
-                  drawStageSelectionMenu();
-                  GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                  screenDirty = false;
-               }
-               break;
-            case 11:
-               int var48 = var1;
-               if (var48 == 0) {
-                  initializeMenuItems(5, pauseMenuTextIds, 5);
-                  if (soundEnabled) {
-                     menuTextIds[2] = 224;
-                  }
-
-                  setSoftKeyLabels(41, 39, false);
-                  stopGameSounds();
-                  menuTransitionDirection = 1;
-                  menuTransitionElapsedMs = 0L;
-                  screenDirty = true;
-                  showMenuScrollArrows = true;
-               }
-
-               if (var48 == 3) {
-                  if (pendingGameState == 13 || pendingGameState == 4) {
-                     menuSelectionIndex = 0;
-                     hasAutoPaused = false;
-                     showMenuScrollArrows = false;
-                  }
-
-                  savedMenuSelectionIndices[5] = menuSelectionIndex;
-               }
-
-               if (var48 == 1) {
-                  if (dialogResultPending) {
-                     dialogResultPending = false;
-                     menuTransitionElapsedMs = 0L;
-                     menuTransitionDirection = 1;
-                     if (dialogTextId == 94 && dialogSelection == 1) {
-                        requestedLoadKind = 2;
-                        deferredGameState = 6;
-                        restartMenuMusic = 1;
-                        requestGameState(4);
-                        break;
-                     }
-
-                     if ((dialogTextId == 93 || dialogTextId == 95) && dialogSelection == 1) {
-                        savedPlayerState = null;
-                        levelElapsedMs = 0L;
-                        restartLevelState(0);
-                        requestGameState(13);
-                        break;
-                     }
-
-                     if (dialogTextId == 64 && dialogSelection == 1) {
-                        GameLib.requestExit();
-                        break;
-                     }
-                  } else {
-                     updateMenuSelection();
-                     if (isKeyMaskActive(49184, false)) {
-                        if ((menuTextIds[menuSelectionIndex] & 268435455) == 92) {
-                           clearKeyMask(-1);
-                           hudBackgroundDirty = true;
-                           hudValuesDirty = true;
-                           requestGameState(13);
-                           break;
-                        }
-
-                        if ((menuTextIds[menuSelectionIndex] & 268435455) == 93) {
-                           pendingMenuAction = 2;
-                           prepareConfirmationDialog(95, 0, true);
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 224 || (menuTextIds[menuSelectionIndex] & 268435455) == 223) {
-                           screenDirty = true;
-                           if (soundEnabled = !soundEnabled) {
-                              menuTextIds[2] = 224;
-                              playGameSound(1, 1, false);
-                           } else {
-                              stopGameSounds();
-                              menuTextIds[2] = 223;
-                           }
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 73) {
-                           pendingMenuAction = 4;
-                           deferredGameState = 15;
-                           menuReturnState = 11;
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 68) {
-                           pendingMenuAction = 2;
-                           prepareConfirmationDialog(94, 0, true);
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 77) {
-                           pendingMenuAction = 2;
-                           prepareConfirmationDialog(64, 0, true);
-                        }
-                     } else if (isKeyMaskActive(65536, false)) {
-                        hudBackgroundDirty = true;
-                        hudValuesDirty = true;
-                        requestGameState(13);
-                        break;
-                     }
-
-                     updateMenuTransition(true);
-                  }
-               }
-
-               if (var48 == 2) {
-                  if (dialogResultPending) {
-                     if (dialogTextId == 64 && dialogSelection == 1) {
-                        GameLib.requestExit();
-                        break;
-                     }
-
-                     if (dialogTextId == 95 && dialogSelection == 1) {
-                        break;
-                     }
-                  }
-
-                  if (screenDirty || GameLib.justResumed || pauseMenuDirty) {
-                     if (screenDirty) {
-                        drawLevelAndHud();
-                     }
-
-                     setSoftKeyLabels(41, 39, false);
-                     if (!dialogVisible) {
-                        GameLib.graphics.setColor(11857407);
-                        GameLib.fillRect(20, 25, GameLib.getScreenWidth() - 40, GameLib.getScreenHeight() - 51);
-                        GameLib.graphics.setColor(0);
-                        GameLib.fillRect(0, 0, GameLib.getScreenWidth(), 16);
-                        GameLib.fillRect(0, GameLib.getScreenHeight() - 16, GameLib.getScreenWidth(), 16);
-                        menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-                        fontSprites[0].setPalette(0);
-                        Sprite var108 = fontSprites[0];
-                        var108.drawString(GameLib.graphics, GameLib.getText(89).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
-                        drawMenuItems(GameLib.graphics, 114);
-                        GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                     } else {
-                        GameLib.graphics.setColor(0);
-                        GameLib.fillRect(0, 0, GameLib.getScreenWidth(), 16);
-                     }
-
-                     screenDirty = false;
-                     pauseMenuDirty = false;
-                  }
-               }
-               break;
-            case 13:
-               int var30 = var1;
-
-               try {
-                  if (var30 == 0) {
-                     resultsDismissedState = 0;
-                     setSoftKeyLabels(-2, -1, false);
-                     stopPrimarySound(0);
-                     releasePrimarySound(0);
-                     requestedLoadKind = 5;
-                  }
-
-                  if (var30 == 1) {
-                     if (frameCounter % 2 == 0) {
-                        ensureLevelMusic();
-                     }
-
-                     if (taskRunning) {
-                        stepLevelTask();
-                     }
-
-                     switch (cameraMode) {
-                        case 0:
-                           updateFollowCamera(false);
-                           break;
-                        case 1:
-                           cameraX = taskCameraXFixed8 >> 8;
-                           cameraY = cameraY + getSmoothedCameraDelta((taskCameraYFixed8 >> 8) - cameraY);
-                     }
-
-                     if (!isAlternateModeStage(levelIndex) && !hasStageFlag512(levelIndex)) {
-                        cameraX = clampInt(cameraX, cameraMinX, cameraMaxX);
-                     }
-
-                     cameraY = clampInt(cameraY, cameraMinY, cameraMaxY);
-                     Entity.setLayerScroll(0, cameraX, cameraY);
-                     Entity.setLayerScroll(1, cameraX, cameraY);
-                     updateRect[0] = cameraX << 8;
-                     updateRect[1] = cameraY << 8;
-                     updateRect[2] = cameraX + viewWidth << 8;
-                     updateRect[3] = cameraY + viewHeight << 8;
-                     nearRect[0] = cameraX - viewWidth * 70 / 100 << 8;
-                     nearRect[1] = cameraY - viewWidth * 70 / 100 << 8;
-                     nearRect[2] = cameraX + viewWidth + viewWidth * 70 / 100 << 8;
-                     nearRect[3] = cameraY + viewHeight + viewWidth * 70 / 100 << 8;
-                     updateActorListsAndActors();
-                     int var33;
-                     if ((var33 = GameLib.frameCount % actorScanFrameInterval) == 0) {
-                        cullDistantActors();
-                     }
-
-                     if (isKeyMaskActive(65536, false) || GameLib.justResumed && !hasAutoPaused) {
-                        hasAutoPaused = true;
-                        clearKeyMask(-1);
-                        requestGameState(11);
-                     }
-                  }
-
-                  if (var30 == 2) {
-                     drawLevelAndHud();
-                     System.currentTimeMillis();
-                  }
-               } catch (Exception var94) {
-                  var94.printStackTrace();
-               }
-               break;
-            case 14:
-               this.runCreditsPhase(var1);
-               break;
-            case 15:
-               int var51;
-               if ((var51 = var1) == 0) {
-                  helpPageIndex = 0;
-                  helpSectionIndex = 0;
-                  setSoftKeyLabels(41, 43, false);
-                  screenDirty = true;
-               }
-
-               if (var51 == 1) {
-                  if (isKeyMaskActive(65536, false)) {
-                     requestGameState(menuReturnState);
-                  }
-
-                  if (isKeyMaskActive(4112, false)) {
-                     if (--helpPageIndex < 0) {
-                        helpPageIndex = 3;
-                     }
-
-                     screenDirty = true;
-                  }
-
-                  if (isKeyMaskActive(8256, false) || isKeyMaskActive(49184, false)) {
-                     if (++helpPageIndex > 3) {
-                        helpPageIndex = 0;
-                     }
-
-                     screenDirty = true;
-                  }
-
-                  helpSectionIndex = 0;
-                  if (helpPageIndex > 1) {
-                     helpSectionIndex = 1;
-                  }
-               }
-
-               if (var51 == 2 && (screenDirty || GameLib.justResumed)) {
-                  drawMenuBackground();
-                  menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-                  fontSprites[0].setPalette(0);
-                  Sprite var107 = fontSprites[0];
-                  var107.drawString(GameLib.graphics, GameLib.getText(73).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
-                  fontSprites[0].setPalette(4);
-                  int var53;
-                  fontSprites[0]
-                     .drawString(GameLib.graphics, GameLib.getText(var53 = 183 + helpSectionIndex).toUpperCase(), GameLib.getScreenWidth() >> 1, 24, 3);
-                  fontSprites[0].setPalette(0);
-                  int var54;
-                  fontSprites[0]
-                     .drawMultilineString(GameLib.graphics, GameLib.getText(var54 = 185 + helpPageIndex).toUpperCase(), GameLib.getScreenWidth() >> 1, 54, 17);
-                  String var55 = "( " + (helpPageIndex + 1) + " / " + 4 + " )";
-                  fontSprites[0].setPalette(4);
-                  fontSprites[0].drawString(GameLib.graphics, var55, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 20, 17);
-               }
-               break;
-            case 18:
-               int var56 = var1;
-               if (var56 == 0) {
-                  setSoftKeyLabels(-1, 43, false);
-                  menuTransitionDirection = 1;
-                  menuTransitionElapsedMs = 0L;
-                  if (levelElapsedMs >= slowerTimeScoreThresholdMs) {
-                     elapsedTimeScore = 5000;
-                  } else if (levelElapsedMs < fasterTimeScoreThresholdMs) {
-                     elapsedTimeScore = 10000;
-                  } else {
-                     elapsedTimeScore = (int)(
-                        5000L + (levelElapsedMs - fasterTimeScoreThresholdMs) / ((slowerTimeScoreThresholdMs - fasterTimeScoreThresholdMs) / 10L) * 500L
-                     );
-                  }
-
-                  if (Actor.player.params[13] > 120) {
-                     collectedItemScore = 5000;
-                  } else if (Actor.player.params[13] > 100 && Actor.player.params[13] <= 120) {
-                     collectedItemScore = 4500;
-                  } else if (Actor.player.params[13] > 90 && Actor.player.params[13] <= 100) {
-                     collectedItemScore = 4000;
-                  } else {
-                     collectedItemScore = 4000 - ((90 - Actor.player.params[13]) / 10 + 1) * 500;
-                  }
-
-                  if (collectedItemScore < 0) {
-                     collectedItemScore = 0;
-                  }
-
-                  if ((actorInteractionScore = scoreCounter300 * 300 + scoreCounter200 * 200) > 10000) {
-                     actorInteractionScore = 10000;
-                  }
-
-                  if ((totalStageScore = elapsedTimeScore + actorInteractionScore + collectedItemScore) >= 17000) {
-                     stageRankIndex = 4;
-                  } else if (totalStageScore >= 10000 && totalStageScore < 17000) {
-                     stageRankIndex = 3;
-                  } else if (totalStageScore >= 5000 && totalStageScore < 10000) {
-                     stageRankIndex = 2;
-                  } else {
-                     stageRankIndex = 1;
-                  }
-
-                  boolean var58 = false;
-                  if (stageRankIndex > bestLevelRanks[levelIndex]) {
-                     bestLevelRanks[levelIndex] = stageRankIndex;
-                     var58 = true;
-                  }
-
-                  if (var58) {
-                     saveProgressRecord();
-                  }
-
-                  screenDirty = true;
-                  playGameSound(0, 2, false);
-               }
-
-               if (var56 == 1) {
-                  if (isKeyMaskActive(32768, false)) {
-                     this.advanceStageRoute();
-                     releaseLevelResources();
-                     resultsDismissedState = 1;
-                  } else if (isKeyMaskActive(65536, false) && rightSoftKeyTextId != -1) {
-                     requestedLoadKind = 2;
-                     deferredGameState = 6;
-                     requestGameState(4);
-                     restartMenuMusic = 1;
-                     if (!timeTrialMode && levelIndex == highestUnlockedLevel && highestUnlockedLevel < 7) {
-                        highestUnlockedLevel++;
-                        saveProgressRecord();
-                     }
-                  }
-
-                  updateMenuTransition(true);
-               }
-
-               if (var56 == 2 && (screenDirty || GameLib.justResumed)) {
-                  drawLevelAndHud();
-                  int var59 = (int)(GameLib.getScreenWidth() * menuTransitionElapsedMs / 300L);
-                  GameLib.setClip(GameLib.getScreenWidth() - var59 >> 1, 0, var59, GameLib.getScreenHeight());
-                  if (resultsDismissedState != 1) {
-                     GameLib.graphics.setColor(0);
-                     GameLib.fillRect(0, 0, GameLib.getScreenWidth(), 16);
-                     GameLib.fillRect(0, GameLib.getScreenHeight() - 16, GameLib.getScreenWidth(), 16);
-                     setRgbColor(11857407);
-                     fillClippedRect(0, 62, 176, 96);
-                     menuSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-                     menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 20, 0, 0, 0);
-                     Sprite var102 = fontSprites[0];
-                     var102.drawMultilineString(GameLib.graphics, GameLib.getText(155).toUpperCase(), GameLib.getScreenWidth() >> 1, 64, 3);
-                     var102 = fontSprites[0];
-                     var102.drawString(GameLib.graphics, GameLib.getText(156).toUpperCase(), 10, 90, 4);
-                     var102 = fontSprites[0];
-                     var102.drawString(GameLib.graphics, GameLib.getText(157).toUpperCase(), 10, 106, 4);
-                     var102 = fontSprites[0];
-                     var102.drawString(GameLib.graphics, GameLib.getText(158).toUpperCase(), 10, 122, 4);
-                     var102 = fontSprites[0];
-                     var102.drawString(GameLib.graphics, GameLib.getText(159).toUpperCase(), 10, 138, 4);
-                     fontSprites[0].drawString(GameLib.graphics, "" + elapsedTimeScore, (GameLib.getScreenWidth() >> 1) + 20, 90, 4);
-                     fontSprites[0].drawString(GameLib.graphics, "" + actorInteractionScore, (GameLib.getScreenWidth() >> 1) + 20, 106, 4);
-                     fontSprites[0].drawString(GameLib.graphics, "" + collectedItemScore, (GameLib.getScreenWidth() >> 1) + 20, 122, 4);
-                     fontSprites[0].drawString(GameLib.graphics, "" + totalStageScore, (GameLib.getScreenWidth() >> 1) + 20, 138, 4);
-                     fontSprites[0].setPalette(4);
-                     fontSprites[0].drawString(GameLib.graphics, "" + rankLabels[4 - stageRankIndex], (GameLib.getScreenWidth() >> 1) + 20 + 50, 138, 4);
-                  }
-
-                  GameLib.setColor(0);
-                  GameLib.fillRect(0, GameLib.getScreenHeight() - 20, GameLib.getScreenWidth(), 20);
-                  screenDirty = false;
-               }
-               break;
-            case 19:
-               int var65 = var1;
-               if (var65 == 0) {
-                  setSoftKeyLabels(-1, 39, false);
-                  menuTransitionDirection = 1;
-                  menuTransitionElapsedMs = 0L;
-                  screenDirty = true;
-                  pendingMenuAction = 2;
-                  StringBuffer var99 = new StringBuffer();
-                  var99 = var99.append(GameLib.getText(160).toUpperCase()).append("       ");
-                  String var101 = var99.append(GameLib.getText(93).toUpperCase()).append("? ").toString();
-                  String var71 = var101;
-                  dialogKind = 1;
-                  dialogAllowsCancel = false;
-                  dialogTextId = -1;
-                  dialogRawText = var71;
-                  dialogSelection = 0;
-                  currentWrappedText = fontSprites[0].wrapText(dialogRawText, 156);
-                  fontSprites[0].measureText(currentWrappedText);
-                  dialogTextHeight = Sprite.getTextHeight();
-                  screenDirty = true;
-               }
-
-               if (var65 == 1) {
-                  if (dialogResultPending) {
-                     dialogResultPending = false;
-                     menuTransitionElapsedMs = 0L;
-                     menuTransitionDirection = 1;
-                     if (dialogSelection == 1) {
-                        savedPlayerState = null;
-                        levelElapsedMs = 0L;
-                        restartLevelState(0);
-                        requestGameState(13);
-                        break;
-                     }
-
-                     if (dialogSelection == 0) {
-                        requestedLoadKind = 2;
-                        deferredGameState = 6;
-                        requestGameState(4);
-                        restartMenuMusic = 1;
-                     }
-                  }
-
-                  updateMenuTransition(true);
-               }
-
-               if (var65 == 2 && (screenDirty || GameLib.justResumed)) {
-                  drawLevelAndHud();
-                  screenDirty = false;
-               }
-               break;
-            case 21:
-               this.runTimeTrialSelectionPhase(var1);
-               break;
-            case 22:
-               runTimeTrialRecordPhase(var1);
-               break;
-            case 23:
-               int var74 = var1;
-               if (var74 == 0) {
-                  initializeMenuItems(0, timeTrialResultMenuTextIds, 5);
-                  setSoftKeyLabels(-1, 39, false);
-                  ensureTitleBackgroundLoaded();
-                  this.newTimeRankIndex = insertBestLevelTime(resultTimeMs);
-                  if (this.newTimeRankIndex >= 0) {
-                     saveProgressRecord();
-                  }
-
-                  menuTransitionDirection = 1;
-                  menuTransitionElapsedMs = 0L;
-                  screenDirty = true;
-               }
-
-               if (var74 == 1) {
-                  if (dialogResultPending) {
-                     dialogResultPending = false;
-                     menuTransitionElapsedMs = 0L;
-                     menuTransitionDirection = 1;
-                     if (dialogTextId == 95 && dialogSelection == 1) {
-                        deferredGameState = 13;
-                        requestedLoadKind = 1;
-                        requestGameState(4);
-                        requestGameState(4);
-                        break;
-                     }
-
-                     if (dialogTextId == 94 && dialogSelection == 1) {
-                        requestGameState(6);
-                        timeTrialMode = false;
-                        break;
-                     }
-                  } else {
-                     updateMenuSelection();
-                     if (isKeyMaskActive(49184, false)) {
-                        if ((menuTextIds[menuSelectionIndex] & 268435455) == 214) {
-                           pendingMenuAction = 4;
-                           deferredGameState = 21;
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 215) {
-                           pendingMenuAction = 2;
-                           prepareConfirmationDialog(95, 0, true);
-                        } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 216) {
-                           pendingMenuAction = 2;
-                           prepareConfirmationDialog(94, 0, true);
-                        }
-                     }
-                  }
-
-                  updateMenuTransition(true);
-               }
-
-               if (var74 == 2 && (screenDirty || GameLib.justResumed) && (!dialogResultPending || dialogTextId != 95 || dialogSelection != 1)) {
-                  drawMenuBackground();
-                  if (!dialogVisible) {
-                     drawMenuBackground();
-                     menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-                     short var76 = 204;
-                     if (timeTrialFailed) {
-                        var76 = 205;
-                     }
-
-                     fontSprites[0].drawString(GameLib.graphics, GameLib.getText(var76).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
-                     fontSprites[0].setPalette(1);
-                     StringBuffer var97 = new StringBuffer();
-                     String var79 = var97.append(GameLib.getText(206).toUpperCase()).append("    ").append(formatRecordTime(resultTimeMs)).toString();
-                     fontSprites[0].drawString(GameLib.graphics, var79, GameLib.getScreenWidth() >> 1, 48, 3);
-                     String var82;
-                     if (!timeTrialFailed && this.newTimeRankIndex >= 0) {
-                        var97 = new StringBuffer();
-                        int var81;
-                        var82 = var97.append(GameLib.getText(207).toUpperCase())
-                           .append("    ")
-                           .append(GameLib.getText(var81 = 209 + this.newTimeRankIndex).toUpperCase())
-                           .toString();
-                     } else {
-                        var82 = GameLib.getText(222).toUpperCase();
-                     }
-
-                     fontSprites[0].drawString(GameLib.graphics, var82, GameLib.getScreenWidth() >> 1, 78, 3);
-                     drawMenuItems(GameLib.graphics, 152);
-                     GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                  }
-
-                  screenDirty = false;
-               }
-               break;
-            case 24:
-               int var84 = var1;
-               if (var84 == 0) {
-                  int var86;
-                  currentWrappedText = GameLib.getText(var86 = 171 + levelIndex).toUpperCase();
-                  currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 10);
-                  fontSprites[0].measureText(currentWrappedText);
-                  currentTextHeight = Sprite.getTextHeight();
-                  fontSprites[0].setLineSpacing(5);
-                  setSoftKeyLabels(-1, -1, false);
-                  screenStepOrScrollY = GameLib.getScreenHeight() - 28;
-                  ensureTitleBackgroundLoaded();
-                  screenDirty = true;
-                  saveProgressRecord();
-               }
-
-               if (var84 == 1) {
-                  byte var87 = 1;
-                  if (isKeyMaskActive(16416, false)) {
-                     pendingMenuAction = 1;
-                     deferredGameState = 13;
-                     requestedLoadKind = 1;
-                  } else if (isKeyMaskActive(2304, true)) {
-                     var87 = 2;
-                  } else if (isKeyMaskActive(1028, true)) {
-                     var87 = -1;
-                  }
-
-                  if (screenStepOrScrollY + currentTextHeight > 28) {
-                     screenStepOrScrollY -= var87;
-                  } else {
-                     screenStepOrScrollY = GameLib.getScreenHeight() - 28;
-                  }
-
-                  if (currentTextHeight <= GameLib.getScreenHeight() - 56) {
-                     screenStepOrScrollY = GameLib.getScreenHeight() >> 1;
-                  }
-
-                  updateMenuTransition(true);
-               }
-
-               if (var84 == 2) {
-                  drawMenuBackground();
-                  if ((System.currentTimeMillis() & 512L) != 0L) {
-                     this.drawCenteredText(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
-                  }
-
-                  menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-                  int var89;
-                  fontSprites[0]
-                     .drawString(GameLib.graphics, GameLib.getText(var89 = levelTitleTextIds[levelIndex]).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
-                  GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
-                  fontSprites[0].setPalette(4);
-                  int var10001 = GameLib.getScreenHeight() - 56;
-                  fontSprites[0].drawString(GameLib.graphics, currentWrappedText, GameLib.getScreenWidth() >> 1, screenStepOrScrollY, 3);
-                  GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-               }
-               break;
-            case 25:
-               this.runRewardDisplayPhase(var1);
-               break;
-            case 26:
-               int var90;
-               if ((var90 = var1) == 0) {
-                  setSoftKeyLabels(-1, 44, true);
-                  creditsAdvanceRequested = false;
-                  ensureTitleBackgroundLoaded();
-               }
-
-               if (var90 == 1 && creditsAdvanceRequested) {
-                  requestGameState(14);
-               }
-
-               if (var90 == 2) {
-                  GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-                  if (titleBackgroundSprite != null) {
-                     titleBackgroundSprite.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
-                  }
-
-                  Sprite var10000 = fontSprites[0];
-                  String var92 = var10000.wrapText(GameLib.getText(182).toUpperCase(), GameLib.getScreenWidth() - 40);
-                  fontSprites[0].drawMultilineString(GameLib.graphics, var92, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
-                  if (isKeyMaskActive(32768, false)) {
-                     creditsAdvanceRequested = true;
-                  }
-               }
          }
 
          updateDebugInputAndOverlay();
       } catch (Exception var96) {
+      }
+   }
+
+   /** Runs one phase of the startup (state 1). Inlined by the original's optimizer. */
+   private void runStartupPhase(int var2) {
+      if (var2 == 0) {
+         Sprite.initImageCachePools(2);
+         Sprite.createImageCachePool(0, 40);
+         Sprite.createImageCachePool(1, 50);
+         GameLib.loadMathTables("/1", 0, 1);
+         GameLib.openPack("/1");
+         GameLib.closePack();
+         GameLib.setTextEncoding("UTF-8");
+         sprites = new Sprite[64];
+         fontSprites = new Sprite[1];
+         soundEnabled = false;
+         this.unusedStartupValue = 0;
+         hasAutoPaused = false;
+         GameLib.atan2(5, 5);
+      }
+
+      if (var2 == 1) {
+         requestGameState(2);
+      }
+   }
+
+   /** Runs one phase of the boot loading (state 2). Inlined by the original's optimizer. */
+   private void runBootLoadPhase(int var5) {
+
+      try {
+         if (var5 == 0) {
+            this.bootLoadStep = 0;
+
+            try {
+               GameLib.loadText("/" + GameLib.getLanguageCode(0), 0);
+               startupTextLines = splitTextLines(GameLib.getText(202).toUpperCase());
+               GameLib.openPack("/2");
+               fontSprites[0] = loadSpriteFromPack(0, 7, false, false);
+               fontSprites[0].useImageCachePool(0);
+               short[] var10 = (short[]) (Object) GameLib.readPackArray(1); // (Object): one checkcast, as in the original
+               fontSprites[0].setCharMap(var10);
+               GameLib.closePack();
+            } catch (Exception var93) {
+               var93.printStackTrace();
+            }
+         }
+
+         if (var5 == 1) {
+            switch (this.bootLoadStep) {
+               case 0:
+                  GameLib.openPack("/5");
+                  splashSprites = loadSpriteFromPack(0, 1, true, true);
+                  GameLib.closePack();
+                  screenDirty = true;
+                  GameLib.loadMathTables("/1", 0, 1);
+                  loadProgressRecord();
+                  soundEnabled = false;
+                  break;
+               case 1:
+                  GameLib.openPack("/5");
+                  if (menuSprites == null) {
+                     menuSprites = loadSpriteFromPack(3, 3, true, true);
+                  }
+                  break;
+               case 2:
+                  if (hudSprites == null) {
+                     hudSprites = loadSpriteFromPack(2, 1, true, true);
+                  }
+
+                  GameLib.closePack();
+                  break;
+               case 3:
+                  initializeSoundEngine();
+            }
+
+            this.bootLoadStep++;
+            if (stateElapsedMs > 16000 && !tryFinishLoadTransition() && this.bootLoadStep >= 4) {
+               deferredGameState = 3;
+               requestedLoadKind = 0;
+               requestGameState(4);
+            }
+         }
+
+         if (var5 == 2) {
+            if (stateElapsedMs < 4000) {
+               GameLib.setColor(-1);
+               GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+               splashSprites.paintFrame(
+                  GameLib.graphics,
+                  0,
+                  GameLib.getScreenWidth() - splashSprites.getFrameWidth(0) >> 1,
+                  GameLib.getScreenHeight() - splashSprites.getFrameHeight(0) >> 1,
+                  0
+               );
+            } else if (stateElapsedMs < 8000) {
+               GameLib.setColor(-1);
+               GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+               splashSprites.paintFrame(
+                  GameLib.graphics,
+                  1,
+                  GameLib.getScreenWidth() - splashSprites.getFrameWidth(1) >> 1,
+                  GameLib.getScreenHeight() - splashSprites.getFrameHeight(1) >> 1,
+                  0
+               );
+            } else if (stateElapsedMs < 12000 && fontSprites[0] != null) {
+               GameLib.setColor(0);
+               GameLib.fillRect(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+               int var12 = fontSprites[0].getLineHeight();
+
+               for (int var13 = 0; var13 < startupTextLines.length; var13++) {
+                  fontSprites[0].setPalette(5);
+                  fontSprites[0].drawString(GameLib.graphics, startupTextLines[var13], GameLib.getScreenWidth() >> 1, 40 + var13 * (var12 + 8), 17);
+               }
+            }
+
+            screenDirty = false;
+         }
+
+         if (var5 == 3) {
+            splashSprites = null;
+            startupTextLines = null;
+         }
+      } catch (Exception var95) {
+      }
+   }
+
+   /** Runs one phase of the sound prompt (state 3). Inlined by the original's optimizer. */
+   private void runSoundPromptPhase(int var35) {
+      if (var35 == 0) {
+         setSoftKeyLabels(-1, -1, false);
+         prepareConfirmationDialog(51, 1, false);
+         dialogVisible = true;
+         menuTransitionDirection = 1;
+         menuTransitionElapsedMs = 0L;
+      }
+
+      if (var35 == 1) {
+         if (dialogResultPending) {
+            dialogResultPending = false;
+            if (dialogTextId == 51) {
+               if (dialogSelection == 1) {
+                  soundEnabled = true;
+                  an = 2;
+                  am = 2;
+                  playGameSound(0, 0, true);
+                  saveProgressRecord();
+               } else {
+                  soundEnabled = false;
+                  saveProgressRecord();
+                  an = 2;
+                  am = 2;
+               }
+            }
+         }
+
+         if (isKeyMaskActive(16416, false)) {
+            requestGameState(6);
+         }
+      }
+
+      if (var35 == 2) {
+         if (titleBackgroundSprite != null && !dialogVisible) {
+            titleBackgroundSprite.paintAFrame(GameLib.graphics, 0, 0, 88, 110, 0, 0, 0);
+         } else {
+            titleBackgroundSprite.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
+         }
+
+         if (!dialogVisible && (System.currentTimeMillis() & 512L) != 0L) {
+            this.drawCenteredText(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
+         }
+      }
+   }
+
+   /** Looks up the resource for a load kind; every case was compiled out and yields null, which is discarded. Inlined by the original's optimizer. */
+   private static void selectLoadResource(int kind) {
+      switch (kind) {
+         case 0:
+            getCompiledOutResource();
+            break;
+         case 1:
+            getCompiledOutResource();
+            break;
+         case 2:
+            getCompiledOutResource();
+            break;
+         case 4:
+            getCompiledOutResource();
+            break;
+         case 3:
+         default:
+            getCompiledOutResource();
+      }
+   }
+
+   /**
+    * MATCHING AID (not original code): returns null, the value every case of the compiled-out
+    * resource switch yields. The check never throws (the kind is always 0); it only makes our
+    * ProGuard replay treat the call as having side effects, so it keeps the switch whose cases
+    * only produce null, as Gameloft's optimizer did. Behavior is unaffected and the optimizer
+    * removes the call.
+    */
+   private static Object getCompiledOutResource() {
+      if (getCompiledOutLoadKind() != 0) {
+         throw new IllegalStateException();
+      }
+      return null;
+   }
+
+   /** Runs one step of the current load. Inlined by the original's optimizer. */
+   private void runLoadStep() {
+      if (activeLoadKind == 0) {
+         // Empty cases: the original keeps them (their code was compiled out).
+         switch (screenStepOrScrollY) {
+            case 0:
+               break;
+            case 2:
+               break;
+            case 3:
+               break;
+            case 4:
+               break;
+            case 5:
+               break;
+            case 1:
+               GameLib.openPack("/5");
+               titleBackgroundSprite = loadSpriteFromPack(1, 3, true, true);
+               hudSprites = loadSpriteFromPack(2, 1, false, false);
+               GameLib.closePack();
+            case 6:
+            case 7:
+            default:
+               break;
+         }
+      } else if (activeLoadKind == 1) {
+         this.loadLevelStep();
+      } else if (activeLoadKind == 2) {
+         unloadLevelStep();
+      }
+   }
+
+   /**
+    * MATCHING AID (not original code): returns the constant 0. Gameloft's optimizer kept a switch
+    * on this 0 in runLoadingPhase, but our ProGuard replay would fold a literal 0 and drop the
+    * switch; passing the 0 through this getter hides it from the replay's parameter propagation,
+    * so the switch keeps the original's shape. Behavior is unaffected and the optimizer removes
+    * the call.
+    */
+   private static int getCompiledOutLoadKind() {
+      return 0;
+   }
+
+   /** Runs one phase of the loading screen (state 4). Inlined by the original's optimizer. */
+   private void runLoadingPhase(int var14) {
+      if (var14 == 0) {
+         loadingScreenDirty = true;
+         setSoftKeyLabels(-1, -1, false);
+         int var16 = requestedLoadKind;
+         loadComplete = false;
+         loadTransitionPending = true;
+         screenStepOrScrollY = 0;
+         activeLoadKind = var16;
+         rawPathSegmentCount = 0;
+         loadStatusText = "";
+         switch (activeLoadKind) {
+            case 0:
+               loadStepCount = 8;
+               break;
+            case 1:
+               loadStepCount = 100;
+               unloadAllLevelSteps();
+               break;
+            case 2:
+               loadStepCount = 10;
+         }
+
+         drawLoadingProgress = true;
+         aC = true;
+         loadingTipState = 0;
+         stopPrimarySound(0);
+         if (activeLoadKind == 1) {
+            titleBackgroundSprite = null;
+         }
+      }
+
+      if (var14 == 3) {
+         requestedLoadKind = 5;
+      }
+
+      if (var14 == 1) {
+         selectLoadResource(getCompiledOutLoadKind());
+         this.runLoadStep();
+         if (!loadComplete && ++screenStepOrScrollY >= loadStepCount) {
+            loadComplete = true;
+         }
+
+         if (loadComplete) {
+            tryFinishLoadTransition();
+         }
+      }
+
+      if (var14 == 2 && drawLoadingProgress) {
+         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+         if (aC && loadingScreenDirty || GameLib.justResumed) {
+            drawMenuBackground();
+         }
+
+         if (drawLoadingProgress) {
+            int var23;
+            if ((var23 = 134 * screenStepOrScrollY / loadStepCount) > 134) {
+               var23 = 134;
+            }
+
+            if (menuSprites == null) {
+               GameLib.setColor(16777215);
+               GameLib.drawRect(21, 192, 134, 16);
+               GameLib.setColor(9437184);
+               GameLib.fillRect(22, 193, var23 - 2, 14);
+            } else {
+               if (requestedLoadKind == 1 && (loadingScreenDirty || GameLib.justResumed) && activeLoadKind != 0) {
+                  setRgbColor(11857407);
+                  fillClippedRect(0, 18, GameLib.getScreenWidth(), 165);
+                  menuSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 40, 0, 0, 0);
+                  menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 0, 0, 0);
+                  fontSprites[0].setPalette(4);
+                  Sprite var110 = fontSprites[0];
+                  var110.drawString(GameLib.graphics, GameLib.getText(197).toUpperCase(), GameLib.getScreenWidth() >> 1, 25, 3);
+               }
+
+               if (activeLoadKind != 0) {
+                  if (requestedLoadKind == 1) {
+                     GameLib.setColor(238075);
+                  } else {
+                     GameLib.setColor(0);
+                  }
+
+                  GameLib.fillRect(118, 172, 15, 8);
+                  fontSprites[0].setPalette(1);
+                  Sprite var111 = fontSprites[0];
+                  var111.drawString(GameLib.graphics, GameLib.getText(61).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 10, 176, 3);
+                  fontSprites[0]
+                     .drawString(GameLib.graphics, "" + screenStepOrScrollY * (100 / loadStepCount), (GameLib.getScreenWidth() >> 1) + 40, 176, 3);
+               }
+
+               if (activeLoadKind == 1 && (loadingScreenDirty || GameLib.justResumed) && activeLoadKind != 0) {
+                  this.drawLoadingTip();
+               }
+
+               if (loadingScreenDirty || GameLib.justResumed) {
+                  menuSprites.paintAFrame(GameLib.graphics, 13, 0, GameLib.getScreenWidth() >> 1, 192, 0, 0, 0);
+                  loadingScreenDirty = false;
+               }
+
+               GameLib.setClip(21, 184, var23, 16);
+               menuSprites.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, 192, 0, 0, 0);
+               GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+            }
+         }
+      }
+   }
+
+   /** Picks a loading tip on first use, then draws it. Inlined by the original's optimizer. */
+   private void drawLoadingTip() {
+      switch (loadingTipState) {
+         case 0:
+            int var27;
+            byte var28;
+            if (!isAlternateModeStage(levelIndex)) {
+               var27 = GameLib.abs(GameLib.randomInt()) % 4;
+               var28 = 0;
+            } else {
+               var27 = GameLib.abs(GameLib.randomInt()) % 4;
+               var28 = 4;
+            }
+
+            int var29;
+            currentWrappedText = GameLib.getText(var29 = this.loadingTipTextIds[var28 + var27]).toUpperCase();
+            currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 40);
+            fontSprites[0].measureText(currentWrappedText);
+            loadingTipState = 1;
+         default:
+            fontSprites[0].setPalette(4);
+            fontSprites[0]
+               .drawMultilineString(
+                  GameLib.graphics, currentWrappedText, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) + 5 - 20, 3
+               );
+      }
+   }
+
+   /** Runs one phase of the main menu (state 6). Inlined by the original's optimizer. */
+   private void runMainMenuPhase(int var40) {
+      this.keepReceiver();
+      fontSprites[0].setLineSpacing(5);
+      if (var40 == 0) {
+         if (restartMenuMusic == 1) {
+            playGameSound(0, 0, true);
+            restartMenuMusic = 0;
+         }
+
+         initializeMenuItems(0, mainMenuTextIds, 5);
+         if (!hasSavedLevel()) {
+            removeMenuItem(91, true);
+         }
+
+         if ((unlockedRewardBits & 1) == 0) {
+            removeMenuItem(152, true);
+         }
+
+         setSoftKeyLabels(-1, 39, false);
+         timeTrialMode = false;
+         menuTransitionDirection = 1;
+         menuTransitionElapsedMs = 0L;
+         screenDirty = true;
+         ensureTitleBackgroundLoaded();
+         showMenuScrollArrows = true;
+      }
+
+      if (var40 == 3) {
+         savedMenuSelectionIndices[0] = menuSelectionIndex;
+         showMenuScrollArrows = false;
+      }
+
+      if (var40 == 1) {
+         if (isDebugFlagSet(5)) {
+            highestUnlockedLevel = levelIndex = 7;
+            unlockedRewardBits = 127;
+         }
+
+         if (dialogResultPending) {
+            dialogResultPending = false;
+            menuTransitionElapsedMs = 0L;
+            menuTransitionDirection = 1;
+            if (dialogTextId == 64 && dialogSelection == 1) {
+               GameLib.requestExit();
+               return;
+            }
+
+            if (dialogTextId == 87 && dialogSelection == 1) {
+               resetProgress();
+               levelIndex = 0;
+               saveProgressRecord();
+               requestGameState(24);
+               return;
+            }
+         } else {
+            updateMenuSelection();
+            if (isKeyMaskActive(49184, false)) {
+               if ((menuTextIds[menuSelectionIndex] & 268435455) == 69) {
+                  if (hasSavedLevel()) {
+                     pendingMenuAction = 2;
+                     prepareConfirmationDialog(87, 0, true);
+                  } else {
+                     pendingMenuAction = 4;
+                     deferredGameState = 24;
+                     levelIndex = 0;
+                     highestUnlockedLevel = 0;
+                  }
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 72) {
+                  pendingMenuAction = 4;
+                  deferredGameState = 7;
+                  menuReturnState = 6;
+                  savedMenuSelectionIndices[2] = 0;
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 73) {
+                  pendingMenuAction = 4;
+                  deferredGameState = 15;
+                  menuReturnState = 6;
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 75) {
+                  pendingMenuAction = 4;
+                  deferredGameState = 14;
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 91) {
+                  pendingMenuAction = 4;
+                  deferredGameState = 10;
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 77) {
+                  pendingMenuAction = 2;
+                  prepareConfirmationDialog(64, 0, true);
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 152) {
+                  pendingMenuAction = 4;
+                  deferredGameState = 21;
+               }
+            }
+         }
+
+         updateMenuTransition(true);
+      }
+
+      if (var40 == 2) {
+         if (dialogResultPending && dialogTextId == 64 && dialogSelection == 1) {
+            GameLib.requestExit();
+         } else if (screenDirty || GameLib.justResumed) {
+            drawMenuBackground();
+            if (!dialogVisible) {
+               menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+               fontSprites[0].setPalette(0);
+               Sprite var109 = fontSprites[0];
+               var109.drawString(GameLib.graphics, GameLib.getText(68).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+               drawMenuItems(GameLib.graphics, 114);
+               menuSprites.paintAFrame(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight(), 0, 0, 0);
+               GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+            }
+
+            screenDirty = false;
+         }
+      }
+   }
+
+   /** Runs one phase of the settings menu (state 7). Inlined by the original's optimizer. */
+   private void runSettingsPhase(int var43) {
+      this.keepReceiver();
+      if (var43 == 0) {
+         settingsSelectionIndex = 0;
+         setSoftKeyLabels(41, 39, false);
+         screenDirty = true;
+      }
+
+      if (var43 == 3) {
+         saveProgressRecord();
+      }
+
+      if (var43 == 1) {
+         byte var45 = 1;
+         if (menuReturnState == 11 || !hasSavedLevel()) {
+            var45 = 0;
+         }
+
+         if (dialogResultPending) {
+            dialogResultPending = false;
+            menuTransitionElapsedMs = 0L;
+            menuTransitionDirection = 1;
+            if (dialogTextId == 87 && dialogSelection == 1) {
+               resetProgress();
+               saveProgressRecord();
+               savedMenuSelectionIndices[0] = 1;
+               String var47 = GameLib.getText(88).toUpperCase();
+               dialogKind = 0;
+               dialogTextId = -1;
+               dialogRawText = var47;
+               currentWrappedText = fontSprites[0].wrapText(dialogRawText, 156);
+               fontSprites[0].measureText(currentWrappedText);
+               dialogTextHeight = Sprite.getTextHeight();
+               screenDirty = true;
+               dialogVisible = true;
+            }
+         } else {
+            if (isKeyMaskActive(1028, false)) {
+               if (--settingsSelectionIndex < 0) {
+                  settingsSelectionIndex = var45;
+               }
+
+               screenDirty = true;
+            }
+
+            if (isKeyMaskActive(2304, false)) {
+               if (++settingsSelectionIndex > var45) {
+                  settingsSelectionIndex = 0;
+               }
+
+               screenDirty = true;
+            }
+
+            if (isKeyMaskActive(65536, false)) {
+               pendingMenuAction = 4;
+               if ((deferredGameState = menuReturnState) == 6 && !isPrimarySoundPlaying(0)) {
+                  playGameSound(0, 0, true);
+               }
+            }
+
+            switch (settingsSelectionIndex) {
+               case 0:
+                  if (isKeyMaskActive(8256, false) || isKeyMaskActive(4112, false) || isKeyMaskActive(49184, false)) {
+                     soundEnabled = !soundEnabled;
+                     screenDirty = true;
+                     if (soundEnabled) {
+                        playGameSound(1, 1, false);
+                        restartMenuMusic = 1;
+                     } else {
+                        stopGameSounds();
+                        restartMenuMusic = 0;
+                     }
+                  }
+                  break;
+               case 1:
+                  if (isKeyMaskActive(49184, false)) {
+                     pendingMenuAction = 2;
+                     prepareConfirmationDialog(87, 0, true);
+                     screenDirty = true;
+                  }
+            }
+
+            updateMenuTransition(true);
+         }
+      }
+
+      if (var43 == 2 && (screenDirty || GameLib.justResumed)) {
+         drawMenuBackground();
+         if (!dialogVisible) {
+            drawSettingsMenu();
+            GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+         }
+
+         screenDirty = false;
+      }
+   }
+
+   /** Runs one phase of the stage selection (state 10). Inlined by the original's optimizer. */
+   private void runStageSelectPhase(int var72) {
+      if (var72 == 0) {
+         setSoftKeyLabels(41, 39, false);
+         menuTransitionDirection = 1;
+         menuTransitionElapsedMs = 0L;
+         selectedStageGroup = getStageGroupForLevel(levelIndex);
+         savedMenuSelectionIndices[8] = getLevelRowInSelectedGroup(levelIndex);
+         maxSelectableStageGroup = getStageGroupForLevel(highestUnlockedLevel);
+         initializeStageSelectionMenu();
+         screenDirty = true;
+      }
+
+      if (var72 == 1) {
+         this.updateStageSelectionMenu();
+         if (isKeyMaskActive(49184, false) && hasEnabledMenuItems) {
+            levelIndex = getLevelIndexForGroupRow(menuSelectionIndex);
+            pendingMenuAction = 4;
+            deferredGameState = 24;
+         }
+
+         if (isKeyMaskActive(65536, false)) {
+            requestGameState(6);
+         }
+
+         updateMenuTransition(true);
+      }
+
+      if (var72 == 2 && (screenDirty || GameLib.justResumed)) {
+         drawMenuBackground();
+         drawStageSelectionMenu();
+         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+         screenDirty = false;
+      }
+   }
+
+   /** Runs one phase of the pause menu (state 11). Inlined by the original's optimizer. */
+   private void runPauseMenuPhase(int var48) {
+      this.keepReceiver();
+      if (var48 == 0) {
+         initializeMenuItems(5, pauseMenuTextIds, 5);
+         if (soundEnabled) {
+            menuTextIds[2] = 224;
+         }
+
+         setSoftKeyLabels(41, 39, false);
+         stopGameSounds();
+         menuTransitionDirection = 1;
+         menuTransitionElapsedMs = 0L;
+         screenDirty = true;
+         showMenuScrollArrows = true;
+      }
+
+      if (var48 == 3) {
+         if (pendingGameState == 13 || pendingGameState == 4) {
+            menuSelectionIndex = 0;
+            hasAutoPaused = false;
+            showMenuScrollArrows = false;
+         }
+
+         savedMenuSelectionIndices[5] = menuSelectionIndex;
+      }
+
+      if (var48 == 1) {
+         if (dialogResultPending) {
+            dialogResultPending = false;
+            menuTransitionElapsedMs = 0L;
+            menuTransitionDirection = 1;
+            if (dialogTextId == 94 && dialogSelection == 1) {
+               requestedLoadKind = 2;
+               deferredGameState = 6;
+               restartMenuMusic = 1;
+               requestGameState(4);
+               return;
+            }
+
+            if ((dialogTextId == 93 || dialogTextId == 95) && dialogSelection == 1) {
+               savedPlayerState = null;
+               levelElapsedMs = 0L;
+               restartLevelState(0);
+               requestGameState(13);
+               return;
+            }
+
+            if (dialogTextId == 64 && dialogSelection == 1) {
+               GameLib.requestExit();
+               return;
+            }
+         } else {
+            updateMenuSelection();
+            if (isKeyMaskActive(49184, false)) {
+               if ((menuTextIds[menuSelectionIndex] & 268435455) == 92) {
+                  clearKeyMask(-1);
+                  hudBackgroundDirty = true;
+                  hudValuesDirty = true;
+                  requestGameState(13);
+                  return;
+               }
+
+               if ((menuTextIds[menuSelectionIndex] & 268435455) == 93) {
+                  pendingMenuAction = 2;
+                  prepareConfirmationDialog(95, 0, true);
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 224 || (menuTextIds[menuSelectionIndex] & 268435455) == 223) {
+                  screenDirty = true;
+                  if (soundEnabled = !soundEnabled) {
+                     menuTextIds[2] = 224;
+                     playGameSound(1, 1, false);
+                  } else {
+                     stopGameSounds();
+                     menuTextIds[2] = 223;
+                  }
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 73) {
+                  pendingMenuAction = 4;
+                  deferredGameState = 15;
+                  menuReturnState = 11;
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 68) {
+                  pendingMenuAction = 2;
+                  prepareConfirmationDialog(94, 0, true);
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 77) {
+                  pendingMenuAction = 2;
+                  prepareConfirmationDialog(64, 0, true);
+               }
+            } else if (isKeyMaskActive(65536, false)) {
+               hudBackgroundDirty = true;
+               hudValuesDirty = true;
+               requestGameState(13);
+               return;
+            }
+
+            updateMenuTransition(true);
+         }
+      }
+
+      if (var48 == 2) {
+         if (dialogResultPending) {
+            if (dialogTextId == 64 && dialogSelection == 1) {
+               GameLib.requestExit();
+               return;
+            }
+
+            if (dialogTextId == 95 && dialogSelection == 1) {
+               return;
+            }
+         }
+
+         if (screenDirty || GameLib.justResumed || pauseMenuDirty) {
+            if (screenDirty) {
+               drawLevelAndHud();
+            }
+
+            setSoftKeyLabels(41, 39, false);
+            if (!dialogVisible) {
+               GameLib.graphics.setColor(11857407);
+               GameLib.fillRect(20, 25, GameLib.getScreenWidth() - 40, GameLib.getScreenHeight() - 51);
+               GameLib.graphics.setColor(0);
+               GameLib.fillRect(0, 0, GameLib.getScreenWidth(), 16);
+               GameLib.fillRect(0, GameLib.getScreenHeight() - 16, GameLib.getScreenWidth(), 16);
+               menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+               fontSprites[0].setPalette(0);
+               Sprite var108 = fontSprites[0];
+               var108.drawString(GameLib.graphics, GameLib.getText(89).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+               drawMenuItems(GameLib.graphics, 114);
+               GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+            } else {
+               GameLib.graphics.setColor(0);
+               GameLib.fillRect(0, 0, GameLib.getScreenWidth(), 16);
+            }
+
+            screenDirty = false;
+            pauseMenuDirty = false;
+         }
+      }
+   }
+
+   /** Runs one phase of the level play (state 13). Inlined by the original's optimizer. */
+   private void runLevelPhase(int var30) {
+
+      try {
+         if (var30 == 0) {
+            resultsDismissedState = 0;
+            setSoftKeyLabels(-2, -1, false);
+            stopPrimarySound(0);
+            releasePrimarySound(0);
+            requestedLoadKind = 5;
+         }
+
+         if (var30 == 1) {
+            if (frameCounter % 2 == 0) {
+               ensureLevelMusic();
+            }
+
+            this.updateLevelFrame();
+         }
+
+         if (var30 == 2) {
+            drawLevelAndHud();
+            System.currentTimeMillis();
+         }
+      } catch (Exception var94) {
+         var94.printStackTrace();
+      }
+   }
+
+   /** Runs one frame of level play: task, camera, actors and the pause check. Inlined by the original's optimizer. */
+   private void updateLevelFrame() {
+      this.keepReceiver();
+      if (taskRunning) {
+         stepLevelTask();
+      }
+
+      switch (cameraMode) {
+         case 1:
+            cameraX = taskCameraXFixed8 >> 8;
+            cameraY = cameraY + getSmoothedCameraDelta((taskCameraYFixed8 >> 8) - cameraY);
+            break;
+         case 0:
+            updateFollowCamera(false);
+      }
+
+      if (!isAlternateModeStage(levelIndex) && !hasStageFlag512(levelIndex)) {
+         cameraX = clampInt(cameraX, cameraMinX, cameraMaxX);
+      }
+
+      cameraY = clampInt(cameraY, cameraMinY, cameraMaxY);
+      Entity.setLayerScroll(0, cameraX, cameraY);
+      Entity.setLayerScroll(1, cameraX, cameraY);
+      updateRect[0] = cameraX << 8;
+      updateRect[1] = cameraY << 8;
+      updateRect[2] = cameraX + viewWidth << 8;
+      updateRect[3] = cameraY + viewHeight << 8;
+      nearRect[0] = cameraX - viewWidth * 70 / 100 << 8;
+      nearRect[1] = cameraY - viewWidth * 70 / 100 << 8;
+      nearRect[2] = cameraX + viewWidth + viewWidth * 70 / 100 << 8;
+      nearRect[3] = cameraY + viewHeight + viewWidth * 70 / 100 << 8;
+      updateActorListsAndActors();
+      int var33;
+      if ((var33 = GameLib.frameCount % actorScanFrameInterval) == 0) {
+         cullDistantActors();
+      }
+
+      if (isKeyMaskActive(65536, false) || GameLib.justResumed && !hasAutoPaused) {
+         hasAutoPaused = true;
+         clearKeyMask(-1);
+         requestGameState(11);
+      }
+   }
+
+   /**
+    * MATCHING AID (not original code): does nothing. Gameloft's optimizer kept the state helpers
+    * that never use {@code this} as instance methods (their receiver store survives), but our
+    * ProGuard replay would make them static; calling this keeps them instance methods, so the
+    * bytecode matches. Behavior is unaffected and the optimizer removes the call.
+    */
+   private void keepReceiver() {
+   }
+
+   /** Runs one phase of the help screens (state 15). Inlined by the original's optimizer. */
+   private static void runHelpPhase(int var51) {
+      if (var51 == 0) {
+         helpPageIndex = 0;
+         helpSectionIndex = 0;
+         setSoftKeyLabels(41, 43, false);
+         screenDirty = true;
+      }
+
+      if (var51 == 1) {
+         if (isKeyMaskActive(65536, false)) {
+            requestGameState(menuReturnState);
+         }
+
+         if (isKeyMaskActive(4112, false)) {
+            if (--helpPageIndex < 0) {
+               helpPageIndex = 3;
+            }
+
+            screenDirty = true;
+         }
+
+         if (isKeyMaskActive(8256, false) || isKeyMaskActive(49184, false)) {
+            if (++helpPageIndex > 3) {
+               helpPageIndex = 0;
+            }
+
+            screenDirty = true;
+         }
+
+         helpSectionIndex = 0;
+         if (helpPageIndex > 1) {
+            helpSectionIndex = 1;
+         }
+      }
+
+      if (var51 == 2 && (screenDirty || GameLib.justResumed)) {
+         drawMenuBackground();
+         menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+         fontSprites[0].setPalette(0);
+         Sprite var107 = fontSprites[0];
+         var107.drawString(GameLib.graphics, GameLib.getText(73).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+         fontSprites[0].setPalette(4);
+         int var53;
+         fontSprites[0]
+            .drawString(GameLib.graphics, GameLib.getText(var53 = 183 + helpSectionIndex).toUpperCase(), GameLib.getScreenWidth() >> 1, 24, 3);
+         fontSprites[0].setPalette(0);
+         int var54;
+         fontSprites[0]
+            .drawMultilineString(GameLib.graphics, GameLib.getText(var54 = 185 + helpPageIndex).toUpperCase(), GameLib.getScreenWidth() >> 1, 54, 17);
+         String var55 = "( " + (helpPageIndex + 1) + " / " + 4 + " )";
+         fontSprites[0].setPalette(4);
+         fontSprites[0].drawString(GameLib.graphics, var55, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 20, 17);
+      }
+   }
+
+   /** Runs one phase of the level results (state 18). Inlined by the original's optimizer. */
+   private void runLevelResultsPhase(int var56) {
+      if (var56 == 0) {
+         setSoftKeyLabels(-1, 43, false);
+         menuTransitionDirection = 1;
+         menuTransitionElapsedMs = 0L;
+         if (levelElapsedMs >= slowerTimeScoreThresholdMs) {
+            elapsedTimeScore = 5000;
+         } else if (levelElapsedMs < fasterTimeScoreThresholdMs) {
+            elapsedTimeScore = 10000;
+         } else {
+            elapsedTimeScore = (int)(
+               5000L + (levelElapsedMs - fasterTimeScoreThresholdMs) / ((slowerTimeScoreThresholdMs - fasterTimeScoreThresholdMs) / 10L) * 500L
+            );
+         }
+
+         if (Actor.player.params[13] > 120) {
+            collectedItemScore = 5000;
+         } else if (Actor.player.params[13] > 100 && Actor.player.params[13] <= 120) {
+            collectedItemScore = 4500;
+         } else if (Actor.player.params[13] > 90 && Actor.player.params[13] <= 100) {
+            collectedItemScore = 4000;
+         } else {
+            collectedItemScore = 4000 - ((90 - Actor.player.params[13]) / 10 + 1) * 500;
+         }
+
+         if (collectedItemScore < 0) {
+            collectedItemScore = 0;
+         }
+
+         if ((actorInteractionScore = scoreCounter300 * 300 + scoreCounter200 * 200) > 10000) {
+            actorInteractionScore = 10000;
+         }
+
+         if ((totalStageScore = elapsedTimeScore + actorInteractionScore + collectedItemScore) >= 17000) {
+            stageRankIndex = 4;
+         } else if (totalStageScore >= 10000 && totalStageScore < 17000) {
+            stageRankIndex = 3;
+         } else if (totalStageScore >= 5000 && totalStageScore < 10000) {
+            stageRankIndex = 2;
+         } else {
+            stageRankIndex = 1;
+         }
+
+         boolean var58 = false;
+         if (stageRankIndex > bestLevelRanks[levelIndex]) {
+            bestLevelRanks[levelIndex] = stageRankIndex;
+            var58 = true;
+         }
+
+         if (var58) {
+            saveProgressRecord();
+         }
+
+         screenDirty = true;
+         playGameSound(0, 2, false);
+      }
+
+      if (var56 == 1) {
+         if (isKeyMaskActive(32768, false)) {
+            this.advanceStageRoute();
+            releaseLevelResources();
+            resultsDismissedState = 1;
+         } else if (isKeyMaskActive(65536, false) && rightSoftKeyTextId != -1) {
+            requestedLoadKind = 2;
+            deferredGameState = 6;
+            requestGameState(4);
+            restartMenuMusic = 1;
+            if (!timeTrialMode && levelIndex == highestUnlockedLevel && highestUnlockedLevel < 7) {
+               highestUnlockedLevel++;
+               saveProgressRecord();
+            }
+         }
+
+         updateMenuTransition(true);
+      }
+
+      if (var56 == 2 && (screenDirty || GameLib.justResumed)) {
+         drawLevelAndHud();
+         int var59 = (int)(GameLib.getScreenWidth() * menuTransitionElapsedMs / 300L);
+         GameLib.setClip(GameLib.getScreenWidth() - var59 >> 1, 0, var59, GameLib.getScreenHeight());
+         if (resultsDismissedState != 1) {
+            GameLib.graphics.setColor(0);
+            GameLib.fillRect(0, 0, GameLib.getScreenWidth(), 16);
+            GameLib.fillRect(0, GameLib.getScreenHeight() - 16, GameLib.getScreenWidth(), 16);
+            setRgbColor(11857407);
+            fillClippedRect(0, 62, 176, 96);
+            menuSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 20, 0, 0, 0);
+            Sprite var102 = fontSprites[0];
+            var102.drawMultilineString(GameLib.graphics, GameLib.getText(155).toUpperCase(), GameLib.getScreenWidth() >> 1, 64, 3);
+            var102 = fontSprites[0];
+            var102.drawString(GameLib.graphics, GameLib.getText(156).toUpperCase(), 10, 90, 4);
+            var102 = fontSprites[0];
+            var102.drawString(GameLib.graphics, GameLib.getText(157).toUpperCase(), 10, 106, 4);
+            var102 = fontSprites[0];
+            var102.drawString(GameLib.graphics, GameLib.getText(158).toUpperCase(), 10, 122, 4);
+            var102 = fontSprites[0];
+            var102.drawString(GameLib.graphics, GameLib.getText(159).toUpperCase(), 10, 138, 4);
+            fontSprites[0].drawString(GameLib.graphics, "" + elapsedTimeScore, (GameLib.getScreenWidth() >> 1) + 20, 90, 4);
+            fontSprites[0].drawString(GameLib.graphics, "" + actorInteractionScore, (GameLib.getScreenWidth() >> 1) + 20, 106, 4);
+            fontSprites[0].drawString(GameLib.graphics, "" + collectedItemScore, (GameLib.getScreenWidth() >> 1) + 20, 122, 4);
+            fontSprites[0].drawString(GameLib.graphics, "" + totalStageScore, (GameLib.getScreenWidth() >> 1) + 20, 138, 4);
+            fontSprites[0].setPalette(4);
+            fontSprites[0].drawString(GameLib.graphics, "" + rankLabels[4 - stageRankIndex], (GameLib.getScreenWidth() >> 1) + 20 + 50, 138, 4);
+         }
+
+         GameLib.setColor(0);
+         GameLib.fillRect(0, GameLib.getScreenHeight() - 20, GameLib.getScreenWidth(), 20);
+         screenDirty = false;
+      }
+   }
+
+   /** Runs one phase of the stage clear (state 19). Inlined by the original's optimizer. */
+   private void runStageClearPhase(int var65) {
+      this.keepReceiver();
+      if (var65 == 0) {
+         setSoftKeyLabels(-1, 39, false);
+         menuTransitionDirection = 1;
+         menuTransitionElapsedMs = 0L;
+         screenDirty = true;
+         pendingMenuAction = 2;
+         StringBuffer var99 = new StringBuffer();
+         var99 = var99.append(GameLib.getText(160).toUpperCase()).append("       ");
+         String var101 = var99.append(GameLib.getText(93).toUpperCase()).append("? ").toString();
+         prepareTextDialog(var101, 0, false);
+      }
+
+      if (var65 == 1) {
+         if (dialogResultPending) {
+            dialogResultPending = false;
+            menuTransitionElapsedMs = 0L;
+            menuTransitionDirection = 1;
+            if (dialogSelection == 1) {
+               savedPlayerState = null;
+               levelElapsedMs = 0L;
+               restartLevelState(0);
+               requestGameState(13);
+               return;
+            }
+
+            if (dialogSelection == 0) {
+               requestedLoadKind = 2;
+               deferredGameState = 6;
+               requestGameState(4);
+               restartMenuMusic = 1;
+            }
+         }
+
+         updateMenuTransition(true);
+      }
+
+      if (var65 == 2 && (screenDirty || GameLib.justResumed)) {
+         drawLevelAndHud();
+         screenDirty = false;
+      }
+   }
+
+   /** Runs one phase of the time trial results (state 23). Inlined by the original's optimizer. */
+   private void runTimeTrialResultPhase(int var74) {
+      if (var74 == 0) {
+         initializeMenuItems(0, timeTrialResultMenuTextIds, 5);
+         setSoftKeyLabels(-1, 39, false);
+         ensureTitleBackgroundLoaded();
+         this.newTimeRankIndex = insertBestLevelTime(resultTimeMs);
+         if (this.newTimeRankIndex >= 0) {
+            saveProgressRecord();
+         }
+
+         menuTransitionDirection = 1;
+         menuTransitionElapsedMs = 0L;
+         screenDirty = true;
+      }
+
+      if (var74 == 1) {
+         if (dialogResultPending) {
+            dialogResultPending = false;
+            menuTransitionElapsedMs = 0L;
+            menuTransitionDirection = 1;
+            if (dialogTextId == 95 && dialogSelection == 1) {
+               deferredGameState = 13;
+               requestedLoadKind = 1;
+               requestGameState(4);
+               requestGameState(4);
+               return;
+            }
+
+            if (dialogTextId == 94 && dialogSelection == 1) {
+               requestGameState(6);
+               timeTrialMode = false;
+               return;
+            }
+         } else {
+            updateMenuSelection();
+            if (isKeyMaskActive(49184, false)) {
+               if ((menuTextIds[menuSelectionIndex] & 268435455) == 214) {
+                  pendingMenuAction = 4;
+                  deferredGameState = 21;
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 215) {
+                  pendingMenuAction = 2;
+                  prepareConfirmationDialog(95, 0, true);
+               } else if ((menuTextIds[menuSelectionIndex] & 268435455) == 216) {
+                  pendingMenuAction = 2;
+                  prepareConfirmationDialog(94, 0, true);
+               }
+            }
+         }
+
+         updateMenuTransition(true);
+      }
+
+      if (var74 == 2 && (screenDirty || GameLib.justResumed) && (!dialogResultPending || dialogTextId != 95 || dialogSelection != 1)) {
+         drawMenuBackground();
+         if (!dialogVisible) {
+            drawMenuBackground();
+            menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+            short var76 = 204;
+            if (timeTrialFailed) {
+               var76 = 205;
+            }
+
+            fontSprites[0].drawString(GameLib.graphics, GameLib.getText(var76).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+            fontSprites[0].setPalette(1);
+            StringBuffer var97 = new StringBuffer();
+            String var79 = var97.append(GameLib.getText(206).toUpperCase()).append("    ").append(formatRecordTime(resultTimeMs)).toString();
+            fontSprites[0].drawString(GameLib.graphics, var79, GameLib.getScreenWidth() >> 1, 48, 3);
+            String var82;
+            if (!timeTrialFailed && this.newTimeRankIndex >= 0) {
+               var97 = new StringBuffer();
+               int var81;
+               var82 = var97.append(GameLib.getText(207).toUpperCase())
+                  .append("    ")
+                  .append(GameLib.getText(var81 = 209 + this.newTimeRankIndex).toUpperCase())
+                  .toString();
+            } else {
+               var82 = GameLib.getText(222).toUpperCase();
+            }
+
+            fontSprites[0].drawString(GameLib.graphics, var82, GameLib.getScreenWidth() >> 1, 78, 3);
+            drawMenuItems(GameLib.graphics, 152);
+            GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+         }
+
+         screenDirty = false;
+      }
+   }
+
+   /** Runs one phase of the stage intro text (state 24). Inlined by the original's optimizer. */
+   private void runStageIntroPhase(int var84) {
+      if (var84 == 0) {
+         currentWrappedText = getUpperCaseText(171 + levelIndex);
+         currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 10);
+         fontSprites[0].measureText(currentWrappedText);
+         currentTextHeight = Sprite.getTextHeight();
+         fontSprites[0].setLineSpacing(5);
+         setSoftKeyLabels(-1, -1, false);
+         screenStepOrScrollY = GameLib.getScreenHeight() - 28;
+         ensureTitleBackgroundLoaded();
+         screenDirty = true;
+         saveProgressRecord();
+      }
+
+      if (var84 == 1) {
+         byte var87 = 1;
+         if (isKeyMaskActive(16416, false)) {
+            pendingMenuAction = 1;
+            deferredGameState = 13;
+            requestedLoadKind = 1;
+         } else if (isKeyMaskActive(2304, true)) {
+            var87 = 2;
+         } else if (isKeyMaskActive(1028, true)) {
+            var87 = -1;
+         }
+
+         if (screenStepOrScrollY + currentTextHeight > 28) {
+            screenStepOrScrollY -= var87;
+         } else {
+            screenStepOrScrollY = GameLib.getScreenHeight() - 28;
+         }
+
+         if (currentTextHeight <= GameLib.getScreenHeight() - 56) {
+            screenStepOrScrollY = GameLib.getScreenHeight() >> 1;
+         }
+
+         updateMenuTransition(true);
+      }
+
+      if (var84 == 2) {
+         drawMenuBackground();
+         if ((System.currentTimeMillis() & 512L) != 0L) {
+            this.drawCenteredText(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
+         }
+
+         menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
+         int var89;
+         fontSprites[0]
+            .drawString(GameLib.graphics, GameLib.getText(var89 = levelTitleTextIds[levelIndex]).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+         GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
+         fontSprites[0].setPalette(4);
+         // The original computes currentTextHeight and this value and pops both with one pop2
+         // (probably unused arguments of an inlined helper); our ProGuard replay cannot produce that.
+         int var10001 = GameLib.getScreenHeight() - 56;
+         fontSprites[0].drawString(GameLib.graphics, currentWrappedText, GameLib.getScreenWidth() >> 1, screenStepOrScrollY, 3);
+         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+      }
+   }
+
+   /** Runs one phase of the ending text (state 26). Inlined by the original's optimizer. */
+   private static void runEndingPhase(int var90) {
+      if (var90 == 0) {
+         setSoftKeyLabels(-1, 44, true);
+         creditsAdvanceRequested = false;
+         ensureTitleBackgroundLoaded();
+      }
+
+      if (var90 == 1 && creditsAdvanceRequested) {
+         requestGameState(14);
+      }
+
+      if (var90 == 2) {
+         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+         if (titleBackgroundSprite != null) {
+            titleBackgroundSprite.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
+         }
+
+         Sprite var10000 = fontSprites[0];
+         String var92 = var10000.wrapText(GameLib.getText(182).toUpperCase(), GameLib.getScreenWidth() - 40);
+         fontSprites[0].drawMultilineString(GameLib.graphics, var92, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
+         if (isKeyMaskActive(32768, false)) {
+            creditsAdvanceRequested = true;
+         }
       }
    }
 
@@ -2035,6 +2162,19 @@ public final class Game extends GameLib implements Constants {
       dialogTextId = var0;
       dialogRawText = GameLib.getText(var0).toUpperCase();
       dialogSelection = var1;
+      currentWrappedText = fontSprites[0].wrapText(dialogRawText, 156);
+      fontSprites[0].measureText(currentWrappedText);
+      dialogTextHeight = Sprite.getTextHeight();
+      screenDirty = true;
+   }
+
+   /** Opens a yes/no dialog showing a ready-made text. Inlined by the original's optimizer. */
+   private static void prepareTextDialog(String text, int selection, boolean allowsCancel) {
+      dialogKind = 1;
+      dialogAllowsCancel = allowsCancel;
+      dialogTextId = -1;
+      dialogRawText = text;
+      dialogSelection = selection;
       currentWrappedText = fontSprites[0].wrapText(dialogRawText, 156);
       fontSprites[0].measureText(currentWrappedText);
       dialogTextHeight = Sprite.getTextHeight();
