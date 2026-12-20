@@ -89,423 +89,477 @@ public final class Sprite {
    private static int[] tempRect = new int[4];
 
    final void load(byte[] var1, int var2) {
-      int var6 = 0;
-      byte[] var7 = var1;
-      Sprite var8 = this;
-      if (var1 != null) {
-         try {
+      this.loadFromBytes(var1, getDataStart(), getDefaultPaletteMask(), true, null);
+   }
+
+   /** Parses a whole sprite file starting at {@code offset}. Inlined by the original's optimizer. */
+   private void loadFromBytes(byte[] data, int offset, int paletteMask, boolean loadImages, Object unused) {
+      ignoreArgument(unused);
+      try {
+         if (data == null) {
+            return;
+         }
+
+         System.gc();
+         offset++;
+         offset++;
+         this.flags = (data[offset++] & 255) + ((data[offset++] & 255) << 8) + ((data[offset++] & 255) << 16) + ((data[offset++] & 255) << 24);
+         offset = this.loadModules(offset, data);
+         offset = this.loadFModules(offset, data);
+         offset = this.loadFrames(offset, data);
+         offset = this.loadAFrames(offset, data);
+         offset = this.loadAnims(offset, data);
+         if (this.moduleCount <= 0) {
             System.gc();
-            var6++;
-            int var10002 = ++var6;
-            var6++;
-            var8.flags = (var7[var10002] & 255) + ((var7[var6++] & 255) << 8) + ((var7[var6++] & 255) << 16) + ((var7[var6++] & 255) << 24);
-            byte[] var9 = var7;
-            Sprite var11 = var8;
-            int var10 = var6 + 1;
-            var8.moduleCount = (short)((var9[var6] & 255) + ((var9[var10++] & 255) << 8));
-            if (var8.moduleCount > 0) {
-               if ((var8.flags & 34) != 0) {
-                  var8.moduleImageX = new short[var8.moduleCount];
-                  var8.moduleImageY = new short[var8.moduleCount];
-               }
+            return;
+         }
 
-               var8.moduleWidth = new short[var8.moduleCount];
-               var8.moduleHeight = new short[var8.moduleCount];
-               int var12 = 0;
-               byte var13 = 0;
-               short[][] var14 = null;
-               var8.moduleType = new byte[var8.moduleCount];
-               var8.moduleColor = new int[var8.moduleCount];
-               boolean var15 = false;
-               boolean var16 = false;
-               boolean var17 = false;
+         if ((this.flags & 16777216) != 0) {
+            offset = this.loadImageData(offset, data, paletteMask, loadImages);
+         }
 
-               for (int var20 = 0; var20 < var11.moduleCount; var20++) {
-                  boolean var21 = false;
-                  boolean var22 = false;
-                  if ((var9[var10] & 255) == 0) {
-                     var10++;
-                     var11.moduleType[var20] = 0;
-                     var15 = false;
-                     var16 = true;
-                     var17 = true;
-                  } else if ((var9[var10] & 255) == 255) {
-                     var10++;
-                     var11.moduleType[var20] = 1;
-                     var15 = true;
-                     var16 = false;
-                     var17 = true;
-                  } else if ((var9[var10] & 255) == 254) {
-                     var10++;
-                     var11.moduleType[var20] = 2;
-                     var15 = true;
-                     var16 = false;
-                     var17 = true;
-                  } else if ((var9[var10] & 255) == 253) {
-                     var10++;
-                     var11.moduleType[var20] = 5;
-                     var15 = false;
-                     var16 = false;
-                     var17 = true;
-                  } else if ((var9[var10] & 255) == 252) {
-                     var10++;
-                     var11.moduleType[var20] = 3;
-                     var15 = true;
-                     var16 = false;
-                     var17 = true;
-                     var21 = true;
-                  } else if ((var9[var10] & 255) == 251) {
-                     var10++;
-                     var11.moduleType[var20] = 4;
-                     var15 = true;
-                     var16 = false;
-                     var17 = true;
-                     var21 = true;
-                  } else if ((var9[var10] & 255) == 250) {
-                     var10++;
-                     var11.moduleType[var20] = 6;
-                     var15 = true;
-                     var16 = false;
-                     var17 = false;
-                     var22 = true;
-                  } else if ((var9[var10] & 255) == 249) {
-                     var10++;
-                     var11.moduleType[var20] = 7;
-                     var15 = true;
-                     var16 = false;
-                     var17 = false;
-                     var22 = true;
-                  }
+         this.moduleRemaps = new short[16][];
+         this.currentRemap = -1;
+         System.gc();
+      } catch (Exception var7) {
+      }
+   }
 
-                  if (var15) {
-                     var11.moduleColor[var20] = (var9[var10++] & 255)
-                        + ((var9[var10++] & 255) << 8)
-                        + ((var9[var10++] & 255) << 16)
-                        + ((var9[var10++] & 255) << 24);
-                  }
+   /** Returns the offset sprite data starts at. Inlined by the original's optimizer. */
+   private static int getDataStart() {
+      return 0;
+   }
 
-                  if (var16 && (var11.flags & 32) != 0) {
-                     var11.moduleImageX[var20] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                     var11.moduleImageY[var20] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                  }
+   /** Returns the palette mask that keeps every color channel. Inlined by the original's optimizer. */
+   private static int getDefaultPaletteMask() {
+      return 16777215;
+   }
 
-                  if (var17) {
-                     if ((var11.flags & 16) == 0) {
-                        var11.moduleWidth[var20] = (short)(var9[var10++] & 255);
-                        var11.moduleHeight[var20] = (short)(var9[var10++] & 255);
-                     } else {
-                        var11.moduleWidth[var20] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                        var11.moduleHeight[var20] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                     }
-                  }
+   /** Does nothing: the original passed this argument along but never read it. Inlined by the original's optimizer. */
+   private static void ignoreArgument(Object argument) {
+   }
 
-                  if (var21) {
-                     if (var14 == null) {
-                        var14 = new short[var11.moduleCount][];
-                     }
+   /** Does nothing: the original passed these image options along but never read them. Inlined by the original's optimizer. */
+   private static void ignoreImageOptions(int paletteMask, boolean loadImages) {
+   }
 
-                     short[] var23;
-                     (var23 = new short[2])[0] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                     var23[1] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                     var14[var20] = var23;
-                     var12++;
-                     var13 += 2;
-                  }
+   /** Reads the module table. Inlined by the original's optimizer. */
+   private int loadModules(int offset, byte[] data) {
+      this.moduleCount = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+      if (this.moduleCount > 0) {
+         if ((this.flags & 34) != 0) {
+            this.moduleImageX = new short[this.moduleCount];
+            this.moduleImageY = new short[this.moduleCount];
+         }
 
-                  if (var22) {
-                     if (var14 == null) {
-                        var14 = new short[var11.moduleCount][];
-                     }
+         this.moduleWidth = new short[this.moduleCount];
+         this.moduleHeight = new short[this.moduleCount];
+         int shapeCount = 0;
+         int shapeDataLength = 0;
+         short[][] shapes = null;
+         this.moduleType = new byte[this.moduleCount];
+         this.moduleColor = new int[this.moduleCount];
+         boolean hasColor = false;
+         boolean hasImagePos = false;
+         boolean hasSize = false;
+         boolean hasLine = false;
+         boolean hasQuad = false;
 
-                     short[] var24;
-                     (var24 = new short[4])[0] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                     var24[1] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                     var24[2] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                     var24[3] = (short)((var9[var10++] & 255) + ((var9[var10++] & 255) << 8));
-                     var14[var20] = var24;
-                     var12++;
-                     var13 += 4;
-                  }
-               }
-
-               if (var12 > 0) {
-                  var11.moduleShapeData = new short[var13];
-                  var11.moduleShapeIndex = new short[var12 << 1];
-                  int var25 = 0;
-                  short var26 = 0;
-
-                  for (short var27 = 0; var27 < var11.moduleCount; var27++) {
-                     byte var28;
-                     if (var11.moduleType[var27] == 3 || var11.moduleType[var27] == 4) {
-                        var28 = 2;
-                     } else if (var11.moduleType[var27] != 6 && var11.moduleType[var27] != 7) {
-                        var28 = -1;
-                     } else {
-                        var28 = 4;
-                     }
-
-                     if (var28 > 0) {
-                        var11.moduleShapeIndex[var25 << 1] = var27;
-                        var11.moduleShapeIndex[(var25 << 1) + 1] = var26;
-
-                        for (int var29 = 0; var29 < var28; var29++) {
-                           var11.moduleShapeData[var26] = var14[var27][var29];
-                           var26++;
-                        }
-
-                        var14[var27] = null;
-                        var25++;
-                     }
-                  }
-               }
+         for (int i = 0; i < this.moduleCount; i++) {
+            hasLine = false;
+            hasQuad = false;
+            if ((data[offset] & 255) == 0) {
+               offset++;
+               this.moduleType[i] = 0;
+               hasColor = false;
+               hasImagePos = true;
+               hasSize = true;
+            } else if ((data[offset] & 255) == 255) {
+               offset++;
+               this.moduleType[i] = 1;
+               hasColor = true;
+               hasImagePos = false;
+               hasSize = true;
+            } else if ((data[offset] & 255) == 254) {
+               offset++;
+               this.moduleType[i] = 2;
+               hasColor = true;
+               hasImagePos = false;
+               hasSize = true;
+            } else if ((data[offset] & 255) == 253) {
+               offset++;
+               this.moduleType[i] = 5;
+               hasColor = false;
+               hasImagePos = false;
+               hasSize = true;
+            } else if ((data[offset] & 255) == 252) {
+               offset++;
+               this.moduleType[i] = 3;
+               hasColor = true;
+               hasImagePos = false;
+               hasSize = true;
+               hasLine = true;
+            } else if ((data[offset] & 255) == 251) {
+               offset++;
+               this.moduleType[i] = 4;
+               hasColor = true;
+               hasImagePos = false;
+               hasSize = true;
+               hasLine = true;
+            } else if ((data[offset] & 255) == 250) {
+               offset++;
+               this.moduleType[i] = 6;
+               hasColor = true;
+               hasImagePos = false;
+               hasSize = false;
+               hasQuad = true;
+            } else if ((data[offset] & 255) == 249) {
+               offset++;
+               this.moduleType[i] = 7;
+               hasColor = true;
+               hasImagePos = false;
+               hasSize = false;
+               hasQuad = true;
             }
 
-            byte[] var31 = var7;
-            Sprite var33 = var8;
-            int var32 = var10 + 1;
-            short var34;
-            if ((var34 = (short)((var31[var10] & 255) + ((var31[var32++] & 255) << 8))) > 0) {
-               var8.fmoduleModule = new byte[var34];
-               var8.fmoduleX = new byte[var34];
-               var8.fmoduleY = new byte[var34];
-               var8.fmoduleFlags = new byte[var34];
-               if ((var8.flags & 16384) != 0) {
-                  var8.fmodulePalette = new byte[var34];
-               }
-
-               for (int var35 = 0; var35 < var34; var35++) {
-                  var33.fmoduleModule[var35] = var31[var32++];
-                  var33.fmoduleX[var35] = var31[var32++];
-                  var33.fmoduleY[var35] = var31[var32++];
-                  if ((var33.flags & 16384) != 0) {
-                     var33.fmodulePalette[var35] = var31[var32++];
-                  }
-
-                  var33.fmoduleFlags[var35] = var31[var32++];
-               }
+            if (hasColor) {
+               this.moduleColor[i] = (data[offset++] & 255)
+                  + ((data[offset++] & 255) << 8)
+                  + ((data[offset++] & 255) << 16)
+                  + ((data[offset++] & 255) << 24);
             }
 
-            byte[] var37 = var7;
-            int var38 = var32;
-            Sprite var39 = var8;
-            if ((var8.flags & 32768) != 0) {
-               var38 = var32 + 1;
-               short var40 = (short)((var37[var32] & 255) + ((var37[var38++] & 255) << 8));
-               if ((var8.flags & 1024) == 0) {
-                  var8.frameRects = new byte[var40 << 2];
-                  System.arraycopy(var37, var38, var8.frameRects, 0, var40 << 2);
-                  var38 += var40 << 2;
+            if (hasImagePos && (this.flags & 32) != 0) {
+               this.moduleImageX[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               this.moduleImageY[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+            }
+
+            if (hasSize) {
+               if ((this.flags & 16) == 0) {
+                  this.moduleWidth[i] = (short)(data[offset++] & 255);
+                  this.moduleHeight[i] = (short)(data[offset++] & 255);
                } else {
-                  var8.frameRectsShort = new short[var40 << 2];
-                  var38 = readShorts(var37, var38, var8.frameRectsShort, 0, var40 << 2, false);
+                  this.moduleWidth[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+                  this.moduleHeight[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
                }
             }
 
-            short var41;
-            if ((var41 = (short)((var37[var38++] & 255) + ((var37[var38++] & 255) << 8))) > 0) {
-               var8.frameModuleCount = new byte[var41];
-               var8.frameFirstModule = new short[var41];
-               if ((var8.flags & 32768) != 0) {
-                  var8.frameFirstRect = new short[var41 + 1];
+            if (hasLine) {
+               if (shapes == null) {
+                  shapes = new short[this.moduleCount][];
                }
 
-               short var42 = 0;
+               short[] line;
+               (line = new short[2])[0] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               line[1] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               shapes[i] = line;
+               shapeCount++;
+               shapeDataLength += 2;
+            }
 
-               for (int var43 = 0; var43 < var41; var43++) {
-                  var39.frameModuleCount[var43] = var37[var38++];
-                  int var248 = ++var38;
-                  var38++;
-                  var39.frameFirstModule[var43] = (short)((var37[var248] & 255) + ((var37[var38++] & 255) << 8));
-                  if ((var39.flags & 32768) != 0 && (var39.flags & 32768) != 0) {
-                     var39.frameFirstRect[var43] = var42;
-                     var42 = (short)(var42 + var37[var38++]);
-                  }
+            if (hasQuad) {
+               if (shapes == null) {
+                  shapes = new short[this.moduleCount][];
                }
 
-               if ((var39.flags & 32768) != 0) {
-                  var39.frameFirstRect[var39.frameFirstRect.length - 1] = var42;
-               }
+               short[] quad;
+               (quad = new short[4])[0] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               quad[1] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               quad[2] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               quad[3] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               shapes[i] = quad;
+               shapeCount++;
+               shapeDataLength += 4;
+            }
+         }
 
-               if ((var39.flags & 1024) == 0) {
-                  var38 += var41 << 2;
+         if (shapeCount > 0) {
+            this.moduleShapeData = new short[shapeDataLength];
+            this.moduleShapeIndex = new short[shapeCount << 1];
+            int shapeIndex = 0;
+            short dataIndex = 0;
+
+            for (short m = 0; m < this.moduleCount; m++) {
+               byte length;
+               if (this.moduleType[m] == 3 || this.moduleType[m] == 4) {
+                  length = 2;
+               } else if (this.moduleType[m] == 6 || this.moduleType[m] == 7) {
+                  length = 4;
                } else {
-                  var38 += var41 << 3;
+                  length = -1;
                }
-            }
 
-            int var44 = var38;
-            byte[] var45 = var7;
-            Sprite var47 = var8;
-            int var46 = var44 + 1;
-            short var48;
-            if ((var48 = (short)((var45[var44] & 255) + ((var45[var46++] & 255) << 8))) > 0) {
-               var8.aframeFrame = new byte[var48];
-               var8.aframeTime = new byte[var48];
-               var8.aframeX = new byte[var48];
-               var8.aframeY = new byte[var48];
-               var8.aframeFlags = new byte[var48];
+               if (length > 0) {
+                  this.moduleShapeIndex[shapeIndex << 1] = m;
+                  this.moduleShapeIndex[(shapeIndex << 1) + 1] = dataIndex;
 
-               for (int var49 = 0; var49 < var48; var49++) {
-                  var47.aframeFrame[var49] = var45[var46++];
-                  var47.aframeTime[var49] = var45[var46++];
-                  var47.aframeX[var49] = var45[var46++];
-                  var47.aframeY[var49] = var45[var46++];
-                  var47.aframeFlags[var49] = var45[var46++];
-               }
-            }
-
-            byte[] var51 = var7;
-            Sprite var53 = var8;
-            int var52 = var46 + 1;
-            short var54;
-            if ((var54 = (short)((var51[var46] & 255) + ((var51[var52++] & 255) << 8))) > 0) {
-               var8.animFrameCount = new byte[var54];
-               var8.animFirstAFrame = new short[var54];
-
-               for (int var55 = 0; var55 < var54; var55++) {
-                  var53.animFrameCount[var55] = var51[var52++];
-                  int var255 = ++var52;
-                  var52++;
-                  var53.animFirstAFrame[var55] = (short)((var51[var255] & 255) + ((var51[var52++] & 255) << 8));
-               }
-            }
-
-            if (var8.moduleCount <= 0) {
-               System.gc();
-            } else {
-               if ((var8.flags & 16777216) != 0) {
-                  byte[] var59 = var7;
-                  Sprite var61 = var8;
-                  if ((var8.flags & 16777216) != 0 && var52 < var7.length) {
-                     int var60 = var52 + 1;
-                     short var62 = (short)((var7[var52] & 255) + ((var7[var60++] & 255) << 8));
-                     var8.paletteCount = var7[var60++] & 255;
-                     var8.colorsPerPalette = var7[var60++] & 255;
-                     if (var8.colorsPerPalette == 0) {
-                        var8.colorsPerPalette = 256;
-                     }
-
-                     if (var8.palettes == null) {
-                        var8.palettes = new int[16][];
-                     }
-
-                     for (int var63 = 0; var63 < var61.paletteCount; var63++) {
-                        var61.palettes[var63] = new int[var61.colorsPerPalette];
-                        if (var62 == -30584) {
-                           for (int var64 = 0; var64 < var61.colorsPerPalette; var64++) {
-                              int var65;
-                              if ((
-                                    (
-                                          var65 = (var59[var60++] & 255)
-                                             + ((var59[var60++] & 255) << 8)
-                                             + ((var59[var60++] & 255) << 16)
-                                             + ((var59[var60++] & 255) << 24)
-                                       )
-                                       & 0xFF000000
-                                 )
-                                 != -16777216) {
-                                 var61.hasTransparency = true;
-                              }
-
-                              var61.palettes[var63][var64] = var65;
-                           }
-                        } else if (var62 == 17476) {
-                           for (int var66 = 0; var66 < var61.colorsPerPalette; var66++) {
-                              short var67;
-                              if (((var67 = (short)((var59[var60++] & 255) + ((var59[var60++] & 255) << 8))) & '\uf000') != 61440) {
-                                 var61.hasTransparency = true;
-                              }
-
-                              var61.palettes[var63][var66] = (var67 & '\uf000') << 16
-                                 | (var67 & '\uf000') << 12
-                                 | (var67 & 3840) << 12
-                                 | (var67 & 3840) << 8
-                                 | (var67 & 240) << 8
-                                 | (var67 & 240) << 4
-                                 | (var67 & 15) << 4
-                                 | var67 & 15;
-                           }
-                        } else if (var62 == 21781) {
-                           for (int var68 = 0; var68 < var61.colorsPerPalette; var68++) {
-                              short var69 = (short)((var59[var60++] & 255) + ((var59[var60++] & 255) << 8));
-                              int var70 = -16777216;
-                              if ((var69 & '耀') != 32768) {
-                                 var70 = 0;
-                                 var61.hasTransparency = true;
-                              }
-
-                              var61.palettes[var63][var68] = var70 | (var69 & 31744) << 9 | (var69 & 992) << 6 | (var69 & 31) << 3;
-                           }
-                        } else if (var62 == 25861) {
-                           for (int var71 = 0; var71 < var61.colorsPerPalette; var71++) {
-                              short var72 = (short)((var59[var60++] & 255) + ((var59[var60++] & 255) << 8));
-                              int var73 = -16777216;
-                              if (var72 == '\uf81f') {
-                                 var73 = 0;
-                                 var61.hasTransparency = true;
-                              }
-
-                              var61.palettes[var63][var71] = var73 | (var72 & '\uf800') << 8 | (var72 & 2016) << 5 | (var72 & 31) << 3;
-                           }
-                        }
-                     }
-
-                     var61.pixelFormat = (short)((var59[var60++] & 255) + ((var59[var60++] & 255) << 8));
-                     if (var61.pixelFormat == 25840) {
-                        int var74 = var61.colorsPerPalette - 1;
-                        var61.pixelMask = 1;
-
-                        for (var61.bitsPerPixel = 0; var74 != 0; var61.bitsPerPixel++) {
-                           var74 >>= 1;
-                           var61.pixelMask <<= 1;
-                        }
-
-                        var61.pixelMask--;
-                     }
-
-                     if (var61.moduleCount > 0) {
-                        var61.moduleDataOffset = new int[var61.moduleCount];
-                        int var75 = 0;
-                        int var76 = var60;
-
-                        for (int var77 = 0; var77 < var61.moduleCount; var77++) {
-                           int var78;
-                           if ((var61.flags & 128) != 0) {
-                              var78 = (var59[var60++] & 255) + ((var59[var60++] & 255) << 8) + ((var59[var60++] & 255) << 16) + ((var59[var60++] & 255) << 24);
-                           } else {
-                              var78 = (short)((var59[var60++] & 255) + ((var59[var60++] & 255) << 8));
-                           }
-
-                           var61.moduleDataOffset[var77] = var75;
-                           var75 += var78;
-                           var60 += var78;
-                        }
-
-                        var60 = var76;
-                        var61.moduleData = new byte[var75];
-
-                        for (int var79 = 0; var79 < var61.moduleCount; var79++) {
-                           int var80;
-                           if ((var61.flags & 128) != 0) {
-                              var80 = (var59[var60++] & 255) + ((var59[var60++] & 255) << 8) + ((var59[var60++] & 255) << 16) + ((var59[var60++] & 255) << 24);
-                           } else {
-                              var80 = (short)((var59[var60++] & 255) + ((var59[var60++] & 255) << 8));
-                           }
-
-                           System.arraycopy(var59, var60, var61.moduleData, var61.moduleDataOffset[var79], var80);
-                           var60 += var80;
-                        }
-                     }
+                  for (int j = 0; j < length; j++) {
+                     this.moduleShapeData[dataIndex] = shapes[m][j];
+                     dataIndex++;
                   }
-               }
 
-               var8.moduleRemaps = new short[16][];
-               var8.currentRemap = -1;
-               System.gc();
+                  shapes[m] = null;
+                  shapeIndex++;
+               }
             }
-         } catch (Exception var83) {
          }
       }
+
+      return offset;
+   }
+
+   /** Reads the frame-module table. Inlined by the original's optimizer. */
+   private int loadFModules(int offset, byte[] data) {
+      short count;
+      if ((count = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8))) > 0) {
+         this.fmoduleModule = new byte[count];
+         this.fmoduleX = new byte[count];
+         this.fmoduleY = new byte[count];
+         this.fmoduleFlags = new byte[count];
+         if ((this.flags & 16384) != 0) {
+            this.fmodulePalette = new byte[count];
+         }
+
+         for (int i = 0; i < count; i++) {
+            this.fmoduleModule[i] = data[offset++];
+            this.fmoduleX[i] = data[offset++];
+            this.fmoduleY[i] = data[offset++];
+            if ((this.flags & 16384) != 0) {
+               this.fmodulePalette[i] = data[offset++];
+            }
+
+            this.fmoduleFlags[i] = data[offset++];
+         }
+      }
+
+      return offset;
+   }
+
+   /** Reads the frame rectangles and the frame table. Inlined by the original's optimizer. */
+   private int loadFrames(int offset, byte[] data) {
+      if ((this.flags & 32768) != 0) {
+         short rectCount = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+         if ((this.flags & 1024) == 0) {
+            this.frameRects = new byte[rectCount << 2];
+            System.arraycopy(data, offset, this.frameRects, 0, rectCount << 2);
+            offset += rectCount << 2;
+         } else {
+            this.frameRectsShort = new short[rectCount << 2];
+            offset = readShorts(data, offset, this.frameRectsShort, 0, rectCount << 2, false);
+         }
+      }
+
+      short count;
+      if ((count = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8))) > 0) {
+         this.frameModuleCount = new byte[count];
+         this.frameFirstModule = new short[count];
+         if ((this.flags & 32768) != 0) {
+            this.frameFirstRect = new short[count + 1];
+         }
+
+         short rectIndex = 0;
+
+         for (int i = 0; i < count; i++) {
+            this.frameModuleCount[i] = data[offset++];
+            offset++;
+            this.frameFirstModule[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+            if ((this.flags & 32768) != 0 && (this.flags & 32768) != 0) {
+               this.frameFirstRect[i] = rectIndex;
+               rectIndex = (short)(rectIndex + data[offset++]);
+            }
+         }
+
+         if ((this.flags & 32768) != 0) {
+            this.frameFirstRect[this.frameFirstRect.length - 1] = rectIndex;
+         }
+
+         if ((this.flags & 1024) == 0) {
+            offset += count << 2;
+         } else {
+            offset += count << 3;
+         }
+      }
+
+      return offset;
+   }
+
+   /** Reads the animation-frame table. Inlined by the original's optimizer. */
+   private int loadAFrames(int offset, byte[] data) {
+      short count;
+      if ((count = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8))) > 0) {
+         this.aframeFrame = new byte[count];
+         this.aframeTime = new byte[count];
+         this.aframeX = new byte[count];
+         this.aframeY = new byte[count];
+         this.aframeFlags = new byte[count];
+
+         for (int i = 0; i < count; i++) {
+            this.aframeFrame[i] = data[offset++];
+            this.aframeTime[i] = data[offset++];
+            this.aframeX[i] = data[offset++];
+            this.aframeY[i] = data[offset++];
+            this.aframeFlags[i] = data[offset++];
+         }
+      }
+
+      return offset;
+   }
+
+   /** Reads the animation table. Inlined by the original's optimizer. */
+   private int loadAnims(int offset, byte[] data) {
+      short count;
+      if ((count = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8))) > 0) {
+         this.animFrameCount = new byte[count];
+         this.animFirstAFrame = new short[count];
+
+         for (int i = 0; i < count; i++) {
+            this.animFrameCount[i] = data[offset++];
+            offset++;
+            this.animFirstAFrame[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+         }
+      }
+
+      return offset;
+   }
+
+   /** Reads the palettes and the module pixel data. Inlined by the original's optimizer. */
+   private int loadImageData(int offset, byte[] data, int paletteMask, boolean loadImages) {
+      ignoreImageOptions(paletteMask, loadImages);
+      if ((this.flags & 16777216) != 0 && offset < data.length) {
+         short format = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+         this.paletteCount = data[offset++] & 255;
+         this.colorsPerPalette = data[offset++] & 255;
+         if (this.colorsPerPalette == 0) {
+            this.colorsPerPalette = 256;
+         }
+
+         if (this.palettes == null) {
+            this.palettes = new int[16][];
+         }
+
+         paletteLoop:
+         for (int p = 0; p < this.paletteCount; p++) {
+            this.palettes[p] = new int[this.colorsPerPalette];
+            if (format == -30584) {
+               for (int c = 0; ; c++) {
+                  if (c >= this.colorsPerPalette) {
+                     continue paletteLoop;
+                  }
+
+                  int color;
+                  if ((
+                        (
+                              color = (data[offset++] & 255)
+                                 + ((data[offset++] & 255) << 8)
+                                 + ((data[offset++] & 255) << 16)
+                                 + ((data[offset++] & 255) << 24)
+                           )
+                           & 0xFF000000
+                     )
+                     != -16777216) {
+                     this.hasTransparency = true;
+                  }
+
+                  this.palettes[p][c] = color;
+               }
+            } else if (format == 17476) {
+               for (int c = 0; ; c++) {
+                  if (c >= this.colorsPerPalette) {
+                     continue paletteLoop;
+                  }
+
+                  short color;
+                  if (((color = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8))) & '\uf000') != 61440) {
+                     this.hasTransparency = true;
+                  }
+
+                  this.palettes[p][c] = (color & '\uf000') << 16
+                     | (color & '\uf000') << 12
+                     | (color & 3840) << 12
+                     | (color & 3840) << 8
+                     | (color & 240) << 8
+                     | (color & 240) << 4
+                     | (color & 15) << 4
+                     | color & 15;
+               }
+            } else if (format == 21781) {
+               for (int c = 0; ; c++) {
+                  if (c >= this.colorsPerPalette) {
+                     continue paletteLoop;
+                  }
+
+                  short color = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+                  int alpha = -16777216;
+                  if ((color & '耀') != 32768) {
+                     alpha = 0;
+                     this.hasTransparency = true;
+                  }
+
+                  this.palettes[p][c] = alpha | (color & 31744) << 9 | (color & 992) << 6 | (color & 31) << 3;
+               }
+            } else if (format == 25861) {
+               for (int c = 0; c < this.colorsPerPalette; c++) {
+                  short color = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+                  int alpha = -16777216;
+                  if (color == '\uf81f') {
+                     alpha = 0;
+                     this.hasTransparency = true;
+                  }
+
+                  this.palettes[p][c] = alpha | (color & '\uf800') << 8 | (color & 2016) << 5 | (color & 31) << 3;
+               }
+            }
+         }
+
+         this.pixelFormat = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+         if (this.pixelFormat == 25840) {
+            int rest = this.colorsPerPalette - 1;
+            this.pixelMask = 1;
+
+            for (this.bitsPerPixel = 0; rest != 0; this.bitsPerPixel++) {
+               rest >>= 1;
+               this.pixelMask <<= 1;
+            }
+
+            this.pixelMask--;
+         }
+
+         if (this.moduleCount > 0) {
+            this.moduleDataOffset = new int[this.moduleCount];
+            int total = 0;
+            int start = offset;
+
+            for (int m = 0; m < this.moduleCount; m++) {
+               int size;
+               if ((this.flags & 128) != 0) {
+                  size = (data[offset++] & 255) + ((data[offset++] & 255) << 8) + ((data[offset++] & 255) << 16) + ((data[offset++] & 255) << 24);
+               } else {
+                  size = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               }
+
+               this.moduleDataOffset[m] = total;
+               total += size;
+               offset += size;
+            }
+
+            offset = start;
+            this.moduleData = new byte[total];
+
+            for (int m = 0; m < this.moduleCount; m++) {
+               int size;
+               if ((this.flags & 128) != 0) {
+                  size = (data[offset++] & 255) + ((data[offset++] & 255) << 8) + ((data[offset++] & 255) << 16) + ((data[offset++] & 255) << 24);
+               } else {
+                  size = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               }
+
+               System.arraycopy(data, offset, this.moduleData, this.getModuleDataOffset(m), size);
+               offset += size;
+            }
+         }
+      }
+
+      return offset;
    }
 
    final int getAFrameTime(int var1, int var2) {
@@ -563,15 +617,22 @@ public final class Sprite {
       boundsMaxX = Integer.MIN_VALUE;
       boundsMaxY = Integer.MIN_VALUE;
       boundsMode = 1;
-      int var7 = var6;
-      byte var8 = 0;
-      byte var9 = 0;
-      this.paintAFrame(null, var2, var3, var9, var8, var7, 0, 0);
+      this.paintAFrameAt(null, var2, var3, getBoundsOrigin(), getBoundsOrigin(), var6);
       boundsMode = 0;
       var1[0] = boundsMinX;
       var1[1] = boundsMinY;
       var1[2] = boundsMaxX;
       var1[3] = boundsMaxY;
+   }
+
+   /** Paints frame {@code frame} of animation {@code anim} at x, y. Inlined by the original's optimizer. */
+   private void paintAFrameAt(Graphics g, int anim, int frame, int x, int y, int flags) {
+      this.paintAFrame(g, anim, frame, x, y, flags, 0, 0);
+   }
+
+   /** Returns the x and y position frames are placed at while measuring their bounds. Inlined by the original's optimizer. */
+   private static int getBoundsOrigin() {
+      return 0;
    }
 
    private void getFrameBounds(int[] var1, int var2, int var3, int var4, int var5) {
