@@ -853,70 +853,90 @@ public final class Sprite {
             if (var4 + var15 > boundsMaxY) {
                boundsMaxY = var4 + var15;
             }
-         } else if (var14 > 0 && var15 > 0) {
-            if (var1 != null) {
-               int var16 = var1.getClipX();
-               int var17 = var1.getClipY();
-               int var18 = var1.getClipWidth();
-               int var19 = var1.getClipHeight();
-               if ((var5 & 4) != 0) {
-                  int var20 = var14;
-                  var14 = var15;
-                  var15 = var20;
-               }
+            return;
+         }
 
-               if (var3 + var14 < var16 || var4 + var15 < var17 || var3 >= var16 + var18 || var4 >= var17 + var19) {
-                  return;
-               }
+         if (var14 <= 0 || var15 <= 0) {
+            return;
+         }
+
+         if (var1 != null) {
+            int var16 = var1.getClipX();
+            int var17 = var1.getClipY();
+            int var18 = var1.getClipWidth();
+            int var19 = var1.getClipHeight();
+            if ((var5 & 4) != 0) {
+               int var20 = var14;
+               var14 = var15;
+               var15 = var20;
             }
 
-            Image var21 = null;
-            if ((this.flags & 16777216) != 0 && (this.flags & 16777216) != 0) {
-               if (this.imageCache != null && this.imageCache[this.currentPalette] != null) {
-                  var21 = this.imageCache[this.currentPalette][var2];
+            if (var3 + var14 < var16 || var4 + var15 < var17 || var3 >= var16 + var18 || var4 >= var17 + var19) {
+               return;
+            }
+         }
+
+         Image var21 = null;
+         if ((this.flags & 16777216) != 0 && (this.flags & 16777216) != 0) {
+            if (this.imageCache != null && this.imageCache[this.currentPalette] != null) {
+               var21 = this.imageCache[this.currentPalette][var2];
+            }
+
+            if (var21 == null) {
+               int[] var22;
+               if ((var22 = this.decodeModule(var2)) == null) {
+                  return;
                }
 
-               if (var21 == null) {
-                  int[] var22;
-                  if ((var22 = this.decodeModule(var2)) == null) {
-                     return;
-                  }
+               var21 = Image.createRGBImage(var22, var14, var15, this.hasTransparency);
+            }
 
-                  var21 = Image.createRGBImage(var22, var14, var15, this.hasTransparency);
+            int var23 = var21.getWidth();
+            int var24 = var21.getHeight();
+            this.cacheModuleImage(var2, var21);
+            if (isDrawable(this, var21, var3, var4, var23, var24, FLIP_TO_TRANSFORM[var5 & 7], 0, 0)) {
+               if (FLIP_TO_TRANSFORM[var5 & 7] == 0) {
+                  var1.drawImage(var21, var3, var4, 0);
+                  return;
                }
 
-               int var23 = var21.getWidth();
-               int var24 = var21.getHeight();
-               Image var25 = var21;
-               if (this.cachePool >= 0 && this.imageCache[this.currentPalette][var2] == null) {
-                  int var28 = cacheNextSlot[this.cachePool];
-                  short var29;
-                  int var30 = (var29 = cacheSlotKeys[this.cachePool][var28]) >> 10;
-                  int var31 = var29 & 1023;
-                  Sprite var32;
-                  if (var29 >= 0 && (var32 = cacheSlotOwners[this.cachePool][var28]) != null) {
-                     var32.imageCache[var30][var31] = null;
-                  }
-
-                  short var33 = (short)((var2 & 1023) + (this.currentPalette << 10));
-                  cacheSlotKeys[this.cachePool][var28] = var33;
-                  cacheSlotOwners[this.cachePool][var28] = this;
-                  cacheNextSlot[this.cachePool] = (cacheNextSlot[this.cachePool] + 1) % cacheSlotCount[this.cachePool];
-                  this.imageCache[this.currentPalette][var2] = var25;
-               }
-
-               int var10006 = FLIP_TO_TRANSFORM[var5 & 7];
-               if (var21 != null) {
-                  if (FLIP_TO_TRANSFORM[var5 & 7] == 0) {
-                     var1.drawImage(var21, var3, var4, 0);
-                     return;
-                  }
-
-                  var1.drawRegion(var21, 0, 0, var23, var24, FLIP_TO_TRANSFORM[var5 & 7], var3, var4, 0);
-               }
+               var1.drawRegion(var21, 0, 0, var23, var24, FLIP_TO_TRANSFORM[var5 & 7], var3, var4, 0);
             }
          }
       }
+   }
+
+   /** Stores {@code image} as the cached image of {@code module} when an image cache pool is in use. Inlined by the original's optimizer. */
+   private void cacheModuleImage(int module, Object image) {
+      if (this.cachePool >= 0 && this.imageCache[this.currentPalette][module] == null) {
+         int var28 = cacheNextSlot[this.cachePool];
+         short var29;
+         int var30 = (var29 = cacheSlotKeys[this.cachePool][var28]) >> 10;
+         int var31 = var29 & 1023;
+         Sprite var32;
+         if (var29 >= 0 && (var32 = cacheSlotOwners[this.cachePool][var28]) != null) {
+            var32.imageCache[var30][var31] = null;
+         }
+
+         short var33 = (short)((module & 1023) + (this.currentPalette << 10));
+         cacheSlotKeys[this.cachePool][var28] = var33;
+         cacheSlotOwners[this.cachePool][var28] = this;
+         cacheNextSlot[this.cachePool] = (cacheNextSlot[this.cachePool] + 1) % cacheSlotCount[this.cachePool];
+         this.imageCache[this.currentPalette][module] = (Image)image;
+      }
+   }
+
+   /** Returns whether {@code image} can be drawn; the region arguments are not checked. Inlined by the original's optimizer. */
+   private static boolean isDrawable(Sprite sprite, Image image, int x, int y, int width, int height, int transform, int anchorX, int anchorY) {
+      ignoreRegion(sprite, x, y, width, height, transform, anchorX, anchorY);
+      if (image == null) {
+         return false;
+      }
+      return true;
+   }
+
+   /** Does nothing: the original passed these region arguments along but never read them. Inlined by the original's optimizer. */
+   private static void ignoreRegion(Sprite sprite, int x, int y, int width, int height, int transform, int anchorX, int anchorY) {
    }
 
    public static void initImageCachePools(int var0) {
