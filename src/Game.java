@@ -23,7 +23,10 @@ public final class Game extends GameLib implements Constants {
    static final int STATE_BOOT_LOAD = 2;
    /** Title screen with the "do you want sound?" question, then "press 5". */
    static final int STATE_SOUND_PROMPT = 3;
-   /** Loading screen: runs the load in requestedLoadKind step by step, then goes to deferredGameState. */
+   /**
+    * Loading screen: runs the load in requestedLoadKind step by step, then goes to
+    * deferredGameState.
+    */
    static final int STATE_LOADING = 4;
    /** Main menu. */
    static final int STATE_MAIN_MENU = 6;
@@ -35,7 +38,10 @@ public final class Game extends GameLib implements Constants {
    static final int STATE_PAUSE_MENU = 11;
    /** Level play. */
    static final int STATE_LEVEL = 13;
-   /** About screen: scrolling version and copyright text (reached from the main menu and after the ending). */
+   /**
+    * About screen: scrolling version and copyright text (reached from the main menu and after
+    * the ending).
+    */
    static final int STATE_CREDITS = 14;
    /** Help pages (controls for Sonic and the Werehog). Returns to menuReturnState. */
    static final int STATE_HELP = 15;
@@ -269,6 +275,113 @@ public final class Game extends GameLib implements Constants {
    /** Unique ids above this belong to dynamic actors (dynamicActorParams), not level records. */
    private static final int DYNAMIC_ID_BASE = 20000;
 
+   // ---- restartLevelState modes ----
+
+   /** Restart the whole level (after "restart" or "try again"). */
+   static final int RESTART_FULL = 0;
+   /** Go back to the last checkpoint (after losing a life). */
+   static final int RESTART_CHECKPOINT = 1;
+
+   // ---- Camera modes (cameraMode) ----
+
+   /** The camera follows the player (updateFollowCamera). */
+   private static final int CAMERA_FOLLOW = 0;
+   /** The camera is moved by the level task (TASK_OP_CAMERA_MOVE). */
+   private static final int CAMERA_TASK = 1;
+
+   // ---- Screen overlay (screenOverlayState), a translucent cover over the level view ----
+
+   /** No overlay. */
+   private static final int OVERLAY_OFF = 0;
+   /** Overlay shown at screenOverlayAmount. */
+   private static final int OVERLAY_ON = 1;
+   /** Overlay growing to 60%, then OVERLAY_ON. */
+   private static final int OVERLAY_FADING_IN = 2;
+   /** Overlay shrinking to 0, then OVERLAY_OFF. */
+   private static final int OVERLAY_FADING_OUT = 3;
+
+   // ---- Level task (cutscene script) opcodes, read by stepLevelTask ----
+
+   /** Move the task camera: x, y (s16), frames (u8). */
+   private static final int TASK_OP_CAMERA_MOVE = 11;
+   /** Create a task actor: slot, (logged only), sprite, x, y, layer. */
+   private static final int TASK_OP_SPRITE_NEW = 21;
+   /** Delete a task actor: slot. */
+   private static final int TASK_OP_SPRITE_DELETE = 22;
+   /** OR a mask into a task actor's draw flags: slot, mask (s32). */
+   private static final int TASK_OP_ADD_FLAGS = 23;
+   /** Clear a mask from a task actor's draw flags: slot, mask (s32). */
+   private static final int TASK_OP_REMOVE_FLAGS = 24;
+   /** Set a task actor's animation and frame, or let it animate again: slot, animation, frame. */
+   private static final int TASK_OP_SET_MODULE = 25;
+   /** Set a task actor's animation: slot, animation. */
+   private static final int TASK_OP_SET_ANIM = 26;
+   /** Set a task actor's animation relative to an animation base: slot, offset, base slot. */
+   private static final int TASK_OP_SET_ANIM_EX = 27;
+   /** Apply a task actor's animation offset to its position: slot. */
+   private static final int TASK_OP_APPLY_ANIM_OFFSET = 29;
+   /** Set a task actor's position: slot, x, y (s16). */
+   private static final int TASK_OP_SET_POS = 30;
+   /** Set a task actor's two parameters (pixels, stored as fixed point): slot, a, b (s16). */
+   private static final int TASK_OP_SET_PARAMS = 31;
+   /** Set a task actor's palette: slot, palette. */
+   private static final int TASK_OP_SET_PALETTE = 33;
+   /** Wait until a task actor's animation ends: slot. */
+   private static final int TASK_OP_WAIT_END_ANIM = 41;
+   /** Wait a number of frames: frames. */
+   private static final int TASK_OP_WAIT = 42;
+   /** Run an event (triggerTaskEvent): group (a TASK_EVENT_ value), argument. */
+   private static final int TASK_OP_EVENT = 43;
+   /** Set an animation base used by TASK_OP_SET_ANIM_EX: base slot, value. */
+   private static final int TASK_OP_SET_ANIM_BASE = 46;
+
+   // ---- Level task event groups (the first operand of TASK_OP_EVENT) ----
+
+   /** Player control; the argument: 0 enable input, 1 block input and stop, 2 and 3 clear or set a
+    * player draw flag (3 also stops it), 4 enable input and clear that flag, 5 and 6 freeze or
+    * resume the player's control update. */
+   private static final int TASK_EVENT_PLAYER_CONTROL = 0;
+   /** Set cameraMode to the argument. */
+   private static final int TASK_EVENT_CAMERA_MODE = 2;
+   /** Activate the level actor with the argument as id. */
+   private static final int TASK_EVENT_ACTIVATE_ACTOR = 3;
+   /** Cutscene letterbox bars; the argument picks show, hide or slide, small (16) or large (70). */
+   private static final int TASK_EVENT_LETTERBOX = 4;
+   /** Deactivate the level actor with the argument as id. */
+   private static final int TASK_EVENT_DEACTIVATE_ACTOR = 6;
+   /** Remove for good the level actor with the argument as id. */
+   private static final int TASK_EVENT_REMOVE_ACTOR = 7;
+   /** Move the player to the task actor in the argument's slot. */
+   private static final int TASK_EVENT_MOVE_PLAYER = 10;
+   /** Show the screen overlay at 80%. */
+   private static final int TASK_EVENT_OVERLAY_ON = 12;
+   /** Fade the screen overlay out. */
+   private static final int TASK_EVENT_OVERLAY_FADE_OUT = 13;
+   /** Fade the screen overlay in. */
+   private static final int TASK_EVENT_OVERLAY_FADE_IN = 14;
+   /** Set (argument 0) or clear (1) the player's params[19]; meaning unsure. */
+   private static final int TASK_EVENT_PLAYER_PARAM19 = 18;
+   /** Disable (argument 0) or enable (1) skipping the task with the left soft key. */
+   private static final int TASK_EVENT_ALLOW_SKIP = 19;
+   /** Resume (argument 0) or pause (1) the drain of the player's countdown gauge. */
+   private static final int TASK_EVENT_PAUSE_COUNTDOWN = 20;
+   /** Move the boss to the marker in the argument. */
+   private static final int TASK_EVENT_BOSS_TO_MARKER = 21;
+   /** Shake the camera for the argument's number of frames. */
+   private static final int TASK_EVENT_CAMERA_SHAKE = 22;
+   /** Force backward input on the player for the argument's number of frames. */
+   private static final int TASK_EVENT_FORCE_BACKWARD = 23;
+   /** Dialog spoken by Sonic (or the Werehog); the argument is the text id. */
+   private static final int TASK_EVENT_SONIC_SAYS = 24;
+   /** Dialog spoken by Eggman; the argument is the text id. */
+   private static final int TASK_EVENT_EGGMAN_SAYS = 25;
+   /** Wait the argument's number of frames for the dialog to be read (or a key). */
+   private static final int TASK_EVENT_DIALOG_WAIT = 26;
+   /** Close the dialog (Chip flies away). */
+   private static final int TASK_EVENT_DIALOG_END = 27;
+   /** Dialog spoken by Chip, who flies in; the argument is the text id. */
+   private static final int TASK_EVENT_CHIP_SAYS = 31;
+
    // ---- Text ids (GameLib.getText) ----
 
    /** Soft key label "select". */
@@ -474,7 +587,10 @@ public final class Game extends GameLib implements Constants {
    private static int maxSelectableStageGroup = -1;
    private static int[] stageTabColors = new int[]{14835037, 1201877, 16371768, 4249262};
    private static int[] mainMenuTextIds = new int[]{TEXT_CONTINUE, TEXT_NEW_GAME, TEXT_TIME_ATTACK, TEXT_OPTIONS, TEXT_HELP, TEXT_ABOUT, TEXT_EXIT};
-   /** A second copy of the main menu's entries that nothing reads; the original's optimizer removed the field but kept its initializer. */
+   /**
+    * A second copy of the main menu's entries that nothing reads; the original's optimizer
+    * removed the field but kept its initializer.
+    */
    private static int[] spareMainMenuTextIds = new int[]{TEXT_CONTINUE, TEXT_NEW_GAME, TEXT_TIME_ATTACK, TEXT_OPTIONS, TEXT_HELP, TEXT_ABOUT, TEXT_EXIT};
    private static int[] pauseMenuTextIds = new int[]{TEXT_RESUME, TEXT_RESTART, TEXT_SOUND_OFF, TEXT_HELP, TEXT_MAIN_MENU, TEXT_EXIT};
    private static int[] levelTitleTextIds = new int[]{141, 142, 143, 144, 145, 146, 147, 148};
@@ -659,6 +775,10 @@ public final class Game extends GameLib implements Constants {
    private static boolean timeTrialFailed = false;
    private static boolean creditsAdvanceRequested;
 
+   /**
+    * Called by the system when the game is hidden (a call, the menu key): remembers the music
+    * that was playing so showNotify can restart it, stops the music and pauses the game loop.
+    */
    public final void hideNotify() {
       Game self = this;
       interruptedSoundId = -1;
@@ -681,12 +801,20 @@ public final class Game extends GameLib implements Constants {
       GameLib.pause();
    }
 
+   /**
+    * Called by the system when the game is shown again: resumes the game loop, restarts the
+    * music that hideNotify interrupted and drops any keys held meanwhile.
+    */
    public final void showNotify() {
       (this).resume();
       playGameSound(CHANNEL_MUSIC, interruptedSoundId, resumeSoundLoop);
       clearKeyMask(KEYMASK_ALL);
    }
 
+   /**
+    * Starts the stage music if the music channel is idle. Called every other frame during level
+    * play.
+    */
    static void ensureLevelMusic() {
       tryStartLevelMusic();
    }
@@ -700,7 +828,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Starts the stage's music track when the music channel is idle. Inlined by the original's optimizer. */
+   /**
+    * Starts the stage's music track when the music channel is idle. Inlined by the original's
+    * optimizer.
+    */
    private static void startLevelMusicIfIdle() {
       if (!Entity.isChannelPlaying(CHANNEL_MUSIC)) {
          if (isBaseTilesetStageZero(levelIndex)) {
@@ -739,6 +870,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Sets up the sound engine at boot and loads every sound except the stage music tracks. */
    private static void initializeSoundEngine() {
       loadStatusText = "-- LOAD SOUND ENGINE --";
 
@@ -760,6 +892,12 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Plays a sound (one of the SOUND_ or MUSIC_ ids) if sound is enabled, stopping every other
+    * sound first.
+    * A looping sound is restarted by runFrame once its length in musicDurationSeconds has passed.
+    * SOUND_NONE does nothing.
+    */
    static void playGameSound(int channel, int soundId, boolean loop) {
       if (soundId == SOUND_NONE) {
          return;
@@ -793,6 +931,7 @@ public final class Game extends GameLib implements Constants {
       return 0;
    }
 
+   /** Stops the music channel (the argument is ignored) and cancels the music loop. */
    static void stopPrimarySound(int unusedChannel) {
       if (soundEnabled) {
          Entity.stopChannel(CHANNEL_MUSIC);
@@ -800,17 +939,20 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Stops every sound and cancels the music loop. */
    private static void stopGameSounds() {
       musicLoopStartMs = -1L;
       Entity.stopAllSounds();
    }
 
+   /** Releases the music channel's player (the argument is ignored). */
    static void releasePrimarySound(int unusedChannel) {
       if (soundEnabled) {
          Entity.releaseChannel(CHANNEL_MUSIC);
       }
    }
 
+   /** Tells whether sound is enabled and the music channel is playing (the argument is ignored). */
    private static boolean isPrimarySoundPlaying(int unusedChannel) {
       if (soundEnabled) {
          try {
@@ -823,6 +965,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Asks for a change to another state (a STATE_ value). The change happens at the end of the
+    * frame,
+    * after the current state has run its PHASE_EXIT.
+    */
    private static void requestGameState(int state) {
       pendingGameState = state;
       stateChangePending = true;
@@ -834,6 +981,10 @@ public final class Game extends GameLib implements Constants {
    //   with one POP2. Our ProGuard 4.2 replay either deletes that argument code or keeps it as
    //   separate POPs/ISTOREs; javac never compiles source to that shape. Every other instruction
    //   and jump target matches. Behavior is identical.
+   /**
+    * Runs one phase (a PHASE_ value) of the current game state, then the debug code input and
+    * overlay.
+    */
    private void runStatePhase(int phase) {
       try {
          switch (gameState) {
@@ -1081,7 +1232,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Looks up the resource for a load kind; every case was compiled out and yields null, which is discarded. Inlined by the original's optimizer. */
+   /**
+    * Looks up the resource for a load kind; every case was compiled out and yields null, which
+    * is discarded. Inlined by the original's optimizer.
+    */
    private static void selectLoadResource(int kind) {
       switch (kind) {
          case 0:
@@ -1589,7 +1743,7 @@ public final class Game extends GameLib implements Constants {
             if ((dialogTextId == TEXT_RESTART || dialogTextId == TEXT_ASK_TRY_AGAIN) && dialogSelection == 1) {
                savedPlayerState = null;
                levelElapsedMs = 0L;
-               restartLevelState(0);
+               restartLevelState(RESTART_FULL);
                requestGameState(STATE_LEVEL);
                return;
             }
@@ -1713,7 +1867,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one frame of level play: task, camera, actors and the pause check. Inlined by the original's optimizer. */
+   /**
+    * Runs one frame of level play: task, camera, actors and the pause check. Inlined by the
+    * original's optimizer.
+    */
    private void updateLevelFrame() {
       this.keepReceiver();
       if (taskRunning) {
@@ -1721,11 +1878,11 @@ public final class Game extends GameLib implements Constants {
       }
 
       switch (cameraMode) {
-         case 1:
+         case CAMERA_TASK:
             cameraX = taskCameraXFixed8 >> 8;
             cameraY = cameraY + getSmoothedCameraDelta((taskCameraYFixed8 >> 8) - cameraY);
             break;
-         case 0:
+         case CAMERA_FOLLOW:
             updateFollowCamera(false);
       }
 
@@ -1958,7 +2115,7 @@ public final class Game extends GameLib implements Constants {
             if (dialogSelection == 1) {
                savedPlayerState = null;
                levelElapsedMs = 0L;
-               restartLevelState(0);
+               restartLevelState(RESTART_FULL);
                requestGameState(STATE_LEVEL);
                return;
             }
@@ -2156,6 +2313,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * When a load has finished, requests deferredGameState and returns true; otherwise returns
+    * false.
+    */
    private static boolean tryFinishLoadTransition() {
       if (loadTransitionPending && loadComplete) {
          requestGameState(deferredGameState);
@@ -2167,14 +2328,25 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Loads a new sprite from an entry of the open pack. See the five-argument form. */
    private static Sprite loadSpriteFromPack(int entry, int paletteMask, boolean buildCache, boolean freeModules) {
       return loadSpriteFromPack(null, entry, paletteMask, buildCache, freeModules);
    }
 
+   /**
+    * Loads a sprite from an entry of the open pack into the given sprite object. See
+    * loadSpriteFromPack.
+    */
    private static Sprite loadSpriteFromPackInto(Sprite sprite, int entry, int paletteMask, boolean buildCache, boolean freeModules) {
       return loadSpriteFromPack(sprite, entry, paletteMask, buildCache, freeModules);
    }
 
+   /**
+    * Loads a sprite from an entry of the open pack (into a new Sprite when {@code sprite} is null).
+    * For each palette whose bit is set in {@code paletteMask}, either builds the image cache now
+    * ({@code buildCache}) or attaches the sprite to image cache pool 1 to build images on demand.
+    * With both {@code buildCache} and {@code freeModules}, the raw module data is freed afterwards.
+    */
    private static Sprite loadSpriteFromPack(Sprite sprite, int entry, int paletteMask, boolean buildCache, boolean freeModules) {
       if (sprite == null) {
          sprite = new Sprite();
@@ -2200,12 +2372,20 @@ public final class Game extends GameLib implements Constants {
       return sprite;
    }
 
+   /**
+    * Sets the soft key labels drawn by drawSoftKeyLabels. Note the order: the right key's text
+    * id comes
+    * first. -1 means no label; -2 on the left key draws a small triangle instead of a text. The
+    * flag
+    * is stored but never read.
+    */
    private static void setSoftKeyLabels(int rightTextId, int leftTextId, boolean unusedFlag) {
       leftSoftKeyTextId = leftTextId;
       rightSoftKeyTextId = rightTextId;
       aG = unusedFlag;
    }
 
+   /** Draws the soft key labels at the bottom corners (not during the first frames of a level). */
    private static void drawSoftKeyLabels(Graphics g) {
       if (levelDrawWarmupCounter > 0) {
          return;
@@ -2235,6 +2415,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Fills the current menu with the given text ids and restores the selection saved in a menu slot
+    * (a MENU_SLOT_ value).
+    */
    private static void initializeMenuItems(int menuSlot, int[] textIds, int unusedVisibleRows) {
       menuSourceTextIds = textIds;
       menuItemCount = textIds.length;
@@ -2256,7 +2440,10 @@ public final class Game extends GameLib implements Constants {
       return 5;
    }
 
-   /** Restores a menu's saved selection and scrolls it into view. Inlined by the original's optimizer. */
+   /**
+    * Restores a menu's saved selection and scrolls it into view. Inlined by the original's
+    * optimizer.
+    */
    private static void restoreMenuSelection(int menuId, int visibleLimit) {
       menuFirstVisibleIndex = 0;
       menuVisibleItemLimit = visibleLimit;
@@ -2269,6 +2456,9 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Removes the entry with the given text id from the current menu, shifting the later entries up.
+    */
    private static void removeMenuItem(int textId, boolean unusedFlag) {
        boolean found = false;
        for (int i = 0; i < menuItemCount; i++) {
@@ -2291,6 +2481,10 @@ public final class Game extends GameLib implements Constants {
        }
    }
 
+   /**
+    * Moves the menu cursor up or down on key presses, skipping disabled entries and scrolling the
+    * visible rows. Does nothing when every entry is disabled.
+    */
    private static void updateMenuSelection() {
       hasEnabledMenuItems = false;
 
@@ -2342,6 +2536,11 @@ public final class Game extends GameLib implements Constants {
          }
    }
 
+   /**
+    * Advances the menu's open or close transition (MENU_TRANSITION_MS long). When a menu action is
+    * pending, the menu closes first; when it has closed, the action (a MENU_ACTION_ value) runs.
+    * Returns true on the frame a transition ends.
+    */
    private static boolean updateMenuTransition(boolean unusedFlag) {
       if (pendingMenuAction != MENU_ACTION_NONE && menuTransitionDirection == 0) {
          menuTransitionDirection = -1;
@@ -2381,6 +2580,11 @@ public final class Game extends GameLib implements Constants {
       return false;
    }
 
+   /**
+    * Draws the visible rows of the current menu, ending at {@code bottomY}, with scroll arrows when
+    * enabled. The stage selection adds each stage's best rank and the time attack selection its
+    * best time.
+    */
    private static void drawMenuItems(Graphics g, int bottomY) {
       if (showMenuScrollArrows) {
          hudSprites.paintAFrame(g, 17, 0, GameLib.getScreenWidth() >> 1, 30, 0, 0, 0);
@@ -2469,6 +2673,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Fills the menu with the acts of the selected zone, removing the acts not yet unlocked (by
+    * normal
+    * play, or by emeralds in time attack).
+    */
    private static void initializeStageSelectionMenu() {
       int highestLevel = highestUnlockedLevel;
       if (gameState == STATE_TIME_ATTACK_SELECT) {
@@ -2485,6 +2694,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Switches between the zone tabs with left and right, then moves the cursor within the zone. */
    private void updateStageSelectionMenu() {
       int lastGroup = maxSelectableStageGroup > 2 || maxSelectableStageGroup < 0 ? 2 : maxSelectableStageGroup;
       if (isKeyMaskActive(KEYS_LEFT, false)) {
@@ -2520,6 +2730,7 @@ public final class Game extends GameLib implements Constants {
       updateMenuSelection();
    }
 
+   /** Returns the level index of a row of the selected zone. */
    private static int getLevelIndexForGroupRow(int row) {
       int firstLevel = 0;
 
@@ -2531,6 +2742,7 @@ public final class Game extends GameLib implements Constants {
       return level = firstLevel + row;
    }
 
+   /** Draws the stage selection: the zone tabs, the panel, the zone name and the act rows. */
    private static void drawStageSelectionMenu() {
       int lastGroup = maxSelectableStageGroup > 2 || maxSelectableStageGroup < 0 ? 2 : maxSelectableStageGroup;
       setRgbColor(COLOR_PANEL);
@@ -2558,6 +2770,7 @@ public final class Game extends GameLib implements Constants {
       drawMenuItems(GameLib.graphics, (GameLib.getScreenHeight() >> 1) - -20);
    }
 
+   /** Draws one zone tab ("zone N") in its color. */
    private static void drawStageGroupTab(int x, int y, int group) {
       GameLib.graphics.setColor(stageTabColors[group]);
       GameLib.graphics.fillRect(x + 1, y + 3, 43, 17);
@@ -2568,6 +2781,11 @@ public final class Game extends GameLib implements Constants {
       fontSprites[0].drawString(GameLib.graphics, label, x + 7, y + 8, 0);
    }
 
+   /**
+    * Prepares a yes/no dialog with the given text id and initial selection (1 = yes). The
+    * caller shows
+    * it, usually through MENU_ACTION_OPEN_DIALOG.
+    */
    private static void prepareConfirmationDialog(int textId, int selection, boolean allowsCancel) {
       dialogKind = 1;
       dialogAllowsCancel = allowsCancel;
@@ -2593,10 +2811,12 @@ public final class Game extends GameLib implements Constants {
       screenDirty = true;
    }
 
+   /** Sets the drawing color, ignoring the alpha byte. */
    private static void setRgbColor(int argb) {
       GameLib.graphics.setColor(argb & 16777215);
    }
 
+   /** Fills the part of a rectangle that lies inside the current clip, then restores the clip. */
    private static void fillClippedRect(int x, int y, int width, int height) {
       int clipX = GameLib.getClipX();
       int clipY = GameLib.getClipY();
@@ -2616,6 +2836,10 @@ public final class Game extends GameLib implements Constants {
    // on its own line javac puts a line-number entry inside the handler, and the verify tool counts
    // that entry as a jump target, so it can't tell that the handler's "dup; astore" store is never
    // read. On one line the handler compares like the original's.
+   /**
+    * Writes the progress record (record 1 of the "sn" record store, 203 bytes): settings, level
+    * progress, emerald bits, best ranks and the time attack best times.
+    */
    private static void saveProgressRecord() {
       try {
          byte[] record = new byte[203];
@@ -2656,6 +2880,7 @@ public final class Game extends GameLib implements Constants {
       return (byte)value;
    }
 
+   /** Reads the progress record written by saveProgressRecord, or creates an empty one. */
    private static void loadProgressRecord() {
       try {
          byte[] record = new byte[203];
@@ -2693,6 +2918,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Clears all progress: levels, ranks, best times and emeralds (settings are kept). */
    private static void resetProgress() {
       levelIndex = -1;
       highestUnlockedLevel = 0;
@@ -2712,6 +2938,7 @@ public final class Game extends GameLib implements Constants {
       unlockedRewardBits = 0;
    }
 
+   /** Tells whether a game was started (levelIndex is set), so the main menu shows "continue". */
    private static boolean hasSavedLevel() {
       if (levelIndex >= 0) {
           return true;
@@ -2720,12 +2947,19 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Draws a text centered at (x, y) in the default palette. The other arguments are ignored. */
    private void drawCenteredText(int unusedX, int unusedY, String text, int x, int y, int unusedAnchor) {
       fontSprites[0].setPalette(0);
       fontSprites[0].drawString(GameLib.graphics, text, x, y, 3);
    }
 
    // "hudValuesDirty == true" below: the original compares the flag with 1 (iconst_1; if_icmpne).
+   /**
+    * Draws the level (tile layers and actors in draw order) and, during level play, the HUD: timer,
+    * lives, speed meter, rings, boost (or boss and player health) meter and the countdown gauge.
+    * Then the camera shake, screen overlay, cutscene letterbox bars and the task dialog. Skips the
+    * first two frames after a level starts.
+    */
    private static void drawLevelAndHud() {
       if (levelDrawWarmupCounter == 0) {
          levelDrawWarmupCounter = 1;
@@ -2885,7 +3119,7 @@ public final class Game extends GameLib implements Constants {
          cameraShakeOffsetY = 0;
       }
 
-      if (screenOverlayState != 0) {
+      if (screenOverlayState != OVERLAY_OFF) {
          drawScreenOverlay(GameLib.graphics, screenOverlayAmount);
       }
 
@@ -2974,7 +3208,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Draws the task dialog panel with its current page and the blinking continue label. Inlined by the original's optimizer. */
+   /**
+    * Draws the task dialog panel with its current page and the blinking continue label. Inlined
+    * by the original's optimizer.
+    */
    private static void drawTaskDialogPanel(int x, int y, int width, int height) {
       GameLib.setClip(x, y, width, height);
       drawRoundedPanel(GameLib.graphics, x, y, width, height, 255);
@@ -2995,12 +3232,18 @@ public final class Game extends GameLib implements Constants {
       GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
    }
 
-   /** Draws the screen overlay at the given strength (0-100). Inlined by the original's optimizer. */
+   /**
+    * Draws the screen overlay at the given strength (0-100). Inlined by the original's
+    * optimizer.
+    */
    private static void drawScreenOverlay(Graphics g, int amount) {
       fillViewOverlay(g, amount, 21);
    }
 
-   /** Covers the level view with a color at the given strength (0-100). Inlined by the original's optimizer. */
+   /**
+    * Covers the level view with a color at the given strength (0-100). Inlined by the
+    * original's optimizer.
+    */
    private static void fillViewOverlay(Graphics g, int amount, int color) {
       g.setClip(0, viewOffsetY, viewWidth, viewHeight);
       if (amount != 0) {
@@ -3028,14 +3271,20 @@ public final class Game extends GameLib implements Constants {
       GameLib.fillRect(x, y, width, height);
    }
 
-   /** Fills a rectangle of the level view with a color at the given strength (0-100). Inlined by the original's optimizer. */
+   /**
+    * Fills a rectangle of the level view with a color at the given strength (0-100). Inlined by
+    * the original's optimizer.
+    */
    private static void fillTranslucentRect(int color, int amount, int x, int y, int width, int height) {
       GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
       setRgbColor(amount * 255 / 100 << 24 | color & 16777215);
       fillClippedRect(x, y, width, height);
    }
 
-   /** Draws the collision tile codes over the visible part of the level (debug view). Inlined by the original's optimizer. */
+   /**
+    * Draws the collision tile codes over the visible part of the level (debug view). Inlined by
+    * the original's optimizer.
+    */
    private static void drawCollisionOverlay(int camX, int camY) {
       int firstCol = camX / 16;
       int firstRow = (camY + viewOffsetY) / 16;
@@ -3055,7 +3304,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Draws one collision tile's outline and code at a screen position (debug view). Inlined by the original's optimizer. */
+   /**
+    * Draws one collision tile's outline and code at a screen position (debug view). Inlined by
+    * the original's optimizer.
+    */
    private static void drawCollisionTile(int x, int y) {
       int code = getCollisionTileCode((x + cameraX) / 16, (y + cameraY) / 16);
       GameLib.graphics.setColor(1613039);
@@ -3063,6 +3315,11 @@ public final class Game extends GameLib implements Constants {
       GameLib.graphics.drawString("" + code, x + 8, y + 8, 0);
    }
 
+   /**
+    * Draws the options menu: the sound on/off line and, when a game was started and the menu
+    * was not
+    * opened from the pause menu, the reset line.
+    */
    private static void drawSettingsMenu() {
       menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
       fontSprites[0].setPalette(0);
@@ -3102,9 +3359,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Does nothing. Called from Actor; probably a debug hook compiled out of the retail build. */
    public static void m(int unused) {
    }
 
+   /** Splits a text at its newlines (at most 200 lines). */
    private static String[] splitTextLines(String text) {
       String[] lines = new String[200];
       String separator = "\n";
@@ -3176,6 +3435,10 @@ public final class Game extends GameLib implements Constants {
       return result;
    }
 
+   /**
+    * Runs one phase of the about screen (STATE_CREDITS): the version and copyright text scrolls up;
+    * up and down change the speed and the right soft key returns to the main menu.
+    */
    private void runCreditsPhase(int phase) {
       if (phase == PHASE_ENTER) {
          creditsTextLines = splitTextLines(
@@ -3280,6 +3543,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Decides where to go after the level results: the emerald reward screen if the stage awards an
+    * emerald not yet unlocked, otherwise the next stage's intro, or the ending after the last
+    * stage.
+    */
    private void advanceStageRoute() {
       if (nextStageRoute != ROUTE_EMERALD_REWARD
          && levelRewardAnimationIds[levelIndex][0] > 0
@@ -3323,6 +3591,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Goes to the screen chosen in nextStageRoute (a ROUTE_ value). */
    private static void dispatchStageRoute() {
       switch (nextStageRoute) {
          case 2:
@@ -3340,6 +3609,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Runs one phase of the time attack stage selection (STATE_TIME_ATTACK_SELECT). Stages are
+    * available up to the last one whose emerald was unlocked.
+    */
    private void runTimeTrialSelectionPhase(int phase) {
       if (phase == PHASE_ENTER) {
          setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, false);
@@ -3396,6 +3669,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Runs one phase of the time attack records screen (STATE_TIME_ATTACK_RECORDS): shows the five
+    * best times; select starts the run, back returns to the selection.
+    */
    private static void runTimeTrialRecordPhase(int phase) {
       if (phase == PHASE_ENTER) {
          setSoftKeyLabels(TEXT_BACK, TEXT_NEXT, false);
@@ -3440,6 +3717,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Inserts a time into the time attack stage's five best times. Returns its place (0 to 4), or -1
+    * if it did not make the list or the time is 0 (a failed run).
+    */
    private static int insertBestLevelTime(long timeMs) {
       if (timeMs <= 0L) {
          return -1;
@@ -3466,6 +3747,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Returns the zone (stage selection tab) of a level index. */
    private static int getStageGroupForLevel(int level) {
       int group = 0;
       int remaining = level;
@@ -3482,6 +3764,7 @@ public final class Game extends GameLib implements Constants {
       return 3;
    }
 
+   /** Returns the row of a level index within the selected zone. */
    private static int getLevelRowInSelectedGroup(int level) {
       int row = level;
 
@@ -3492,6 +3775,12 @@ public final class Game extends GameLib implements Constants {
       return row;
    }
 
+   /**
+    * Runs one phase of the emerald reward screen (STATE_EMERALD_REWARD): reveals each emerald
+    * the stage
+    * awards and moves it to its slot (see the REWARD_ states), then shows that a time attack stage
+    * was unlocked.
+    */
    private void runRewardDisplayPhase(int phase) {
       try {
          if (phase == PHASE_ENTER) {
@@ -3619,6 +3908,7 @@ public final class Game extends GameLib implements Constants {
       } catch (Exception e) { e.printStackTrace(); } // one line: see the note above saveProgressRecord
    }
 
+   /** Creates the game canvas, sets the key repeat mapping and starts in STATE_STARTUP. */
    Game(Object midletObject, Object displayObject) {
       super(midletObject, displayObject);
       int[] unusedTable = new int[]{167, 168, 169, 170, 242, 243, 244, 245};
@@ -3639,6 +3929,7 @@ public final class Game extends GameLib implements Constants {
       gameState = STATE_STARTUP;
    }
 
+   /** Called by GameLib once per frame. */
    final void onFrame() {
       this.runFrame();
    }
@@ -3655,7 +3946,10 @@ public final class Game extends GameLib implements Constants {
       return 0;
    }
 
-   /** Runs one frame: input, the state machine, dialogs and frame pacing. Inlined by the original's optimizer. */
+   /**
+    * Runs one frame: input, the state machine, dialogs and frame pacing. Inlined by the
+    * original's optimizer.
+    */
    private void runFrame() {
       keysHeld = ~keysPressed & rawKeyMask;
       keysPressed = rawKeyMask;
@@ -3824,6 +4118,7 @@ public final class Game extends GameLib implements Constants {
       releasedBeforeFrameMask = 0;
    }
 
+   /** Fills the 64 level sprite slots with empty sprites. */
    private static void initializeSpriteSlots() {
       int i;
       if (sprites == null) {
@@ -3840,6 +4135,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Frees the level: actor tables, level sprites, tile layers and actor statics, and clears
+    * the score.
+    */
    private static void releaseLevelResources() {
       clearActorTables();
       Sprite.clearImageCachePool1(1);
@@ -3861,6 +4160,7 @@ public final class Game extends GameLib implements Constants {
       hudValuesDirty = true;
    }
 
+   /** Loads the title background sprite if it is not loaded. */
    private static void ensureTitleBackgroundLoaded() {
       if (titleBackgroundSprite == null) {
          GameLib.openPack("/5");
@@ -3869,6 +4169,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Draws the title background, or black when it is not loaded or a menu load is running. */
    private static void drawMenuBackground() {
       if (titleBackgroundSprite != null && requestedLoadKind != LOAD_MENU) {
          titleBackgroundSprite.paintAFrame(GameLib.graphics, 1, 0, 88, 110, 0, 0, 0);
@@ -3879,6 +4180,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Runs one step of LOAD_UNLOAD_LEVEL (the step number is in screenStepOrScrollY). */
    private static void unloadLevelStep() {
       if (screenStepOrScrollY == 1) {
          levelActorData = null;
@@ -3903,6 +4205,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Runs every level unload step at once (used before a level load). */
    private static void unloadAllLevelSteps() {
       for (screenStepOrScrollY = 0; screenStepOrScrollY <= 10; screenStepOrScrollY++) {
          unloadLevelStep();
@@ -3911,6 +4214,7 @@ public final class Game extends GameLib implements Constants {
       screenStepOrScrollY = 0;
    }
 
+   /** Tells whether a stage is a day stage with tileset 0. */
    private static boolean isBaseTilesetStageZero(int stage) {
       if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 0 && !isAlternateModeStage(stage)) {
           return true;
@@ -3919,6 +4223,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Tells whether a stage is a boss stage with tileset 1 (bit 1 of the tileset index; 3 would
+    * match too).
+    */
    private static boolean hasStageFlag1And512(int stage) {
       if ((stageTypeFlags[stage] & 1) != 0 && hasStageFlag512(stage)) {
           return true;
@@ -3927,6 +4235,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Tells whether a stage is a Werehog (night) stage. */
    static boolean isAlternateModeStage(int stage) {
       if ((stageTypeFlags[stage] & STAGE_FLAG_WEREHOG) != 0) {
           return true;
@@ -3935,6 +4244,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Tells whether a stage uses tileset 1 (and is not a Werehog stage). */
    private static boolean isTilesetStageOne(int stage) {
       if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 1) {
           return true;
@@ -3943,6 +4253,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Tells whether a stage uses tileset 2 (and is not a Werehog stage). */
    private static boolean isTilesetStageTwo(int stage) {
       if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 2) {
           return true;
@@ -3960,6 +4271,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Tells whether a stage is a boss stage. */
    static boolean hasStageFlag512(int stage) {
       if ((stageTypeFlags[stage] & STAGE_FLAG_BOSS) != 0) {
           return true;
@@ -3968,6 +4280,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Tells whether a stage is a boss stage with tileset 2 (bit 2 of the tileset index; 3 would
+    * match too).
+    */
    static boolean hasStageFlag2And512(int stage) {
       if ((stageTypeFlags[stage] & 2) != 0 && (stageTypeFlags[stage] & STAGE_FLAG_BOSS) != 0) {
           return true;
@@ -3989,7 +4305,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Loads the current stage's music track from the open sound pack. Inlined by the original's optimizer. */
+   /**
+    * Loads the current stage's music track from the open sound pack. Inlined by the original's
+    * optimizer.
+    */
    private static void loadLevelMusic() {
       try {
          if (isBaseTilesetStageZero(levelIndex)) {
@@ -4010,6 +4329,14 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Runs one step of LOAD_LEVEL (the step number, 0 to 99, is in screenStepOrScrollY). Steps
+    * without
+    * a case do nothing. Order: sprite slots (1), music (2), level pack: actors, paths and tasks
+    * (7 to 12), sprite pack: one sprite per step (13, 20 to 84), tileset pack (87 to 91), level
+    * pack:
+    * tile layers and collision (92 to 95), then the camera, checkpoint and HUD (98, 99).
+    */
    private void loadLevelStep() {
       if (screenStepOrScrollY == 1) {
          initializeSpriteSlots();
@@ -4193,6 +4520,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Adds an actor to the level actor list (at most 40). */
    static void addLevelActor(Actor actor) {
       if (levelActorCount < 40) {
          levelActors[levelActorCount] = actor;
@@ -4204,6 +4532,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Adds an actor to this frame's update list (at most 29). */
    private static void addActiveActor(Actor actor) {
       if (activeActorCount < 29) {
          activeActors[activeActorCount] = actor;
@@ -4214,6 +4543,12 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Removes an actor for good: remembers its id, marks its record RECORD_REMOVED so it is not
+    * created
+    * again, removes it from the level list and frees a dynamic record. Called when an enemy is
+    * destroyed or an item collected.
+    */
    static void removeActorPermanently(Actor actor) {
       if (actor == null) {
          return;
@@ -4248,6 +4583,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Removes an actor from the level list and frees its pool slot. Its record loses
+    * RECORD_SPAWNED, so
+    * the actor is created again when the player comes back near it.
+    */
    private static void removeLevelActor(Actor actor) {
       if (actor == null) {
          return;
@@ -4279,6 +4619,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Removes the level actors that are more than a screen width (plus 16 pixels) away from the
+    * player
+    * horizontally, except the boss, camera regions and other actors that must stay.
+    */
    private static void cullDistantActors() {
       int count = levelActorCount;
 
@@ -4329,6 +4674,14 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Reads the level's actor records (level pack entry 8) into levelActorParams and creates the
+    * actor
+    * pool. Each record is a count byte and that many little-endian shorts, stored from index 2
+    * (index
+    * 0 holds the RECORD_ flags, 1 the unique id). The player and path records are spawned at once,
+    * camera regions go to regionActorParams, and repeated items (kind 6) are expanded into copies.
+    */
    private static void parseLevelActorData(byte[] data) {
       try {
          levelActors = new Actor[50];
@@ -4423,6 +4776,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Returns a free actor pool slot, or -1 (printing the pool) if none is free. */
    static byte findFreeActorSlot() {
       for (byte slot = 0; slot < usedActorSlot.length; slot++) {
          if (usedActorSlot[slot] == -1) {
@@ -4451,6 +4805,13 @@ public final class Game extends GameLib implements Constants {
       return -1;
    }
 
+   /**
+    * Creates the actor described by a level record (kind, id, x, y, activation flags, then the
+    * kind's
+    * parameters) and marks the record RECORD_SPAWNED. Path and region records are stored
+    * instead and
+    * return null. {@code dynamicSlot} is the record's index in its table, or -1.
+    */
    private static Actor instantiateLevelActor(int dynamicSlot, short[] record) {
       record[0] |= RECORD_SPAWNED;
       int pos = 2;
@@ -4713,7 +5074,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Gives the actor the sprite of its type and marks that sprite as needed. Inlined by the original's optimizer. */
+   /**
+    * Gives the actor the sprite of its type and marks that sprite as needed. Inlined by the
+    * original's optimizer.
+    */
    private static void assignActorSprite(int type, Actor actor) {
       if (type < sprites.length) {
          actor.sprite = sprites[type];
@@ -4721,6 +5085,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Sorts the level records by x, so scanLevelActors can binary-search them. */
    private static void sortActorParamsByX(int unused) {
       for (int i = 0; i < levelActorParamCount - 1; i++) {
          for (int j = i; j < levelActorParamCount; j++) {
@@ -4733,6 +5098,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Returns the 2-bit collision code of a tile (4 tiles per byte); outside the map, 1 (solid). */
    static int getCollisionTileCode(int tileX, int tileY) {
       if (tileX < 0 || tileX >= mapWidthTiles || tileY < 0 || tileY >= layerHeightTiles) {
          return 1;
@@ -4748,6 +5114,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Inserts an actor into a list at an index, shifting the next {@code count - index} entries
+    * down.
+    */
    private static void insertActorIntoList(Actor[] list, Actor actor, int index, int count) {
       if (index >= 0 && index < list.length) {
          for (int i = count; i > index; i--) {
@@ -4758,6 +5128,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Returns the level actor with the given actor id (from its record), or null. */
    public static Actor findLevelActorById(int actorId) {
       if (actorId < 0) {
          return null;
@@ -4773,6 +5144,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Inserts an actor into this frame's draw list, ordered by layer, then by x (at most 24). */
    private static void insertActorInDrawOrder(Actor actor) {
       if (actorDrawCount >= 24) {
          System.out.println("out of index: s_actorDrawList!");
@@ -4791,7 +5163,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Whether the actor belongs in front of the listed one in draw order. Inlined by the original's optimizer. */
+   /**
+    * Whether the actor belongs in front of the listed one in draw order. Inlined by the
+    * original's optimizer.
+    */
    private static boolean isDrawnBefore(Actor actor, Actor listed) {
       if (actor.layer == listed.layer) {
          return actor.xFixed >= listed.xFixed;
@@ -4799,6 +5174,7 @@ public final class Game extends GameLib implements Constants {
       return actor.layer < listed.layer;
    }
 
+   /** Tells whether an actor is updated this frame, from its visibility and draw flags. */
    public static boolean shouldUpdateActor(Actor actor) {
       if ((actor.drawFlags & DRAW_FLAG_REMOVED) != 0) {
          return false;
@@ -4817,6 +5193,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Tells whether an actor is drawn this frame, from its visibility and draw flags. */
    private static boolean shouldDrawActor(Actor actor) {
        if ((actor.drawFlags & DRAW_FLAG_REMOVED) != 0) {
            return false;
@@ -4837,12 +5214,18 @@ public final class Game extends GameLib implements Constants {
        }
    }
 
-   /** Spawns the actor described by a parameter record that has no dynamic slot. Inlined by the original's optimizer. */
+   /**
+    * Spawns the actor described by a parameter record that has no dynamic slot. Inlined by the
+    * original's optimizer.
+    */
    private static void spawnLevelActor(short[] params) {
       instantiateLevelActor(-1, params);
    }
 
-   /** Binary-searches the x-sorted actor records for the player's position and spawns the records in view around it. Inlined by the original's optimizer. */
+   /**
+    * Binary-searches the x-sorted actor records for the player's position and spawns the
+    * records in view around it. Inlined by the original's optimizer.
+    */
    private static void scanLevelActors(short[][] params, int count) {
       int low = 0;
       int high = count - 1;
@@ -4944,11 +5327,15 @@ public final class Game extends GameLib implements Constants {
       } while (probes < count);
    }
 
+   /** Rebuilds the actor lists and updates the actors. See updateActorLists. */
    private static void updateActorListsAndActors() {
       updateActorLists();
    }
 
-   /** Rebuilds the draw and update lists, spawning nearby actors, then updates and animates the active ones. Inlined by the original's optimizer. */
+   /**
+    * Rebuilds the draw and update lists, spawning nearby actors, then updates and animates the
+    * active ones. Inlined by the original's optimizer.
+    */
    private static void updateActorLists() {
       try {
          actorDrawCount = 0;
@@ -5076,18 +5463,18 @@ public final class Game extends GameLib implements Constants {
          }
 
          switch (screenOverlayState) {
-            case 3:
+            case OVERLAY_FADING_OUT:
                if (screenOverlayAmount > 0) {
                   screenOverlayAmount--;
                } else {
-                  screenOverlayState = 0;
+                  screenOverlayState = OVERLAY_OFF;
                }
                break;
-            case 2:
+            case OVERLAY_FADING_IN:
                if (screenOverlayAmount < 60) {
                   screenOverlayAmount++;
                } else {
-                  screenOverlayState = 1;
+                  screenOverlayState = OVERLAY_ON;
                }
          }
       } catch (Exception e) {
@@ -5095,10 +5482,16 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Clamps a value to [min, max]. */
    private static int clampInt(int value, int min, int max) {
       return Math.min(Math.max(value, min), max);
    }
 
+   /**
+    * Returns how far the camera moves this frame toward a target {@code distance} pixels away:
+    * large
+    * distances move 16 or 22 pixels, medium ones 70%, small ones 1 pixel.
+    */
    private static int getSmoothedCameraDelta(int distance) {
       byte sign;
       if (distance > 0) {
@@ -5126,7 +5519,8 @@ public final class Game extends GameLib implements Constants {
    /**
     * MATCHING AID (not original code): does nothing for the 0 it is called with; the check only
     * stops the optimizer from dropping the argument as unused. Gameloft's optimizer kept an unused
-    * constant 0 at the start of updateFollowCamera, but our ProGuard replay would delete it; passing
+    * constant 0 at the start of updateFollowCamera, but our ProGuard replay would delete it;
+    * passing
     * it to this method keeps it, so the bytecode matches. Behavior is unaffected and the optimizer
     * removes the call.
     */
@@ -5136,7 +5530,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Tells whether none of the keys in a mask is newly pressed (or held). Inlined by the original's optimizer. */
+   /**
+    * Tells whether none of the keys in a mask is newly pressed (or held). Inlined by the
+    * original's optimizer.
+    */
    private static boolean isKeyMaskUp(int mask, boolean pressed) {
       if (pressed) {
           if ((mask & keysPressed) == 0) {
@@ -5153,6 +5550,12 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Moves the camera to follow the player (or a point between the player and its linked
+    * actor), with
+    * a look-ahead in the running direction and the camera shake. Smooth in Werehog and boss stages,
+    * direct otherwise or when {@code snap} is set; always kept within the camera bounds.
+    */
    private static void updateFollowCamera(boolean snap) {
       byte leadDistance = 32;
       ignoreInt(0);
@@ -5263,6 +5666,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Starts a camera shake of the given amplitude in pixels for a number of frames. */
    public static void startCameraShake(int amplitudeX, int amplitudeY, int frames) {
       cameraShakeElapsedMs = 0;
       cameraShakeDurationMs = frames * GameLib.frameDeltaMs;
@@ -5270,16 +5674,22 @@ public final class Game extends GameLib implements Constants {
       cameraShakeAmplitudeY = amplitudeY;
    }
 
+   /** Called by the system when a key goes down: sets its KEYMASK_ bit. */
    protected final void keyPressed(int keyCode) {
       rawKeyMask = rawKeyMask | mapKeyCodeToMask(keyCode);
    }
 
+   /** Called by the system for key repeats; ignored. */
    protected final void keyRepeated(int keyCode) {
    }
 
+   /**
+    * Called by the system when a key goes up: records the digit for the debug codes and clears the
+    * key's bit (at the end of the frame if the key was not seen yet, so short presses count).
+    */
    protected final void keyReleased(int keyCode) {
-      debugKeyHistory[debugKeyHistoryIndex] = keyCode - 48;
-      if (keyCode == 35) {
+      debugKeyHistory[debugKeyHistoryIndex] = keyCode - KEY_NUM0;
+      if (keyCode == KEY_POUND) {
          debugCodeSubmitPending = true;
       }
 
@@ -5296,57 +5706,65 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Maps a key code to its KEYMASK_ bit. Negative codes are the usual phone codes for the
+    * d-pad and
+    * soft keys (-1 up, -2 down, -3 left, -4 right, -5 fire, -6 left soft, -7 right soft); their
+    * positive values map the same.
+    */
    private static int mapKeyCodeToMask(int keyCode) {
       if (keyCode < 0) {
          keyCode = -keyCode;
       }
 
+      // keyCode is positive here, so the negative labels never match; 1 to 7 are the negated
+      // phone codes of the d-pad and soft keys.
       switch(keyCode) {
-          case 49:
-              return 2;
-          case 50:
-              return 4;
-          case 51:
-              return 8;
-          case 52:
-              return 16;
-          case 53:
-              return 32;
-          case 54:
-              return 64;
-          case 55:
-              return 128;
-          case 56:
-              return 256;
-          case 57:
-              return 512;
-          case 42:
-              return 262144;
-          case 48:
-              return 1;
-          case 35:
-              return 524288;
+          case KEY_NUM1:
+              return KEYMASK_NUM1;
+          case KEY_NUM2:
+              return KEYMASK_NUM2;
+          case KEY_NUM3:
+              return KEYMASK_NUM3;
+          case KEY_NUM4:
+              return KEYMASK_NUM4;
+          case KEY_NUM5:
+              return KEYMASK_NUM5;
+          case KEY_NUM6:
+              return KEYMASK_NUM6;
+          case KEY_NUM7:
+              return KEYMASK_NUM7;
+          case KEY_NUM8:
+              return KEYMASK_NUM8;
+          case KEY_NUM9:
+              return KEYMASK_NUM9;
+          case KEY_STAR:
+              return KEYMASK_STAR;
+          case KEY_NUM0:
+              return KEYMASK_NUM0;
+          case KEY_POUND:
+              return KEYMASK_POUND;
           case -1:
           case 1:
-              return 1024;
+              return KEYMASK_UP;
           case -2:
           case 2:
-              return 2048;
+              return KEYMASK_DOWN;
           case -3:
           case 3:
-              return 4096;
+              return KEYMASK_LEFT;
           case -4:
           case 4:
-              return 8192;
+              return KEYMASK_RIGHT;
           case -5:
           case 5:
-              return 16384;
+              return KEYMASK_FIRE;
           case -6:
           case 6:
-              return 32768;
+              return KEYMASK_SOFT_LEFT;
           case -7:
           case 7:
-              return 65536;
+              return KEYMASK_SOFT_RIGHT;
           case 0:
           case 8:
           case 9:
@@ -5387,10 +5805,11 @@ public final class Game extends GameLib implements Constants {
           case 46:
           case 47:
           default:
-              return 0;
+              return 0; // not a game key
           }
    }
 
+   /** Tells whether any key was newly pressed this frame. */
    public static boolean hasNewKeyInput(boolean unusedFlag) {
       if (keysHeld != 0) {
           return true;
@@ -5399,6 +5818,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Tells whether a key in the mask is down: held at all when {@code held} is true, or newly
+    * pressed
+    * this frame when it is false (see the field notes on keysPressed and keysHeld).
+    */
    public static boolean isKeyMaskActive(int mask, boolean held) {
       if (held) {
           if ((mask & keysPressed) != 0) {
@@ -5415,12 +5839,17 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Forgets the keys in the mask, so they count as released until pressed again. */
    public static void clearKeyMask(int mask) {
       keysPressed &= ~mask;
       keysHeld &= ~mask;
       rawKeyMask &= ~mask;
    }
 
+   /**
+    * Stores one path point record ({id, 0 = first point / 1 = next, speed, x, y, next id}) for
+    * buildPathSegments.
+    */
    private static void addRawPathSegment(int[] segment) {
       if (rawPathSegmentRecords == null) {
          rawPathSegmentRecords = new int[600][];
@@ -5435,6 +5864,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Links the path point records into paths and builds Actor.pathData: for each path, its speed,
+    * segment count, bounding box (padded by 48 pixels), the points, the segment lengths and each
+    * point's speed.
+    */
    private static void buildPathSegments() {
       for (int i = 0; i < rawPathSegmentCount; i++) {
          if (rawPathSegmentRecords[i][5] != -1) {
@@ -5533,6 +5967,7 @@ public final class Game extends GameLib implements Constants {
       rawPathSegmentCount = 0;
    }
 
+   /** Returns the index of the level region rectangle that contains the actor, or -1. */
    static final int findContainingLevelRegion(Actor actor) {
       for (int i = 0; i < levelRegionRectCount; i++) {
          if (Actor.pointInRect(actor.xFixed, actor.yFixed, levelRegionRects[i])) {
@@ -5543,6 +5978,11 @@ public final class Game extends GameLib implements Constants {
       return -1;
    }
 
+   /**
+    * Checks the digits typed before # against the debug codes, toggling a DEBUG_ flag on a
+    * match, and
+    * draws the frames-per-second and memory overlays when enabled.
+    */
    private static void updateDebugInputAndOverlay() {
       if (debugCodeSubmitPending) {
          debugCodeInput = "";
@@ -5579,6 +6019,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Tells whether a DEBUG_ flag is on. */
    public static final boolean isDebugFlagSet(int flag) {
       if ((debugFlags & 1 << flag) != 0) {
           return true;
@@ -5587,6 +6028,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Saves a checkpoint: the player's state, which records were removed and the camera state. */
    public static void saveCheckpointState() {
       savedLevelIndex = levelIndex;
       savedPlayerState = Actor.player.saveState();
@@ -5610,6 +6052,10 @@ public final class Game extends GameLib implements Constants {
       playGameSound(CHANNEL_EFFECTS, SOUND_NONE, false);
    }
 
+   /**
+    * Leaves the active camera region, restoring the camera bounds, and stops the camera
+    * catch-up.
+    */
    static void clearActiveCameraRegion() {
       if (activeCameraRegionActor != null) {
          activeCameraRegionActor.state = 0;
@@ -5620,6 +6066,7 @@ public final class Game extends GameLib implements Constants {
       cameraCatchupXFixed8 = 0;
    }
 
+   /** Drops the level's actor lists, records and pool. */
    private static void clearActorTables() {
       activeActors = new Actor[30];
       activeActorCount = 0;
@@ -5636,7 +6083,10 @@ public final class Game extends GameLib implements Constants {
       regionActorParams = null;
    }
 
-   /** Removes the level actors after the player (keeping the player's linked actor). Inlined by the original's optimizer. */
+   /**
+    * Removes the level actors after the player (keeping the player's linked actor). Inlined by
+    * the original's optimizer.
+    */
    private static void removeActorsAbovePlayer() {
       int index = levelActorCount;
 
@@ -5656,6 +6106,12 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Restarts the level: with RESTART_FULL, recreates every actor from the records and saves a new
+    * checkpoint; with RESTART_CHECKPOINT, puts the player and camera back at the last
+    * checkpoint and
+    * brings back the actors removed since.
+    */
    static void restartLevelState(int mode) {
       hudBackgroundDirty = true;
       hudValuesDirty = true;
@@ -5663,7 +6119,7 @@ public final class Game extends GameLib implements Constants {
          skipLevelTask();
       }
 
-      if (mode == 0) {
+      if (mode == RESTART_FULL) {
          clearActorTables();
          clearActiveCameraRegion();
          Actor.clearStaticActors();
@@ -5671,7 +6127,7 @@ public final class Game extends GameLib implements Constants {
          sortActorParamsByX(0);
          saveCheckpointState();
          levelDrawWarmupCounter = 0;
-      } else if (mode == 1) {
+      } else if (mode == RESTART_CHECKPOINT) {
          removeActorsAbovePlayer();
 
          activeCameraRegionActor = null;
@@ -5728,6 +6184,10 @@ public final class Game extends GameLib implements Constants {
       releasePrimarySound(CHANNEL_MUSIC);
    }
 
+   /**
+    * Starts a level task (cutscene script) from level pack entry 9. Returns false for a
+    * negative index.
+    */
    static boolean startLevelTask(int taskIndex) {
       String message = "StartTask(" + taskIndex + ")";
       System.out.println(message);
@@ -5773,6 +6233,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Ends the running level task. */
    static void stopLevelTask() {
       if (!taskRunning) {
           return;
@@ -5785,9 +6246,10 @@ public final class Game extends GameLib implements Constants {
       taskActors = null;
       taskAnimationBases = null;
       taskSkipEnabled = false;
-      cameraMode = 0;
+      cameraMode = CAMERA_FOLLOW;
    }
 
+   /** Runs the rest of the level task at once (fast forward), then ends it. */
    private static void skipLevelTask() {
       taskFastForward = true;
 
@@ -5816,7 +6278,7 @@ public final class Game extends GameLib implements Constants {
    private static void triggerTaskEvent(int group, int event) {
       String message = "TriggerEvent(" + group + ", " + event + ")...";
       System.out.println(message);
-      if (group == 0) {
+      if (group == TASK_EVENT_PLAYER_CONTROL) {
          switch (event) {
             case 0:
                Player.disabledKeyMask = 0;
@@ -5846,7 +6308,7 @@ public final class Game extends GameLib implements Constants {
             case 6:
                Actor.player.resumeControlUpdate();
          }
-      } else if (group == 4) {
+      } else if (group == TASK_EVENT_LETTERBOX) {
          switch (event) {
             case 0:
                letterboxState = 0;
@@ -5880,7 +6342,7 @@ public final class Game extends GameLib implements Constants {
                letterboxState = 3;
                break;
          }
-      } else if (group == 3) {
+      } else if (group == TASK_EVENT_ACTIVATE_ACTOR) {
          setSoftKeyLabels(-1, -1, true);
          hudValuesDirty = true;
          hudBackgroundDirty = true;
@@ -5888,28 +6350,28 @@ public final class Game extends GameLib implements Constants {
          if ((actor = findLevelActorById(event)) != null) {
             actor.activate();
          }
-      } else if (group == 6) {
+      } else if (group == TASK_EVENT_DEACTIVATE_ACTOR) {
          Actor actor2;
          if ((actor2 = findLevelActorById(event)) != null) {
             actor2.deactivate();
          }
-      } else if (group == 12) {
-         screenOverlayState = 1;
+      } else if (group == TASK_EVENT_OVERLAY_ON) {
+         screenOverlayState = OVERLAY_ON;
          screenOverlayAmount = 80;
-      } else if (group == 13) {
-         screenOverlayState = 3;
-      } else if (group == 14) {
-         screenOverlayState = 2;
-      } else if (group == 2) {
+      } else if (group == TASK_EVENT_OVERLAY_FADE_OUT) {
+         screenOverlayState = OVERLAY_FADING_OUT;
+      } else if (group == TASK_EVENT_OVERLAY_FADE_IN) {
+         screenOverlayState = OVERLAY_FADING_IN;
+      } else if (group == TASK_EVENT_CAMERA_MODE) {
          cameraMode = event;
          cameraLeadX = 0;
          hudBackgroundDirty = true;
          hudValuesDirty = true;
-      } else if (group == 10) {
+      } else if (group == TASK_EVENT_MOVE_PLAYER) {
          Player.moveToTaskActorPosition(event);
-      } else if (group == 21) {
+      } else if (group == TASK_EVENT_BOSS_TO_MARKER) {
          Actor.positionBossAtMarker(event);
-      } else if (group == 19) {
+      } else if (group == TASK_EVENT_ALLOW_SKIP) {
          if (event == 0) {
             taskSkipEnabled = false;
             setSoftKeyLabels(-1, -1, true);
@@ -5917,18 +6379,18 @@ public final class Game extends GameLib implements Constants {
             taskSkipEnabled = true;
             setSoftKeyLabels(-1, TEXT_SKIP_CUTSCENE, true);
          }
-      } else if (group == 18) {
+      } else if (group == TASK_EVENT_PLAYER_PARAM19) {
          if (event == 0) {
             Actor.player.params[19] = 1;
          } else if (event == 1) {
             Actor.player.params[19] = 0;
          }
-      } else if (group == 7) {
+      } else if (group == TASK_EVENT_REMOVE_ACTOR) {
          Actor actor3;
          if ((actor3 = findLevelActorById(event)) != null) {
             removeActorPermanently(actor3);
          }
-      } else if (group == 20) {
+      } else if (group == TASK_EVENT_PAUSE_COUNTDOWN) {
          if (event == 0) {
             pausePlayerMeterDrain = false;
          } else if (event == 1) {
@@ -5936,20 +6398,20 @@ public final class Game extends GameLib implements Constants {
             hudBackgroundDirty = true;
             pausePlayerMeterDrain = true;
          }
-      } else if (group == 22) {
+      } else if (group == TASK_EVENT_CAMERA_SHAKE) {
          startCameraShake(0, 3, event);
-      } else if (group == 23) {
+      } else if (group == TASK_EVENT_FORCE_BACKWARD) {
          Actor.player.forceBackwardInputForFrames(event);
-      } else if (group == 24) {
+      } else if (group == TASK_EVENT_SONIC_SAYS) {
          showTaskDialog(1, event);
-      } else if (group == 25) {
+      } else if (group == TASK_EVENT_EGGMAN_SAYS) {
          showTaskDialog(2, event);
-      } else if (group == 31) {
+      } else if (group == TASK_EVENT_CHIP_SAYS) {
          showTaskDialog(3, event);
-      } else if (group == 26) {
+      } else if (group == TASK_EVENT_DIALOG_WAIT) {
          taskDialogWaitFrames = taskWaitFrames = event;
          taskDialogWaiting = true;
-      } else if (group == 27) {
+      } else if (group == TASK_EVENT_DIALOG_END) {
          if (taskDialogActor != null) {
             taskDialogActorLeaving = true;
             taskDialogActor.velX = -taskDialogActor.velX;
@@ -5964,6 +6426,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Runs the level task for one frame: moves the task camera, animates the task actors, then reads
+    * instructions (TASK_OP_ values, see docs/formats/level-tasks.md) until one waits or the
+    * task ends.
+    */
    private static void stepLevelTask() {
       if (taskInstructionOffset == taskEndOffset && taskWaitFrames == 0) {
          stopLevelTask();
@@ -6012,7 +6479,7 @@ public final class Game extends GameLib implements Constants {
                byte opcode = levelTaskData[taskInstructionOffset++];
                taskInstructionCount++;
                switch (opcode) {
-                  case 11:
+                  case TASK_OP_CAMERA_MOVE:
                      short cameraX2 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
                      taskInstructionOffset += 2;
                      short cameraY2 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
@@ -6029,7 +6496,7 @@ public final class Game extends GameLib implements Constants {
 
                      taskCameraMoveFrames = moveFrames;
                      break;
-                  case 21:
+                  case TASK_OP_SPRITE_NEW:
                      int newSlot = levelTaskData[taskInstructionOffset++] & 255;
                      int unusedValue = levelTaskData[taskInstructionOffset++] & 255;
                      int spriteIndex = levelTaskData[taskInstructionOffset++] & 255;
@@ -6042,13 +6509,13 @@ public final class Game extends GameLib implements Constants {
                      System.out.println(log2);
                      taskActors[newSlot] = new Actor(spriteIndex, newX, newY, newLayer);
                      break;
-                  case 22:
+                  case TASK_OP_SPRITE_DELETE:
                      int deleteSlot = levelTaskData[taskInstructionOffset++] & 255;
                      String log3 = "Sprite[" + deleteSlot + "].Delete();";
                      System.out.println(log3);
                      taskActors[deleteSlot] = null;
                      break;
-                  case 23:
+                  case TASK_OP_ADD_FLAGS:
                      int addSlot = levelTaskData[taskInstructionOffset++] & 255;
                      int addFlags = GameLib.readIntLE(levelTaskData, taskInstructionOffset);
                      taskInstructionOffset += 4;
@@ -6056,7 +6523,7 @@ public final class Game extends GameLib implements Constants {
                      System.out.println(log4);
                      taskActors[addSlot].drawFlags |= addFlags;
                      break;
-                  case 24:
+                  case TASK_OP_REMOVE_FLAGS:
                      int removeSlot = levelTaskData[taskInstructionOffset++] & 255;
                      int removeFlags = GameLib.readIntLE(levelTaskData, taskInstructionOffset);
                      taskInstructionOffset += 4;
@@ -6064,7 +6531,7 @@ public final class Game extends GameLib implements Constants {
                      System.out.println(log5);
                      taskActors[removeSlot].drawFlags &= ~removeFlags;
                      break;
-                  case 25:
+                  case TASK_OP_SET_MODULE:
                      int moduleSlot = levelTaskData[taskInstructionOffset++] & 255;
                      int animIndex;
                      if ((animIndex = levelTaskData[taskInstructionOffset++] & 255) == 255) {
@@ -6086,14 +6553,14 @@ public final class Game extends GameLib implements Constants {
                         taskActors[moduleSlot].aframeTimer = 0;
                      }
                      break;
-                  case 26:
+                  case TASK_OP_SET_ANIM:
                      int animSlot = levelTaskData[taskInstructionOffset++] & 255;
                      int anim = levelTaskData[taskInstructionOffset++] & 255;
                      String log7 = "Sprite[" + animSlot + "].SetAnim(" + anim + ");";
                      System.out.println(log7);
                      taskActors[animSlot].setAnim(anim, 0);
                      break;
-                  case 27:
+                  case TASK_OP_SET_ANIM_EX:
                      int animExSlot = levelTaskData[taskInstructionOffset++] & 255;
                      int animOffset = levelTaskData[taskInstructionOffset++] & 255;
                      int baseSlot = levelTaskData[taskInstructionOffset++] & 255;
@@ -6101,13 +6568,13 @@ public final class Game extends GameLib implements Constants {
                      System.out.println(log8);
                      taskActors[animExSlot].setAnim(animOffset + taskAnimationBases[baseSlot], 0);
                      break;
-                  case 29:
+                  case TASK_OP_APPLY_ANIM_OFFSET:
                      int offsetSlot = levelTaskData[taskInstructionOffset++] & 255;
                      String log9 = "Sprite[" + offsetSlot + "].ApplyAnimOff();";
                      System.out.println(log9);
                      taskActors[offsetSlot].moveWithCollisionChecks();
                      break;
-                  case 30:
+                  case TASK_OP_SET_POS:
                      int posSlot = levelTaskData[taskInstructionOffset++] & 255;
                      short posX = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
                      taskInstructionOffset += 2;
@@ -6118,14 +6585,14 @@ public final class Game extends GameLib implements Constants {
                      taskActors[posSlot].xFixed = posX << 8;
                      taskActors[posSlot].yFixed = posY << 8;
                      break;
-                  case 33:
+                  case TASK_OP_SET_PALETTE:
                      int paletteSlot = levelTaskData[taskInstructionOffset++] & 255;
                      int palette = levelTaskData[taskInstructionOffset++] & 255;
                      String log11 = "Sprite[" + paletteSlot + "].SetPalette(" + palette + ");";
                      System.out.println(log11);
                      taskActors[paletteSlot].stateArg = palette;
                      break;
-                  case 41:
+                  case TASK_OP_WAIT_END_ANIM:
                      int waitSlot = levelTaskData[taskInstructionOffset++] & 255;
                      String log12 = "WaitEndAnim(" + waitSlot + ");";
                      System.out.println(log12);
@@ -6135,27 +6602,27 @@ public final class Game extends GameLib implements Constants {
                         return;
                      }
                      break;
-                  case 42:
+                  case TASK_OP_WAIT:
                      int waitFrames = levelTaskData[taskInstructionOffset++] & 255;
                      String log13 = "Wait(" + waitFrames + ");";
                      System.out.println(log13);
                      taskWaitFrames = waitFrames;
                      break;
-                  case 43:
+                  case TASK_OP_EVENT:
                      int eventGroup = levelTaskData[taskInstructionOffset++] & 255;
                      int eventArg = levelTaskData[taskInstructionOffset++] & 255;
                      String log14 = "Event(" + eventGroup + ", " + eventArg + ");";
                      System.out.println(log14);
                      triggerTaskEvent(eventGroup, eventArg);
                      break;
-                  case 46:
+                  case TASK_OP_SET_ANIM_BASE:
                      int baseIndex = levelTaskData[taskInstructionOffset++] & 255;
                      int baseValue = levelTaskData[taskInstructionOffset++] & 255;
                      String log15 = "SetAnimBase(" + baseIndex + ", " + baseValue + ");";
                      System.out.println(log15);
                      taskAnimationBases[baseIndex] = baseValue;
                      break;
-                  case 31:
+                  case TASK_OP_SET_PARAMS:
                      int paramSlot = levelTaskData[taskInstructionOffset++] & 255;
                      short param0 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
                      taskInstructionOffset += 2;
@@ -6202,6 +6669,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Opens a cutscene dialog box: speaker 1 is Sonic (or the Werehog), 2 Eggman and 3 Chip, who
+    * flies
+    * in. The box grows out of the speaker; the text is split into pages of two lines.
+    */
    private static void showTaskDialog(int speaker, int textId) {
       dialogSpeakerSlot = speaker;
       dialogMessageTextId = textId;
@@ -6291,6 +6763,7 @@ public final class Game extends GameLib implements Constants {
       taskDialogPageCount = taskDialogPages.length;
    }
 
+   /** Draws a filled panel with rounded corners in a color, line by line. */
    private static void drawRoundedPanel(Graphics g, int x, int y, int width, int height, int color) {
        boolean unusedFlag = false;
        int lineColor = color;
@@ -6330,6 +6803,11 @@ public final class Game extends GameLib implements Constants {
        g.setColor(savedColor);
    }
 
+   /**
+    * Adds an id with a 3000 ms timer to the three timed slots, dropping the oldest when all are
+    * used.
+    * Nothing reads the slots; probably a leftover of on-screen messages.
+    */
    static void queueTimedId(int id, int unused) {
       int[][] slots = new int[][]{{-1, 0}, {-1, 0}, {-1, 0}};
       int used = 0;
@@ -6359,6 +6837,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Formats a time as "m : ss : hh" (minutes, seconds, hundredths). */
    private static String formatElapsedTime(long timeMs) {
       long minutes = timeMs / 1000L / 60L;
       long seconds = timeMs / 1000L - minutes * 60L;
@@ -6373,6 +6852,7 @@ public final class Game extends GameLib implements Constants {
       return minutes + " : " + secondsText + " : " + hundredths;
    }
 
+   /** Formats a best time, or dashes when there is none. */
    private static String formatRecordTime(long timeMs) {
       String emptyText = "--  :  --  :  --";
       if (timeMs <= 0L) {
@@ -6382,6 +6862,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Called when the player reaches the goal: goes to the level results, or to the time attack
+    * result.
+    */
    static void onLevelCompleted() {
       timeTrialFailed = false;
       resultTimeMs = levelElapsedMs;
@@ -6397,6 +6881,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /**
+    * Called when the player has no lives left: goes to the level failed screen, or to the time
+    * attack
+    * result.
+    */
    static void onLevelFailed() {
       timeTrialFailed = true;
       resultTimeMs = 0L;
