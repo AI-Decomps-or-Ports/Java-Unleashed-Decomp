@@ -3817,18 +3817,13 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static Actor instantiateLevelActor(int var0, short[] var1) {
-      var1[0] = (short)(var1[0] | 2);
+      var1[0] |= 2;
       int var2 = 2;
-      var2++;
-      short var3 = var1[2];
-      var2++;
-      short var4 = var1[3];
-      var2++;
-      short var5 = var1[4];
-      var2++;
-      short var6 = var1[5];
-      var2++;
-      short var7 = var1[6];
+      short var3 = var1[var2++];
+      int var4 = var1[var2++];
+      short var5 = var1[var2++];
+      short var6 = var1[var2++];
+      short var7 = var1[var2++];
       short[] var8 = new short[var1.length - 5 - 2];
 
       for (int var9 = 0; var9 < var8.length; var9++) {
@@ -3837,7 +3832,7 @@ public final class Game extends GameLib implements Constants {
 
       Actor var10 = null;
       if (var3 == 106 && var0 != -1) {
-         var1[0] = (short)(var1[0] & -3);
+         var1[0] &= -3;
          return null;
       } else {
          if ((var1[0] & 4) == 0) {
@@ -3864,9 +3859,149 @@ public final class Game extends GameLib implements Constants {
             case 19:
                (Actor.player = (Player)var10).initPlayer(196608, var5, var6, var8[0] != 0, var3);
                break;
+            case 100:
+               addRawPathSegment(new int[]{var4, 0, var7 & '\uffff', var5, var6, var8[0]});
+               return null;
+            case 101:
+               addRawPathSegment(new int[]{var4, 1, var7 & '\uffff', var5, var6, var8[0]});
+               return null;
+            case 102:
+               Actor.initActor(var10, 37, -1, var5, var6, var8);
+               break;
+            case 103:
+               Actor.initActor(var10, 38, -1, var5, var6, var8);
+               break;
+            case 104:
+               Actor.initActor(var10, 39, -1, var5, var6, var8);
+               break;
             case 1:
             case 37:
                Actor.initActor(var10, 65537, var3, var5, var6, var8);
+               break;
+            case 105:
+               levelRegionRects[levelRegionRectCount] = new int[4];
+               levelRegionRects[levelRegionRectCount][0] = (var5 + 8) / 16 << 4 << 8;
+               levelRegionRects[levelRegionRectCount][1] = (var6 + 8) / 16 << 4 << 8;
+               levelRegionRects[levelRegionRectCount][2] = (var5 + var8[0] + 8) / 16 << 4 << 8;
+               levelRegionRects[levelRegionRectCount][3] = (var6 + var8[1] + 8) / 16 << 4 << 8;
+               levelRegionRectCount++;
+               return null;
+            case 106:
+               Actor.initActor(var10, 40, var3, var5, var6, var8);
+
+               break;
+            case 40:
+               Actor.initActor(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+               var10.flags |= 270336;
+               break;
+            case 4:
+               Actor.initActor(var10, 65542, var3, var5, var6, var8);
+               break;
+            case 39:
+               Actor.initActor(var10, 65548, var3, var5, var6, var8);
+               break;
+            case 38:
+               Actor.initActor(var10, 65545, var3, var5, var6, var8);
+               break;
+            case 6:
+               Actor.initActor(var10, 65543, var3, var5, var6, var8);
+               if (var10.params[7] > 0) {
+                  for (int var14 = 0; var14 < var10.params[7]; var14++) {
+                     short[] var15;
+                     (var15 = new short[6])[0] = (short)(var10.drawFlags & 1);
+                     var15[1] = (short)var10.params[0];
+                     var15[2] = var10.layer;
+                     Actor var16;
+                     (var16 = Actor.createDynamicActor(
+                           65543, 6, (var10.xFixed >> 8) + (var14 + 1) * var10.params[8], (var10.yFixed >> 8) + (var14 + 1) * var10.params[9], var15
+                        ))
+                        .drawFlags = var10.drawFlags;
+                     var16.setActivationFlags(var7);
+                  }
+
+                  levelActorParams[var10.dynamicSlot][10] = 0;
+               }
+               break;
+            case 11:
+               if (var8[1] == 20 || var8[1] == 21) {
+                  Actor.initActor(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+                  var10.flags |= 270336;
+               } else {
+                  Actor.initActor(var10, 65538, var3, var5, var6, var8);
+                  var10.flags |= 495;
+               }
+               break;
+            case 5:
+            case 7:
+            case 8:
+            case 15:
+            case 16:
+            case 18:
+            case 22:
+            case 23:
+            case 24:
+            case 32:
+            case 33:
+               if (var3 == 7 && var8[1] == 3) {
+                  Actor.initActor(var10, 52, var3, var5, var6, var8);
+               } else {
+                  Actor.initActor(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+               }
+
+               if (var3 == 5 && var8[1] == 2) {
+                  var10.flags |= 524704;
+               }
+               break;
+            case 36:
+               Actor.initActor(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
+               var10.flags |= 524704;
+               break;
+            case 9:
+               Actor.initActor(var10, 41, var3, var5, var6, var8);
+               break;
+            case 10:
+               Actor.initActor(var10, 42, var3, var5, var6, var8);
+               break;
+            case 12:
+               Actor.initActor(var10, 44, var3, var5, var6, var8);
+               break;
+            case 13:
+               Actor.initActor(var10, 45, var3, var5, var6, var8);
+               break;
+            case 17:
+               Actor.initActor(var10, 65547, var3, var5, var6, var8);
+               break;
+            case 20:
+               Actor.initActor(var10, 48, var3, var5, var6, var8);
+               break;
+            case 25:
+               Actor.initActor(var10, 50, var3, var5, var6, var8);
+               break;
+            case 27:
+               Actor.initActor(var10, 53, var3, var5, var6, var8);
+               var10.flags |= 480;
+               break;
+            case 28:
+               Actor.initActor(var10, 54, var3, var5, var6, var8);
+               break;
+            case 34:
+               Actor.initActor(var10, 62, var3, var5, var6, var8);
+               break;
+            case 31:
+               Actor.initActor(var10, 56, var3, var5, var6, var8);
+               break;
+            case 14:
+               Actor.bossActor = Actor.initActor(var10, 65539, var3, var5, var6, var8);
+               break;
+            case 30:
+               if (var8[1] == 25) {
+                  Actor.initActor(var10, 61, var3, var5, var6, var8);
+               } else {
+                  (Actor.bossActor = Actor.initActor(var10, 55, var3, var5, var6, var8)).createBossAuxiliaryActor();
+               }
+               break;
+            case 26:
+               Actor.initActor(var10, 51, var3, var5, var6, var8);
                break;
             case 2:
             case 3:
@@ -3934,155 +4069,20 @@ public final class Game extends GameLib implements Constants {
             case 99:
             default:
                return null;
-            case 4:
-               Actor.initActor(var10, 65542, var3, var5, var6, var8);
-               break;
-            case 5:
-            case 7:
-            case 8:
-            case 15:
-            case 16:
-            case 18:
-            case 22:
-            case 23:
-            case 24:
-            case 32:
-            case 33:
-               if (var3 == 7 && var8[1] == 3) {
-                  Actor.initActor(var10, 52, var3, var5, var6, var8);
-               } else {
-                  Actor.initActor(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
-               }
-
-               if (var3 == 5 && var8[1] == 2) {
-                  var10.flags |= 524704;
-               }
-               break;
-            case 6:
-               Actor.initActor(var10, 65543, var3, var5, var6, var8);
-               if (var10.params[7] > 0) {
-                  for (int var14 = 0; var14 < var10.params[7]; var14++) {
-                     short[] var15;
-                     (var15 = new short[6])[0] = (short)(var10.drawFlags & 1);
-                     var15[1] = (short)var10.params[0];
-                     var15[2] = var10.layer;
-                     Actor var16;
-                     (var16 = Actor.createDynamicActor(
-                           65543, 6, (var10.xFixed >> 8) + (var14 + 1) * var10.params[8], (var10.yFixed >> 8) + (var14 + 1) * var10.params[9], var15
-                        ))
-                        .drawFlags = var10.drawFlags;
-                     var16.setActivationFlags(var7);
-                  }
-
-                  levelActorParams[var10.dynamicSlot][10] = 0;
-               }
-               break;
-            case 9:
-               Actor.initActor(var10, 41, var3, var5, var6, var8);
-               break;
-            case 10:
-               Actor.initActor(var10, 42, var3, var5, var6, var8);
-               break;
-            case 11:
-               if (var8[1] != 20 && var8[1] != 21) {
-                  Actor.initActor(var10, 65538, var3, var5, var6, var8);
-                  var10.flags |= 495;
-               } else {
-                  Actor.initActor(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
-                  var10.flags |= 270336;
-               }
-               break;
-            case 12:
-               Actor.initActor(var10, 44, var3, var5, var6, var8);
-               break;
-            case 13:
-               Actor.initActor(var10, 45, var3, var5, var6, var8);
-               break;
-            case 14:
-               Actor.bossActor = Actor.initActor(var10, 65539, var3, var5, var6, var8);
-               break;
-            case 17:
-               Actor.initActor(var10, 65547, var3, var5, var6, var8);
-               break;
-            case 20:
-               Actor.initActor(var10, 48, var3, var5, var6, var8);
-               break;
-            case 25:
-               Actor.initActor(var10, 50, var3, var5, var6, var8);
-               break;
-            case 26:
-               Actor.initActor(var10, 51, var3, var5, var6, var8);
-               break;
-            case 27:
-               Actor.initActor(var10, 53, var3, var5, var6, var8);
-               var10.flags |= 480;
-               break;
-            case 28:
-               Actor.initActor(var10, 54, var3, var5, var6, var8);
-               break;
-            case 30:
-               if (var8[1] == 25) {
-                  Actor.initActor(var10, 61, var3, var5, var6, var8);
-               } else {
-                  (Actor.bossActor = Actor.initActor(var10, 55, var3, var5, var6, var8)).createBossAuxiliaryActor();
-               }
-               break;
-            case 31:
-               Actor.initActor(var10, 56, var3, var5, var6, var8);
-               break;
-            case 34:
-               Actor.initActor(var10, 62, var3, var5, var6, var8);
-               break;
-            case 36:
-               Actor.initActor(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
-               var10.flags |= 524704;
-               break;
-            case 38:
-               Actor.initActor(var10, 65545, var3, var5, var6, var8);
-               break;
-            case 39:
-               Actor.initActor(var10, 65548, var3, var5, var6, var8);
-               break;
-            case 40:
-               Actor.initActor(var10, Integer.MIN_VALUE, var3, var5, var6, var8);
-               var10.flags |= 270336;
-               break;
-            case 100:
-               addRawPathSegment(new int[]{var4, 0, var7 & '\uffff', var5, var6, var8[0]});
-               return null;
-            case 101:
-               addRawPathSegment(new int[]{var4, 1, var7 & '\uffff', var5, var6, var8[0]});
-               return null;
-            case 102:
-               Actor.initActor(var10, 37, -1, var5, var6, var8);
-               break;
-            case 103:
-               Actor.initActor(var10, 38, -1, var5, var6, var8);
-               break;
-            case 104:
-               Actor.initActor(var10, 39, -1, var5, var6, var8);
-               break;
-            case 105:
-               levelRegionRects[levelRegionRectCount] = new int[4];
-               levelRegionRects[levelRegionRectCount][0] = (var5 + 8) / 16 << 4 << 8;
-               levelRegionRects[levelRegionRectCount][1] = (var6 + 8) / 16 << 4 << 8;
-               levelRegionRects[levelRegionRectCount][2] = (var5 + var8[0] + 8) / 16 << 4 << 8;
-               levelRegionRects[levelRegionRectCount][3] = (var6 + var8[1] + 8) / 16 << 4 << 8;
-               levelRegionRectCount++;
-               return null;
-            case 106:
-               Actor.initActor(var10, 40, var3, var5, var6, var8);
          }
 
          var10.setActivationFlags(var7);
          var10.actorId = (short)var4;
-         Actor var17 = var10;
-         if (var3 < sprites.length) {
-            var17.sprite = sprites[var3];
-            requiredSpriteMask |= 1L << var3;
-         }
-
+         assignActorSprite(var3, var10);
          return var10;
+      }
+   }
+
+   /** Gives the actor the sprite of its type and marks that sprite as needed. Inlined by the original's optimizer. */
+   private static void assignActorSprite(int type, Actor actor) {
+      if (type < sprites.length) {
+         actor.sprite = sprites[type];
+         requiredSpriteMask |= 1L << type;
       }
    }
 
@@ -4144,8 +4144,7 @@ public final class Game extends GameLib implements Constants {
          return;
       } else {
          for (int var1 = 0; var1 < actorDrawCount; var1++) {
-            Actor var2 = actorDrawList[var1];
-            if (var0.layer == var2.layer ? var0.xFixed >= var2.xFixed : var0.layer < var2.layer) {
+            if (isDrawnBefore(var0, actorDrawList[var1])) {
                insertActorIntoList(actorDrawList, var0, var1, actorDrawCount);
                actorDrawCount++;
                return;
@@ -4155,6 +4154,14 @@ public final class Game extends GameLib implements Constants {
          insertActorIntoList(actorDrawList, var0, actorDrawCount, actorDrawCount);
          actorDrawCount++;
       }
+   }
+
+   /** Whether the actor belongs in front of the listed one in draw order. Inlined by the original's optimizer. */
+   private static boolean isDrawnBefore(Actor actor, Actor listed) {
+      if (actor.layer == listed.layer) {
+         return actor.xFixed >= listed.xFixed;
+      }
+      return actor.layer < listed.layer;
    }
 
    public static boolean shouldUpdateActor(Actor var0) {
