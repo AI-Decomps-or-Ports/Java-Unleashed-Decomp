@@ -44,7 +44,8 @@ public final class Verifier {
     public static Report run(Path originalJar, Path rebuiltClassesDir, List<Path> variants, List<String> labels,
             Mapping mapping, Path nonMatchingTsv) throws IOException {
         Map<String, ClassNode> original = readJar(originalJar);
-        List<MethodResult> results = compareAll(original, rebuiltClassesDir, mapping);
+        java.util.Set<String> problems = new java.util.LinkedHashSet<>();
+        List<MethodResult> results = compareAll(original, rebuiltClassesDir, mapping, problems);
         List<Map<String, MethodResult>> opts = new ArrayList<>();
         List<String> optLabels = new ArrayList<>();
         for (int vi = 0; vi < variants.size(); vi++) {
@@ -52,7 +53,12 @@ public final class Verifier {
             if (v == null || !Files.isDirectory(v)) continue;
             optLabels.add(labels.get(vi));
             Map<String, MethodResult> opt = new java.util.HashMap<>();
-            for (MethodResult r : compareAll(original, v, mapping)) opt.put(r.owner() + "." + r.name() + r.desc(), r);
+            java.util.Set<String> optProblems = new java.util.LinkedHashSet<>();
+            // a class difference counts only if every build has it (e.g. a named constant that
+            // only the source has is fine once the optimizer removes it)
+            List<MethodResult> optResults = compareAll(original, v, mapping, optProblems);
+            problems.retainAll(optProblems);
+            for (MethodResult r : optResults) opt.put(r.owner() + "." + r.name() + r.desc(), r);
             opts.add(opt);
         }
         if (!opts.isEmpty()) {
@@ -75,7 +81,7 @@ public final class Verifier {
             List<Report.Entry> entries = new ArrayList<>();
             for (MethodResult r : results) {
                 String owner = mapping.mapClass(r.owner());
-                String name = mapping.mapMethod(r.owner(), r.name(), r.desc());
+                String name = readableMethodName(original, mapping, r.owner(), r.name(), r.desc());
                 String desc = Mapping.mapMethodDesc(r.desc(), mapping::mapClass);
                 String reason = null;
                 if (r.status() != MethodResult.Status.MATCH) {
@@ -84,7 +90,25 @@ public final class Verifier {
                 }
                 entries.add(new Report.Entry(owner, name, desc, r.status(), r.detail(), reason));
             }
-            return new Report(entries);
+            List<String> readableProblems = new ArrayList<>();
+            for (String p : problems) readableProblems.add(readableProblem(p, mapping));
+            return new Report(entries, readableProblems);
+    }
+
+    /**
+     * Readable name of a method; an override that the mapping lists only under a superclass
+     * (e.g. Game's {@code onFrame}, listed under GameLib) is named through that superclass.
+     */
+    static String readableMethodName(Map<String, ClassNode> original, Mapping mapping, String owner, String name,
+            String desc) {
+        if (name.startsWith("<")) return name;
+        for (String c = owner; c != null; ) {
+            String n = mapping.mapMethod(c, name, desc);
+            if (!n.equals(name)) return n;
+            ClassNode node = original.get(c);
+            c = node == null ? null : node.superName;
+        }
+        return name;
     }
 
     /**
@@ -111,9 +135,6 @@ public final class Verifier {
         }
     }
 
-    /** Detail of a method that matches only after the ProGuard pass. */
-    public static final String OPTIMIZED = "matches after the ProGuard pass";
-
     /** True for the detail of a method that matched only in an optimized build. */
     public static boolean afterOptimizer(String detail) {
         return detail != null && detail.startsWith("matches after ");
@@ -121,6 +142,12 @@ public final class Verifier {
 
     private static List<MethodResult> compareAll(Map<String, ClassNode> original, Path classesDir, Mapping mapping)
             throws IOException {
+        return compareAll(original, classesDir, mapping, new java.util.LinkedHashSet<>());
+    }
+
+    /** As above, adding class-level differences (headers and fields) to {@code classProblems}. */
+    private static List<MethodResult> compareAll(Map<String, ClassNode> original, Path classesDir, Mapping mapping,
+            java.util.Set<String> classProblems) throws IOException {
         Path back = Files.createTempDirectory("unleashed-verify");
         try {
             JarRemapper.remapDir(classesDir, mapping.inverse(), back);
@@ -128,6 +155,7 @@ public final class Verifier {
             List<MethodResult> results = new ArrayList<>();
             for (ClassNode o : original.values()) {
                 ClassNode r = rebuilt.remove(o.name);
+                if (r != null) classProblems.addAll(classDifferences(o, r));
                 results.addAll(r == null ? MethodComparator.compareMissingClass(o) : MethodComparator.compare(o, r));
             }
             for (ClassNode extra : rebuilt.values()) {
@@ -141,6 +169,51 @@ public final class Verifier {
                 s.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
             }
         }
+    }
+
+    /** A class problem as text, in readable names with the original names in brackets. */
+    private static String readableProblem(String p, Mapping mapping) {
+        String[] f = p.split("\t", 4);
+        String where = mapping.mapClass(f[0]);
+        String orig = f[0];
+        if (!f[1].isEmpty()) {
+            where += "." + mapping.mapField(f[0], f[1], f[2]);
+            orig += "." + f[1];
+        }
+        return (where.equals(orig) ? where : where + " [" + orig + "]") + ": " + f[3];
+    }
+
+    /** Class access flags compared (javac and Gameloft's tools both set ACC_SUPER, which is ignored). */
+    static final int CLASS_FLAGS = ~(org.objectweb.asm.Opcodes.ACC_SUPER | org.objectweb.asm.Opcodes.ACC_SYNTHETIC);
+    /** Field access flags compared. */
+    static final int FIELD_FLAGS = ~org.objectweb.asm.Opcodes.ACC_SYNTHETIC;
+
+    /**
+     * Differences in a class's header and fields, in original names, one per line as
+     * "owner TAB field TAB fieldDesc TAB message" (field and desc empty for the class header).
+     * Methods are compared separately.
+     */
+    static List<String> classDifferences(ClassNode o, ClassNode r) {
+        List<String> out = new ArrayList<>();
+        if ((o.access & CLASS_FLAGS) != (r.access & CLASS_FLAGS)) out.add(o.name + "\t\t\tclass access flags differ");
+        if (!java.util.Objects.equals(o.superName, r.superName)) {
+            out.add(o.name + "\t\t\tsuperclass is " + r.superName + ", original " + o.superName);
+        }
+        if (!new java.util.HashSet<>(o.interfaces).equals(new java.util.HashSet<>(r.interfaces))) {
+            out.add(o.name + "\t\t\timplemented interfaces differ");
+        }
+        Map<String, org.objectweb.asm.tree.FieldNode> rf = new LinkedHashMap<>();
+        for (var f : r.fields) rf.put(f.name, f);
+        for (var f : o.fields) {
+            String at = o.name + "\t" + f.name + "\t" + f.desc + "\t";
+            var g = rf.remove(f.name);
+            if (g == null) out.add(at + "field missing from the rebuild");
+            else if (!f.desc.equals(g.desc)) out.add(at + "field type is " + g.desc);
+            else if ((f.access & FIELD_FLAGS) != (g.access & FIELD_FLAGS)) out.add(at + "field access flags differ");
+            else if (!java.util.Objects.equals(f.value, g.value)) out.add(at + "constant value differs");
+        }
+        for (var g : rf.values()) out.add(o.name + "\t" + g.name + "\t" + g.desc + "\tfield only in the rebuild");
+        return out;
     }
 
     private static Map<String, String> readReasons(Path tsv) throws IOException {

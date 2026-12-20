@@ -267,4 +267,37 @@ class MethodComparatorTest {
         assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(plain, rebuilt)));
         assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(original, rebuilt)));
     }
+
+    @Test
+    void twoRebuiltMethodsWithTheSameNameAfterRemappingAreAMismatch() {
+        // a source-only helper whose name equals another method's original (obfuscated) name
+        ClassNode original = withMethod("b", "()V", 0, Opcodes.RETURN);
+        ClassNode rebuilt = withMethod("b", "()V", 0, Opcodes.RETURN);
+        MethodNode clash = new MethodNode(0, "b", "()V", null, null);
+        clash.instructions.add(new InsnNode(Opcodes.RETURN));
+        rebuilt.methods.add(clash);
+        List<MethodResult> rs = MethodComparator.compare(original, rebuilt);
+        assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(rs), rs.toString());
+        assertTrue(rs.get(0).detail().contains("same name"), rs.get(0).detail());
+    }
+
+    @Test
+    void methodsWithJsrSubroutinesAreNeverCountedAsMatching() {
+        // JSR/RET subroutines aren't modelled by the variable analysis, so a store read only inside
+        // a subroutine could be dropped as unread; such methods are refused instead of compared
+        ClassNode a = withMethod("f", "()V", Opcodes.ACC_STATIC);
+        ClassNode b = withMethod("f", "()V", Opcodes.ACC_STATIC);
+        for (ClassNode c : List.of(a, b)) {
+            MethodNode m = c.methods.get(0);
+            org.objectweb.asm.tree.LabelNode sub = new org.objectweb.asm.tree.LabelNode();
+            m.instructions.add(new org.objectweb.asm.tree.JumpInsnNode(Opcodes.JSR, sub));
+            m.instructions.add(new InsnNode(Opcodes.RETURN));
+            m.instructions.add(sub);
+            m.instructions.add(new VarInsnNode(Opcodes.ASTORE, 0));
+            m.instructions.add(new VarInsnNode(Opcodes.RET, 0));
+        }
+        List<MethodResult> rs = MethodComparator.compare(a, b);
+        assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(rs), rs.toString());
+        assertTrue(rs.get(0).detail().contains("JSR"), rs.get(0).detail());
+    }
 }

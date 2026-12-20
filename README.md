@@ -2,12 +2,13 @@
 
 ![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
 
-> **🚧 Work in progress.** The code decompiles, compiles back to Java 1.1 bytecode, and the
-> rebuilt game boots in an emulator. **447 of 451 methods (99.11%) currently match the
-> original bytecode exactly**; the rest differ mainly because of how Gameloft's optimizer
-> rearranged the original. Matching the remaining methods, renaming variables and methods,
-> extracting constants, and writing Javadoc comments are actively underway. Live numbers are
-> in the chart below and in [docs/PROGRESS.md](docs/PROGRESS.md).
+> **🚧 Nearly done.** The code decompiles, compiles back to Java 1.1 bytecode, and the rebuilt
+> game boots in an emulator. **447 of 451 methods (99.11%) compile to the same instructions as
+> the original** (see [How correctness is checked](#how-correctness-is-checked) for exactly what
+> that means). The other 4 each differ by one instruction pattern left by Gameloft's build tools
+> that no compiler or optimizer we have reproduces; see [docs/NONMATCHING.md](docs/NONMATCHING.md).
+> Every local variable is named and every method has a Javadoc comment. Live numbers are in the
+> chart below and in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Status
 
@@ -16,11 +17,11 @@
 | ✅ | Decompile, then recompile to Java 1.1 bytecode | Done: all 8 classes compile |
 | ✅ | Emulator boot test (rebuild vs. original) | Done: same screen, pixel for pixel |
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
-| 🚧 | Bytecode matching | 447 of 451 methods (99.11%) |
+| ✅ | Bytecode matching | 447 of 451 methods (99.11%); the other 4 can't be reproduced with the tools available |
 | ✅ | Class names | 8 of 8 |
 | 🚧 | Field and method names | 891 of 927 (the rest are uncertain and kept as-is until their purpose is clear) |
-| ⬜ | Magic numbers to named constants, `switch` state labels | Not started |
-| ⬜ | Javadoc comments | Not started |
+| ✅ | Local variable names, named constants, `switch` state labels | Done for every class (a few values whose meaning is unsure stay as numbers) |
+| ✅ | Javadoc comments | Every method |
 | 🚧 | CI on GitHub | Compiles on every push and pull request; full verification also needs the private game-file setup |
 
 A decompilation of **Sonic Unleashed for J2ME mobile phones** (Gameloft, 2009): the 2D
@@ -40,8 +41,10 @@ original game:
 - Built **only** from a legally owned copy of the retail `.jar`.
 - **No leaked source code** is used or referenced, including names and file layouts. Every
   name comes from analyzing what the retail code does.
-- **No copyrighted assets** are included: no `.jar`, sprites, levels, or sounds. An automatic
-  check blocks them from being committed. You need your own copy of the game.
+- **No copyrighted assets** are included: no `.jar`, sprites, levels, sounds, or the game's
+  data files. An automatic check (`unleashed-tools guard`) rejects known game file types and
+  the game's data file names; given the game file, as on every CI run, it also rejects any
+  committed file whose bytes equal a file inside the game. You need your own copy of the game.
 
 ## Target build
 
@@ -63,12 +66,14 @@ code are for 176x220. More details: [docs/BUILD-TARGET.md](docs/BUILD-TARGET.md)
 
 ### Requirements
 
-- **JDK 21** to build and run the tools.
+- **JDK 21** to build and run the tools. It must be the `java` on your `PATH` (an older
+  default `java` fails with `UnsupportedClassVersionError`).
 - **JDK 8** to compile the game code to Java 1.1 bytecode (`-source 1.3 -target 1.1`). The
   scripts look for it at `/usr/lib/jvm/java-8-openjdk-amd64`; set `JAVA8_HOME` if it is
   elsewhere.
 - **Gradle 8**. It downloads the CLDC 1.0 / MIDP 2.0 API stubs (MicroEmulator) and the
   Vineflower decompiler automatically.
+- `git`, `python3`, `zip` and `unzip`.
 - Optional, for the emulator boot test: `Xvfb` and ImageMagick.
 
 ### Steps
@@ -84,11 +89,13 @@ cp /path/to/your/SonicUnleashed.jar game/game.jar
 gradle -p tools installDist deps
 tools/build/install/unleashed-tools/bin/unleashed-tools check-target game/game.jar
 
-# 3. Compile src/ to Java 1.1 bytecode (build/rebuilt/), then optimize a copy (build/optimized/).
+# 3. Compile src/ to Java 1.1 bytecode (build/rebuilt/), then replay the optimizer on copies
+#    (build/optimized/ with 3 passes, build/optimized-1pass/ with 1 pass).
 scripts/rebuild.sh            # javac, then the ProGuard runs
 
 # 4. Compare the rebuilt bytecode with the original, method by method.
-#    Prints the match count and writes build/report.md.
+#    Prints the match count and writes build/report.md. Fails if a class header or field
+#    differs, or if the rebuild has a method the original doesn't.
 tools/build/install/unleashed-tools/bin/unleashed-tools verify game/game.jar build/rebuilt
 
 # 5. Optional: boot the original and the rebuild side by side in an emulator.
@@ -106,8 +113,8 @@ correctness is checked" below).
 
 - **[docs/PORTING.md](docs/PORTING.md): start here if you want to port the game.** How the
   game is put together, what a port has to replace, and what's easy to get wrong.
-- [docs/NONMATCHING.md](docs/NONMATCHING.md): every method that isn't byte-identical yet, and
-  why. Generated automatically.
+- [docs/NONMATCHING.md](docs/NONMATCHING.md): the methods that don't match, and why, plus the
+  methods that match only with a matching aid. Generated automatically.
 - [MAPPING.md](MAPPING.md): every clean name mapped back to its original obfuscated name.
   Generated automatically.
 - [docs/PLATFORM.md](docs/PLATFORM.md): every class and method that uses the phone's APIs
@@ -150,10 +157,17 @@ I directed the project, reviewed the work, and decided what goes public.
 ### How correctness is checked
 
 AI output is not trusted on its own. Every change is rebuilt and compared, **method by
-method**, against the bytecode of the original game. A method only counts as matched when its
-instructions are identical to the original's. Only two things about local variables may
-differ, because neither can change what the code does: which slot number each variable uses,
-and stores into local variables that are never read (Gameloft's optimizer left some behind). Any method that cannot match is listed in `mappings/nonmatching.tsv` with the reason.
+method**, against the bytecode of the original game (`unleashed-tools verify`). A method only
+counts as matched when its instructions and exception handlers are identical to the
+original's. Only two things about local variables may differ, because neither can change what
+the code does: which slot number each variable uses, and stores into local variables that are
+never read (Gameloft's optimizer left some behind). Things that don't affect what the code does
+are not compared: line numbers, local variable names, stack sizes, and the order of the
+constant pool. So "matches" means *the same instructions*, not a byte-for-byte identical class
+file. Besides methods, every class's superclass, interfaces and flags, and every field's type,
+flags and constant value must be the same as the original's, and the rebuild may not have a
+method the original lacks (unless the optimizer removes it). Methods that use the old
+`JSR`/`RET` instructions are never counted as matching (the retail game has none).
 
 Gameloft ran the compiled game through an optimizer, and its fingerprints match ProGuard's:
 inlined methods, `if (...) break;` merged into a single jump, reused local variables. So the
@@ -162,17 +176,24 @@ rebuild has two stages, like the original: `scripts/rebuild.sh` compiles `src/` 
 that output twice, with 3 optimization passes into `build/optimized/` and with 1 pass into
 `build/optimized-1pass/`. Gameloft's exact settings aren't known, and some methods come out
 identical only with one of the two. A method counts as matched if it is identical in any of the
-three builds; the report says which build each method needed. Some methods still can't match, mostly
-where the optimizer inlined a method that the source no longer has as a separate method (its
-inliner leaves values on the operand stack while it stores a local, which javac never does).
-A few methods match only through a *matching aid*: a tiny helper in the source, marked
-`MATCHING AID (not original code)`, that does nothing (or returns a constant) and exists only
-so our ProGuard replay keeps the same leftovers Gameloft's optimizer kept. They don't change
-behavior and the optimizer removes them; `docs/NONMATCHING.md` lists every method that uses one.
-Methods known to be impossible this way are listed in `mappings/nonmatching.tsv` with the
-reason; the rest of the non-matching methods are still being worked on (`docs/PROGRESS.md`
-lists every one). Besides the instructions, a method's flags (static, synchronized,
-visibility) must be the same, and each parameter must be used in the same places.
+three builds, so no single build matches all 447: plain javac matches 365, and the ProGuard
+replays account for the rest. `build/report.md` lists which build each method needed. This
+assumes our ProGuard replay doesn't change what the code does, which is what ProGuard is
+designed for but is not something the verifier itself proves.
+
+A few methods match only through a *matching aid*: a helper in the source, marked
+`MATCHING AID (not original code)`, that wraps code the original had inline or does nothing at
+all (some just return a constant), and exists only so our ProGuard replay produces the same
+instructions Gameloft's optimizer did. The optimizer inlines or removes them;
+`docs/NONMATCHING.md` lists every method that uses one. The 4 methods that don't match are
+listed in `mappings/nonmatching.tsv` with the reason. On inspection they behave the same as the
+original, but no tool proves that. Besides the instructions, a method's flags (static,
+synchronized, visibility) must be the same, and each parameter must be used in the same places.
+
+The verifier trusts the build folders on your machine; `scripts/rebuild.sh` stamps the
+optimized builds so a stale one is ignored, but it can't detect files changed by hand
+afterward. CI always rebuilds from scratch, and fails if a method that isn't listed as
+non-matching on the target branch stops matching.
 
 Until all classes had names, `src/` was generated by `scripts/decompile.sh`, which reshaped the decompiler's output with edits that never
 change behavior: swapping an if/else with the condition negated, turning a trailing `if` into an

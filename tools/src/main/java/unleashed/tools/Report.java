@@ -17,7 +17,20 @@ public final class Report {
     private final List<Entry> entries;
 
     Report(List<Entry> entries) {
+        this(entries, List.of());
+    }
+
+    /** With differences in class headers and fields, which fail verification on their own. */
+    public Report(List<Entry> entries, List<String> classProblems) {
         this.entries = List.copyOf(entries);
+        this.classProblems = List.copyOf(classProblems);
+    }
+
+    private final List<String> classProblems;
+
+    /** Differences in class headers or fields that every build has. */
+    public List<String> classProblems() {
+        return classProblems;
     }
 
     public List<Entry> entries() {
@@ -36,6 +49,21 @@ public final class Report {
     public double matchPercent() {
         if (total() == 0) return 0.0;
         return Math.round(matched() * 10000.0 / total()) / 100.0;
+    }
+
+    /** Build each matched method matched in, with counts: "plain javac" or the optimizer replay's label. */
+    public Map<String, Integer> matchedIn() {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        for (Entry e : entries) {
+            if (e.status() != MethodResult.Status.MATCH) continue;
+            m.merge(buildOf(e), 1, Integer::sum);
+        }
+        return m;
+    }
+
+    static String buildOf(Entry e) {
+        String d = e.detail();
+        return d != null && d.startsWith("matches after ") ? d.substring("matches after ".length()) : "plain javac";
     }
 
     public List<Entry> unexplained() {
@@ -70,6 +98,26 @@ public final class Report {
                     .append(c.getValue()[0]).append(", \"total\": ").append(c.getValue()[1]).append("}");
             sep = ",\n";
         }
+        sb.append("\n  ],\n  \"matchedIn\": {");
+        sep = "";
+        for (var b : matchedIn().entrySet()) {
+            sb.append(sep).append(q(b.getKey())).append(": ").append(b.getValue());
+            sep = ", ";
+        }
+        sb.append("},\n  \"matchedAfterReplay\": [");
+        sep = "\n";
+        for (Entry e : entries) {
+            if (e.status() != MethodResult.Status.MATCH || buildOf(e).equals("plain javac")) continue;
+            sb.append(sep).append("    {\"class\": ").append(q(e.owner())).append(", \"method\": ").append(q(e.name()))
+                    .append(", \"desc\": ").append(q(e.desc())).append(", \"build\": ").append(q(buildOf(e))).append("}");
+            sep = ",\n";
+        }
+        sb.append("\n  ],\n  \"classProblems\": [");
+        sep = "\n";
+        for (String p : classProblems) {
+            sb.append(sep).append("    ").append(q(p));
+            sep = ",\n";
+        }
         sb.append("\n  ],\n  \"notMatched\": [");
         sep = "\n";
         for (Entry e : notMatched()) {
@@ -95,6 +143,17 @@ public final class Report {
         for (var c : perClass().entrySet()) {
             sb.append("| `").append(c.getKey()).append("` | ").append(c.getValue()[0]).append(" | ")
                     .append(c.getValue()[1]).append(" |\n");
+        }
+        List<Entry> replay = entries.stream()
+                .filter(e -> e.status() == MethodResult.Status.MATCH && !buildOf(e).equals("plain javac")).toList();
+        if (!replay.isEmpty()) {
+            sb.append("\n## Matched only after an optimizer replay\n\n")
+                    .append("These differ when compiled by plain javac, but match after one of the ProGuard replays that\n")
+                    .append("reproduce Gameloft's optimizer.\n\n| Class | Method | Build |\n| --- | --- | --- |\n");
+            for (Entry e : replay) {
+                sb.append("| `").append(e.owner()).append("` | `").append(e.name()).append(e.desc()).append("` | ")
+                        .append(buildOf(e)).append(" |\n");
+            }
         }
         List<Entry> nm = notMatched();
         if (!nm.isEmpty()) {

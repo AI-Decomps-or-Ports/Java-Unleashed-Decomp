@@ -23,7 +23,7 @@ public final class Cli {
         String[] rest = Arrays.copyOfRange(args, 1, args.length);
         return switch (args[0]) {
             case "check-target" -> checkTarget(rest, root);
-            case "guard" -> guard();
+            case "guard" -> guard(rest, root);
             case "remap" -> remap(rest, root);
             case "verify" -> verify(rest, root);
             case "progress" -> progress(rest, root);
@@ -142,10 +142,17 @@ public final class Cli {
     private static int dump(String[] args, Path root) throws Exception {
         if (args.length != 4) return usage();
         Mapping m = loadMapping(root);
+        // the remapped copy contains game data, so it is deleted right away
         Path tmp = Files.createTempDirectory("dump");
         Path named = tmp.resolve("named.jar");
-        JarRemapper.remap(Path.of(args[0]), m, named, true);
-        org.objectweb.asm.tree.ClassNode o = Verifier.readJar(named).get(args[2]);
+        org.objectweb.asm.tree.ClassNode o;
+        try {
+            JarRemapper.remap(Path.of(args[0]), m, named, true);
+            o = Verifier.readJar(named).get(args[2]);
+        } finally {
+            Files.deleteIfExists(named);
+            Files.deleteIfExists(tmp);
+        }
         org.objectweb.asm.tree.ClassNode r = new org.objectweb.asm.tree.ClassNode();
         new org.objectweb.asm.ClassReader(Files.readAllBytes(Path.of(args[1]).resolve(args[2] + ".class"))).accept(r, 0);
         List<MethodComparator.Norm> a = null, b = null;
@@ -412,17 +419,29 @@ public final class Cli {
         r.writeJson(root.resolve("build/report.json"));
         r.writeMarkdown(root.resolve("build/report.md"));
         r.writeBadgeJson(root.resolve("build/progress.json"));
-        long viaPg = r.entries().stream().filter(e -> Verifier.afterOptimizer(e.detail())).count();
+        StringBuilder via = new StringBuilder();
+        for (var b : r.matchedIn().entrySet()) via.append(via.length() == 0 ? "" : ", ").append(b.getValue()).append(" ").append(b.getKey());
         System.out.println(r.matched() + " of " + r.total() + " methods match (" + r.matchPercent() + "%"
-                + (viaPg > 0 ? ", " + viaPg + " of them after the ProGuard pass" : "") + "); "
+                + (r.matchedIn().size() > 1 ? ": " + via : "") + "); "
                 + r.unexplained().size() + " unexplained.");
+        if (!r.classProblems().isEmpty()) {
+            System.err.println("FAIL: class headers or fields differ from the original:");
+            for (String pr : r.classProblems()) System.err.println("  " + pr);
+            return 1;
+        }
+        List<Report.Entry> extras = r.entries().stream().filter(e -> e.status() == MethodResult.Status.EXTRA).toList();
+        if (!extras.isEmpty()) {
+            // code only the rebuild has can change behavior (e.g. a platform callback override)
+            System.err.println("FAIL: " + extras.size() + " method(s) exist only in the rebuild and survive the optimizer:");
+            for (Report.Entry e : extras) System.err.println("  " + e.owner() + "." + e.name() + e.desc() + " (" + e.detail() + ")");
+            return 1;
+        }
         return args.length == 3 && !r.unexplained().isEmpty() ? 1 : 0;
     }
 
-    /** The ProGuard-optimized build, if scripts/rebuild.sh made one: a sibling "optimized" folder. */
     /** ProGuard runs made by scripts/rebuild.sh, as sibling folders of build/rebuilt, and their labels. */
     static final List<String> VARIANTS = List.of("optimized", "optimized-1pass");
-    static final List<String> VARIANT_LABELS = List.of("the ProGuard pass", "the 1-pass ProGuard run");
+    static final List<String> VARIANT_LABELS = List.of("3-pass ProGuard replay", "1-pass ProGuard replay");
 
     /** The optimized builds next to the rebuild; one not made from the current rebuild is skipped. */
     private static List<Path> optimizedNextTo(Path rebuilt) throws java.io.IOException {
@@ -447,7 +466,21 @@ public final class Cli {
     }
 
     private static int usage() {
-        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir> | matchfix <srcDir> [--try-all <rule>] [--original <jar>] | keep-new-matches <before.json> <after.json> <list> | permute <named.jar> <rebuiltDir> <srcDir> [--only key] [--rounds N] [--max-sites N] | mapping-doc | platform-doc <rebuiltDir>");
+        System.err.println(String.join("\n",
+                "usage: unleashed-tools <command> ...",
+                "  check-target <jar>                         is this the supported retail build?",
+                "  guard [<jar>]                              no game files committed (with the jar: none copied in)",
+                "  verify <jar> <rebuiltDir> [--require-explained]   compare the rebuild with the original",
+                "  progress <jar> <rebuiltDir>                update docs/PROGRESS.md and the chart",
+                "  nonmatching-doc <jar> <rebuiltDir>         write docs/NONMATCHING.md",
+                "  annotate-unmatched <jar> <rebuiltDir> <srcDir>   add ORIGINAL BEHAVIOR comments",
+                "  mapping-doc | platform-doc <rebuiltDir>    write MAPPING.md / docs/PLATFORM.md",
+                "  dump <jar> <rebuiltDir> <Class> <name+desc>   side-by-side normalized method (local use only)",
+                "  remap <jar> <out.jar> [--split-locals]     rename the original's classes and members",
+                "  proguard-keeps <jar> <out.pro> | tree-hash <dir>   used by scripts/rebuild.sh",
+                "  keep-copies <in> <out> | tidy <srcDir> | restore-methods <backup> <src> <before.json> <after.json>",
+                "  matchfix <srcDir> [--try-all <rule>] [--original <jar>] | keep-new-matches <before.json> <after.json> <list>",
+                "  permute <named.jar> <rebuiltDir> <srcDir> [--only key] [--rounds N] [--max-sites N]"));
         return 2;
     }
 
@@ -458,8 +491,10 @@ public final class Cli {
         return 0;
     }
 
-    private static int guard() throws Exception {
-        Process p = new ProcessBuilder("git", "ls-files").redirectErrorStream(true).start();
+    // guard [<game.jar>]: no game files tracked; with the jar, also no tracked file equal to one of its files
+    private static int guard(String[] args, Path root) throws Exception {
+        if (args.length > 1) return usage();
+        Process p = new ProcessBuilder("git", "ls-files").directory(root.toAbsolutePath().toFile()).redirectErrorStream(true).start();
         List<String> tracked;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
             tracked = r.lines().toList();
@@ -468,7 +503,10 @@ public final class Cli {
             System.err.println("git ls-files failed");
             return 1;
         }
-        List<String> bad = AssetGuard.findForbidden(tracked);
+        List<String> bad = new java.util.ArrayList<>(AssetGuard.findForbidden(tracked));
+        if (args.length == 1) {
+            for (String c : AssetGuard.findCopiesOfGameFiles(Path.of(args[0]), root, tracked)) if (!bad.contains(c)) bad.add(c);
+        }
         if (bad.isEmpty()) {
             System.out.println("OK: no game files tracked.");
             return 0;

@@ -219,4 +219,88 @@ class VerifierTest {
         assertTrue(Files.exists(root.resolve("build/report.md")));
         assertEquals(1, Cli.run(new String[] {"verify", originalJar().toString(), rebuilt.toString(), "--require-explained"}, root));
     }
+
+    Path repoFor(Path jar, String name) throws Exception {
+        Path root = Files.createDirectories(tmp.resolve(name));
+        Files.createDirectories(root.resolve("docs"));
+        Files.writeString(root.resolve("docs/BUILD-TARGET.md"), "SHA-1: " + TargetCheck.sha1(jar) + "\n");
+        return root;
+    }
+
+    @Test
+    void cliFailsOnAMethodOnlyTheRebuildHasEvenWithoutRequireExplained() throws Exception {
+        // e.g. a platform callback override that changes behavior (MIDP calls keyRepeated on its own)
+        Path root = repoFor(originalJar(), "repo4");
+        Path rebuilt = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 1; } int d() { return b * 2; } int e() { return 7; } void keyRepeated(int k) { b = k; } }",
+                "b", ORIGINAL.get("b")));
+        assertEquals(1, Cli.run(new String[] {"verify", originalJar().toString(), rebuilt.toString()}, root));
+    }
+
+    @Test
+    void reportListsWhichBuildEachMethodMatchedIn() throws Exception {
+        Path plain = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 2; } int d() { return b * 2; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b")));
+        Report r = Verifier.run(originalJar(), plain, java.util.List.of(rebuiltDir(ORIGINAL)), java.util.List.of("pass A"),
+                Mapping.empty(), noReasons());
+        Path md = tmp.resolve("r.md");
+        r.writeMarkdown(md);
+        String text = Files.readString(md);
+        assertTrue(text.contains("`c()I`") && text.contains("pass A"), text);
+        Path json = tmp.resolve("r.json");
+        r.writeJson(json);
+        assertTrue(Files.readString(json).contains("\"matchedIn\""), Files.readString(json));
+    }
+
+    @Test
+    void anInheritedOverrideIsNamedThroughItsSuperclass() throws Exception {
+        Path jar = Fixtures.jar(tmp.resolve("game2.jar"), Fixtures.compile(Map.of(
+                "p", "public class p { void m() { } }",
+                "q", "public class q extends p { void m() { int x = 1; } }"), false), "p");
+        Path names = Files.writeString(tmp.resolve("names.txt"), String.join("\n",
+                "Base -> p:", "    void run() -> m", "Child -> q:", ""));
+        Mapping mapping = Mapping.parse(names);
+        Report r = Verifier.run(jar, rebuiltDir(Map.of(
+                "Base", "public class Base { void run() { } }",
+                "Child", "public class Child extends Base { void run() { int x = 1; } }")), mapping, noReasons());
+        assertTrue(r.entries().stream().anyMatch(e -> e.owner().equals("Child") && e.name().equals("run")), r.entries().toString());
+    }
+
+    Path jarOf(String name, Map<String, String> sources) throws Exception {
+        return Fixtures.jar(tmp.resolve(name), Fixtures.compile(sources, false), sources.keySet().iterator().next());
+    }
+
+    @Test
+    void aFieldWithADifferentConstantValueIsAClassProblem() throws Exception {
+        Path jar = jarOf("k.jar", Map.of("p", "public class p { static final int K = 1; int f() { return 1; } }"));
+        Report r = Verifier.run(jar, rebuiltDir(Map.of("p", "public class p { static final int K = 2; int f() { return 1; } }")),
+                Mapping.empty(), noReasons());
+        assertEquals(100.0, r.matchPercent());
+        assertEquals(1, r.classProblems().size(), r.classProblems().toString());
+        assertTrue(r.classProblems().get(0).contains("K"), r.classProblems().toString());
+    }
+
+    @Test
+    void aDifferentSuperclassOrFieldTypeIsAClassProblem() throws Exception {
+        Path jar = jarOf("s.jar", Map.of("p", "public class p { int x; }", "q", "public class q { }"));
+        Report r = Verifier.run(jar, rebuiltDir(Map.of("p", "public class p extends q { long x; }", "q", "public class q { }")),
+                Mapping.empty(), noReasons());
+        assertEquals(2, r.classProblems().size(), r.classProblems().toString());
+    }
+
+    @Test
+    void aConstantOnlyTheSourceHasIsFineWhenTheOptimizerRemovesIt() throws Exception {
+        Path jar = jarOf("c.jar", Map.of("p", "public class p { int f() { return 7; } }"));
+        Path plain = rebuiltDir(Map.of("p", "public class p { static final int SEVEN = 7; int f() { return SEVEN; } }"));
+        Path optimized = rebuiltDir(Map.of("p", "public class p { int f() { return 7; } }"));
+        assertEquals(java.util.List.of(), Verifier.run(jar, plain, optimized, Mapping.empty(), noReasons()).classProblems());
+        assertEquals(1, Verifier.run(jar, plain, Mapping.empty(), noReasons()).classProblems().size());
+    }
+
+    @Test
+    void cliFailsOnAClassProblem() throws Exception {
+        Path jar = jarOf("k2.jar", Map.of("p", "public class p { static final int K = 1; int f() { return 1; } }"));
+        Path root = repoFor(jar, "repo5");
+        Path rebuilt = rebuiltDir(Map.of("p", "public class p { static final int K = 2; int f() { return 1; } }"));
+        assertEquals(1, Cli.run(new String[] {"verify", jar.toString(), rebuilt.toString()}, root));
+    }
 }

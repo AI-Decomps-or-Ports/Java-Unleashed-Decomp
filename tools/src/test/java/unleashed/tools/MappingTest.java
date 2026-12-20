@@ -88,6 +88,13 @@ class MappingTest {
     }
 
     @Test
+    void rejectsTwoReadableNamesForOneOriginalMember() throws Exception {
+        MappingException e = assertThrows(MappingException.class,
+                () -> Mapping.parse(write("game.Player -> a:\n    int timer -> b\n    int waitFrames -> b\n")));
+        assertTrue(e.getMessage().contains("waitFrames"), e.getMessage());
+    }
+
+    @Test
     void rejectsReservedPlatformNames() throws Exception {
         assertThrows(MappingException.class, () -> Mapping.parse(write("javax.microedition.lcdui.Canvas -> a:\n")));
         assertThrows(MappingException.class, () -> Mapping.parse(write("java.lang.Thread -> a:\n")));

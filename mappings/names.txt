@@ -515,7 +515,6 @@ Game -> f:
     int keysHeld -> U
     byte findFreeActorSlot() -> p
     void addLevelActor(Actor) -> a
-    int do_ -> do
     javax.microedition.lcdui.Display unusedDisplay -> Z
     int gameState -> k
     int pendingGameState -> aa

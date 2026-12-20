@@ -17,13 +17,18 @@ These rules apply to everyone, including AI assistants.
 - Do not change game logic: physics, fixed-point math (`>> 8`, `<< 16`), random numbers,
   collision bounds, or timing, even where it looks redundant or quirky. Mark oddities with
   an `// ORIGINAL BEHAVIOR:` comment instead of "fixing" them.
-- A change may never lower the number of matching methods. A method matches only when its
+- A change may never make a matching method stop matching. CI checks this on every push and
+  pull request: any method that doesn't match must already be listed in
+  `mappings/nonmatching.tsv` on the target branch. A method matches only when its
   instructions are identical to the original's, either straight from javac or after one of the
   ProGuard runs in `scripts/rebuild.sh` (3 passes or 1 pass); only local-variable slot numbers, and stores into
   local variables that are never read, may differ.
-- A *matching aid* (a no-op helper that only exists to make the ProGuard replay match) is
+- A *matching aid* (a helper the original didn't have, which either does nothing or wraps code
+  the original had inline, and only exists to make the ProGuard replay match) is
   allowed only when no real reconstruction is found, and must be marked in its Javadoc with
   `MATCHING AID (not original code)` and why it is needed.
+- Class headers and fields must stay as in the original (verify fails otherwise). Named
+  constants you add are fine: javac inlines them and the ProGuard replay removes the field.
 - Code must compile with `scripts/rebuild.sh`: Java 1.3 source, Java 1.1 class files,
   CLDC 1.0 / MIDP 2.0 APIs. No generics, lambdas, streams, or reflection.
 

@@ -588,7 +588,6 @@ in the original `.class` files.
 | `O` | `nextDynamicActorId` | `int` |
 | `T` | `keysPressed` | `int` |
 | `U` | `keysHeld` | `int` |
-| `do` | `do_` | `int` |
 | `Z` | `unusedDisplay` | `javax.microedition.lcdui.Display` |
 | `k` | `gameState` | `int` |
 | `aa` | `pendingGameState` | `int` |

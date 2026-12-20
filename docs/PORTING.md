@@ -10,8 +10,8 @@ calls rather than rewrite the game.
 
 ## What you start from
 
-- `src/`: the game's code, readable and compilable. Most methods are proven identical to the
-  retail game (see the README); the ones that aren't are listed in
+- `src/`: the game's code, readable and compilable. Most methods compile to the same
+  instructions as the retail game (see the README); the ones that aren't are listed in
   `docs/NONMATCHING.md`, with the reason where it is known. Those behave the same as far as anyone knows,
   but they are the first place to look if your port behaves differently from the original.
 - `docs/PLATFORM.md`: every place the code calls J2ME, method by method.

@@ -50,7 +50,12 @@ public final class MethodComparator {
 
     public static List<MethodResult> compare(ClassNode original, ClassNode rebuilt) {
         Map<String, MethodNode> rebuiltByKey = new LinkedHashMap<>();
-        for (MethodNode m : rebuilt.methods) rebuiltByKey.put(m.name + m.desc, m);
+        // Two rebuilt methods can end up with the same name after remapping, e.g. a source-only
+        // helper named like another method's original name; calls to them can't be told apart.
+        java.util.Set<String> clashes = new java.util.HashSet<>();
+        for (MethodNode m : rebuilt.methods) {
+            if (rebuiltByKey.put(m.name + m.desc, m) != null) clashes.add(m.name + m.desc);
+        }
         List<MethodResult> out = new ArrayList<>();
         for (MethodNode o : original.methods) {
             MethodNode r = rebuiltByKey.remove(o.name + o.desc);
@@ -58,16 +63,37 @@ public final class MethodComparator {
                 out.add(new MethodResult(original.name, o.name, o.desc, MethodResult.Status.MISSING, "not in rebuild"));
                 continue;
             }
+            if (clashes.remove(o.name + o.desc)) {
+                out.add(new MethodResult(original.name, o.name, o.desc, MethodResult.Status.MISMATCH,
+                        "two rebuilt methods have the same name and descriptor after remapping; rename the source-only one"));
+                continue;
+            }
             String diff = (o.access & FLAGS) != (r.access & FLAGS)
                     ? "method flags differ (static, synchronized, visibility, final, abstract or native)"
+                    : hasSubroutines(o) || hasSubroutines(r)
+                    ? "uses JSR/RET subroutines, which the comparison does not support"
                     : firstDifference(normalize(o), normalize(r));
             out.add(new MethodResult(original.name, o.name, o.desc,
                     diff == null ? MethodResult.Status.MATCH : MethodResult.Status.MISMATCH, diff == null ? "" : diff));
         }
+        for (String k : clashes) {
+            MethodNode r = rebuiltByKey.get(k);
+            out.add(new MethodResult(original.name, r.name, r.desc, MethodResult.Status.EXTRA,
+                    "two rebuilt methods have the same name and descriptor after remapping"));
+        }
         for (MethodNode r : rebuiltByKey.values()) {
+            if (clashes.contains(r.name + r.desc)) continue;
             out.add(new MethodResult(original.name, r.name, r.desc, MethodResult.Status.EXTRA, "not in original"));
         }
         return out;
+    }
+
+    /** True if the method uses JSR/RET (old-style finally blocks); the retail game has none. */
+    static boolean hasSubroutines(MethodNode m) {
+        for (var i : m.instructions) {
+            if (i.getOpcode() == Opcodes.JSR || i.getOpcode() == Opcodes.RET) return true;
+        }
+        return false;
     }
 
     public static List<MethodResult> compareMissingClass(ClassNode original) {

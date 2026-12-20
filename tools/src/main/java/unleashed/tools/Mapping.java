@@ -138,6 +138,7 @@ public final class Mapping {
         List<MemberEntry> fields = new ArrayList<>();
         List<MemberEntry> methods = new ArrayList<>();
         Map<String, String> seen = new HashMap<>();
+        Map<String, String> seenOriginal = new HashMap<>();
         String owner = null;
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -152,10 +153,12 @@ public final class Mapping {
             if (owner != null && mm.matches()) {
                 String desc = methodDescriptor(mm.group(1), mm.group(3), toOriginal);
                 checkUnique(seen, "method " + owner + "." + mm.group(2) + desc, i);
+                checkOriginalUnique(seenOriginal, "method " + owner + "." + mm.group(4) + desc, mm.group(2), i);
                 methods.add(new MemberEntry(owner, mm.group(4), desc, mm.group(2)));
             } else if (owner != null && fm.matches()) {
                 String desc = toOriginal(typeDescriptor(fm.group(1)), toOriginal);
                 checkUnique(seen, "field " + owner + "." + fm.group(2) + desc, i);
+                checkOriginalUnique(seenOriginal, "field " + owner + "." + fm.group(3) + desc, fm.group(2), i);
                 fields.add(new MemberEntry(owner, fm.group(3), desc, fm.group(2)));
             } else {
                 throw new MappingException("line " + (i + 1) + ": cannot read '" + line.strip() + "'");
@@ -167,6 +170,14 @@ public final class Mapping {
     private static void checkUnique(Map<String, String> seen, String readableKey, int line) throws MappingException {
         if (seen.putIfAbsent(readableKey, "") != null) {
             throw new MappingException("line " + (line + 1) + ": duplicate readable name for " + readableKey);
+        }
+    }
+
+    private static void checkOriginalUnique(Map<String, String> seen, String originalKey, String readable, int line)
+            throws MappingException {
+        String prev = seen.putIfAbsent(originalKey, readable);
+        if (prev != null) {
+            throw new MappingException("line " + (line + 1) + ": " + originalKey + " is named both " + prev + " and " + readable);
         }
     }
 

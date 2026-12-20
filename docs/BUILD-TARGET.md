@@ -42,6 +42,7 @@ The classes were not left as javac produced them:
 
 ## Matching
 
-Because of the optimizer, byte-identical matching of methods compiled
-straight from source is not possible for many methods. See the project
-decision on how "matched" is defined for this build.
+Because of the optimizer, many methods compiled straight from source can't
+match. `scripts/rebuild.sh` therefore replays the optimizer with ProGuard 4.2,
+and a method counts as matched if it matches in any of the builds. The README's
+"How correctness is checked" section defines exactly what is compared.
