@@ -21,6 +21,9 @@ These rules apply to everyone, including AI assistants.
   instructions are identical to the original's, either straight from javac or after one of the
   ProGuard runs in `scripts/rebuild.sh` (3 passes or 1 pass); only local-variable slot numbers, and stores into
   local variables that are never read, may differ.
+- A *matching aid* (a no-op helper that only exists to make the ProGuard replay match) is
+  allowed only when no real reconstruction is found, and must be marked in its Javadoc with
+  `MATCHING AID (not original code)` and why it is needed.
 - Code must compile with `scripts/rebuild.sh`: Java 1.3 source, Java 1.1 class files,
   CLDC 1.0 / MIDP 2.0 APIs. No generics, lambdas, streams, or reflection.
 

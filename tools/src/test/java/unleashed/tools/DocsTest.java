@@ -63,4 +63,19 @@ class DocsTest {
         assertTrue(s.contains("| `Sprite` | `load([BI)V` | not solved yet"), s);
         assertFalse(s.contains("`run()V`"), s);
     }
+
+    @Test
+    void nonMatchingDocListsMethodsThatNeedAMatchingAid() throws Exception {
+        Path src = Files.createDirectories(tmp.resolve("src"));
+        Files.writeString(src.resolve("Game.java"), "class Game { void run() { helper(1); } void tick() { } "
+                + "private static void helper(int a) { keep(a); } /** MATCHING AID (not original code): x */ private static void keep(int a) { } }");
+        Report r = new Report(java.util.List.of(
+                new Report.Entry("Game", "run", "()V", MethodResult.Status.MATCH, "", null),
+                new Report.Entry("Game", "tick", "()V", MethodResult.Status.MATCH, "", null)));
+        Path out = tmp.resolve("NONMATCHING.md");
+        Docs.writeNonMatchingDoc(r, out, src);
+        String s = Files.readString(out);
+        assertTrue(s.contains("| `Game` | `run()V` | `keep` |"), s);
+        assertFalse(s.contains("`tick()V`"), s);
+    }
 }

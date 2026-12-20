@@ -165,6 +165,10 @@ identical only with one of the two. A method counts as matched if it is identica
 three builds; the report says which build each method needed. Some methods still can't match, mostly
 where the optimizer inlined a method that the source no longer has as a separate method (its
 inliner leaves values on the operand stack while it stores a local, which javac never does).
+A few methods match only through a *matching aid*: a tiny helper in the source, marked
+`MATCHING AID (not original code)`, that does nothing (or returns a constant) and exists only
+so our ProGuard replay keeps the same leftovers Gameloft's optimizer kept. They don't change
+behavior and the optimizer removes them; `docs/NONMATCHING.md` lists every method that uses one.
 Methods known to be impossible this way are listed in `mappings/nonmatching.tsv` with the
 reason; the rest of the non-matching methods are still being worked on (`docs/PROGRESS.md`
 lists every one). Besides the instructions, a method's flags (static, synchronized,

@@ -211,7 +211,11 @@ class Entity implements Runnable {
       }
    }
 
-   /** Does nothing: the original passed this option along but never read it. Inlined by the original's optimizer. */
+   /**
+    * MATCHING AID (not original code): does nothing. Gameloft's optimizer kept the unused
+    * parameters here, but our ProGuard replay would delete them; passing them to this method keeps
+    * them, so the bytecode matches. Behavior is unaffected and the optimizer removes the call.
+    */
    private static void ignoreOption(boolean option) {
    }
 

@@ -75,7 +75,8 @@ public final class Cli {
                 if (rest.length != 2) yield usage();
                 if (!targetOk(Path.of(rest[0]), root)) yield 1;
                 Docs.writeNonMatchingDoc(Verifier.run(Path.of(rest[0]), Path.of(rest[1]), optimizedNextTo(Path.of(rest[1])),
-                        VARIANT_LABELS, loadMapping(root), root.resolve("mappings/nonmatching.tsv")), root.resolve("docs/NONMATCHING.md"));
+                        VARIANT_LABELS, loadMapping(root), root.resolve("mappings/nonmatching.tsv")), root.resolve("docs/NONMATCHING.md"),
+                        root.resolve("src"));
                 yield 0;
             }
             case "annotate-unmatched" -> { // annotate-unmatched <game.jar> <rebuiltDir> <srcDir>

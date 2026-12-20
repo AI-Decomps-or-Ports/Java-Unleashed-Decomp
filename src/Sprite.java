@@ -125,21 +125,38 @@ public final class Sprite {
       }
    }
 
-   /** Returns the offset sprite data starts at. Inlined by the original's optimizer. */
+   /**
+    * MATCHING AID (not original code): returns the constant 0. Our ProGuard replay would fold the
+    * constant into the inlined code earlier than Gameloft's optimizer did; going through this
+    * method keeps the original's shape. Behavior is unaffected and the optimizer removes the call.
+    */
    private static int getDataStart() {
       return 0;
    }
 
-   /** Returns the palette mask that keeps every color channel. Inlined by the original's optimizer. */
+   /**
+    * MATCHING AID (not original code): returns the constant 0xFFFFFF. Our ProGuard replay would
+    * fold the constant into the inlined code earlier than Gameloft's optimizer did; going through
+    * this method keeps the original's shape. Behavior is unaffected and the optimizer removes the
+    * call.
+    */
    private static int getDefaultPaletteMask() {
       return 16777215;
    }
 
-   /** Does nothing: the original passed this argument along but never read it. Inlined by the original's optimizer. */
+   /**
+    * MATCHING AID (not original code): does nothing. Gameloft's optimizer kept the unused
+    * parameters here, but our ProGuard replay would delete them; passing them to this method keeps
+    * them, so the bytecode matches. Behavior is unaffected and the optimizer removes the call.
+    */
    private static void ignoreArgument(Object argument) {
    }
 
-   /** Does nothing: the original passed these image options along but never read them. Inlined by the original's optimizer. */
+   /**
+    * MATCHING AID (not original code): does nothing. Gameloft's optimizer kept the unused
+    * parameters here, but our ProGuard replay would delete them; passing them to this method keeps
+    * them, so the bytecode matches. Behavior is unaffected and the optimizer removes the call.
+    */
    private static void ignoreImageOptions(int paletteMask, boolean loadImages) {
    }
 
@@ -630,7 +647,11 @@ public final class Sprite {
       this.paintAFrame(g, anim, frame, x, y, flags, 0, 0);
    }
 
-   /** Returns the x and y position frames are placed at while measuring their bounds. Inlined by the original's optimizer. */
+   /**
+    * MATCHING AID (not original code): returns the constant 0. Our ProGuard replay would fold the
+    * constant into the inlined code earlier than Gameloft's optimizer did; going through this
+    * method keeps the original's shape. Behavior is unaffected and the optimizer removes the call.
+    */
    private static int getBoundsOrigin() {
       return 0;
    }
@@ -996,7 +1017,11 @@ public final class Sprite {
       return true;
    }
 
-   /** Does nothing: the original passed these region arguments along but never read them. Inlined by the original's optimizer. */
+   /**
+    * MATCHING AID (not original code): does nothing. Gameloft's optimizer kept the unused
+    * parameters here, but our ProGuard replay would delete them; passing them to this method keeps
+    * them, so the bytecode matches. Behavior is unaffected and the optimizer removes the call.
+    */
    private static void ignoreRegion(Sprite sprite, int x, int y, int width, int height, int transform, int anchorX, int anchorY) {
    }
 
@@ -1416,7 +1441,11 @@ public final class Sprite {
       return adjustWidthForFont(font, width);
    }
 
-   /** Returns {@code width} unchanged; {@code font} adds no extra spacing. Inlined by the original's optimizer. */
+   /**
+    * MATCHING AID (not original code): returns {@code width} unchanged. It keeps the font argument
+    * that Gameloft's optimizer kept and our ProGuard replay would delete, so the bytecode matches.
+    * Behavior is unaffected and the optimizer removes the call.
+    */
    private static int adjustWidthForFont(Sprite font, int width) {
       return width;
    }
