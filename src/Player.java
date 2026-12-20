@@ -1,4 +1,408 @@
 final class Player extends Actor {
+   // Units: positions and speeds are fixed point with 8 fractional bits (256 = 1 pixel, or 1 pixel
+   // per frame for a speed); one tile is 16 pixels (4096). Speeds are in those units per update.
+
+   // ---- Player states (Actor.state) ----
+   /** State: on the ground, not following a path. */
+   private static final int STATE_GROUND = 0;
+   /** State: following a path (a slope, loop or similar line). */
+   private static final int STATE_ON_PATH = 1;
+   /** State: following a path of kind 1 (path flags & 15 == 1) on a segment without flag 4096; the slope pull is weaker. */
+   private static final int STATE_ON_KIND1_PATH = 2;
+   /** State: standing on {@code attachedActor} (a platform or similar). */
+   private static final int STATE_ON_ACTOR = 3;
+   /** State: grab animation, then launch from the grabbed actor (animations 176 and 248). */
+   private static final int STATE_GRAB_LAUNCH = 5;
+   /** State: swinging on {@code attachedActor} (a type-42 swinging attachment). */
+   private static final int STATE_SWINGING = 7;
+   /** State: melee combo animations (226 to 232). */
+   private static final int STATE_COMBO = 10;
+   /** State: moving toward {@code pendingInteractionActor} before a combo (animation 233). */
+   private static final int STATE_APPROACH_TARGET = 11;
+   /** State: in the air (jumping, falling, launched). */
+   private static final int STATE_AIRBORNE = 16;
+   /** State: hurt knockback; falls until it lands. */
+   private static final int STATE_HURT = 19;
+   /** State: dying; when the death animation ends a life is used or the level is failed. */
+   private static final int STATE_DEAD = 20;
+
+   // ---- stateArg bits while STATE_AIRBORNE ----
+   /** Airborne stateArg bit: started by a jump (stronger gravity). */
+   private static final int AIR_JUMPED = 1;
+   /** Airborne stateArg bit: strongest gravity. Not set in this class. */
+   private static final int AIR_HEAVY_GRAVITY = 2;
+   /** Airborne stateArg bit: rolling jump off a path; keeps the spin animation and the speed. */
+   private static final int AIR_ROLL_JUMP = 4;
+   /** Airborne stateArg bit: launched out of a grab (state 5); no air control. */
+   private static final int AIR_GRAB_LAUNCHED = 16;
+   /** Airborne stateArg bit: no air control while moving up (set by launchers). */
+   private static final int AIR_NO_CONTROL_RISING = 64;
+   /** Airborne stateArg bit: no air control while moving down (set by launchers). */
+   private static final int AIR_NO_CONTROL_FALLING = 128;
+   /** Airborne stateArg bit: no gravity (set by launchers). */
+   private static final int AIR_NO_GRAVITY = 256;
+   /** Airborne stateArg bit: the jump key is still held, so the jump goes higher (variable jump height). */
+   private static final int AIR_JUMP_HELD = 512;
+   /** Airborne stateArg bit: a homing attack may be started. */
+   private static final int AIR_HOMING_READY = 1024;
+   /** Airborne stateArg bit: a homing attack is under way toward params[P_HOMING_TARGET_X/Y]. */
+   private static final int AIR_HOMING = 2048;
+   /** Airborne stateArg bit: weak air control while moving up (set by other actors). */
+   private static final int AIR_WEAK_RISE_CONTROL = 16384;
+   /** Airborne stateArg bit: inside a level region; probably water (lower gravity, splash, air timer). */
+   private static final int AIR_IN_WATER = 32768;
+
+   // ---- Path flags (Actor.getPathFlags) ----
+   /** Path flags: the path kind (kind 1 gives STATE_ON_KIND1_PATH). */
+   private static final int PATH_KIND_MASK = 15;
+   /** Path flag: probably a bar to hang from (animations 239/240, top speed MAX_SPEED_HANGING, down drops off). */
+   private static final int PATH_FLAG_HANGING = 2048;
+   /** Path flag: needs at least MIN_FLAG4096_PATH_SPEED, mostly horizontal, to attach or stay on. */
+   private static final int PATH_FLAG_NEEDS_SPEED = 4096;
+   /** Path flag: carries the player in a spin at AUTO_SPIN_PATH_SPEED with no control (probably a tube). */
+   private static final int PATH_FLAG_AUTO_SPIN = 8192;
+   /** Path flag: the player never attaches to it, and falls if it is on one. */
+   private static final int PATH_FLAG_NO_ATTACH = 16384;
+
+   /** stateArg value on a path: sliding back down a slope that was too steep. */
+   private static final int PATH_SLIDING_BACK = 2;
+
+   // ---- abilityFlags bits ----
+   /** Ability: werehog melee (combos, ground pound, arm throws, action chain). */
+   private static final int ABILITY_COMBAT = 1;
+   /** Ability: boost (higher top speed, boost meter in params[P_ENERGY]) and homing attack. */
+   private static final int ABILITY_BOOST = 2;
+   /** Ability: werehog grab and swing, werehog jump animations, no variable jump height. */
+   private static final int ABILITY_GRAB = 4;
+   /** Ability: crouch then spin dash. */
+   private static final int ABILITY_SPIN_DASH = 8;
+
+   // ---- Key bits (Game.keysPressed: held, Game.keysHeld: newly pressed) ----
+   /** Key bit: keypad 1 (jump up and left). */
+   private static final int KEY_NUM1 = 2;
+   /** Key bit: keypad 3 (jump up and right). */
+   private static final int KEY_NUM3 = 8;
+   /** Key bit: keypad 7 (down and left). */
+   private static final int KEY_NUM7 = 128;
+   /** Key bit: keypad 9 (down and right). */
+   private static final int KEY_NUM9 = 512;
+   /** Key bit: d-pad left. */
+   private static final int KEY_LEFT = 4096;
+   /** Key bit: d-pad right. */
+   private static final int KEY_RIGHT = 8192;
+   /** Key mask: d-pad up or keypad 2 (jump). */
+   private static final int KEYS_UP = 1028;
+   /** Key mask: d-pad down or keypad 8 (crouch). */
+   private static final int KEYS_DOWN = 2304;
+   /** Key mask: d-pad down or keypad 7, 8 or 9. */
+   private static final int KEYS_DOWN_ANY = 2944;
+   /** Key mask: d-pad left or keypad 4. */
+   private static final int KEYS_LEFT = 4112;
+   /** Key mask: d-pad right or keypad 6. */
+   private static final int KEYS_RIGHT = 8256;
+   /** Key mask: d-pad left or keypad 1, 4 or 7. */
+   private static final int KEYS_LEFT_ANY = 4242;
+   /** Key mask: d-pad right or keypad 3, 6 or 9. */
+   private static final int KEYS_RIGHT_ANY = 8776;
+   /** Key mask: fire or keypad 5 (boost, homing attack, attacks). */
+   private static final int KEYS_FIRE = 16416;
+
+   // ---- drawFlags bits ----
+   /** drawFlags bit: sprite mirrored, i.e. facing left. */
+   private static final int DRAW_FLIP_X = 1;
+   /** drawFlags bit: the animation stops on its last frame instead of looping. */
+   private static final int DRAW_HOLD_LAST_FRAME = 4096;
+   /** drawFlags bit: not drawn. */
+   private static final int DRAW_HIDDEN = 8388608;
+
+   // ---- Option bits for setAnim(anim, options) ----
+   /** setAnim option: keep velX (otherwise it is set to 0). */
+   private static final int ANIM_KEEP_VEL_X = 2;
+   /** setAnim option: keep velY (otherwise it is set to 0). */
+   private static final int ANIM_KEEP_VEL_Y = 4;
+   /** setAnim option: keep pathSpeedFixed (otherwise it is set to 0). */
+   private static final int ANIM_KEEP_PATH_SPEED = 8;
+   /** setAnim options: keep all speeds. */
+   private static final int ANIM_KEEP_MOTION = ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y | ANIM_KEEP_PATH_SPEED;
+   /** setAnim option: add bbox[3] to yFixed before and after the change. */
+   private static final int ANIM_SHIFT_BY_BBOX_BOTTOM = 32;
+   /** setAnim option: play once and hold the last frame (sets DRAW_HOLD_LAST_FRAME). */
+   private static final int ANIM_PLAY_ONCE = 128;
+   /** setAnim option: use the animation as given, without picking a slope variant for the path. */
+   private static final int ANIM_NO_PATH_VARIANT = 256;
+
+   // ---- Animation ids (player sprite) ----
+   /** Animation: standing. */
+   private static final int ANIM_IDLE = 0;
+   /** Animation: walking (speed from WALK_SPEED). */
+   private static final int ANIM_WALK = 2;
+   /** Animation: running (speed from RUN_SPEED). */
+   private static final int ANIM_RUN = 3;
+   /** Animation: fastest run (speed from DASH_SPEED); also the base of the loop animations. */
+   private static final int ANIM_DASH = 4;
+   /** Animation: spin ball (jump, roll, spin dash). */
+   private static final int ANIM_SPIN = 6;
+   /** Animation: spin dash charging (after a crouch). */
+   private static final int ANIM_SPIN_DASH_CHARGE = 7;
+   /** Animation: falling after a jump or launch. */
+   private static final int ANIM_FALL_AFTER_JUMP = 8;
+   /** Animation: falling. */
+   private static final int ANIM_FALL = 9;
+   /** Animation: braking. */
+   private static final int ANIM_BRAKE = 12;
+   /** Animation: braking from DASH_SPEED or more. */
+   private static final int ANIM_BRAKE_FAST = 13;
+   /** Animation: crouching. */
+   private static final int ANIM_CROUCH = 15;
+   /** First of the 8 slope variants of ANIM_WALK (17 to 24). */
+   private static final int ANIM_WALK_SLOPED = 17;
+   /** First of the 8 slope variants of ANIM_RUN (26 to 33). */
+   private static final int ANIM_RUN_SLOPED = 26;
+   /** First of the 8 slope variants of ANIM_DASH (35 to 42), also used for ANIM_SPIN on a path. */
+   private static final int ANIM_DASH_SLOPED = 35;
+   /** First of the 8 slope variants of ANIM_SPIN (44 to 51). */
+   private static final int ANIM_SPIN_SLOPED = 44;
+   /** First of the 8 slope variants of animation 69 (70 to 77). */
+   private static final int ANIM_69_SLOPED = 70;
+   /** Animation: hurt knockback. */
+   private static final int ANIM_HURT = 79;
+   /** Animation: death. */
+   private static final int ANIM_DEATH = 80;
+   /** Animation: swinging on a swinging attachment. */
+   private static final int ANIM_SWING = 81;
+   /** Animation: werehog jump. */
+   private static final int ANIM_WEREHOG_JUMP = 173;
+   /** Animation: werehog landing. */
+   private static final int ANIM_WEREHOG_LAND = 174;
+   /** Animation: launch out of a grab. */
+   private static final int ANIM_GRAB_LAUNCH = 176;
+   /** Animation: start of the arm-throw charge (fire held). */
+   private static final int ANIM_ARM_CHARGE_START = 178;
+   /** Animation: arm-throw charge; the power (playerLinkActor.params[4]) grows each frame. */
+   private static final int ANIM_ARM_CHARGE = 179;
+   /** Animation: ground pound start (in the air). */
+   private static final int ANIM_GROUND_POUND_START = 180;
+   /** Animation: ground pound fall. */
+   private static final int ANIM_GROUND_POUND_FALL = 181;
+   /** Animation: ground pound landing (shakes the camera). */
+   private static final int ANIM_GROUND_POUND_LAND = 182;
+   /** First of the 7 arm-throw animations (190 to 196), one per throw angle. */
+   private static final int ANIM_ARM_THROW = 190;
+   /** Animation: start of the action chain. */
+   private static final int ANIM_CHAIN_START = 199;
+   /** Animation: turning strike at a target behind (then the player turns around). */
+   private static final int ANIM_TURN_STRIKE = 200;
+   /** Animation: action chain, first follow-up. */
+   private static final int ANIM_CHAIN_A = 201;
+   /** Animation: action chain, repeated follow-up. */
+   private static final int ANIM_CHAIN_B = 202;
+   /** Animation: action chain end. */
+   private static final int ANIM_CHAIN_END = 203;
+   /** Animation: combo hit 1. */
+   private static final int ANIM_COMBO_1 = 226;
+   /** Animation: combo hit 2. */
+   private static final int ANIM_COMBO_2 = 227;
+   /** Animation: combo finisher (one of two). */
+   private static final int ANIM_COMBO_FINISH_A = 228;
+   /** Animation: combo finisher used near a target (one of two). */
+   private static final int ANIM_COMBO_FINISH_B = 229;
+   /** Animation: moving toward the combo target. */
+   private static final int ANIM_APPROACH_TARGET = 233;
+   /** Animation: moving along a path with flag 2048 (probably hanging from a bar). */
+   private static final int ANIM_HANG_MOVE = 239;
+   /** Animation: still on a path with flag 2048 (probably hanging from a bar). */
+   private static final int ANIM_HANG_IDLE = 240;
+   /** Animation: grabbing an actor. */
+   private static final int ANIM_GRAB = 248;
+
+   // ---- Player params[] indices ----
+   /** params index: velX of the previous update. */
+   private static final int P_PREV_VEL_X = 0;
+   /** params index: velY of the previous update. */
+   private static final int P_PREV_VEL_Y = 1;
+   /** params index: the (base) animation the current jump started from; 0 when not jumping from a pose. */
+   private static final int P_JUMP_START_ANIM = 4;
+   /** params index: the key mask that started the jump (held for a higher jump). */
+   private static final int P_JUMP_KEYS = 5;
+   /** params index: the key mask that started the crouch (released to end it). */
+   private static final int P_CROUCH_KEYS = 8;
+   /** params index: 1 if the crouch began while standing, so releasing the spin dash gives a speed boost. */
+   private static final int P_SPIN_DASH_PENDING = 9;
+   /** params index: 1 while the player is frozen (freezeControlUpdate). */
+   private static final int P_FROZEN = 10;
+   /** params index: xFixed of the previous update. */
+   private static final int P_PREV_X = 11;
+   /** params index: yFixed of the previous update. */
+   private static final int P_PREV_Y = 12;
+   /** params index: ring count. */
+   private static final int P_RINGS = 13;
+   /** params index: lives left. */
+   private static final int P_LIVES = 14;
+   /** params index: boost / energy meter. */
+   private static final int P_ENERGY = 15;
+   /** params index: frames of damage protection left after a hit (the sprite blinks). */
+   private static final int P_HURT_COOLDOWN = 17;
+   /** params index: 1 once a hit with no rings must kill the player (see z()). */
+   private static final int P_KILLED = 18;
+   /** params index: 1 to keep the player inside Game.updateRect. */
+   private static final int P_KEEP_IN_UPDATE_RECT = 19;
+   /** params index: air left while in a region (probably under water); the player dies at 0. */
+   private static final int P_AIR_LEFT = 20;
+   /** params index: probably the range at which rings are attracted. */
+   private static final int P_RING_ATTRACT_RANGE = 21;
+   /** params index: probably how long scattered rings last; each hit shortens it. */
+   private static final int P_SCATTERED_RING_LIFETIME = 22;
+   /** params index: launch angle used by the grab launch. */
+   private static final int P_LAUNCH_ANGLE = 23;
+   /** params index: 1 while a one-hit shield is held. */
+   private static final int P_SHIELD = 24;
+   /** params index: frames of invincibility left (other palette). */
+   private static final int P_INVINCIBLE = 25;
+   /** params index: action-chain input: 1 when a follow-up is queued; frame counter after an arm throw. */
+   private static final int P_CHAIN_INPUT = 26;
+   /** params index: target x of the homing attack. */
+   private static final int P_HOMING_TARGET_X = 28;
+   /** params index: target y of the homing attack. */
+   private static final int P_HOMING_TARGET_Y = 29;
+   /** params index: frames left during which isPressingBackward is forced true. */
+   private static final int P_FORCED_INPUT_FRAMES = 30;
+   /** Size of the player's params array. */
+   private static final int PARAM_COUNT = 31;
+
+   // ---- Physics (fixed point, per update) ----
+   /** One tile (16 pixels) in fixed point. */
+   private static final int TILE_SIZE_FIXED = 4096;
+   /** Draw layer of the player. */
+   private static final int PLAYER_LAYER = 20;
+   /** Gravity while airborne. */
+   private static final int GRAVITY = 512;
+   /** Gravity while airborne in water. */
+   private static final int GRAVITY_WATER = 409;
+   /** Gravity after a jump (AIR_JUMPED). */
+   private static final int GRAVITY_JUMP = 1024;
+   /** Gravity after a jump in water. */
+   private static final int GRAVITY_JUMP_WATER = 819;
+   /** Gravity with AIR_HEAVY_GRAVITY. */
+   private static final int GRAVITY_HEAVY = 1280;
+   /** Gravity with AIR_HEAVY_GRAVITY in water. */
+   private static final int GRAVITY_HEAVY_WATER = 1024;
+   /** Gravity along a sloped path (scaled by the slope in computeSlopeAcceleration). */
+   private static final int SLOPE_GRAVITY = 512;
+   /** Gravity along a sloped path in STATE_ON_KIND1_PATH. */
+   private static final int SLOPE_GRAVITY_KIND1 = 384;
+   /** Gravity along a path segment with flag 16384. */
+   private static final int SLOPE_GRAVITY_STRONG = 2560;
+   /** Gravity in the hurt state. */
+   private static final int GRAVITY_HURT = 672;
+   /** Highest falling speed. */
+   private static final int MAX_FALL_SPEED = 4608;
+   /** Falling speed when the ground pound starts its fall. */
+   private static final int GROUND_POUND_FALL_SPEED = 4032;
+   /** Upward speed of a jump from the ground. */
+   private static final int JUMP_SPEED = 5152;
+   /** Upward speed of a jump on an alternate-mode stage (Game.isAlternateModeStage). */
+   private static final int JUMP_SPEED_ALT_STAGE = 5600;
+   /** Speed of a jump off a path, along the segment's normal. */
+   private static final int PATH_JUMP_SPEED = 3584;
+   /** Vertical speed of a werehog jump on a PATH_FLAG_HANGING path (upward from a path, downward otherwise). */
+   private static final int HANG_JUMP_SPEED = 6720;
+   /** Sideways speed of a diagonal jump (keypad 1 or 3) from standing. */
+   private static final int DIAGONAL_JUMP_SPEED_X = 1120;
+   /** Extra upward speed each update while the jump key is held. */
+   private static final int JUMP_HOLD_LIFT = 280;
+   /** Extra upward speed each update while the jump key is held, in water. */
+   private static final int JUMP_HOLD_LIFT_WATER = 196;
+   /** Holding the jump key never makes the upward speed larger than this. */
+   private static final int MAX_JUMP_HOLD_RISE_SPEED = 5376;
+   /** Air control: acceleration while pressing toward the facing direction. */
+   private static final int AIR_ACCEL = 768;
+   /** Air control: acceleration with AIR_WEAK_RISE_CONTROL while moving up. */
+   private static final int AIR_ACCEL_WEAK = 128;
+   /** Air drag when no direction is pressed. */
+   private static final int AIR_DRAG = 128;
+   /** Highest horizontal speed that air control accelerates to. */
+   private static final int MAX_AIR_SPEED_X = 1792;
+   /** Speed limit value that means "no limit" for Actor.adjustFacingRelativeVelocityX. */
+   private static final int SPEED_UNLIMITED = 2139062143;
+   /** Ground acceleration while pressing toward the facing direction. */
+   private static final int GROUND_ACCEL = 168;
+   /** Ground deceleration with no key pressed (and against the facing while spinning). */
+   private static final int GROUND_FRICTION = 168;
+   /** Ground deceleration while braking. */
+   private static final int BRAKE_DECEL = 140;
+   /** Ground deceleration while braking with ABILITY_BOOST. */
+   private static final int BRAKE_DECEL_BOOST = 588;
+   /** Ground deceleration above MAX_SPEED_BOOST. */
+   private static final int OVERSPEED_DECEL = 112;
+   /** Ground deceleration while walking or running with no key pressed. */
+   private static final int RUN_FRICTION = 294;
+   /** Path acceleration while pressing toward the facing direction. */
+   private static final int PATH_ACCEL = 336;
+   /** Top speed. */
+   private static final int MAX_SPEED = 2482;
+   /** Top speed with ABILITY_BOOST. */
+   private static final int MAX_SPEED_BOOST = 5824;
+   /** Top speed on a path with flag 2048. */
+   private static final int MAX_SPEED_HANGING = 1344;
+   /** Below this path speed the player falls off a steep segment (and the least speed on a flag-512 segment). */
+   private static final int MIN_PATH_SPEED = 1344;
+   /** Least speed to stay on (or attach to) a path with flag 4096. */
+   private static final int MIN_FLAG4096_PATH_SPEED = 3449;
+   /** Path speed on a PATH_FLAG_AUTO_SPIN path. */
+   private static final int AUTO_SPIN_PATH_SPEED = 4480;
+   /** Speed, along the segment's normal, of a fall off a path that is too steep for the current speed. */
+   private static final int PATH_FALL_OFF_SPEED = 2240;
+   /** Least speed for ANIM_WALK. */
+   private static final int WALK_SPEED = 448;
+   /** Least speed for ANIM_RUN. */
+   private static final int RUN_SPEED = 1792;
+   /** Least speed for ANIM_DASH. */
+   private static final int DASH_SPEED = 4928;
+   /** Speed given by the boost (fire held with ABILITY_BOOST). */
+   private static final int BOOST_SPEED = 7168;
+   /** Speed given by releasing a spin dash started from standing. */
+   private static final int SPIN_DASH_SPEED = 4076;
+   /** Speed of the homing attack. */
+   private static final int HOMING_SPEED = 7168;
+   /** Range of the homing attack and of target search (128 pixels). */
+   private static final int TARGET_RANGE = 32768;
+   /** Range of the grab and of the "too close to throw" test (48 pixels). */
+   private static final int GRAB_RANGE = 12288;
+   /** Upward speed of a jump off a swinging attachment. */
+   private static final int SWING_JUMP_SPEED = 5600;
+   /** Sideways push of a diagonal jump off a swinging attachment. */
+   private static final int SWING_JUMP_PUSH_X = 672;
+   /** Horizontal speed of a jump off a swinging attachment near the end of its swing. */
+   private static final int SWING_FLING_SPEED_X = 1792;
+   /** Speed of the launch out of a grab. */
+   private static final int GRAB_LAUNCH_SPEED = 1792;
+   /** Least horizontal speed of the launch out of a grab. */
+   private static final int GRAB_LAUNCH_MIN_SPEED_X = 512;
+   /** Speed of the move toward a combo target (state 11). */
+   private static final int APPROACH_SPEED = 5120;
+   /** Horizontal and vertical speed of the hurt knockback. */
+   private static final int KNOCKBACK_SPEED = 2688;
+   /** Frames of damage protection after a hit. */
+   private static final int HURT_COOLDOWN_FRAMES = 25;
+   /** Full air meter (params[P_AIR_LEFT]). */
+   private static final int AIR_FULL = 20000;
+   /** Energy used by a ground pound. */
+   private static final int GROUND_POUND_COST = 20;
+   /** Energy used by an action-chain follow-up. */
+   private static final int CHAIN_COST = 5;
+   /** Actor type of the player. */
+   private static final int TYPE_PLAYER = 196608;
+   /** Actor type of the patrolling enemy. */
+   private static final int TYPE_PATROL_ENEMY = 65542;
+   /** Actor type of the swinging attachment. */
+   private static final int TYPE_SWING = 42;
+   /** Actor type of the lifting object. */
+   private static final int TYPE_LIFT = 45;
+   /** Actor flags bit: can be grabbed. */
+   private static final int ACTOR_GRABBABLE = 8192;
+   /** Actor flags bit: can be a homing or attack target. */
+   private static final int ACTOR_TARGETABLE = 262144;
+
    private int previousState;
    private int previousStateArg;
    private int maxMoveSpeedFixed;
@@ -14,14 +418,19 @@ final class Player extends Actor {
    private static int lastComboPressFrame;
    private static boolean comboPressWithinWindow;
 
-   static boolean hasAbilityFlag(int var0) {
-      if ((abilityFlags & var0) != 0) {
+   /** Whether any of the ability bits in {@code abilityMask} (ABILITY_*) is set for the current player. */
+   static boolean hasAbilityFlag(int abilityMask) {
+      if ((abilityFlags & abilityMask) != 0) {
           return true;
       } else {
           return false;
       }
    }
 
+   /**
+    * Clears the player's static state (path exclusion, key block, aim target, abilities); probably
+    * called when a level is (re)loaded.
+    */
    static void resetPlayerStatics() {
       excludedPathSegmentKey = -1;
       disabledKeyMask = 0;
@@ -29,63 +438,73 @@ final class Player extends Actor {
       abilityFlags = 0;
    }
 
-   final void initPlayer(int var1, int var2, int var3, boolean var4, int var5) {
+   /**
+    * Sets up this actor as the player when a level spawns it: position in pixels, facing, a fresh params
+    * array (3 lives, 0 rings, energy, air), and the ability set for {@code playerKind} (0: Sonic with
+    * boost and spin dash; otherwise the werehog with combat and grab).
+    */
+   final void initPlayer(int actorType, int pixelX, int pixelY, boolean facingLeft, int playerKind) {
       super.bbox = new int[4];
-      super.state = 0;
+      super.state = STATE_GROUND;
       super.stateArg = 0;
       super.drawFlags &= -536870913;
-      super.drawFlags &= -8388609;
+      super.drawFlags &= ~DRAW_HIDDEN;
       super.drawFlags |= 33554432;
-      if (var4) {
-         super.drawFlags |= 1;
+      if (facingLeft) {
+         super.drawFlags |= DRAW_FLIP_X;
       } else {
-         super.drawFlags &= -2;
+         super.drawFlags &= ~DRAW_FLIP_X;
       }
 
       super.drawFlags |= -1073741824;
       super.flags |= 1050624;
       super.tileCollisionFlags |= 4;
       super.tileCollisionFlags &= -9;
-      super.xFixed = var2 << 8;
-      super.yFixed = var3 << 8;
-      super.layer = 20;
-      super.type = var1;
-      super.params = new int[31];
-      super.params[14] = 3;
-      super.params[13] = 0;
-      if (var5 == 0) {
-         super.params[15] = 30;
+      super.xFixed = pixelX << 8;
+      super.yFixed = pixelY << 8;
+      super.layer = PLAYER_LAYER;
+      super.type = actorType;
+      super.params = new int[PARAM_COUNT];
+      super.params[P_LIVES] = 3;
+      super.params[P_RINGS] = 0;
+      if (playerKind == 0) {
+         super.params[P_ENERGY] = 30;
       } else {
-         super.params[15] = 60;
+         super.params[P_ENERGY] = 60;
       }
 
       super.params[16] = 0;
-      super.params[20] = 20000;
-      super.params[21] = 7680;
-      super.params[22] = 5000;
+      super.params[P_AIR_LEFT] = AIR_FULL;
+      super.params[P_RING_ATTRACT_RANGE] = 7680;
+      super.params[P_SCATTERED_RING_LIFETIME] = 5000;
       if (Actor.collisionProbeActor == null) {
          Actor.collisionProbeActor = new Actor();
       }
 
       Game.addLevelActor(this);
       this.activate();
-      if (var5 == 0) {
-         abilityFlags = 10;
+      if (playerKind == 0) {
+         abilityFlags = ABILITY_BOOST | ABILITY_SPIN_DASH;
       } else {
-         abilityFlags = 5;
+         abilityFlags = ABILITY_COMBAT | ABILITY_GRAB;
       }
 
       super.tileCollisionResults = new byte[3][8];
    }
 
+   /** Whether the player is attached to a path (states 1 and 2). */
    public final boolean isFollowingPath() {
-      if (super.state == 1 || super.state == 2) {
+      if (super.state == STATE_ON_PATH || super.state == STATE_ON_KIND1_PATH) {
           return true;
       } else {
           return false;
       }
    }
 
+   /**
+    * Whether the player follows a path and its current segment has flag 512 (uses animation 69 and a
+    * minimum speed).
+    */
    private boolean isOnSegmentFlag512() {
       if (super.pathIndex < 0) {
           return false;
@@ -98,6 +517,10 @@ final class Player extends Actor {
       }
    }
 
+   /**
+    * Whether the current path segment has flag 256 (loop-like segment: uses the 83 to 159 animation
+    * ranges).
+    */
    final boolean hasCurrentSegmentFlag256() {
       if ((Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 256) != 0) {
           return true;
@@ -106,17 +529,18 @@ final class Player extends Actor {
       }
    }
 
+   /** Whether the next segment in the travel direction exists and has flag 256. */
    final boolean hasNextSegmentFlag256() {
-       int var1 = super.pathSegmentIndex;
+       int nextSegment = super.pathSegmentIndex;
        if (super.pathForward) {
-           var1++;
+           nextSegment++;
        } else {
-           var1--;
+           nextSegment--;
        }
-       if (!(var1 >= 0 && var1 < Actor.getPathSegmentCount(super.pathIndex))) {
+       if (!(nextSegment >= 0 && nextSegment < Actor.getPathSegmentCount(super.pathIndex))) {
            return false;
        } else {
-           if ((Actor.getSegmentFlags(super.pathIndex, var1) & 256) != 0) {
+           if ((Actor.getSegmentFlags(super.pathIndex, nextSegment) & 256) != 0) {
                return true;
            } else {
                return false;
@@ -126,33 +550,41 @@ final class Player extends Actor {
 
    /** Whether the player follows a path with flag 4096. Inlined by the original's optimizer. */
    private boolean isOnPathFlag4096() {
-      return this.isFollowingPath() && (Actor.getPathFlags(super.pathIndex) & 4096) != 0;
+      return this.isFollowingPath() && (Actor.getPathFlags(super.pathIndex) & PATH_FLAG_NEEDS_SPEED) != 0;
    }
 
+   /**
+    * Whether the player follows a path with flag 2048 (probably a bar to hang from: animations 239/240,
+    * low top speed).
+    */
    private boolean isOnPathFlag2048() {
-      if (this.isFollowingPath() && (Actor.getPathFlags(super.pathIndex) & 2048) != 0) {
+      if (this.isFollowingPath() && (Actor.getPathFlags(super.pathIndex) & PATH_FLAG_HANGING) != 0) {
           return true;
       } else {
           return false;
       }
    }
 
+   /**
+    * Moves the player along the current path by its path speed; if it stayed on the same segment, picks
+    * the slope variant of the animation again.
+    */
    public final void advanceAlongPath() {
-      int var1 = (super.pathIndex << 16) + super.pathSegmentIndex;
+      int segmentKeyBefore = (super.pathIndex << 16) + super.pathSegmentIndex;
       this.advanceAlongPath(super.pathSpeedFixed, 0);
-      if (var1 == (super.pathIndex << 16) + super.pathSegmentIndex) {
-         this.setAnim(this.selectPathAnimation(this.getAnim()), 14);
+      if (segmentKeyBefore == (super.pathIndex << 16) + super.pathSegmentIndex) {
+         this.setAnim(this.selectPathAnimation(this.getAnim()), ANIM_KEEP_MOTION);
          super.drawFlags = Actor.scratchInts[0];
       }
    }
 
    /** Starts a grab on the nearest grabbable actor ahead when the attack key is pressed. Inlined by the original's optimizer. */
    private boolean tryStartGrabAttack() {
-      if (hasAbilityFlag(4) && Game.isKeyMaskActive(16416, true)) {
+      if (hasAbilityFlag(ABILITY_GRAB) && Game.isKeyMaskActive(KEYS_FIRE, true)) {
          Actor target;
          if ((target = this.findNearestGrabTarget()) != null) {
-            Actor.player.setAnim(248, 128);
-            Actor.player.setPlayerState(5, 0);
+            Actor.player.setAnim(ANIM_GRAB, ANIM_PLAY_ONCE);
+            Actor.player.setPlayerState(STATE_GRAB_LAUNCH, 0);
             Actor.player.yFixed = target.yFixed + 7936;
             pendingInteractionActor = target;
             return true;
@@ -165,14 +597,14 @@ final class Player extends Actor {
    /** The nearest grabbable actor (flag 8192) ahead within range, or null. Inlined by the original's optimizer. */
    private Actor findNearestGrabTarget() {
       Actor nearest = null;
-      int nearestDistance = 12288;
-      Actor.scratchInts[0] = 12288;
+      int nearestDistance = GRAB_RANGE;
+      Actor.scratchInts[0] = GRAB_RANGE;
       int distance = 0;
-      boolean facingRight = (super.drawFlags & 1) == 0;
+      boolean facingRight = (super.drawFlags & DRAW_FLIP_X) == 0;
 
       for (int i = 0; i < Game.activeActorCount; i++) {
          Actor actor;
-         if (((actor = Game.activeActors[i]).flags & 8192) == 0) {
+         if (((actor = Game.activeActors[i]).flags & ACTOR_GRABBABLE) == 0) {
             continue;
          }
 
@@ -184,7 +616,7 @@ final class Player extends Actor {
             continue;
          }
 
-         if ((distance = Actor.approxDistance(super.xFixed - actor.xFixed, super.yFixed - actor.yFixed)) <= 12288
+         if ((distance = Actor.approxDistance(super.xFixed - actor.xFixed, super.yFixed - actor.yFixed)) <= GRAB_RANGE
             && (nearest == null || nearest != null && distance < nearestDistance)) {
             nearestDistance = distance;
             nearest = actor;
@@ -199,25 +631,25 @@ final class Player extends Actor {
    private void updateOnAttachedActor() {
       if (this.attachedActor == null || !this.attachedActor.overlapsActorWithVerticalAdjustment(this, false)) {
          this.attachedActor = null;
-         this.setPlayerState(16, 0);
+         this.setPlayerState(STATE_AIRBORNE, 0);
       } else {
          this.handleGroundControls();
          int anim;
-         if ((anim = this.getAnim()) == 180) {
+         if ((anim = this.getAnim()) == ANIM_GROUND_POUND_START) {
             this.velY = this.velX = 0;
             if (this.hasAnimationCompleted()) {
-               this.setAnim(181, 0);
+               this.setAnim(ANIM_GROUND_POUND_FALL, 0);
             }
 
             // The original's jump layout needs this return (its false branch ends here, not at the chain's end).
             return;
          }
 
-         if (anim == 181) {
-            this.setAnim(182, 128);
+         if (anim == ANIM_GROUND_POUND_FALL) {
+            this.setAnim(ANIM_GROUND_POUND_LAND, ANIM_PLAY_ONCE);
             Game.startCameraShake(3, 3, 7);
-         } else if (anim == 173) {
-            this.setAnim(9, 46);
+         } else if (anim == ANIM_WEREHOG_JUMP) {
+            this.setAnim(ANIM_FALL, ANIM_SHIFT_BY_BBOX_BOTTOM | ANIM_KEEP_MOTION);
          }
       }
    }
@@ -229,48 +661,53 @@ final class Player extends Actor {
          this.attachedActor = null;
       }
 
-      if (anim == 180) {
+      // Ground pound: hang in the air until the start animation ends, then fall
+      if (anim == ANIM_GROUND_POUND_START) {
          this.velY = this.velX = 0;
          if (this.hasAnimationCompleted()) {
-            this.setAnim(181, 0);
-            this.velY = 4032;
+            this.setAnim(ANIM_GROUND_POUND_FALL, 0);
+            this.velY = GROUND_POUND_FALL_SPEED;
          }
 
          // The original's jump layout needs this return (its false branch ends here, not at the method's end).
          return;
       } else {
-         int var6;
-         if ((var6 = Game.findContainingLevelRegion(this)) >= 0 && (this.stateArg & 32768) == 0) {
-            Actor.spawnAnimatedActor(1073741824, 0, 165, this.xFixed >> 8, Game.levelRegionRects[var6][1] >> 8, 30, 0);
+         int regionIndex;
+         // Entering a level region (probably water): spawn a splash (animation 165) at its top edge
+         if ((regionIndex = Game.findContainingLevelRegion(this)) >= 0 && (this.stateArg & AIR_IN_WATER) == 0) {
+            Actor.spawnAnimatedActor(1073741824, 0, 165, this.xFixed >> 8, Game.levelRegionRects[regionIndex][1] >> 8, 30, 0);
          }
 
-         if (var6 >= 0) {
-            this.stateArg |= 32768;
+         // Inside the region the air meter runs down; outside it is refilled
+         if (regionIndex >= 0) {
+            this.stateArg |= AIR_IN_WATER;
             this.updateTimedRegionCountdown();
          } else {
-            this.stateArg &= -32769;
-            this.params[20] = 20000;
+            this.stateArg &= ~AIR_IN_WATER;
+            this.params[P_AIR_LEFT] = AIR_FULL;
          }
 
-         Actor var7;
-         if ((this.stateArg & 1024) != 0
-            && hasAbilityFlag(2)
-            && Game.isKeyMaskActive(16416, false)
-            && this.getAnim() == 6
-            && (var7 = this.findNearestDirectionalTarget(true, true)) != null
-            && Actor.approxDistance(this.xFixed - var7.xFixed, this.yFixed - var7.yFixed) <= 32768) {
-            this.params[28] = var7.xFixed;
-            this.params[29] = var7.yFixed;
-            this.stateArg |= 2048;
+         Actor homingTarget;
+         // Homing attack: fire pressed in a spin jump with a target ahead and below in range
+         if ((this.stateArg & AIR_HOMING_READY) != 0
+            && hasAbilityFlag(ABILITY_BOOST)
+            && Game.isKeyMaskActive(KEYS_FIRE, false)
+            && this.getAnim() == ANIM_SPIN
+            && (homingTarget = this.findNearestDirectionalTarget(true, true)) != null
+            && Actor.approxDistance(this.xFixed - homingTarget.xFixed, this.yFixed - homingTarget.yFixed) <= TARGET_RANGE) {
+            this.params[P_HOMING_TARGET_X] = homingTarget.xFixed;
+            this.params[P_HOMING_TARGET_Y] = homingTarget.yFixed;
+            this.stateArg |= AIR_HOMING;
          } else {
-            if ((this.stateArg & 2048) != 0) {
-               if (this.moveTowardPosition(this.params[28], this.params[29], 7168)) {
-                  this.stateArg &= -2049;
+            // Homing attack under way: fly at the target until reached or stopped
+            if ((this.stateArg & AIR_HOMING) != 0) {
+               if (this.moveTowardPosition(this.params[P_HOMING_TARGET_X], this.params[P_HOMING_TARGET_Y], HOMING_SPEED)) {
+                  this.stateArg &= ~AIR_HOMING;
                }
 
                if (this.velY == 0) {
-                  this.setAnim(9, 14);
-                  this.stateArg &= -2049;
+                  this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
+                  this.stateArg &= ~AIR_HOMING;
                }
 
                if (this.velY != 0) {
@@ -278,103 +715,109 @@ final class Player extends Actor {
                }
             }
 
+            // Otherwise: werehog grab, ground pound, landing, or ordinary air movement
             if (!this.tryStartGrabAttack()) {
-               if (anim != 180 && anim != 181 && Game.isKeyMaskActive(16416, true) && hasAbilityFlag(1) && this.params[15] >= 20) {
-                  this.params[15] -= 20;
-                  this.setAnim(180, 128);
+               if (anim != ANIM_GROUND_POUND_START && anim != ANIM_GROUND_POUND_FALL && Game.isKeyMaskActive(KEYS_FIRE, true) && hasAbilityFlag(ABILITY_COMBAT) && this.params[P_ENERGY] >= GROUND_POUND_COST) {
+                  this.params[P_ENERGY] -= GROUND_POUND_COST;
+                  this.setAnim(ANIM_GROUND_POUND_START, ANIM_PLAY_ONCE);
                   this.velY = this.velX = 0;
+               // Landed (stopped falling on a ground probe with bit 16): snap to the tile grid
                } else if (this.velY == 0 && (this.tileCollisionResults[2][0] & 16) != 0) {
                   this.yFixed += this.bbox[3];
-                  if (this.state == 16) {
-                     this.setPlayerState(0, 0);
+                  if (this.state == STATE_AIRBORNE) {
+                     this.setPlayerState(STATE_GROUND, 0);
                      this.updateLandingAnimation();
                      this.velY = 0;
                   }
 
                   this.yFixed = ((this.yFixed + this.bbox[3] + 256) / 4096 << 12) - 256 - this.bbox[3];
-                  if (Game.isKeyMaskActive(2304, true)) {
-                     this.setAnim(15, 128);
+                  if (Game.isKeyMaskActive(KEYS_DOWN, true)) {
+                     this.setAnim(ANIM_CROUCH, ANIM_PLAY_ONCE);
                   }
 
                   // The original's jump layout needs this return (its false branch ends here, not at the method's end).
                   return;
                } else {
-                  if (((this.stateArg & 64) == 0 || this.velY > 0) && ((this.stateArg & 128) == 0 || this.velY < 0) && (this.stateArg & 512) != 0) {
-                     short var19;
-                     if (Game.isKeyMaskActive(this.params[5], true) && !hasAbilityFlag(4)) {
-                        var19 = 280;
-                        if ((this.stateArg & 32768) != 0) {
-                           var19 = 196;
+                  // Variable jump height: holding the jump key keeps lifting (not for the werehog)
+                  if (((this.stateArg & AIR_NO_CONTROL_RISING) == 0 || this.velY > 0) && ((this.stateArg & AIR_NO_CONTROL_FALLING) == 0 || this.velY < 0) && (this.stateArg & AIR_JUMP_HELD) != 0) {
+                     short holdLift;
+                     if (Game.isKeyMaskActive(this.params[P_JUMP_KEYS], true) && !hasAbilityFlag(ABILITY_GRAB)) {
+                        holdLift = JUMP_HOLD_LIFT;
+                        if ((this.stateArg & AIR_IN_WATER) != 0) {
+                           holdLift = JUMP_HOLD_LIFT_WATER;
                         }
 
-                        this.velY -= var19;
-                        if (this.velY < -5376) {
-                           this.velY = -5376;
+                        this.velY -= holdLift;
+                        if (this.velY < -MAX_JUMP_HOLD_RISE_SPEED) {
+                           this.velY = -MAX_JUMP_HOLD_RISE_SPEED;
                         }
                      } else {
-                        this.stateArg &= -513;
+                        this.stateArg &= ~AIR_JUMP_HELD;
                      }
                   }
 
-                  if (this.getAnim() == 173) {
-                     this.drawFlags |= 4096;
+                  if (this.getAnim() == ANIM_WEREHOG_JUMP) {
+                     this.drawFlags |= DRAW_HOLD_LAST_FRAME;
                   }
 
+                  // Turn around when the key against the facing (or the diagonal jump key behind) is pressed
                   if ((
                         this.isPressingForward(false)
-                           || (this.drawFlags & 1) == 0 && Game.isKeyMaskActive(2, true)
-                           || (this.drawFlags & 1) != 0 && Game.isKeyMaskActive(8, true)
+                           || (this.drawFlags & DRAW_FLIP_X) == 0 && Game.isKeyMaskActive(KEY_NUM1, true)
+                           || (this.drawFlags & DRAW_FLIP_X) != 0 && Game.isKeyMaskActive(KEY_NUM3, true)
                      )
-                     && this.getAnim() != 6) {
+                     && this.getAnim() != ANIM_SPIN) {
                      this.reverseFacing();
                   }
 
-                  int var20;
-                  int var21;
-                  if (this.hasAnimationCompleted() && (var21 = getBaseAnimationId(var20 = this.getAnim())) != var20) {
-                     var20--;
-                     switch(var21) {
-                         case 2:
-                             if (var20 < 17) {
-                                 var20 = 2;
+                  int slopedAnim;
+                  int baseAnim;
+                  // Still showing a slope variant from the path: step it back one variant at a time toward the upright animation
+                  if (this.hasAnimationCompleted() && (baseAnim = getBaseAnimationId(slopedAnim = this.getAnim())) != slopedAnim) {
+                     slopedAnim--;
+                     switch(baseAnim) {
+                         case ANIM_WALK:
+                             if (slopedAnim < ANIM_WALK_SLOPED) {
+                                 slopedAnim = ANIM_WALK;
                              }
                              break;
-                         case 3:
-                             if (var20 < 26) {
-                                 var20 = 3;
+                         case ANIM_RUN:
+                             if (slopedAnim < ANIM_RUN_SLOPED) {
+                                 slopedAnim = ANIM_RUN;
                              }
                              break;
-                         case 4:
-                             if (var20 < 35) {
-                                 var20 = 4;
+                         case ANIM_DASH:
+                             if (slopedAnim < ANIM_DASH_SLOPED) {
+                                 slopedAnim = ANIM_DASH;
                              }
                              break;
-                         case 6:
-                             if (var20 < 44) {
-                                 var20 = 6;
+                         case ANIM_SPIN:
+                             if (slopedAnim < ANIM_SPIN_SLOPED) {
+                                 slopedAnim = ANIM_SPIN;
                              }
                          }
 
-                     this.setAnim(var20, 14);
+                     this.setAnim(slopedAnim, ANIM_KEEP_MOTION);
                   }
 
+                  // Moving down with no special animation: switch to a falling animation and face the direction of motion
                   if (this.velY >= 0
-                     && this.getAnim() != 6
-                     && this.getAnim() != 4
-                     && this.getAnim() != 9
-                     && (this.stateArg & 448) == 0
-                     && this.getAnim() != 181
-                     && (this.stateArg & 4) == 0) {
-                     if (this.getAnim() == 240 || this.getAnim() == 239) {
-                        this.setAnim(9, 46);
-                     } else if ((this.stateArg & 33) != 0) {
-                        this.setAnim(8, 14);
+                     && this.getAnim() != ANIM_SPIN
+                     && this.getAnim() != ANIM_DASH
+                     && this.getAnim() != ANIM_FALL
+                     && (this.stateArg & (AIR_NO_GRAVITY | AIR_NO_CONTROL_FALLING | AIR_NO_CONTROL_RISING)) == 0
+                     && this.getAnim() != ANIM_GROUND_POUND_FALL
+                     && (this.stateArg & AIR_ROLL_JUMP) == 0) {
+                     if (this.getAnim() == ANIM_HANG_IDLE || this.getAnim() == ANIM_HANG_MOVE) {
+                        this.setAnim(ANIM_FALL, ANIM_SHIFT_BY_BBOX_BOTTOM | ANIM_KEEP_MOTION);
+                     } else if ((this.stateArg & (AIR_JUMPED | 32)) != 0) {
+                        this.setAnim(ANIM_FALL_AFTER_JUMP, ANIM_KEEP_MOTION);
                      } else {
-                        this.setAnim(9, 14);
+                        this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
                      }
 
-                     this.drawFlags |= 4096;
-                     if ((this.drawFlags & 1) == 0 && this.velX < 0 || (this.drawFlags & 1) != 0 && this.velX > 0) {
+                     this.drawFlags |= DRAW_HOLD_LAST_FRAME;
+                     if ((this.drawFlags & DRAW_FLIP_X) == 0 && this.velX < 0 || (this.drawFlags & DRAW_FLIP_X) != 0 && this.velX > 0) {
                         this.reverseFacing();
                      }
                   }
@@ -384,63 +827,63 @@ final class Player extends Actor {
       }
    }
 
-   /** State 19: falls until it lands, then returns to state 0. Inlined by the original's optimizer. */
+   /** State 19 (hurt): falls with GRAVITY_HURT until it lands, then returns to the ground state (or dies if marked). Inlined by the original's optimizer. */
    private void updateState19() {
       this.handleGroundControls();
       if (this.velY == 0 && (this.tileCollisionResults[2][0] & 16) != 0) {
          this.yFixed += this.bbox[3];
          this.yFixed = ((this.yFixed + this.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[3];
-         this.setPlayerState(0, 0);
-         this.setAnim(0, 0);
+         this.setPlayerState(STATE_GROUND, 0);
+         this.setAnim(ANIM_IDLE, 0);
          if (this.z()) {
             return;
          }
       }
 
-      this.velY += 672;
+      this.velY += GRAVITY_HURT;
    }
 
-   /** State 7: swinging on the attached actor; a jump key releases it. Inlined by the original's optimizer. */
+   /** State 7: swinging on the attached actor; a jump key (up, or keypad 1 / 3 for a diagonal) jumps off it. Inlined by the original's optimizer. */
    private void updateSwinging() {
-      boolean var24 = Game.isKeyMaskActive(1028, false);
-      boolean var25 = Game.isKeyMaskActive(2, false);
-      boolean var26 = Game.isKeyMaskActive(8, false);
+      boolean jumpUp = Game.isKeyMaskActive(KEYS_UP, false);
+      boolean jumpLeft = Game.isKeyMaskActive(KEY_NUM1, false);
+      boolean jumpRight = Game.isKeyMaskActive(KEY_NUM3, false);
       if (this.attachedActor != null) {
          this.attachedActor.positionActorAtAngle(this);
       }
 
-      if (var24 || var25 || var26) {
-         this.setPlayerState(16, 1537);
-         this.params[4] = 0;
-         this.velY -= 5600;
-         if (var25) {
-            this.velX -= 672;
-            this.drawFlags |= 1;
+      if (jumpUp || jumpLeft || jumpRight) {
+         this.setPlayerState(STATE_AIRBORNE, AIR_HOMING_READY | AIR_JUMP_HELD | AIR_JUMPED);
+         this.params[P_JUMP_START_ANIM] = 0;
+         this.velY -= SWING_JUMP_SPEED;
+         if (jumpLeft) {
+            this.velX -= SWING_JUMP_PUSH_X;
+            this.drawFlags |= DRAW_FLIP_X;
          }
 
-         if (var26) {
-            this.velX += 672;
-            this.drawFlags &= -2;
+         if (jumpRight) {
+            this.velX += SWING_JUMP_PUSH_X;
+            this.drawFlags &= ~DRAW_FLIP_X;
          }
 
-         this.params[5] = var24 ? 1028 : (var25 ? 2 : 8);
-         int var27 = Actor.player.sprite.getAFrameCount(81);
-         int var28 = this.attachedActor.params[6] / 2275;
-         int var29 = var27 / 2 - 1;
-         if (Math.abs(var28) >= var29) {
-            this.drawFlags &= -2;
-            this.velX = 1792;
-            this.velY = -5600;
-            if (var28 < 0) {
-               this.drawFlags |= 1;
+         this.params[P_JUMP_KEYS] = jumpUp ? KEYS_UP : (jumpLeft ? KEY_NUM1 : KEY_NUM3);
+         int swingFrameCount = Actor.player.sprite.getAFrameCount(ANIM_SWING);
+         int swingFrame = this.attachedActor.params[6] / 2275;
+         int lastSwingFrame = swingFrameCount / 2 - 1;
+         if (Math.abs(swingFrame) >= lastSwingFrame) {
+            this.drawFlags &= ~DRAW_FLIP_X;
+            this.velX = SWING_FLING_SPEED_X;
+            this.velY = -SWING_JUMP_SPEED;
+            if (swingFrame < 0) {
+               this.drawFlags |= DRAW_FLIP_X;
                this.velX = -this.velX;
             }
          }
 
-         if (hasAbilityFlag(4)) {
-            this.setAnim(173, 46);
+         if (hasAbilityFlag(ABILITY_GRAB)) {
+            this.setAnim(ANIM_WEREHOG_JUMP, ANIM_SHIFT_BY_BBOX_BOTTOM | ANIM_KEEP_MOTION);
          } else {
-            this.setAnim(6, 46);
+            this.setAnim(ANIM_SPIN, ANIM_SHIFT_BY_BBOX_BOTTOM | ANIM_KEEP_MOTION);
          }
 
          this.attachedActor.state = 2;
@@ -451,28 +894,28 @@ final class Player extends Actor {
    /** State 5: grab and launch from the grabbed actor (animations 176 and 248). Inlined by the original's optimizer. */
    private void updateGrabLaunch() {
       switch (this.getAnim()) {
-         case 176:
+         case ANIM_GRAB_LAUNCH:
             if (this.hasAnimationCompleted()) {
-               this.setPlayerState(16, 16);
-               this.setAnim(173, 0);
-               int var31 = 1792 * GameLib.sin(this.params[23]) >> 8;
-               this.velX = Math.max(Math.abs(var31), 512);
-               if ((this.drawFlags & 1) != 0) {
+               this.setPlayerState(STATE_AIRBORNE, AIR_GRAB_LAUNCHED);
+               this.setAnim(ANIM_WEREHOG_JUMP, 0);
+               int launchSpeedX = GRAB_LAUNCH_SPEED * GameLib.sin(this.params[P_LAUNCH_ANGLE]) >> 8;
+               this.velX = Math.max(Math.abs(launchSpeedX), GRAB_LAUNCH_MIN_SPEED_X);
+               if ((this.drawFlags & DRAW_FLIP_X) != 0) {
                   this.velX = -this.velX;
                }
 
-               this.velY = -1792;
+               this.velY = -GRAB_LAUNCH_SPEED;
             }
             break;
-         case 248:
+         case ANIM_GRAB:
             if (this.hasAnimationCompleted()) {
-               if (pendingInteractionActor.type == 42) {
+               if (pendingInteractionActor.type == TYPE_SWING) {
                   this.attachedActor = pendingInteractionActor;
                   this.attachedActor.params[7] = 0;
                   this.attachedActor.state = 1;
                   this.attachedActor.positionActorAtAngle(this);
-                  this.attachedActor.params[9] = (this.drawFlags & 1) == 0 ? 0 : 1;
-                  this.attachedActor.params[6] = ((this.drawFlags & 1) == 0 ? -1 : 1)
+                  this.attachedActor.params[9] = (this.drawFlags & DRAW_FLIP_X) == 0 ? 0 : 1;
+                  this.attachedActor.params[6] = ((this.drawFlags & DRAW_FLIP_X) == 0 ? -1 : 1)
                      * (
                         GameLib.ANGLE_90
                            - GameLib.atan2(
@@ -481,16 +924,16 @@ final class Player extends Actor {
                               % GameLib.ANGLE_90
                      );
                   this.attachedActor.params[6] <<= 8;
-                  this.state = 7;
-                  this.setAnim(81, 0);
+                  this.state = STATE_SWINGING;
+                  this.setAnim(ANIM_SWING, 0);
                   this.attachedActor.updateAttachedPlayerFrame();
                } else {
                   this.xFixed = pendingInteractionActor.xFixed;
                   this.yFixed = pendingInteractionActor.yFixed;
                   this.velX = 896;
-                  this.params[23] = GameLib.ANGLE_90 / 2;
-                  Actor.player.setPlayerState(5, 0);
-                  Actor.player.setAnim(176, 128);
+                  this.params[P_LAUNCH_ANGLE] = GameLib.ANGLE_90 / 2;
+                  Actor.player.setPlayerState(STATE_GRAB_LAUNCH, 0);
+                  Actor.player.setAnim(ANIM_GRAB_LAUNCH, ANIM_PLAY_ONCE);
                }
 
                pendingInteractionActor = null;
@@ -500,25 +943,29 @@ final class Player extends Actor {
       }
    }
 
-   /** State 11: pulling along the grabbed actor (animation 233). Inlined by the original's optimizer. */
+   /**
+    * State 11: moves toward {@code pendingInteractionActor} (animation 233), then plays the animation saved in
+    * stateArg and enters the combo state. Inlined by the original's optimizer.
+    */
    private void updateGrabbedPull() {
       // Declared here, not in the block, so javac's jump layout matches the original's.
-      int var33;
-      int var34;
+      int targetX;
+      int contactX;
       switch (this.getAnim()) {
-         case 233:
+         case ANIM_APPROACH_TARGET:
             if (this.velX != 0) {
+               // ORIGINAL BEHAVIOR: adds and removes velX again (no net effect).
                this.xFixed += this.velX;
                this.xFixed -= this.velX;
-               var33 = pendingInteractionActor.xFixed;
+               targetX = pendingInteractionActor.xFixed;
                if (this.velX > 0) {
-                  var34 = var33 + pendingInteractionActor.bbox[0];
+                  contactX = targetX + pendingInteractionActor.bbox[0];
                } else {
-                  var34 = var33 + pendingInteractionActor.bbox[2];
+                  contactX = targetX + pendingInteractionActor.bbox[2];
                }
 
-               if (this.moveTowardPosition(var34, pendingInteractionActor.yFixed, 5120)) {
-                  this.xFixed = var34;
+               if (this.moveTowardPosition(contactX, pendingInteractionActor.yFixed, APPROACH_SPEED)) {
+                  this.xFixed = contactX;
                   if (this.velX > 0) {
                      this.xFixed -= this.bbox[2];
                   } else {
@@ -529,93 +976,96 @@ final class Player extends Actor {
                   this.velX = 0;
                }
             } else {
-               this.setAnim(this.stateArg, 128);
-               this.setPlayerState(10, 1);
+               this.setAnim(this.stateArg, ANIM_PLAY_ONCE);
+               this.setPlayerState(STATE_COMBO, 1);
             }
          default:
             return;
       }
    }
 
-   /** Applies the current state's horizontal movement rules. Inlined by the original's optimizer. */
+   /** Applies the current state's movement rules (acceleration, gravity, air control). Inlined by the original's optimizer. */
    private void applyStateMovement() {
       switch (this.state) {
-         case 0:
-         case 3:
+         case STATE_GROUND:
+         case STATE_ON_ACTOR:
             this.applyGroundMovement();
             break;
-         case 1:
-         case 2:
+         case STATE_ON_PATH:
+         case STATE_ON_KIND1_PATH:
             this.applyPathMovement();
             break;
 
-         case 16:
+         case STATE_AIRBORNE:
+            // Airborne: gravity (none with AIR_NO_GRAVITY; a grab launch also skips the air control below)
             label770: {
-               Player var53;
-               if (((var53 = this).stateArg & 256) == 0) {
-                  short var54 = 512;
-                  short var55 = 1024;
-                  short var56 = 1280;
-                  if ((var53.stateArg & 32768) != 0) {
-                     var54 = 409;
-                     var55 = 819;
-                     var56 = 1024;
+               Player self;
+               if (((self = this).stateArg & AIR_NO_GRAVITY) == 0) {
+                  short gravity = GRAVITY;
+                  short jumpGravity = GRAVITY_JUMP;
+                  short heavyGravity = GRAVITY_HEAVY;
+                  if ((self.stateArg & AIR_IN_WATER) != 0) {
+                     gravity = GRAVITY_WATER;
+                     jumpGravity = GRAVITY_JUMP_WATER;
+                     heavyGravity = GRAVITY_HEAVY_WATER;
                   }
 
-                  if ((var53.stateArg & 1) != 0) {
-                     var53.velY += var55;
-                  } else if ((var53.stateArg & 2) != 0) {
-                     var53.velY += var56;
+                  if ((self.stateArg & AIR_JUMPED) != 0) {
+                     self.velY += jumpGravity;
+                  } else if ((self.stateArg & AIR_HEAVY_GRAVITY) != 0) {
+                     self.velY += heavyGravity;
                   } else {
-                     if ((var53.stateArg & 16) != 0) {
-                        var53.velY += var54;
+                     if ((self.stateArg & AIR_GRAB_LAUNCHED) != 0) {
+                        self.velY += gravity;
                         break label770;
                      }
 
-                     var53.velY += var54;
+                     self.velY += gravity;
                   }
                }
 
-               if ((var53.stateArg & 192) != 192) {
-                  int var57 = getBaseAnimationId(var53.getAnim());
-                  int var58 = 1792;
-                  if (var57 == 4) {
-                     var58 = 2139062143;
+               // Air control: speed up toward the facing direction, slow down when pressing against it, drag otherwise
+               if ((self.stateArg & (AIR_NO_CONTROL_RISING | AIR_NO_CONTROL_FALLING)) != (AIR_NO_CONTROL_RISING | AIR_NO_CONTROL_FALLING)) {
+                  int baseAnim = getBaseAnimationId(self.getAnim());
+                  int speedLimit = MAX_AIR_SPEED_X;
+                  if (baseAnim == ANIM_DASH) {
+                     speedLimit = SPEED_UNLIMITED;
                   }
 
-                  boolean var59 = (var53.drawFlags & 1) == 0 && Game.isKeyMaskActive(8776, true);
-                  boolean var60 = (var53.drawFlags & 1) != 0 && Game.isKeyMaskActive(4242, true);
-                  if (((var53.stateArg & 64) == 0 || var53.velY > 0) && ((var53.stateArg & 128) == 0 || var53.velY < 0) && var57 != 181) {
-                     if (var59 || var60) {
-                        short var61 = 768;
-                        if ((var53.stateArg & 16384) != 0 && var53.velY < 0) {
-                           var61 = 128;
+                  boolean pressingAheadFacingRight = (self.drawFlags & DRAW_FLIP_X) == 0 && Game.isKeyMaskActive(KEYS_RIGHT_ANY, true);
+                  boolean pressingAheadFacingLeft = (self.drawFlags & DRAW_FLIP_X) != 0 && Game.isKeyMaskActive(KEYS_LEFT_ANY, true);
+                  if (((self.stateArg & AIR_NO_CONTROL_RISING) == 0 || self.velY > 0) && ((self.stateArg & AIR_NO_CONTROL_FALLING) == 0 || self.velY < 0) && baseAnim != ANIM_GROUND_POUND_FALL) {
+                     if (pressingAheadFacingRight || pressingAheadFacingLeft) {
+                        short airAccel = AIR_ACCEL;
+                        if ((self.stateArg & AIR_WEAK_RISE_CONTROL) != 0 && self.velY < 0) {
+                           airAccel = AIR_ACCEL_WEAK;
                         }
 
-                        var53.adjustFacingRelativeVelocityX(var61, true, false, 1792);
-                     } else if (var53.isPressingForward(true)) {
-                        var53.adjustFacingRelativeVelocityX(768, false, false, var58);
-                     } else if ((var53.stateArg & 516) == 0) {
-                        var53.adjustFacingRelativeVelocityX(128, false, true, var58);
+                        self.adjustFacingRelativeVelocityX(airAccel, true, false, MAX_AIR_SPEED_X);
+                     } else if (self.isPressingForward(true)) {
+                        self.adjustFacingRelativeVelocityX(AIR_ACCEL, false, false, speedLimit);
+                     } else if ((self.stateArg & (AIR_JUMP_HELD | AIR_ROLL_JUMP)) == 0) {
+                        self.adjustFacingRelativeVelocityX(AIR_DRAG, false, true, speedLimit);
                      }
                   }
 
-                  if (var53.velY >= 4608) {
-                     var53.velY = 4608;
+                  // Cap the falling speed
+                  if (self.velY >= MAX_FALL_SPEED) {
+                     self.velY = MAX_FALL_SPEED;
                   }
                }
             }
             break;
-         case 7:
+         case STATE_SWINGING:
             this.velX = this.velY = 0;
             break;
          case 4:
-         case 5:
+         case STATE_GRAB_LAUNCH:
          case 6:
          case 8:
          case 9:
-         case 10:
-         case 11:
+         case STATE_COMBO:
+         case STATE_APPROACH_TARGET:
          case 12:
          case 13:
          case 14:
@@ -627,51 +1077,54 @@ final class Player extends Actor {
 
    /** States 0 and 3: ground acceleration, braking and turning. Inlined by the original's optimizer. */
    private void applyGroundMovement() {
-      if (this.getAnim() == 12 || this.getAnim() == 13 || this.getAnim() == 199 || this.getAnim() == 200) {
-         if (hasAbilityFlag(2)) {
-            this.adjustFacingRelativeVelocityX(588, false, true, this.maxMoveSpeedFixed);
+      // Braking (or starting a chain / turn strike): slow down only
+      if (this.getAnim() == ANIM_BRAKE || this.getAnim() == ANIM_BRAKE_FAST || this.getAnim() == ANIM_CHAIN_START || this.getAnim() == ANIM_TURN_STRIKE) {
+         if (hasAbilityFlag(ABILITY_BOOST)) {
+            this.adjustFacingRelativeVelocityX(BRAKE_DECEL_BOOST, false, true, this.maxMoveSpeedFixed);
          } else {
-            this.adjustFacingRelativeVelocityX(140, false, true, this.maxMoveSpeedFixed);
+            this.adjustFacingRelativeVelocityX(BRAKE_DECEL, false, true, this.maxMoveSpeedFixed);
          }
 
          // The original's jump layout needs this return (an extra jump that its optimizer shortened only once).
          return;
       } else {
          if (this.updateSpeedAnimation(Math.abs(this.velX))) {
-            if (!isActionChainAnimation(this.getAnim()) && hasAbilityFlag(1) && Game.isKeyMaskActive(16416, true)) {
+            if (!isActionChainAnimation(this.getAnim()) && hasAbilityFlag(ABILITY_COMBAT) && Game.isKeyMaskActive(KEYS_FIRE, true)) {
                this.beginActionChain();
             }
 
+            // isPressingBackward/isPressingForward mean toward/against the facing (see their Javadoc)
             if (this.isPressingBackward(true)) {
-               this.adjustFacingRelativeVelocityX(168, true, true, this.maxMoveSpeedFixed);
+               this.adjustFacingRelativeVelocityX(GROUND_ACCEL, true, true, this.maxMoveSpeedFixed);
             } else if (this.isPressingForward(true)) {
-               if (this.getAnim() == 6) {
-                  this.adjustFacingRelativeVelocityX(168, false, true, 4076);
+               if (this.getAnim() == ANIM_SPIN) {
+                  this.adjustFacingRelativeVelocityX(GROUND_FRICTION, false, true, 4076);
                } else {
-                  if (this.getAnim() == 2) {
-                     this.setAnim(0, 0);
+                  if (this.getAnim() == ANIM_WALK) {
+                     this.setAnim(ANIM_IDLE, 0);
                   }
 
                   if (isActionChainAnimation(this.getAnim())) {
                      this.reverseFacing();
-                  } else if (this.getAnim() != 2) {
+                  } else if (this.getAnim() != ANIM_WALK) {
                      this.beginBrakeOrTurnAnimation();
                   }
                }
-            } else if (this.velX > 5824) {
-               this.adjustFacingRelativeVelocityX(112, false, true, this.maxMoveSpeedFixed);
-            } else if (this.getAnim() != 6 && (this.getAnim() == 2 || this.getAnim() == 3)) {
-               this.adjustFacingRelativeVelocityX(294, false, true, this.maxMoveSpeedFixed);
+            } else if (this.velX > MAX_SPEED_BOOST) {
+               this.adjustFacingRelativeVelocityX(OVERSPEED_DECEL, false, true, this.maxMoveSpeedFixed);
+            } else if (this.getAnim() != ANIM_SPIN && (this.getAnim() == ANIM_WALK || this.getAnim() == ANIM_RUN)) {
+               this.adjustFacingRelativeVelocityX(RUN_FRICTION, false, true, this.maxMoveSpeedFixed);
             } else {
-               this.adjustFacingRelativeVelocityX(168, false, true, this.maxMoveSpeedFixed);
+               this.adjustFacingRelativeVelocityX(GROUND_FRICTION, false, true, this.maxMoveSpeedFixed);
             }
          }
 
-         if ((this.drawFlags & 1) != 0 && this.velX > 0) {
+         // Never move backward relative to the facing
+         if ((this.drawFlags & DRAW_FLIP_X) != 0 && this.velX > 0) {
             this.velX = 0;
          }
 
-         if ((this.drawFlags & 1) == 0 && this.velX < 0) {
+         if ((this.drawFlags & DRAW_FLIP_X) == 0 && this.velX < 0) {
             this.velX = 0;
          }
       }
@@ -679,82 +1132,84 @@ final class Player extends Actor {
 
    /** States 1 and 2: speed along the current path, slope handling and falling off steep segments. Inlined by the original's optimizer. */
    private void applyPathMovement() {
-      if ((Actor.getPathFlags(this.pathIndex) & 8192) != 0) {
-         this.pathSpeedFixed = 4480;
+      if ((Actor.getPathFlags(this.pathIndex) & PATH_FLAG_AUTO_SPIN) != 0) {
+         this.pathSpeedFixed = AUTO_SPIN_PATH_SPEED;
       } else {
-         boolean var41 = this.updateSpeedAnimation(this.pathSpeedFixed);
+         boolean controllable = this.updateSpeedAnimation(this.pathSpeedFixed);
          if (this.hasCurrentSegmentFlag256()) {
-            var41 = true;
+            controllable = true;
          }
 
-         if (var41) {
-            boolean var42 = (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 32768) != 0;
-            boolean var47 = false;
-            boolean var48 = false;
-            boolean var45 = (this.drawFlags & 1) == 0;
-            boolean var46 = this.params[0] > 0;
-            var47 = this.isPressingBackward(true);
-            var48 = this.isPressingForward(true);
-            if (var47) {
-               var47 = this.params[0] == 0 ? true : (var45 ? var46 : !var46);
-               if (var42) {
-                  var47 = !var47;
+         // Work out whether the input speeds up or slows down along the path (accounting for inverted segments and for paths drawn right to left)
+         if (controllable) {
+            boolean invertedSegment = (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 32768) != 0;
+            boolean speedUp = false;
+            boolean slowDown = false;
+            boolean facingRight = (this.drawFlags & DRAW_FLIP_X) == 0;
+            boolean wasMovingRight = this.params[P_PREV_VEL_X] > 0;
+            speedUp = this.isPressingBackward(true);
+            slowDown = this.isPressingForward(true);
+            // Acceleration, braking and friction along the path
+            if (speedUp) {
+               speedUp = this.params[P_PREV_VEL_X] == 0 ? true : (facingRight ? wasMovingRight : !wasMovingRight);
+               if (invertedSegment) {
+                  speedUp = !speedUp;
                }
 
-               var48 = !var47;
-            } else if (var48 && this.stateArg != 2) {
-               if (this.params[0] == 0) {
-                  var47 = false;
-               } else if (var45) {
-                  var47 = !var46;
+               slowDown = !speedUp;
+            } else if (slowDown && this.stateArg != PATH_SLIDING_BACK) {
+               if (this.params[P_PREV_VEL_X] == 0) {
+                  speedUp = false;
+               } else if (facingRight) {
+                  speedUp = !wasMovingRight;
                } else {
-                  var47 = var46;
+                  speedUp = wasMovingRight;
                }
 
-               if (var42) {
-                  var47 = !var47;
+               if (invertedSegment) {
+                  speedUp = !speedUp;
                }
 
-               var48 = !var47;
+               slowDown = !speedUp;
             }
 
-            if ((var47 || var48) && !var42) {
+            if ((speedUp || slowDown) && !invertedSegment) {
                Actor.loadSegmentEndpoints(this.pathIndex, this.pathSegmentIndex);
                if (Actor.segmentStartXFixed != Actor.segmentEndXFixed) {
-                  boolean var49 = Actor.segmentStartXFixed > Actor.segmentEndXFixed;
+                  boolean segmentRunsLeft = Actor.segmentStartXFixed > Actor.segmentEndXFixed;
                   Actor.loadSegmentEndpoints(this.pathIndex, 0);
-                  if (var49 != Actor.segmentStartXFixed > Actor.segmentEndXFixed || Actor.segmentStartXFixed > Actor.segmentEndXFixed) {
-                     boolean var50 = var47;
-                     var47 = var48;
-                     var48 = var50;
+                  if (segmentRunsLeft != Actor.segmentStartXFixed > Actor.segmentEndXFixed || Actor.segmentStartXFixed > Actor.segmentEndXFixed) {
+                     boolean swap = speedUp;
+                     speedUp = slowDown;
+                     slowDown = swap;
                   }
                }
             }
 
-            if (!isActionChainAnimation(this.getAnim()) && hasAbilityFlag(1) && Game.isKeyMaskActive(16416, true)) {
+            if (!isActionChainAnimation(this.getAnim()) && hasAbilityFlag(ABILITY_COMBAT) && Game.isKeyMaskActive(KEYS_FIRE, true)) {
                this.beginActionChain();
             }
 
-            if (var47) {
+            if (speedUp) {
                if ((Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 2048) == 0 || this.hasCurrentSegmentFlag256()) {
                   if ((Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 512) != 0) {
                      this.pathSpeedFixed += 290;
                   } else {
-                     this.pathSpeedFixed += 336;
+                     this.pathSpeedFixed += PATH_ACCEL;
                   }
                } else {
                   this.pathSpeedFixed += 448;
                }
             } else if (this.isFollowingPath() && (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 512) == 0) {
-               if (this.getAnim() == 13 || this.getAnim() == 12 || this.getAnim() == 199 || this.getAnim() == 200) {
-                  if (hasAbilityFlag(2)) {
-                     this.pathSpeedFixed -= 588;
+               if (this.getAnim() == ANIM_BRAKE_FAST || this.getAnim() == ANIM_BRAKE || this.getAnim() == ANIM_CHAIN_START || this.getAnim() == ANIM_TURN_STRIKE) {
+                  if (hasAbilityFlag(ABILITY_BOOST)) {
+                     this.pathSpeedFixed -= BRAKE_DECEL_BOOST;
                   } else {
-                     this.pathSpeedFixed -= 140;
+                     this.pathSpeedFixed -= BRAKE_DECEL;
                   }
                } else {
-                  if (var48) {
-                     if (this.getAnim() == 6) {
+                  if (slowDown) {
+                     if (this.getAnim() == ANIM_SPIN) {
                         this.pathSpeedFixed -= 784;
                      } else if (this.hasCurrentSegmentFlag256()) {
                         this.pathSpeedFixed -= 1008;
@@ -762,9 +1217,10 @@ final class Player extends Actor {
                         this.pathSpeedFixed -= 672;
                      } else {
                         if (isActionChainAnimation(this.getAnim())) {
+                           // ORIGINAL BEHAVIOR: leftover debug print.
                            System.out.println("turn!!!!!!!!!!!!!!!!!!");
                            this.reverseFacing();
-                           this.pathSpeedFixed = 336;
+                           this.pathSpeedFixed = PATH_ACCEL;
                            return;
                         }
 
@@ -772,15 +1228,15 @@ final class Player extends Actor {
                            this.beginBrakeOrTurnAnimation();
                         }
                      }
-                  } else if (this.pathSpeedFixed > 5824) {
-                     this.pathSpeedFixed -= 112;
-                  } else if (this.stateArg == 2) {
+                  } else if (this.pathSpeedFixed > MAX_SPEED_BOOST) {
+                     this.pathSpeedFixed -= OVERSPEED_DECEL;
+                  } else if (this.stateArg == PATH_SLIDING_BACK) {
                      if (!this.requiresSlopeMotion()) {
                         this.pathSpeedFixed -= 224;
                      }
                   } else if (!this.requiresSlopeMotion()) {
-                     if (this.getAnim() == 2 || this.getAnim() == 3) {
-                        this.pathSpeedFixed -= 294;
+                     if (this.getAnim() == ANIM_WALK || this.getAnim() == ANIM_RUN) {
+                        this.pathSpeedFixed -= RUN_FRICTION;
                      } else if (this.hasCurrentSegmentFlag256()) {
                         this.pathSpeedFixed -= 672;
                      } else if (this.isOnPathFlag2048()) {
@@ -800,31 +1256,32 @@ final class Player extends Actor {
                this.pathSpeedFixed = this.maxMoveSpeedFixed;
             }
 
-            if (this.getAnim() == 13 || this.getAnim() == 12 || this.getAnim() == 199 || this.getAnim() == 200 || this.getAnim() == 240) {
+            if (this.getAnim() == ANIM_BRAKE_FAST || this.getAnim() == ANIM_BRAKE || this.getAnim() == ANIM_CHAIN_START || this.getAnim() == ANIM_TURN_STRIKE || this.getAnim() == ANIM_HANG_IDLE) {
                int unused = 0;
                return;
             }
 
-            if (this.getAnim() == 239) {
+            if (this.getAnim() == ANIM_HANG_MOVE) {
                if (this.pathSpeedFixed == 0) {
-                  this.setAnim(240, 0);
+                  this.setAnim(ANIM_HANG_IDLE, 0);
                }
                return;
             }
          }
 
+         // Slope pull (six times stronger going downhill), then fall off a steep segment when too slow
          label827:
          if (this.isFollowingPath()) {
-            if (this.getAnim() != 0
+            if (this.getAnim() != ANIM_IDLE
                && this.getAnim() != 10
                && this.getAnim() != 11
                && (this.pathSpeedFixed != 0 || (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 512) != 0)) {
-               int var51 = this.pathSlopeAccelerationFixed;
-               if (this.velY >= 0 && var51 > 0 && this.stateArg != 2) {
-                  var51 *= 6;
+               int slopePull = this.pathSlopeAccelerationFixed;
+               if (this.velY >= 0 && slopePull > 0 && this.stateArg != PATH_SLIDING_BACK) {
+                  slopePull *= 6;
                }
 
-               this.pathSpeedFixed += var51;
+               this.pathSpeedFixed += slopePull;
             }
 
             if (this.pathSpeedFixed < 0) {
@@ -835,11 +1292,11 @@ final class Player extends Actor {
                this.pathSpeedFixed = this.maxMoveSpeedFixed;
             }
 
-            if (this.pathSpeedFixed < 1344 || this.pathSpeedFixed < 3449 && (Actor.getPathFlags(this.pathIndex) & 4096) != 0) {
+            if (this.pathSpeedFixed < MIN_PATH_SPEED || this.pathSpeedFixed < MIN_FLAG4096_PATH_SPEED && (Actor.getPathFlags(this.pathIndex) & PATH_FLAG_NEEDS_SPEED) != 0) {
                if ((Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 512) != 0) {
                   if (this.pathSpeedFixed == 0) {
                      this.reverseFacing();
-                     this.pathSpeedFixed += 336;
+                     this.pathSpeedFixed += PATH_ACCEL;
                      break label827;
                   }
                } else if ((
@@ -850,7 +1307,7 @@ final class Player extends Actor {
                   Actor.loadSegmentEndpoints(this.pathIndex, this.pathSegmentIndex);
                   if (Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) << 2
                      > Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed)) {
-                     Actor.writeSegmentNormalVelocity(2240, this.pathIndex, this.pathSegmentIndex);
+                     Actor.writeSegmentNormalVelocity(PATH_FALL_OFF_SPEED, this.pathIndex, this.pathSegmentIndex);
                      this.velX = Actor.scratchInts[0] * 3 / 4;
                      if (Math.abs(this.velX) < 768) {
                         this.velX = Actor.scratchInts[0];
@@ -861,26 +1318,27 @@ final class Player extends Actor {
                      }
 
                      this.velY = Actor.scratchInts[1];
-                     this.setPlayerState(16, 192);
-                     this.params[4] = 0;
+                     this.setPlayerState(STATE_AIRBORNE, AIR_NO_CONTROL_RISING | AIR_NO_CONTROL_FALLING);
+                     this.params[P_JUMP_START_ANIM] = 0;
                      this.xFixed += (this.bbox[0] + this.bbox[2]) / 2;
                      this.yFixed += this.bbox[3];
-                     this.setAnim(9, 14);
+                     this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
                      this.pathIndex = -1;
                      break label827;
                   }
                }
             }
 
+            // Stopped on the path: slide back down a steep slope, or settle into the idle pose
             label793:
             if (this.pathSpeedFixed == 0) {
-               if (this.stateArg == 2) {
+               if (this.stateArg == PATH_SLIDING_BACK) {
                   this.pathForward = !this.pathForward;
-                  this.setAnim(0, 0);
+                  this.setAnim(ANIM_IDLE, 0);
                }
 
                this.stateArg = 0;
-               boolean var52 = true;
+               boolean reprojectDirection = true;
                if (this.requiresSlopeMotion()) {
                   if (this.pathSlopeAccelerationFixed < 0) {
                      if (this.isPressingForward(true)) {
@@ -890,124 +1348,132 @@ final class Player extends Actor {
 
                      this.pathForward = !this.pathForward;
                      this.updatePathSlopeAcceleration();
-                     this.pathSpeedFixed = 1344;
-                     this.stateArg = 2;
+                     this.pathSpeedFixed = MIN_PATH_SPEED;
+                     this.stateArg = PATH_SLIDING_BACK;
                   } else {
                      this.updatePathSlopeAcceleration();
                      this.pathSpeedFixed = 896;
                   }
 
-                  var52 = false;
+                  reprojectDirection = false;
                } else if (this.getAnim() != 11
                   && this.getAnim() != 10
-                  && this.getAnim() != 0
-                  && this.getAnim() != 6
-                  && this.getAnim() != 7
-                  && this.getAnim() != 15
-                  && this.getAnim() != 179
-                  && this.getAnim() != 178
+                  && this.getAnim() != ANIM_IDLE
+                  && this.getAnim() != ANIM_SPIN
+                  && this.getAnim() != ANIM_SPIN_DASH_CHARGE
+                  && this.getAnim() != ANIM_CROUCH
+                  && this.getAnim() != ANIM_ARM_CHARGE
+                  && this.getAnim() != ANIM_ARM_CHARGE_START
                   && this.getAnim() != 177
-                  && this.getAnim() != 182
+                  && this.getAnim() != ANIM_GROUND_POUND_LAND
                   && (this.getAnim() < 183 || this.getAnim() > 196)
                   && this.getAnim() != 197
                   && this.getAnim() != 198
-                  && this.getAnim() != 199
-                  && this.getAnim() != 200
-                  && this.getAnim() != 201
-                  && this.getAnim() != 202
-                  && this.getAnim() != 203
-                  && this.getAnim() != 240
-                  && this.getAnim() != 239) {
+                  && this.getAnim() != ANIM_CHAIN_START
+                  && this.getAnim() != ANIM_TURN_STRIKE
+                  && this.getAnim() != ANIM_CHAIN_A
+                  && this.getAnim() != ANIM_CHAIN_B
+                  && this.getAnim() != ANIM_CHAIN_END
+                  && this.getAnim() != ANIM_HANG_IDLE
+                  && this.getAnim() != ANIM_HANG_MOVE) {
                   if (this.usesInclinedIdlePose()) {
-                     this.setAnim(this.selectPathAnimation(10), 256);
+                     this.setAnim(this.selectPathAnimation(10), ANIM_NO_PATH_VARIANT);
                   } else {
-                     this.setAnim(0, 256);
+                     this.setAnim(ANIM_IDLE, ANIM_NO_PATH_VARIANT);
                   }
                }
 
-               if (var52) {
-                  this.pathForward = this.projectVelocityOntoPath(this.pathIndex, this.pathSegmentIndex, 0, 0, (this.drawFlags & 1) == 0);
+               if (reprojectDirection) {
+                  this.pathForward = this.projectVelocityOntoPath(this.pathIndex, this.pathSegmentIndex, 0, 0, (this.drawFlags & DRAW_FLIP_X) == 0);
                }
             }
          }
       }
    }
 
+   /**
+    * The player's per-frame update (overrides Actor's): timers, debug free movement, freeze, the death
+    * sequence, the current state's controls, the top speed and the state's movement rules.
+    */
    final void updateActor() {
       this.handleActorCollisions();
-      if (super.params[17] > 0) {
-         super.params[17]--;
+      // Count down the hurt, invincibility and forced-input timers, and remember this frame's motion
+      if (super.params[P_HURT_COOLDOWN] > 0) {
+         super.params[P_HURT_COOLDOWN]--;
       }
 
-      if (super.params[25] > 0) {
-         super.params[25]--;
+      if (super.params[P_INVINCIBLE] > 0) {
+         super.params[P_INVINCIBLE]--;
       }
 
-      if (super.params[30] > 0) {
-         super.params[30]--;
+      if (super.params[P_FORCED_INPUT_FRAMES] > 0) {
+         super.params[P_FORCED_INPUT_FRAMES]--;
       }
 
-      super.params[0] = super.velX;
-      super.params[1] = super.velY;
-      super.params[11] = super.xFixed;
-      super.params[12] = super.yFixed;
+      super.params[P_PREV_VEL_X] = super.velX;
+      super.params[P_PREV_VEL_Y] = super.velY;
+      super.params[P_PREV_X] = super.xFixed;
+      super.params[P_PREV_Y] = super.yFixed;
       super.pathXFixed = super.xFixed;
       super.pathYFixed = super.yFixed;
       aimTarget = null;
+      // Debug flag 0: free movement, one tile per frame, no physics
       if (Game.isDebugFlagSet(0)) {
-         if (Game.isKeyMaskActive(4112, true)) {
-            super.xFixed -= 4096;
+         if (Game.isKeyMaskActive(KEYS_LEFT, true)) {
+            super.xFixed -= TILE_SIZE_FIXED;
          }
 
-         if (Game.isKeyMaskActive(8256, true)) {
-            super.xFixed += 4096;
+         if (Game.isKeyMaskActive(KEYS_RIGHT, true)) {
+            super.xFixed += TILE_SIZE_FIXED;
          }
 
-         if (Game.isKeyMaskActive(1028, true)) {
-            super.yFixed -= 4096;
+         if (Game.isKeyMaskActive(KEYS_UP, true)) {
+            super.yFixed -= TILE_SIZE_FIXED;
          }
 
-         if (Game.isKeyMaskActive(2304, true)) {
-            super.yFixed += 4096;
+         if (Game.isKeyMaskActive(KEYS_DOWN, true)) {
+            super.yFixed += TILE_SIZE_FIXED;
          }
 
          this.updateBoundingBox();
-         super.state = 0;
+         super.state = STATE_GROUND;
          return;
-      } else if (super.params[10] == 1) {
-         super.xFixed = super.params[11];
-         super.yFixed = super.params[12];
+      } else if (super.params[P_FROZEN] == 1) {
+         super.xFixed = super.params[P_PREV_X];
+         super.yFixed = super.params[P_PREV_Y];
          return;
       } else {
-         super.layer = 20;
+         super.layer = PLAYER_LAYER;
+         // Never set in this class: makes a diagonal jump key held toward the facing count as the d-pad direction
          if ((ak & 1) != 0) {
-            if (Game.isKeyMaskActive(8, true) && (super.drawFlags & 1) == 0 || Game.isKeyMaskActive(2, true) && (super.drawFlags & 1) != 0) {
-               if ((super.drawFlags & 1) == 0) {
-                  Game.keysPressed |= 8192;
+            if (Game.isKeyMaskActive(KEY_NUM3, true) && (super.drawFlags & DRAW_FLIP_X) == 0 || Game.isKeyMaskActive(KEY_NUM1, true) && (super.drawFlags & DRAW_FLIP_X) != 0) {
+               if ((super.drawFlags & DRAW_FLIP_X) == 0) {
+                  Game.keysPressed |= KEY_RIGHT;
                } else {
-                  Game.keysPressed |= 4096;
+                  Game.keysPressed |= KEY_LEFT;
                }
             } else {
                ak &= -2;
-               Game.keysPressed &= -4097;
+               Game.keysPressed &= ~KEY_LEFT;
             }
          }
 
-         if (super.state == 20) {
+         // Dying: when the death animation ends, restart with one life less or fail the level
+         if (super.state == STATE_DEAD) {
             super.drawFlags &= -33554433;
-            super.params[25] = 0;
-            super.params[24] = 0;
+            super.params[P_INVINCIBLE] = 0;
+            super.params[P_SHIELD] = 0;
             if (this.hasAnimationCompleted()) {
-               if (super.params[14] > 0) {
-                  int var1 = super.params[14];
+               if (super.params[P_LIVES] > 0) {
+                  int livesLeft = super.params[P_LIVES];
                   if (Game.hasStageFlag512(Game.levelIndex)) {
                      Game.restartLevelState(0);
                   } else {
                      Game.restartLevelState(1);
                   }
 
-                  var1--;
-                  Actor.player.params[14] = var1;
+                  livesLeft--;
+                  Actor.player.params[P_LIVES] = livesLeft;
                   return;
                }
 
@@ -1022,35 +1488,36 @@ final class Player extends Actor {
             return;
          }
 
+         // The current state's controls
          switch (super.state) {
-            case 0:
+            case STATE_GROUND:
                this.handleGroundControls();
                break;
-            case 3:
+            case STATE_ON_ACTOR:
                this.updateOnAttachedActor();
                break;
-            case 16:
+            case STATE_AIRBORNE:
                this.updateAirborne();
                break;
-            case 1:
+            case STATE_ON_PATH:
                this.handlePathControls();
                break;
-            case 2:
+            case STATE_ON_KIND1_PATH:
                this.handlePathControls();
                break;
-            case 19:
+            case STATE_HURT:
                this.updateState19();
                break;
-            case 7:
+            case STATE_SWINGING:
                this.updateSwinging();
                break;
-            case 5:
+            case STATE_GRAB_LAUNCH:
                this.updateGrabLaunch();
                break;
-            case 10:
+            case STATE_COMBO:
                this.updateComboAnimation(false);
                break;
-            case 11:
+            case STATE_APPROACH_TARGET:
                this.updateGrabbedPull();
                break;
             case 4:
@@ -1067,16 +1534,17 @@ final class Player extends Actor {
                break;
          }
 
-         if (hasAbilityFlag(2)) {
+         // Top speed for this frame (applyMeteredSpeedBoost may raise it)
+         if (hasAbilityFlag(ABILITY_BOOST)) {
             if (this.isFollowingPath()) {
-               this.maxMoveSpeedFixed = 5824;
+               this.maxMoveSpeedFixed = MAX_SPEED_BOOST;
             } else {
-               this.maxMoveSpeedFixed = 5824;
+               this.maxMoveSpeedFixed = MAX_SPEED_BOOST;
             }
          } else if (this.isOnPathFlag2048()) {
-            this.maxMoveSpeedFixed = 1344;
+            this.maxMoveSpeedFixed = MAX_SPEED_HANGING;
          } else {
-            this.maxMoveSpeedFixed = 2482;
+            this.maxMoveSpeedFixed = MAX_SPEED;
          }
 
          this.applyStateMovement();
@@ -1085,13 +1553,13 @@ final class Player extends Actor {
       }
    }
 
-   /** Keeps this player inside the update area when params[19] asks for it, then applies the camera region's bounds. Inlined by the original's optimizer. */
+   /** Keeps this player inside the update area when params[P_KEEP_IN_UPDATE_RECT] asks for it, then applies the camera region's bounds. Inlined by the original's optimizer. */
    private void keepInsideUpdateRect() {
-      if (super.params[19] == 1) {
-         if (super.xFixed < Game.updateRect[0] + 4096) {
-            super.xFixed = Game.updateRect[0] + 4096;
-         } else if (super.xFixed > Game.updateRect[2] - 4096) {
-            super.xFixed = Game.updateRect[2] - 4096;
+      if (super.params[P_KEEP_IN_UPDATE_RECT] == 1) {
+         if (super.xFixed < Game.updateRect[0] + TILE_SIZE_FIXED) {
+            super.xFixed = Game.updateRect[0] + TILE_SIZE_FIXED;
+         } else if (super.xFixed > Game.updateRect[2] - TILE_SIZE_FIXED) {
+            super.xFixed = Game.updateRect[2] - TILE_SIZE_FIXED;
          }
 
          if (super.bbox[1] < Game.updateRect[1]) {
@@ -1106,106 +1574,117 @@ final class Player extends Actor {
       }
    }
 
-   public final void setPlayerState(int var1, int var2) {
-      if (super.type == 196608) {
+   /**
+    * Changes the player's state and stateArg, remembering the old pair in
+    * previousState/previousStateArg. On a path (or with the state's top bit set) it turns off tile
+    * collision bits 16/32/64 and picks the path's special animation; off a path it turns them on and
+    * detaches from the path.
+    */
+   public final void setPlayerState(int newState, int newStateArg) {
+      if (super.type == TYPE_PLAYER) {
          this.previousState = super.state;
          this.previousStateArg = super.stateArg;
       }
 
-      super.state = var1;
-      super.stateArg = var2;
-      if (super.type == 196608) {
+      super.state = newState;
+      super.stateArg = newStateArg;
+      if (super.type == TYPE_PLAYER) {
          if (Actor.player.isFollowingPath() || (super.state & -2147483648) != 0) {
             super.tileCollisionFlags &= -113;
             if (this.isOnSegmentFlag512()) {
-               if (super.pathSpeedFixed < 1344) {
-                  super.pathSpeedFixed = 1344;
+               if (super.pathSpeedFixed < MIN_PATH_SPEED) {
+                  super.pathSpeedFixed = MIN_PATH_SPEED;
                }
 
-               this.setAnim(69, 14);
+               this.setAnim(69, ANIM_KEEP_MOTION);
             } else if (this.isOnPathFlag4096()) {
-               this.setAnim(68, 14);
+               this.setAnim(68, ANIM_KEEP_MOTION);
             } else if (this.isOnPathFlag2048()) {
-               this.setAnim(240, 0);
-            } else if (this.previousState == 10) {
-               this.setAnim(0, 0);
+               this.setAnim(ANIM_HANG_IDLE, 0);
+            } else if (this.previousState == STATE_COMBO) {
+               this.setAnim(ANIM_IDLE, 0);
             }
          } else {
             super.tileCollisionFlags |= 112;
             super.pathIndex = -1;
          }
 
-         if (super.state == 0) {
+         if (super.state == STATE_GROUND) {
             excludedPathSegmentKey = -1;
          }
       }
    }
 
-   private boolean updateSpeedAnimation(int var1) {
-      boolean var2 = false;
-      int var3;
-      int var4 = var3 = this.getAnim();
-      boolean var5 = this.isPressingBackward(true);
+   /**
+    * Moves between the idle, walk, run and dash animations (and similar pairs) according to {@code
+    * speed}, repeating until the animation settles; returns whether the current animation lets the
+    * player accelerate or brake.
+    */
+   private boolean updateSpeedAnimation(int speed) {
+      boolean allowsControl = false;
+      int animBefore;
+      int anim = animBefore = this.getAnim();
+      boolean pressingAhead = this.isPressingBackward(true);
       if (this.isFollowingPath()) {
-         var4 = getBaseAnimationId(this.getAnim());
+         anim = getBaseAnimationId(this.getAnim());
       }
 
-      switch(var4) {
-          case 182:
+      switch(anim) {
+          case ANIM_GROUND_POUND_LAND:
               return false;
-          case 0:
+          case ANIM_IDLE:
           case 10:
           case 11:
-              if (var1 != 0) {
-                  this.setAnim(2, 14);
-                  var2 = true;
+              if (speed != 0) {
+                  this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
+                  allowsControl = true;
               }
               break;
-          case 2:
-              if (var1 >= 1792) {
-                  this.setAnim(3, 14);
+          case ANIM_WALK:
+              if (speed >= RUN_SPEED) {
+                  this.setAnim(ANIM_RUN, ANIM_KEEP_MOTION);
               } else {
-                  var2 = true;
+                  allowsControl = true;
               }
               break;
-          case 3:
-              if (var1 >= 4928) {
-                  this.setAnim(4, 14);
-              } else if (var1 < 1792 && !var5) {
-                  this.setAnim(2, 14);
+          case ANIM_RUN:
+              if (speed >= DASH_SPEED) {
+                  this.setAnim(ANIM_DASH, ANIM_KEEP_MOTION);
+              } else if (speed < RUN_SPEED && !pressingAhead) {
+                  this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
               } else {
-                  var2 = true;
+                  allowsControl = true;
               }
               break;
-          case 6:
-              if (var1 < 392 && !var5) {
-                  this.setAnim(2, 14);
+          case ANIM_SPIN:
+              if (speed < 392 && !pressingAhead) {
+                  this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
               } else {
-                  var2 = true;
+                  allowsControl = true;
               }
               break;
-          case 4:
-              if (var1 < 4928 && !var5) {
-                  this.setAnim(3, 14);
+          case ANIM_DASH:
+              if (speed < DASH_SPEED && !pressingAhead) {
+                  this.setAnim(ANIM_RUN, ANIM_KEEP_MOTION);
               } else {
-                  var2 = true;
+                  allowsControl = true;
               }
               break;
           case 68:
-              var2 = true;
+              allowsControl = true;
               break;
-          case 240:
-              if (var1 != 0) {
-                  this.setAnim(239, 10);
-                  var2 = true;
+          case ANIM_HANG_IDLE:
+              if (speed != 0) {
+                  this.setAnim(ANIM_HANG_MOVE, ANIM_KEEP_VEL_X | ANIM_KEEP_PATH_SPEED);
+                  allowsControl = true;
               }
               break;
-          case 239:
-              var2 = true;
+          case ANIM_HANG_MOVE:
+              allowsControl = true;
               break;
           case 69:
-              if (var1 < this.maxMoveSpeedFixed) {
-                  var2 = true;
+              if (speed < this.maxMoveSpeedFixed) {
+                  allowsControl = true;
               }
               break;
           case 82:
@@ -1215,37 +1694,41 @@ final class Player extends Actor {
           case 134:
           case 147:
               return false;
-          case 12:
-          case 13:
-          case 199:
-          case 200:
-          case 201:
-          case 202:
-          case 203:
-              var2 = true;
+          case ANIM_BRAKE:
+          case ANIM_BRAKE_FAST:
+          case ANIM_CHAIN_START:
+          case ANIM_TURN_STRIKE:
+          case ANIM_CHAIN_A:
+          case ANIM_CHAIN_B:
+          case ANIM_CHAIN_END:
+              allowsControl = true;
       }
 
-      if (!var2 && var3 != this.getAnim()) {
-         return this.updateSpeedAnimation(var1);
+      if (!allowsControl && animBefore != this.getAnim()) {
+         return this.updateSpeedAnimation(speed);
       } else {
-         return var2;
+         return allowsControl;
       }
    }
 
+   /**
+    * Whether the player cannot stand still on the current path segment (too steep, or flag 32768), so it
+    * must slide; false when not on a path.
+    */
    private boolean requiresSlopeMotion() {
        if (super.pathIndex < 0) {
            return false;
        } else {
-           int var1;
-           if (((var1 = Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex)) & 32768) != 0) {
+           int segmentFlags;
+           if (((segmentFlags = Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex)) & 32768) != 0) {
                return true;
            } else {
                Actor.loadSegmentEndpoints(super.pathIndex, super.pathSegmentIndex);
-               int var2 = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
-               int var3 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
-               if (!((Actor.getPathFlags(super.pathIndex) & 15) != 1 || (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 4096) != 0))
-                   if ((var1 & 1024) == 0) {
-                       if (this.selectPathAnimation(2) != 2) {
+               int segmentWidth = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
+               int segmentHeight = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
+               if (!((Actor.getPathFlags(super.pathIndex) & PATH_KIND_MASK) != 1 || (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 4096) != 0))
+                   if ((segmentFlags & 1024) == 0) {
+                       if (this.selectPathAnimation(ANIM_WALK) != ANIM_WALK) {
                            return true;
                        } else {
                            return false;
@@ -1254,7 +1737,7 @@ final class Player extends Actor {
                        if (!((Actor.segmentStartYFixed <= Actor.segmentEndYFixed || super.xFixed <= (Actor.segmentStartXFixed + Actor.segmentEndXFixed) / 2) && (Actor.segmentStartYFixed >= Actor.segmentEndYFixed || super.xFixed >= (Actor.segmentStartXFixed + Actor.segmentEndXFixed) / 2))) {
                            return false;
                        } else {
-                           if (var3 >= var2 / 2) {
+                           if (segmentHeight >= segmentWidth / 2) {
                                return true;
                            } else {
                                return false;
@@ -1262,7 +1745,7 @@ final class Player extends Actor {
                        }
                    }
                else {
-                   if (GameLib.angleToDegrees(GameLib.atan2(var2, var3)) >= 50) {
+                   if (GameLib.angleToDegrees(GameLib.atan2(segmentWidth, segmentHeight)) >= 50) {
                        return true;
                    } else {
                        return false;
@@ -1272,15 +1755,19 @@ final class Player extends Actor {
        }
    }
 
+   /**
+    * Whether the current path segment slopes between 40 and 50 degrees (or has flag 32768), so standing
+    * still uses the tilted idle animation (10/11).
+    */
    private boolean usesInclinedIdlePose() {
       if ((Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 32768) != 0) {
          return true;
       } else {
          Actor.loadSegmentEndpoints(super.pathIndex, super.pathSegmentIndex);
-         int var2 = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
-         int var3 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
-         int var4;
-         if ((var4 = GameLib.angleToDegrees(GameLib.atan2(var2, var3))) > 40 && var4 < 50) {
+         int segmentWidth = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
+         int segmentHeight = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
+         int slopeDegrees;
+         if ((slopeDegrees = GameLib.angleToDegrees(GameLib.atan2(segmentWidth, segmentHeight))) > 40 && slopeDegrees < 50) {
              return true;
          } else {
              return false;
@@ -1288,90 +1775,115 @@ final class Player extends Actor {
       }
    }
 
+   /**
+    * Starts braking after the key against the facing was pressed: a turning strike if the werehog has a
+    * target behind, otherwise the brake animation (fast brake from DASH_SPEED).
+    */
    private void beginBrakeOrTurnAnimation() {
-      if (this.getAnim() != 13 && this.getAnim() != 12 && this.getAnim() != 199 || this.getAnim() != 200) {
+      // ORIGINAL BEHAVIOR: with "||" this test is always true (probably meant "&&").
+      if (this.getAnim() != ANIM_BRAKE_FAST && this.getAnim() != ANIM_BRAKE && this.getAnim() != ANIM_CHAIN_START || this.getAnim() != ANIM_TURN_STRIKE) {
          Game.playGameSound(1, -1, false);
-         if (hasAbilityFlag(1) && this.findNearestDirectionalTarget(false, false) != null) {
-            this.setAnim(200, 14);
+         if (hasAbilityFlag(ABILITY_COMBAT) && this.findNearestDirectionalTarget(false, false) != null) {
+            this.setAnim(ANIM_TURN_STRIKE, ANIM_KEEP_MOTION);
             return;
          }
 
-         if (this.getSignedSpeed() >= 4928) {
-            this.setAnim(13, 14);
+         if (this.getSignedSpeed() >= DASH_SPEED) {
+            this.setAnim(ANIM_BRAKE_FAST, ANIM_KEEP_MOTION);
             return;
          }
 
-         this.setAnim(12, 14);
+         this.setAnim(ANIM_BRAKE, ANIM_KEEP_MOTION);
       }
    }
 
-   private static boolean isActionChainAnimation(int var0) {
-      if (var0 == 199 || var0 == 201 || var0 == 202 || var0 == 203) {
+   /** Whether {@code anim} is one of the action-chain animations (199, 201, 202, 203). */
+   private static boolean isActionChainAnimation(int anim) {
+      if (anim == ANIM_CHAIN_START || anim == ANIM_CHAIN_A || anim == ANIM_CHAIN_B || anim == ANIM_CHAIN_END) {
           return true;
       } else {
           return false;
       }
    }
 
+   /** Starts the action chain (animation 199) unless already chaining, braking or hanging. */
    private void beginActionChain() {
       if (!isActionChainAnimation(this.getAnim())
-         && this.getAnim() != 239
-         && this.getAnim() != 13
-         && this.getAnim() != 12
-         && this.getAnim() != 199
-         && this.getAnim() != 200) {
-         this.setAnim(199, 14);
+         && this.getAnim() != ANIM_HANG_MOVE
+         && this.getAnim() != ANIM_BRAKE_FAST
+         && this.getAnim() != ANIM_BRAKE
+         && this.getAnim() != ANIM_CHAIN_START
+         && this.getAnim() != ANIM_TURN_STRIKE) {
+         this.setAnim(ANIM_CHAIN_START, ANIM_KEEP_MOTION);
          Game.playGameSound(1, -1, false);
       }
    }
 
-   public final void forceBackwardInputForFrames(int var1) {
-      super.params[30] = var1;
+   /**
+    * Makes isPressingBackward report true for the next {@code frames} updates (pushes the player along
+    * its facing).
+    */
+   public final void forceBackwardInputForFrames(int frames) {
+      super.params[P_FORCED_INPUT_FRAMES] = frames;
    }
 
-   public final boolean isPressingForward(boolean var1) {
+   /**
+    * Despite its name (shared with Actor), true when the direction key AGAINST the facing is pressed: on
+    * a path, against the path's travel direction (always tested on held keys); otherwise Actor's test
+    * ({@code held}: held keys, else newly pressed keys).
+    */
+   public final boolean isPressingForward(boolean held) {
        if (this.isFollowingPath()) {
-           if (!super.pathForward && Game.isKeyMaskActive(8256, true) || super.pathForward && Game.isKeyMaskActive(4112, true)) {
+           if (!super.pathForward && Game.isKeyMaskActive(KEYS_RIGHT, true) || super.pathForward && Game.isKeyMaskActive(KEYS_LEFT, true)) {
                return true;
            } else {
                return false;
            }
        } else {
-           return super.isPressingForward(var1);
+           return super.isPressingForward(held);
        }
    }
 
-   public final boolean isPressingBackward(boolean var1) {
-       if (super.params[30] > 0) {
+   /**
+    * Despite its name (shared with Actor), true when the direction key TOWARD the facing is pressed, or
+    * while params[P_FORCED_INPUT_FRAMES] runs: on a path, along the path's travel direction; otherwise
+    * Actor's test.
+    */
+   public final boolean isPressingBackward(boolean held) {
+       if (super.params[P_FORCED_INPUT_FRAMES] > 0) {
            return true;
        } else {
            if (this.isFollowingPath()) {
-               if (super.pathForward && Game.isKeyMaskActive(8256, true) || !super.pathForward && Game.isKeyMaskActive(4112, true)) {
+               if (super.pathForward && Game.isKeyMaskActive(KEYS_RIGHT, true) || !super.pathForward && Game.isKeyMaskActive(KEYS_LEFT, true)) {
                    return true;
                } else {
                    return false;
                }
            } else {
-               return super.isPressingBackward(var1);
+               return super.isPressingBackward(held);
            }
        }
    }
 
+   /**
+    * Recomputes pathSlopeAccelerationFixed, the pull of gravity along the current path segment in the
+    * travel direction.
+    */
    public final void updatePathSlopeAcceleration() {
-      short var1 = 512;
-      if (super.state == 2) {
-         var1 = 384;
+      short slopeGravity = SLOPE_GRAVITY;
+      if (super.state == STATE_ON_KIND1_PATH) {
+         slopeGravity = SLOPE_GRAVITY_KIND1;
       }
 
       if ((Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 16384) != 0) {
-         var1 = 2560;
+         slopeGravity = SLOPE_GRAVITY_STRONG;
       }
 
       if (this.hasCurrentSegmentFlag256()) {
-         var1 = 0;
+         slopeGravity = 0;
       }
 
-      super.pathSlopeAccelerationFixed = computeSlopeAcceleration(super.pathIndex, super.pathSegmentIndex, var1, super.pathForward);
+      super.pathSlopeAccelerationFixed = computeSlopeAcceleration(super.pathIndex, super.pathSegmentIndex, slopeGravity, super.pathForward);
    }
 
    /**
@@ -1416,59 +1928,65 @@ final class Player extends Actor {
       }
    }
 
-   public static int getBaseAnimationId(int var0) {
-      if (var0 >= 17 && var0 <= 24) {
-         return 2;
-      } else if (var0 >= 26 && var0 <= 33) {
-         return 3;
-      } else if (var0 >= 35 && var0 <= 42) {
-         return 4;
-      } else if (var0 >= 44 && var0 <= 51) {
-         return 6;
-      } else if (var0 >= 70 && var0 <= 77) {
+   /**
+    * The upright animation that {@code anim} is a variant of: slope variants map to walk, run, dash,
+    * spin or 69, and the loop animations (83 to 159, picked by selectPathAnimation on flag-256 segments)
+    * map to the dash; any other id is returned as is.
+    */
+   public static int getBaseAnimationId(int anim) {
+      if (anim >= ANIM_WALK_SLOPED && anim <= ANIM_WALK_SLOPED + 7) {
+         return ANIM_WALK;
+      } else if (anim >= ANIM_RUN_SLOPED && anim <= ANIM_RUN_SLOPED + 7) {
+         return ANIM_RUN;
+      } else if (anim >= ANIM_DASH_SLOPED && anim <= ANIM_DASH_SLOPED + 7) {
+         return ANIM_DASH;
+      } else if (anim >= ANIM_SPIN_SLOPED && anim <= ANIM_SPIN_SLOPED + 7) {
+         return ANIM_SPIN;
+      } else if (anim >= ANIM_69_SLOPED && anim <= ANIM_69_SLOPED + 7) {
          return 69;
-      } else if (var0 >= 83 && var0 <= 94) {
-         return 4;
-      } else if (var0 >= 96 && var0 <= 107) {
-         return 4;
-      } else if (var0 >= 135 && var0 <= 146) {
-         return 4;
-      } else if (var0 >= 109 && var0 <= 120) {
-         return 4;
-      } else if (var0 >= 122 && var0 <= 133) {
-         return 4;
+      } else if (anim >= 83 && anim <= 94) {
+         return ANIM_DASH;
+      } else if (anim >= 96 && anim <= 107) {
+         return ANIM_DASH;
+      } else if (anim >= 135 && anim <= 146) {
+         return ANIM_DASH;
+      } else if (anim >= 109 && anim <= 120) {
+         return ANIM_DASH;
+      } else if (anim >= 122 && anim <= 133) {
+         return ANIM_DASH;
       } else {
-         if (var0 >= 148 && var0 <= 159) {
-             return 4;
+         if (anim >= 148 && anim <= 159) {
+             return ANIM_DASH;
          } else {
-             return var0;
+             return anim;
          }
       }
    }
 
    /** Starts a jump when a jump key is pressed in a standing or running animation; true if it did. Inlined by the original's optimizer. */
    private boolean tryStartJump(int anim) {
-      if (anim == 0
-         || anim == 2
-         || anim == 3
-         || anim == 4
-         || anim == 6
+      if (anim == ANIM_IDLE
+         || anim == ANIM_WALK
+         || anim == ANIM_RUN
+         || anim == ANIM_DASH
+         || anim == ANIM_SPIN
          || anim == 69
          || anim == 10
          || anim == 11
          || anim == 160
-         || anim == 240
-         || anim == 239) {
-         boolean var7 = this.isFollowingPath();
-         boolean var8 = Game.isKeyMaskActive(1028, false);
-         boolean var9 = Game.isKeyMaskActive(2, false);
-         boolean var10 = Game.isKeyMaskActive(8, false);
+         || anim == ANIM_HANG_IDLE
+         || anim == ANIM_HANG_MOVE) {
+         boolean onPath = this.isFollowingPath();
+         boolean jumpUp = Game.isKeyMaskActive(KEYS_UP, false);
+         boolean jumpLeft = Game.isKeyMaskActive(KEY_NUM1, false);
+         boolean jumpRight = Game.isKeyMaskActive(KEY_NUM3, false);
          label591:
-         if (var8 || var9 || var10) {
-            if (var7) {
+         if (jumpUp || jumpLeft || jumpRight) {
+            // Leaving a path: remember it so tryAttachToPath does not grab it again at once; a PATH_FLAG_NEEDS_SPEED path cannot be jumped off
+            if (onPath) {
                Actor.pathSegmentTagFilter = Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 15;
                excludedPathSegmentKey = super.pathIndex << 16 | super.pathSegmentIndex;
-               if ((Actor.getPathFlags(super.pathIndex) & 4096) != 0) {
+               if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_NEEDS_SPEED) != 0) {
                   break label591;
                }
 
@@ -1477,104 +1995,107 @@ final class Player extends Actor {
                }
             }
 
-            if (var7 && (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 8192) == 0) {
-               super.params[4] = anim;
-               short var11 = super.pathIndex;
-               short var12 = super.pathSegmentIndex;
+            // Jump off a path along the segment's normal
+            if (onPath && (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 8192) == 0) {
+               super.params[P_JUMP_START_ANIM] = anim;
+               short jumpPath = super.pathIndex;
+               short jumpSegment = super.pathSegmentIndex;
                if (this.hasCurrentSegmentFlag256()) {
-                  super.velX = (super.drawFlags & 1) == 0 ? Math.abs(super.velX) : -Math.abs(super.velX);
+                  super.velX = (super.drawFlags & DRAW_FLIP_X) == 0 ? Math.abs(super.velX) : -Math.abs(super.velX);
                }
 
-               if (hasAbilityFlag(4)) {
+               if (hasAbilityFlag(ABILITY_GRAB)) {
                   if (this.isOnPathFlag2048()) {
-                     this.setAnim(173, 46);
-                     super.velY = -6720;
+                     this.setAnim(ANIM_WEREHOG_JUMP, ANIM_SHIFT_BY_BBOX_BOTTOM | ANIM_KEEP_MOTION);
+                     super.velY = -HANG_JUMP_SPEED;
                   } else {
-                     this.setAnim(173, 0);
+                     this.setAnim(ANIM_WEREHOG_JUMP, 0);
                   }
 
-                  this.setPlayerState(16, 1537);
+                  this.setPlayerState(STATE_AIRBORNE, AIR_HOMING_READY | AIR_JUMP_HELD | AIR_JUMPED);
                } else {
-                  this.setAnim(6, 256);
-                  this.setPlayerState(16, 1540);
+                  this.setAnim(ANIM_SPIN, ANIM_NO_PATH_VARIANT);
+                  this.setPlayerState(STATE_AIRBORNE, AIR_HOMING_READY | AIR_JUMP_HELD | AIR_ROLL_JUMP);
                }
 
                if (!this.isOnPathFlag2048()) {
-                  Actor.writeSegmentNormalVelocity(3584, var11, var12);
+                  Actor.writeSegmentNormalVelocity(PATH_JUMP_SPEED, jumpPath, jumpSegment);
                   super.velX = Actor.scratchInts[0];
                   super.velY = Actor.scratchInts[1];
                }
 
-               super.params[5] = var8 ? 1028 : (var9 ? 2 : 8);
+               super.params[P_JUMP_KEYS] = jumpUp ? KEYS_UP : (jumpLeft ? KEY_NUM1 : KEY_NUM3);
                return true;
             }
 
-            if (anim == 0 || anim == 10 || anim == 11) {
-               boolean var13 = (super.drawFlags & 1) == 0;
-               super.params[5] = var8 ? 1028 : (var9 ? 2 : 8);
-               if (var13 && var9 || !var13 && var10) {
+            // Jump from standing: straight up, or diagonally with keypad 1 / 3
+            if (anim == ANIM_IDLE || anim == 10 || anim == 11) {
+               boolean facingRight = (super.drawFlags & DRAW_FLIP_X) == 0;
+               super.params[P_JUMP_KEYS] = jumpUp ? KEYS_UP : (jumpLeft ? KEY_NUM1 : KEY_NUM3);
+               if (facingRight && jumpLeft || !facingRight && jumpRight) {
                   this.reverseFacing();
                }
 
-               this.setPlayerState(16, 1537);
-               super.velY = -5152;
+               this.setPlayerState(STATE_AIRBORNE, AIR_HOMING_READY | AIR_JUMP_HELD | AIR_JUMPED);
+               super.velY = -JUMP_SPEED;
                if (Game.isAlternateModeStage(Game.levelIndex)) {
-                  super.velY = -5600;
+                  super.velY = -JUMP_SPEED_ALT_STAGE;
                }
 
-               if (var8) {
-                  if (hasAbilityFlag(4)) {
+               if (jumpUp) {
+                  if (hasAbilityFlag(ABILITY_GRAB)) {
                      if (this.isOnPathFlag2048()) {
-                        super.velY = 6720;
-                        this.setAnim(173, 46);
+                        super.velY = HANG_JUMP_SPEED;
+                        this.setAnim(ANIM_WEREHOG_JUMP, ANIM_SHIFT_BY_BBOX_BOTTOM | ANIM_KEEP_MOTION);
                      } else {
-                        this.setAnim(173, 14);
+                        this.setAnim(ANIM_WEREHOG_JUMP, ANIM_KEEP_MOTION);
                      }
                   } else {
-                     this.setAnim(6, 4);
+                     this.setAnim(ANIM_SPIN, ANIM_KEEP_VEL_Y);
                   }
                } else {
-                  if (hasAbilityFlag(4)) {
+                  if (hasAbilityFlag(ABILITY_GRAB)) {
                      if (this.isOnPathFlag2048()) {
-                        super.velY = 6720;
-                        this.setAnim(173, 36);
+                        super.velY = HANG_JUMP_SPEED;
+                        this.setAnim(ANIM_WEREHOG_JUMP, ANIM_SHIFT_BY_BBOX_BOTTOM | ANIM_KEEP_VEL_Y);
                      } else {
-                        this.setAnim(173, 4);
+                        this.setAnim(ANIM_WEREHOG_JUMP, ANIM_KEEP_VEL_Y);
                      }
                   } else {
-                     this.setAnim(6, 4);
+                     this.setAnim(ANIM_SPIN, ANIM_KEEP_VEL_Y);
                   }
 
-                  super.velX = 1120;
-                  if (var9) {
-                     super.velX = -1120;
+                  super.velX = DIAGONAL_JUMP_SPEED_X;
+                  if (jumpLeft) {
+                     super.velX = -DIAGONAL_JUMP_SPEED_X;
                   }
                }
 
                return true;
             }
 
-            this.setPlayerState(16, 1537);
-            super.params[4] = anim;
-            super.velY = -5152;
+            // Jump while moving on the ground (or off a path with segment flag 8192)
+            this.setPlayerState(STATE_AIRBORNE, AIR_HOMING_READY | AIR_JUMP_HELD | AIR_JUMPED);
+            super.params[P_JUMP_START_ANIM] = anim;
+            super.velY = -JUMP_SPEED;
             if (Game.isAlternateModeStage(Game.levelIndex)) {
-               super.velY = -5600;
+               super.velY = -JUMP_SPEED_ALT_STAGE;
             }
 
-            super.params[5] = var8 ? 1028 : (var9 ? 2 : 8);
-            if (anim == 4 || anim == 6) {
-               super.velY = -5152;
+            super.params[P_JUMP_KEYS] = jumpUp ? KEYS_UP : (jumpLeft ? KEY_NUM1 : KEY_NUM3);
+            if (anim == ANIM_DASH || anim == ANIM_SPIN) {
+               super.velY = -JUMP_SPEED;
             }
 
-            if (hasAbilityFlag(4)) {
+            if (hasAbilityFlag(ABILITY_GRAB)) {
                if (this.isOnPathFlag2048()) {
-                  super.velY = 6720;
-                  this.setAnim(173, 46);
+                  super.velY = HANG_JUMP_SPEED;
+                  this.setAnim(ANIM_WEREHOG_JUMP, ANIM_SHIFT_BY_BBOX_BOTTOM | ANIM_KEEP_MOTION);
                } else {
-                  this.setAnim(173, 14);
+                  this.setAnim(ANIM_WEREHOG_JUMP, ANIM_KEEP_MOTION);
                }
             } else {
-               this.setAnim(6, 14);
+               this.setAnim(ANIM_SPIN, ANIM_KEEP_MOTION);
             }
 
             return true;
@@ -1587,24 +2108,24 @@ final class Player extends Actor {
    /** Starts a combo attack toward the nearest target when the attack key is pressed with the link actor ready; true if it did. Inlined by the original's optimizer. */
    private boolean tryStartComboAttack(int anim) {
       label518:
-      if (hasAbilityFlag(1)) {
-         if (!Game.isKeyMaskActive(16416, (abilityFlags & 1) == 0) || Actor.playerLinkActor == null) {
+      if (hasAbilityFlag(ABILITY_COMBAT)) {
+         if (!Game.isKeyMaskActive(KEYS_FIRE, (abilityFlags & ABILITY_COMBAT) == 0) || Actor.playerLinkActor == null) {
             return false;
          }
 
          // "== false" (not "!") because the original computes this test as a 0/1 value first (probably an
          // inlined boolean helper; written back as one, our ProGuard replay keeps extra parameter stores).
-         if (((anim == 0 || anim == 2 || anim == 10 || anim == 11) && (super.tileCollisionResults[2][0] != 0 || super.attachedActor != null)) == false
+         if (((anim == ANIM_IDLE || anim == ANIM_WALK || anim == 10 || anim == 11) && (super.tileCollisionResults[2][0] != 0 || super.attachedActor != null)) == false
             || Actor.playerLinkActor.state != 0 && Actor.playerLinkActor.state != 3) {
             return false;
          }
 
          Actor var17 = this.findNearestDirectionalTarget(true, false);
-         if (!this.isFollowingPath() && var17 != null && var17.type == 65542 && Actor.scratchInts[0] <= 21845) {
+         if (!this.isFollowingPath() && var17 != null && var17.type == TYPE_PATROL_ENEMY && Actor.scratchInts[0] <= 21845) {
             if (Actor.scratchInts[0] <= 12288) {
                this.updateComboAnimation(true);
-               this.setPlayerState(10, 1);
-               this.setAnim(226, 0);
+               this.setPlayerState(STATE_COMBO, 1);
+               this.setAnim(ANIM_COMBO_1, 0);
             } else {
                Actor.player.handleActorContactMode(var17, 4, 226);
             }
@@ -1617,15 +2138,15 @@ final class Player extends Actor {
                break label518;
             }
 
-            if (var17 == null || (var17.flags & 4202496) == 0 || super.state != 0 || Math.abs(var17.yFixed - super.yFixed >> 8) >= 2) {
-               this.setAnim(178, 257);
+            if (var17 == null || (var17.flags & 4202496) == 0 || super.state != STATE_GROUND || Math.abs(var17.yFixed - super.yFixed >> 8) >= 2) {
+               this.setAnim(ANIM_ARM_CHARGE_START, ANIM_NO_PATH_VARIANT | 1);
                return true;
             }
          }
 
          this.updateComboAnimation(true);
-         this.setPlayerState(10, 1);
-         this.setAnim(226, 0);
+         this.setPlayerState(STATE_COMBO, 1);
+         this.setAnim(ANIM_COMBO_1, 0);
       }
 
       return false;
@@ -1637,11 +2158,11 @@ final class Player extends Actor {
    }
 
    private void handleGroundControls() {
-      boolean var1 = Game.isKeyMaskActive(2304, true);
-      boolean var2 = Game.isKeyMaskActive(128, true);
-      boolean var3 = Game.isKeyMaskActive(512, true);
+      boolean var1 = Game.isKeyMaskActive(KEYS_DOWN, true);
+      boolean var2 = Game.isKeyMaskActive(KEY_NUM7, true);
+      boolean var3 = Game.isKeyMaskActive(KEY_NUM9, true);
       if (this.getAnim() < 0) {
-         this.setAnim(0, 0);
+         this.setAnim(ANIM_IDLE, 0);
       }
 
       if (super.attachedActor != null && !super.attachedActor.overlapsActorWithVerticalAdjustment(this, false)) {
@@ -1649,7 +2170,7 @@ final class Player extends Actor {
       }
 
       int var4 = this.getAnim();
-      if (Game.isKeyMaskActive(16416, true) && super.state != 19) {
+      if (Game.isKeyMaskActive(KEYS_FIRE, true) && super.state != STATE_HURT) {
          this.applyMeteredSpeedBoost(7168);
       }
 
@@ -1662,15 +2183,15 @@ final class Player extends Actor {
          return;
       } else {
          if (this.isFollowingPath()) {
-            if ((Actor.getPathFlags(super.pathIndex) & 16384) != 0) {
-               this.setPlayerState(16, 0);
-               this.setAnim(9, 14);
+            if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_NO_ATTACH) != 0) {
+               this.setPlayerState(STATE_AIRBORNE, 0);
+               this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
                return;
             }
 
-            if ((Actor.getPathFlags(super.pathIndex) & 4096) != 0 && Math.abs(super.velX) < 3449) {
-               this.setPlayerState(16, 0);
-               this.setAnim(9, 14);
+            if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_NEEDS_SPEED) != 0 && Math.abs(super.velX) < 3449) {
+               this.setPlayerState(STATE_AIRBORNE, 0);
+               this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
                return;
             }
          }
@@ -1680,40 +2201,40 @@ final class Player extends Actor {
          }
 
          int var18;
-         if (((var18 = this.getAnim()) == 0 || var18 == 2 || var18 == 3 || var18 == 4 || var18 == 10 || var18 == 11) && (var1 || var2 || var3)) {
-            super.params[8] = var1 ? 2304 : (var2 ? 128 : 512);
+         if (((var18 = this.getAnim()) == ANIM_IDLE || var18 == 2 || var18 == 3 || var18 == 4 || var18 == 10 || var18 == 11) && (var1 || var2 || var3)) {
+            super.params[P_CROUCH_KEYS] = var1 ? KEYS_DOWN : (var2 ? KEY_NUM7 : KEY_NUM9);
             if (this.isPressingForward(true) && var18 == 0) {
                this.reverseFacing();
             }
 
-            if (hasAbilityFlag(8)) {
+            if (hasAbilityFlag(ABILITY_SPIN_DASH)) {
                if ((var18 == 2 || var18 == 3 || var18 == 4) && this.getSignedSpeed() != 0) {
-                  this.setAnim(6, 14);
+                  this.setAnim(ANIM_SPIN, ANIM_KEEP_MOTION);
                } else {
-                  this.setAnim(15, 142);
+                  this.setAnim(ANIM_CROUCH, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
                }
 
                if (var18 == 0 || var18 == 10 || var18 == 11) {
-                  super.params[9] = 1;
+                  super.params[P_SPIN_DASH_PENDING] = 1;
                }
 
                return;
             }
 
             if (var18 != 2 && var18 != 3 && var18 != 4) {
-               this.setAnim(15, 142);
+               this.setAnim(ANIM_CROUCH, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
                return;
             }
          }
 
          switch (var18) {
             case 174:
-               if (this.getAnim() == 174 && this.hasAnimationCompleted()) {
-                  this.setAnim(0, 0);
+               if (this.getAnim() == ANIM_WEREHOG_LAND && this.hasAnimationCompleted()) {
+                  this.setAnim(ANIM_IDLE, 0);
                }
                break;
             case 9:
-               this.setAnim(0, 0);
+               this.setAnim(ANIM_IDLE, 0);
             case 0:
             case 10:
             case 11:
@@ -1721,17 +2242,17 @@ final class Player extends Actor {
                   this.setAnim(this.selectPathAnimation(10), 256);
                } else if (!this.isFollowingPath() && var18 == 10) {
                   if (this.isPressingForward(false)) {
-                     this.setAnim(0, 0);
+                     this.setAnim(ANIM_IDLE, 0);
                   }
 
                   if (this.isPressingBackward(false)) {
-                     this.setAnim(2, 17);
+                     this.setAnim(ANIM_WALK, 17);
                      break;
                   }
                }
 
                if (this.isPressingBackward(true)) {
-                  this.setAnim(2, 0);
+                  this.setAnim(ANIM_WALK, 0);
                   if (this.isFollowingPath()) {
                      super.pathSpeedFixed = 896;
                   } else {
@@ -1747,25 +2268,25 @@ final class Player extends Actor {
                // Declared here, not in the block, so javac's jump layout matches the original's.
                int var19;
                int var20;
-               if (!Game.isKeyMaskActive(super.params[8], true)) {
+               if (!Game.isKeyMaskActive(super.params[P_CROUCH_KEYS], true)) {
                   var19 = this.getAFrame();
                   var20 = super.velY;
-                  this.setAnim(0, -1);
+                  this.setAnim(ANIM_IDLE, -1);
                   this.updateBoundingBox();
                   super.velY = -256;
                   this.sampleTileCollisions();
-                  this.setAnim(15, 128);
+                  this.setAnim(ANIM_CROUCH, ANIM_PLAY_ONCE);
                   this.setAFrame(var19);
                   this.updateBoundingBox();
                   super.velY = var20;
                   if (super.tileCollisionResults[1][0] == 0) {
-                     this.setAnim(0, 0);
+                     this.setAnim(ANIM_IDLE, 0);
                      if (this.isFollowingPath() && super.stateArg == 2) {
                         super.stateArg = 0;
                      }
                   }
-               } else if (this.hasAnimationCompleted() && hasAbilityFlag(8)) {
-                  this.setAnim(7, 14);
+               } else if (this.hasAnimationCompleted() && hasAbilityFlag(ABILITY_SPIN_DASH)) {
+                  this.setAnim(ANIM_SPIN_DASH_CHARGE, ANIM_KEEP_MOTION);
                }
                break;
             case 2:
@@ -1782,7 +2303,7 @@ final class Player extends Actor {
                }
 
                if (var21) {
-                  this.setAnim(0, 0);
+                  this.setAnim(ANIM_IDLE, 0);
                }
 
                break;
@@ -1794,20 +2315,20 @@ final class Player extends Actor {
                      this.reverseFacing();
                   }
 
-                  this.setAnim(0, 0);
+                  this.setAnim(ANIM_IDLE, 0);
                }
                break;
             case 6:
                break;
             case 7:
                Game.playGameSound(1, -1, false);
-               if (!Game.isKeyMaskActive(super.params[8], true)) {
-                  if (super.params[9] == 1) {
+               if (!Game.isKeyMaskActive(super.params[P_CROUCH_KEYS], true)) {
+                  if (super.params[P_SPIN_DASH_PENDING] == 1) {
                      this.applyMeteredSpeedBoost(4076);
-                     super.params[9] = 0;
+                     super.params[P_SPIN_DASH_PENDING] = 0;
                   }
 
-                  this.setAnim(6, 14);
+                  this.setAnim(ANIM_SPIN, ANIM_KEEP_MOTION);
                }
                break;
             case 69:
@@ -1817,7 +2338,7 @@ final class Player extends Actor {
                break;
             case 240:
                if (this.isPressingBackward(true)) {
-                  this.setAnim(239, 0);
+                  this.setAnim(ANIM_HANG_MOVE, 0);
                   super.pathSpeedFixed = 896;
                }
 
@@ -1825,85 +2346,85 @@ final class Player extends Actor {
                   this.reverseFacing();
                }
 
-               if (!this.isOnPathFlag2048() || Game.isKeyMaskActive(2944, true)) {
-                  this.setPlayerState(16, 0);
-                  this.setAnim(9, 32);
+               if (!this.isOnPathFlag2048() || Game.isKeyMaskActive(KEYS_DOWN_ANY, true)) {
+                  this.setPlayerState(STATE_AIRBORNE, 0);
+                  this.setAnim(ANIM_FALL, ANIM_SHIFT_BY_BBOX_BOTTOM);
                }
                break;
             case 78:
             case 79:
                if (this.hasAnimationCompleted()) {
-                  this.setAnim(9, 14);
+                  this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
                }
                break;
             case 178:
                Actor.playerLinkActor.params[4] = 0;
-               if (!Game.isKeyMaskActive(16416, true)) {
+               if (!Game.isKeyMaskActive(KEYS_FIRE, true)) {
                   int var23;
                   if ((var23 = this.launchAimedActor()) == -1) {
-                     this.setAnim(197, 128);
+                     this.setAnim(197, ANIM_PLAY_ONCE);
                   } else {
-                     this.setAnim(190 + Actor.getLinkAngleIndex(var23), 128);
+                     this.setAnim(ANIM_ARM_THROW + Actor.getLinkAngleIndex(var23), ANIM_PLAY_ONCE);
                   }
                } else if (this.hasAnimationCompleted()) {
-                  this.setAnim(179, 0);
+                  this.setAnim(ANIM_ARM_CHARGE, 0);
                }
                break;
             case 179:
                Actor.playerLinkActor.params[4]++;
-               if (!Game.isKeyMaskActive(16416, true)) {
+               if (!Game.isKeyMaskActive(KEYS_FIRE, true)) {
                   int var24;
                   if ((var24 = this.launchAimedActor()) == -1) {
-                     this.setAnim(198, 128);
+                     this.setAnim(198, ANIM_PLAY_ONCE);
                   } else {
-                     this.setAnim(190 + Actor.getLinkAngleIndex(var24), 128);
+                     this.setAnim(ANIM_ARM_THROW + Actor.getLinkAngleIndex(var24), ANIM_PLAY_ONCE);
                   }
                }
                break;
             case 201:
             case 202:
-               if (Game.isKeyMaskActive(16416, false) && super.params[15] >= 5) {
-                  super.params[26] = 1;
+               if (Game.isKeyMaskActive(KEYS_FIRE, false) && super.params[P_ENERGY] >= 5) {
+                  super.params[P_CHAIN_INPUT] = 1;
                }
 
                if (this.hasAnimationCompleted()) {
-                  if (super.params[26] == 1) {
-                     this.setAnim(202, 14);
-                     super.params[26] = 0;
-                     super.params[15] -= 5;
+                  if (super.params[P_CHAIN_INPUT] == 1) {
+                     this.setAnim(ANIM_CHAIN_B, ANIM_KEEP_MOTION);
+                     super.params[P_CHAIN_INPUT] = 0;
+                     super.params[P_ENERGY] -= 5;
                   } else {
-                     this.setAnim(203, 142);
+                     this.setAnim(ANIM_CHAIN_END, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
                   }
                }
                break;
             case 199:
-               if (Game.isKeyMaskActive(16416, false)) {
-                  this.setAnim(201, 142);
-                  super.params[26] = 0;
-                  super.params[15] -= 5;
+               if (Game.isKeyMaskActive(KEYS_FIRE, false)) {
+                  this.setAnim(ANIM_CHAIN_A, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
+                  super.params[P_CHAIN_INPUT] = 0;
+                  super.params[P_ENERGY] -= 5;
                }
 
                if (this.hasAnimationCompleted()) {
-                  this.setAnim(0, 0);
+                  this.setAnim(ANIM_IDLE, 0);
                }
                break;
             case 197:
             case 198:
-               super.params[26]++;
-               if (Game.isKeyMaskActive(16416, false) && super.params[26] <= 8 && super.params[15] >= 5) {
-                  this.setAnim(201, 128);
-                  super.params[26] = 0;
-                  super.params[15] -= 5;
+               super.params[P_CHAIN_INPUT]++;
+               if (Game.isKeyMaskActive(KEYS_FIRE, false) && super.params[P_CHAIN_INPUT] <= 8 && super.params[P_ENERGY] >= 5) {
+                  this.setAnim(ANIM_CHAIN_A, ANIM_PLAY_ONCE);
+                  super.params[P_CHAIN_INPUT] = 0;
+                  super.params[P_ENERGY] -= 5;
                   Actor.playerLinkActor.state = 0;
                }
 
                if (this.hasAnimationCompleted()) {
-                  this.setAnim(0, 0);
+                  this.setAnim(ANIM_IDLE, 0);
                }
                break;
             case 203:
                if (this.hasAnimationCompleted()) {
-                  this.setAnim(0, 0);
+                  this.setAnim(ANIM_IDLE, 0);
                }
                break;
             case 190:
@@ -1913,18 +2434,18 @@ final class Player extends Actor {
             case 194:
             case 195:
             case 196:
-               if (Game.isKeyMaskActive(16416, false) && Actor.playerLinkActor.state == 1 && super.params[15] >= 5) {
-                  this.setAnim(201, 128);
-                  super.params[26] = 0;
-                  super.params[15] -= 5;
+               if (Game.isKeyMaskActive(KEYS_FIRE, false) && Actor.playerLinkActor.state == 1 && super.params[P_ENERGY] >= 5) {
+                  this.setAnim(ANIM_CHAIN_A, ANIM_PLAY_ONCE);
+                  super.params[P_CHAIN_INPUT] = 0;
+                  super.params[P_ENERGY] -= 5;
                   Actor.playerLinkActor.state = 0;
                } else if (this.hasAnimationCompleted() && Actor.playerLinkActor.state == 0) {
-                  this.setAnim(0, 0);
+                  this.setAnim(ANIM_IDLE, 0);
                }
                break;
             case 182:
                if (this.hasAnimationCompleted()) {
-                  this.setAnim(0, 0);
+                  this.setAnim(ANIM_IDLE, 0);
                }
             default:
          }
@@ -1932,18 +2453,18 @@ final class Player extends Actor {
          if (Game.findContainingLevelRegion(this) >= 0) {
             if (Math.abs(this.getSignedSpeed()) < 3360) {
                int var25 = this.getSignedSpeed() * 90 / 100;
-               this.setFacingRelativeSpeed(this.isFollowingPath() ? Math.abs(var25) : var25, (super.drawFlags & 1) == 0);
+               this.setFacingRelativeSpeed(this.isFollowingPath() ? Math.abs(var25) : var25, (super.drawFlags & DRAW_FLIP_X) == 0);
             }
 
             this.updateTimedRegionCountdown();
          } else {
-            super.params[20] = 20000;
+            super.params[P_AIR_LEFT] = 20000;
          }
       }
    }
 
    public final void reverseFacing() {
-      super.drawFlags ^= 1;
+      super.drawFlags ^= DRAW_FLIP_X;
       super.pathForward = !super.pathForward;
       this.updateBoundingBox();
       if (this.isFollowingPath()) {
@@ -1959,8 +2480,8 @@ final class Player extends Actor {
    }
 
    private void handlePathControls() {
-      if ((Actor.getPathFlags(super.pathIndex) & 8192) != 0) {
-         this.setAnim(6, 14);
+      if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_AUTO_SPIN) != 0) {
+         this.setAnim(ANIM_SPIN, ANIM_KEEP_MOTION);
          this.setFacingFlipped(super.velX < 0);
          return;
       } else {
@@ -1980,10 +2501,10 @@ final class Player extends Actor {
 
             super.pathSegmentIndex = (short)Actor.scratchInts[0];
             if ((super.state & -2147483648) == 0) {
-               if ((Actor.getPathFlags(super.pathIndex) & 15) == 1 && (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 4096) == 0) {
-                  this.setPlayerState(2, super.stateArg);
+               if ((Actor.getPathFlags(super.pathIndex) & PATH_KIND_MASK) == 1 && (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 4096) == 0) {
+                  this.setPlayerState(STATE_ON_KIND1_PATH, super.stateArg);
                } else {
-                  this.setPlayerState(1, super.stateArg);
+                  this.setPlayerState(STATE_ON_PATH, super.stateArg);
                }
             }
 
@@ -2009,20 +2530,20 @@ final class Player extends Actor {
          case 2:
             if (super.pathIndex >= 0 && !Actor.isWithinSegmentBounds(super.pathXFixed, super.pathYFixed, super.pathIndex, super.pathSegmentIndex)) {
                int var3 = super.stateArg;
-               this.setPlayerState(16, 0);
-               super.params[4] = 0;
+               this.setPlayerState(STATE_AIRBORNE, 0);
+               super.params[P_JUMP_START_ANIM] = 0;
                super.pathIndex = -1;
                Actor.pathSegmentTagFilter = -1;
                if (super.velY > 0 && var3 != 2) {
                   if (super.velX < 0) {
-                     super.drawFlags |= 1;
+                     super.drawFlags |= DRAW_FLIP_X;
                   } else {
-                     super.drawFlags &= -2;
+                     super.drawFlags &= ~DRAW_FLIP_X;
                   }
                }
 
                if (Actor.isCollisionCodeOne(Game.getCollisionTileCode(var1, var2))) {
-                  this.setPlayerState(0, 0);
+                  this.setPlayerState(STATE_GROUND, 0);
                   super.yFixed = (var2 << 12) - 256;
                   super.velY = 0;
                }
@@ -2035,33 +2556,33 @@ final class Player extends Actor {
    }
 
    public final boolean resolveGroundContact() {
-      if (super.state == 7) {
+      if (super.state == STATE_SWINGING) {
          return true;
       } else {
          boolean var1 = this.resolveTileCollisions();
-         if (super.state == 0) {
+         if (super.state == STATE_GROUND) {
             byte[] var2;
             if ((var2 = super.tileCollisionResults[2])[0] == 0) {
-               if (Game.isAlternateModeStage(Game.levelIndex) && getBaseAnimationId(this.getAnim()) == 182) {
+               if (Game.isAlternateModeStage(Game.levelIndex) && getBaseAnimationId(this.getAnim()) == ANIM_GROUND_POUND_LAND) {
                   return false;
                }
 
-               this.setPlayerState(16, 0);
+               this.setPlayerState(STATE_AIRBORNE, 0);
                int var4;
                if ((var4 = getBaseAnimationId(this.getAnim())) != 6 && var4 != 7) {
-                  this.setAnim(9, 0);
+                  this.setAnim(ANIM_FALL, 0);
                }
 
                return true;
             }
 
             short var5 = 256;
-            if (super.type == 196608 && super.state == 0 && super.velY == 0) {
+            if (super.type == TYPE_PLAYER && super.state == STATE_GROUND && super.velY == 0) {
                var5 = 1024;
             }
 
             super.yFixed = ((super.yFixed + super.bbox[3] + var5 >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
-            if (hasAbilityFlag(2) && (this.getAnim() == 2 || this.getAnim() == 0)) {
+            if (hasAbilityFlag(ABILITY_BOOST) && (this.getAnim() == ANIM_WALK || this.getAnim() == ANIM_IDLE)) {
                this.tryLedgeBalance();
             }
          }
@@ -2092,7 +2613,7 @@ final class Player extends Actor {
       if ((count = results[0] & 15) >= 2) {
          byte ahead;
          byte behind;
-         if ((super.drawFlags & 1) == 0) {
+         if ((super.drawFlags & DRAW_FLIP_X) == 0) {
             ahead = results[count];
             behind = results[count - 1];
          } else {
@@ -2101,7 +2622,7 @@ final class Player extends Actor {
          }
 
          if (Actor.isCollisionCodeZero(ahead) && Actor.isCollisionCodeOne(behind)) {
-            if (super.type == 196608) {
+            if (super.type == TYPE_PLAYER) {
                this.setAnim(10, 0);
             }
 
@@ -2137,7 +2658,7 @@ final class Player extends Actor {
          Actor.loadSegmentEndpoints(super.pathIndex, super.pathSegmentIndex);
          boolean var3 = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 32768) != 0;
          boolean var4 = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 256) != 0;
-         boolean var5 = (super.drawFlags & 1) == 0;
+         boolean var5 = (super.drawFlags & DRAW_FLIP_X) == 0;
          int var6 = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
          int var7 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
          int var8 = 2;
@@ -2147,7 +2668,7 @@ final class Player extends Actor {
             boolean var11 = (Actor.getSegmentFlags((var10 = this).pathIndex, var10.pathSegmentIndex) & 15) == 1;
             Actor.loadSegmentEndpoints(var10.pathIndex, var10.pathSegmentIndex);
             int var12 = Actor.getSegmentOrientationCode(var10.pathIndex, var10.pathSegmentIndex);
-            boolean var13 = (var10.drawFlags & 1) == 0;
+            boolean var13 = (var10.drawFlags & DRAW_FLIP_X) == 0;
             int var14 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed);
             int var15 = Math.min(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
             int var16 = Math.max(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
@@ -2310,27 +2831,27 @@ final class Player extends Actor {
 
    /** Whether path {@code path} has flag 4096 set. Inlined by the original's optimizer. */
    private static boolean pathHasFlag4096(int path) {
-      return (Actor.getPathFlags(path) & 4096) != 0;
+      return (Actor.getPathFlags(path) & PATH_FLAG_NEEDS_SPEED) != 0;
    }
 
    public final boolean tryAttachToPath() {
       if (super.velY == 0 && super.velX == 0) {
          return false;
-      } else if (super.state == 16 && super.velY < 0 && this.getAnim() != 6 && Math.abs(super.velX) < 896) {
+      } else if (super.state == STATE_AIRBORNE && super.velY < 0 && this.getAnim() != ANIM_SPIN && Math.abs(super.velX) < 896) {
          return false;
       } else {
          int var1 = -1;
          int var2 = -1;
-         boolean var3 = (super.drawFlags & 1) == 0;
+         boolean var3 = (super.drawFlags & DRAW_FLIP_X) == 0;
          int var4 = super.xFixed;
          int var5 = super.yFixed;
          int var6 = Actor.pathSegmentTagFilter;
 
          for (int var7 = 0; var7 < Actor.pathCount; var7++) {
             int var8;
-            if (((var8 = Actor.getPathFlags(var7)) & 16384) != 16384
+            if (((var8 = Actor.getPathFlags(var7)) & PATH_FLAG_NO_ATTACH) != 16384
                && Actor.pointInRect(var4, var5, Actor.pathData[var7][2], Actor.pathData[var7][3], Actor.pathData[var7][4], Actor.pathData[var7][5])) {
-               boolean var9 = (Actor.getPathFlags(var7) & 2048) != 0;
+               boolean var9 = (Actor.getPathFlags(var7) & PATH_FLAG_HANGING) != 0;
                if (!pathHasFlag4096(var7) || Math.abs(super.velX / 3) >= Math.abs(super.velY) && Math.abs(super.velX) >= 3449) {
                   boolean var11 = (var8 & 15) == 1;
 
@@ -2417,8 +2938,8 @@ final class Player extends Actor {
             super.pathSegmentIndex = (short)var2;
             super.xFixed = Actor.scratchInts[0];
             super.yFixed = Actor.scratchInts[1];
-            super.pathForward = (super.drawFlags & 1) == 0;
-            this.projectVelocityOntoPath(super.pathIndex, super.pathSegmentIndex, super.velX, super.velY, (super.drawFlags & 1) == 0);
+            super.pathForward = (super.drawFlags & DRAW_FLIP_X) == 0;
+            this.projectVelocityOntoPath(super.pathIndex, super.pathSegmentIndex, super.velX, super.velY, (super.drawFlags & DRAW_FLIP_X) == 0);
             super.pathSpeedFixed = Actor.scratchInts[0];
             this.updatePathSlopeAcceleration();
             Actor.loadSegmentEndpoints(var1, 0);
@@ -2433,20 +2954,20 @@ final class Player extends Actor {
             }
 
             boolean var19 = false;
-            if ((Actor.getPathFlags(super.pathIndex) & 8192) != 0) {
+            if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_AUTO_SPIN) != 0) {
                super.pathForward = this.getPathTraversalDirection(super.pathIndex, super.pathSegmentIndex);
                var19 = true;
             }
 
             if (this.requiresSlopeMotion()) {
-               this.setAnim(2, 0);
+               this.setAnim(ANIM_WALK, 0);
             }
 
             if ((super.state & -2147483648) == 0) {
-               if ((Actor.getPathFlags(super.pathIndex) & 15) == 1 && (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 4096) == 0) {
-                  this.setPlayerState(2, 0);
+               if ((Actor.getPathFlags(super.pathIndex) & PATH_KIND_MASK) == 1 && (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 4096) == 0) {
+                  this.setPlayerState(STATE_ON_KIND1_PATH, 0);
                } else {
-                  this.setPlayerState(1, 0);
+                  this.setPlayerState(STATE_ON_PATH, 0);
                }
 
                if (var17 == 16 && !this.requiresSlopeMotion() && !var19) {
@@ -2462,9 +2983,9 @@ final class Player extends Actor {
                   super.pathSpeedFixed = 1344;
                }
 
-               this.setAnim(69, 14);
+               this.setAnim(69, ANIM_KEEP_MOTION);
             } else if (this.isOnPathFlag2048()) {
-               this.setAnim(240, 0);
+               this.setAnim(ANIM_HANG_IDLE, 0);
             }
 
             return true;
@@ -2479,18 +3000,18 @@ final class Player extends Actor {
          var1 = -var1;
       }
 
-      if (getBaseAnimationId(this.getAnim()) == 6) {
+      if (getBaseAnimationId(this.getAnim()) == ANIM_SPIN) {
          return false;
       } else {
          if (var1 >= 4928) {
-            this.setAnim(4, 14);
+            this.setAnim(ANIM_DASH, ANIM_KEEP_MOTION);
          } else if (var1 >= 1792) {
-            this.setAnim(3, 14);
+            this.setAnim(ANIM_RUN, ANIM_KEEP_MOTION);
          } else if (var1 >= 448) {
-            this.setAnim(2, 14);
+            this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
          } else {
             if (var2) {
-                this.setAnim(0, 0);
+                this.setAnim(ANIM_IDLE, 0);
             } else {
                return false;
             }
@@ -2506,8 +3027,8 @@ final class Player extends Actor {
       this.setAnim(getBaseAnimationId(this.getAnim()), 0);
       Actor.pathSegmentTagFilter = -1;
       this.updateBoundingBox();
-      if (this.isPressingBackward(true) && this.getAnim() != 182 && this.getAnim() != 181) {
-         this.setAnim(2, 14);
+      if (this.isPressingBackward(true) && this.getAnim() != ANIM_GROUND_POUND_LAND && this.getAnim() != ANIM_GROUND_POUND_FALL) {
+         this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
          if (Math.abs(var1) < 448) {
             this.setFacingRelativeSpeed(448, true);
             var1 = 448;
@@ -2517,16 +3038,16 @@ final class Player extends Actor {
          return;
       }
 
-      if (hasAbilityFlag(2) && (this.getAnim() == 9 || this.getAnim() == 8)) {
-         this.setAnim(4, 14);
+      if (hasAbilityFlag(ABILITY_BOOST) && (this.getAnim() == ANIM_FALL || this.getAnim() == ANIM_FALL_AFTER_JUMP)) {
+         this.setAnim(ANIM_DASH, ANIM_KEEP_MOTION);
          this.selectMoveAnimationBySpeed(var1, true);
          return;
       }
 
-      if ((this.getAnim() == 8
-            || this.getAnim() == 3
-            || this.getAnim() == 4
-            || this.getAnim() == 2
+      if ((this.getAnim() == ANIM_FALL_AFTER_JUMP
+            || this.getAnim() == ANIM_RUN
+            || this.getAnim() == ANIM_DASH
+            || this.getAnim() == ANIM_WALK
             || this.getAnim() == 69
             || this.getAnim() == 10
             || this.getAnim() == 11)
@@ -2534,33 +3055,33 @@ final class Player extends Actor {
          return;
       }
 
-      if (this.getAnim() == 9 || this.getAnim() == 8 || this.getAnim() == 6) {
-         if (hasAbilityFlag(1)) {
-            this.setAnim(174, 128);
+      if (this.getAnim() == ANIM_FALL || this.getAnim() == ANIM_FALL_AFTER_JUMP || this.getAnim() == ANIM_SPIN) {
+         if (hasAbilityFlag(ABILITY_COMBAT)) {
+            this.setAnim(ANIM_WEREHOG_LAND, ANIM_PLAY_ONCE);
             return;
          }
 
-         this.setAnim(0, 128);
+         this.setAnim(ANIM_IDLE, ANIM_PLAY_ONCE);
          return;
       }
 
-      if (this.getAnim() == 181) {
-         this.setAnim(182, 128);
+      if (this.getAnim() == ANIM_GROUND_POUND_FALL) {
+         this.setAnim(ANIM_GROUND_POUND_LAND, ANIM_PLAY_ONCE);
          Game.startCameraShake(3, 3, 7);
          return;
       }
 
-      if (this.getAnim() == 9) {
-         this.setAnim(0, 0);
+      if (this.getAnim() == ANIM_FALL) {
+         this.setAnim(ANIM_IDLE, 0);
       }
 
-      if (this.getAnim() == 173) {
-         this.setAnim(174, 128);
+      if (this.getAnim() == ANIM_WEREHOG_JUMP) {
+         this.setAnim(ANIM_WEREHOG_LAND, ANIM_PLAY_ONCE);
       }
    }
 
    private void applyMeteredSpeedBoost(int var1) {
-      if (!hasAbilityFlag(2)) {
+      if (!hasAbilityFlag(ABILITY_BOOST)) {
          return;
       }
 
@@ -2568,10 +3089,10 @@ final class Player extends Actor {
          this.maxMoveSpeedFixed = var1;
       }
 
-      super.params[15]--;
-      if (super.params[15] <= 0 && var1 == 7168) {
+      super.params[P_ENERGY]--;
+      if (super.params[P_ENERGY] <= 0 && var1 == 7168) {
          Game.cameraCatchupLatched = false;
-         super.params[15] = 0;
+         super.params[P_ENERGY] = 0;
          return;
       }
 
@@ -2583,7 +3104,7 @@ final class Player extends Actor {
       }
 
       if (Math.abs(var2) < var1) {
-         if ((super.drawFlags & 1) == 0) {
+         if ((super.drawFlags & DRAW_FLIP_X) == 0) {
             var2 = var1;
          } else {
             var2 = -var1;
@@ -2596,22 +3117,22 @@ final class Player extends Actor {
          super.velX = var2;
       }
 
-      if (Game.isKeyMaskActive(16416, false)) {
+      if (Game.isKeyMaskActive(KEYS_FIRE, false)) {
          Actor.spawnAnimatedActor(1073741824, 3, 0, super.xFixed >> 8, super.yFixed >> 8, 30, super.drawFlags);
          Game.playGameSound(1, -1, false);
       }
    }
 
    public final void dropUntilGroundContact(int var1) {
-      if (!(super.state != 0 && !this.isFollowingPath())) {
+      if (!(super.state != STATE_GROUND && !this.isFollowingPath())) {
           return;
       }
       int var2 = this.getAnim();
       super.yFixed -= 4096;
-      this.setPlayerState(16, 0);
-      this.setAnim(9, 0);
+      this.setPlayerState(STATE_AIRBORNE, 0);
+      this.setAnim(ANIM_FALL, 0);
       super.velY = 16384;
-      while (super.state == 16 && super.velY > 0) {
+      while (super.state == STATE_AIRBORNE && super.velY > 0) {
             this.moveWithCollisionChecks();
             this.updateActor();
          }
@@ -2619,11 +3140,11 @@ final class Player extends Actor {
    }
 
    final void freezeControlUpdate() {
-      super.params[10] = 1;
+      super.params[P_FROZEN] = 1;
    }
 
    final void resumeControlUpdate() {
-      super.params[10] = 0;
+      super.params[P_FROZEN] = 0;
    }
 
    static void moveToTaskActorPosition(int var0) {
@@ -2636,19 +3157,19 @@ final class Player extends Actor {
          return;
       }
 
-      if (super.attachedActor != null && super.attachedActor.type == 45) {
+      if (super.attachedActor != null && super.attachedActor.type == TYPE_LIFT) {
          super.attachedActor.setAnim(2, 0);
          super.attachedActor.state = 8;
          clearInputBlock();
          Actor.player.attachedActor = null;
       }
 
-      if (super.params[25] > 0 && var1.type == 65542) {
+      if (super.params[P_INVINCIBLE] > 0 && var1.type == TYPE_PATROL_ENEMY) {
          var1.onActorInteraction(Actor.player, 0);
          return;
       }
 
-      if (super.state == 20) {
+      if (super.state == STATE_DEAD) {
          return;
       }
 
@@ -2657,36 +3178,36 @@ final class Player extends Actor {
          return;
       }
 
-      if (super.params[17] > 0) {
+      if (super.params[P_HURT_COOLDOWN] > 0) {
          return;
       }
 
-      super.params[17] = 25;
+      super.params[P_HURT_COOLDOWN] = 25;
       if (!this.scatterRingsOrUseProtection(super.xFixed, super.yFixed, 0)) {
-         super.params[18] = 1;
-         super.params[17] = 0;
+         super.params[P_KILLED] = 1;
+         super.params[P_HURT_COOLDOWN] = 0;
          if (this.z()) {
             return;
          }
       }
 
-      super.params[22] -= super.params[22] - 2000 >> 2;
+      super.params[P_SCATTERED_RING_LIFETIME] -= super.params[P_SCATTERED_RING_LIFETIME] - 2000 >> 2;
       if (Math.abs(this.getSignedSpeed()) < 2688) {
          this.setFacingRelativeSpeed(2688, false);
       } else {
          this.setFacingRelativeSpeed(2688, true);
       }
 
-      this.setAnim(79, 142);
+      this.setAnim(ANIM_HURT, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
       super.velY = -2688;
-      this.setPlayerState(19, 0);
+      this.setPlayerState(STATE_HURT, 0);
    }
 
    final boolean z() {
-      if (super.params[18] != 0) {
-         this.setAnim(80, 128);
+      if (super.params[P_KILLED] != 0) {
+         this.setAnim(ANIM_DEATH, ANIM_PLAY_ONCE);
          Game.playGameSound(1, -1, false);
-         this.setPlayerState(20, 0);
+         this.setPlayerState(STATE_DEAD, 0);
          super.attachedActor = null;
          return true;
       } else {
@@ -2705,26 +3226,26 @@ final class Player extends Actor {
 
    private void startDeathSequence() {
       Game.actorScanFrameInterval = 1;
-      this.setAnim(80, 128);
-      this.setPlayerState(20, 0);
+      this.setAnim(ANIM_DEATH, ANIM_PLAY_ONCE);
+      this.setPlayerState(STATE_DEAD, 0);
       super.attachedActor = null;
       Game.playGameSound(1, -1, false);
    }
 
    public final boolean scatterRingsOrUseProtection(int var1, int var2, int var3) {
-       if (super.params[24] == 1 && var3 <= 0) {
-           super.params[24] = 0;
+       if (super.params[P_SHIELD] == 1 && var3 <= 0) {
+           super.params[P_SHIELD] = 0;
            return true;
-       } else if (super.params[13] == 0 && var3 <= 0) {
+       } else if (super.params[P_RINGS] == 0 && var3 <= 0) {
            return false;
        } else {
-           if (super.params[13] > 0 && Actor.suppressRingSpawnSoundFlag != 1) {
+           if (super.params[P_RINGS] > 0 && Actor.suppressRingSpawnSoundFlag != 1) {
                Game.playGameSound(1, -1, false);
                Actor.suppressRingSpawnSoundFlag = 0;
            }
            int var4;
            if (var3 <= 0) {
-               var4 = super.params[13];
+               var4 = super.params[P_RINGS];
            } else {
                var4 = var3;
            }
@@ -2762,7 +3283,7 @@ final class Player extends Actor {
                } else {
                    var12.uniqueId = 29999;
                }
-               scatteredRingRecoveryCount = super.params[13];
+               scatteredRingRecoveryCount = super.params[P_RINGS];
                var12.params[2] = 1;
                var12.tileCollisionFlags = 123;
                var12.drawFlags |= 1073741824;
@@ -2776,24 +3297,24 @@ final class Player extends Actor {
                var6 += 120;
            }
            if (var3 <= 0) {
-               super.params[13] = 0;
+               super.params[P_RINGS] = 0;
            }
            return true;
        }
    }
 
    final void drawActor() {
-      if ((super.drawFlags & 8388608) != 0) {
+      if ((super.drawFlags & DRAW_HIDDEN) != 0) {
           return;
       }
-      if (super.params[25] > 0) {
+      if (super.params[P_INVINCIBLE] > 0) {
             super.sprite.setPalette(1);
          } else {
             super.sprite.setPalette(0);
          }
-      if (super.params[17] % 2 == 0) {
+      if (super.params[P_HURT_COOLDOWN] % 2 == 0) {
             super.drawActor();
-            if (hasAbilityFlag(2) && Game.cameraCatchupLatched && Game.isKeyMaskActive(16416, true)) {
+            if (hasAbilityFlag(ABILITY_BOOST) && Game.cameraCatchupLatched && Game.isKeyMaskActive(KEYS_FIRE, true)) {
                Player var1 = Actor.player;
                Game.sprites[3]
                   .paintAFrame(
@@ -2821,16 +3342,16 @@ final class Player extends Actor {
                super.yFixed = var1.yFixed + var1.bbox[1] - 256;
             }
 
-            if (super.state == 19) {
-               this.setAnim(0, 0);
+            if (super.state == STATE_HURT) {
+               this.setAnim(ANIM_IDLE, 0);
             }
 
-            this.setPlayerState(3, 0);
+            this.setPlayerState(STATE_ON_ACTOR, 0);
             super.velY = 0;
             return;
          case 4:
-            this.setPlayerState(11, var3);
-            this.setAnim(233, 0);
+            this.setPlayerState(STATE_APPROACH_TARGET, var3);
+            this.setAnim(ANIM_APPROACH_TARGET, 0);
             this.setFacingRelativeSpeed(1, true);
             pendingInteractionActor = var1;
       }
@@ -2850,19 +3371,19 @@ final class Player extends Actor {
        if (Game.pausePlayerMeterDrain) {
            return;
        }
-       super.params[20] -= (GameLib.frameDeltaMs << 1) / 3;
-       if (super.params[20] < 0) {
-           super.params[20] = 0;
+       super.params[P_AIR_LEFT] -= (GameLib.frameDeltaMs << 1) / 3;
+       if (super.params[P_AIR_LEFT] < 0) {
+           super.params[P_AIR_LEFT] = 0;
            Game.playGameSound(1, -1, false);
-           this.setAnim(80, 128);
-           this.setPlayerState(20, 0);
+           this.setAnim(ANIM_DEATH, ANIM_PLAY_ONCE);
+           this.setPlayerState(STATE_DEAD, 0);
            super.attachedActor = null;
        }
    }
 
    private int launchAimedActor() {
       aimTarget = this.findNearestDirectionalTarget(true, false);
-      int var1 = (super.drawFlags & 1) == 0 ? 0 : GameLib.ANGLE_180;
+      int var1 = (super.drawFlags & DRAW_FLIP_X) == 0 ? 0 : GameLib.ANGLE_180;
       if (aimTarget != null) {
          if (Actor.approxDistance(super.xFixed - aimTarget.xFixed, super.yFixed - aimTarget.yFixed) <= 12288) {
             return -1;
@@ -2883,8 +3404,8 @@ final class Player extends Actor {
 
       Actor.playerLinkActor.setAnim(baseAnim + Actor.getLinkAngleIndex(angle), 0);
       int speed = 14336 + power * 768;
-      Actor.playerLinkActor.drawFlags &= -2;
-      Actor.playerLinkActor.drawFlags |= super.drawFlags & 1;
+      Actor.playerLinkActor.drawFlags &= ~DRAW_FLIP_X;
+      Actor.playerLinkActor.drawFlags |= super.drawFlags & DRAW_FLIP_X;
       Actor.playerLinkActor.velX = speed * GameLib.sin(angle) >> 8;
       Actor.playerLinkActor.velY = -speed * GameLib.cos(angle) >> 8;
       Actor.playerLinkActor.params[3] = angle;
@@ -2901,7 +3422,7 @@ final class Player extends Actor {
       int var4 = 32768;
       Actor.scratchInts[0] = 32768;
       int var9 = 0;
-      boolean var6 = (super.drawFlags & 1) == 0;
+      boolean var6 = (super.drawFlags & DRAW_FLIP_X) == 0;
       if (!var1) {
          var6 = !var6;
       }
@@ -2951,14 +3472,14 @@ final class Player extends Actor {
    private void updateComboAnimation(boolean var1) {
       if (super.attachedActor != null && !super.attachedActor.overlapsActorWithVerticalAdjustment(this, false)) {
          super.attachedActor = null;
-         this.setPlayerState(16, 0);
+         this.setPlayerState(STATE_AIRBORNE, 0);
          return;
       } else if (var1) {
          lastComboPressFrame = 0;
          comboPressWithinWindow = false;
          return;
       } else {
-         if (Game.isKeyMaskActive(16416, false)) {
+         if (Game.isKeyMaskActive(KEYS_FIRE, false)) {
             comboPressWithinWindow = Game.frameCounter - lastComboPressFrame < 6;
             lastComboPressFrame = Game.frameCounter;
          } else {
@@ -2977,7 +3498,7 @@ final class Player extends Actor {
                super.params[27] = 2;
                if (this.hasAnimationCompleted()) {
                   if (var3) {
-                     this.setAnim(227, 0);
+                     this.setAnim(ANIM_COMBO_2, 0);
                   } else {
                      var2 = true;
                   }
@@ -2989,9 +3510,9 @@ final class Player extends Actor {
                if (this.hasAnimationCompleted()) {
                   if (var3) {
                      if (this.findNearestDirectionalTarget(true, false) != null && GameLib.randomInt() % 2 == 0) {
-                        this.setAnim(229, 0);
+                        this.setAnim(ANIM_COMBO_FINISH_B, 0);
                      } else {
-                        this.setAnim(228, 0);
+                        this.setAnim(ANIM_COMBO_FINISH_A, 0);
                      }
                   } else {
                      var2 = true;
@@ -3008,7 +3529,7 @@ final class Player extends Actor {
                break;
             case 230:
                if (this.hasAnimationCompleted()) {
-                  this.previousState = 0;
+                  this.previousState = STATE_GROUND;
                   this.previousStateArg = 0;
                   if (var3) {
                      this.setAnim(231, 0);
@@ -3019,7 +3540,7 @@ final class Player extends Actor {
                break;
             case 231:
                if (this.hasAnimationCompleted()) {
-                  this.previousState = 0;
+                  this.previousState = STATE_GROUND;
                   this.previousStateArg = 0;
                   if (var3) {
                      this.setAnim(232, 0);
@@ -3030,7 +3551,7 @@ final class Player extends Actor {
                break;
             case 232:
                if (this.hasAnimationCompleted()) {
-                  this.previousState = 0;
+                  this.previousState = STATE_GROUND;
                   this.previousStateArg = 0;
                   var2 = true;
                }
@@ -3042,13 +3563,13 @@ final class Player extends Actor {
          }
 
          if (var2) {
-            if (this.previousState == 11) {
-               this.previousState = 0;
+            if (this.previousState == STATE_APPROACH_TARGET) {
+               this.previousState = STATE_GROUND;
                this.previousStateArg = 0;
             }
 
             this.setPlayerState(this.previousState, this.previousStateArg);
-            this.setAnim(0, 0);
+            this.setAnim(ANIM_IDLE, 0);
          }
       }
    }
