@@ -1,8 +1,8 @@
 # Typed arrays
 
 Scope: English 1.2.9, 176×220 target build. Inferred from the
-decompiled reader, not verified with the retail JAR. This is a payload
-format inside a [resource pack](packs.md); the pack entry flag has
+decompiled reader; retail-file validation is unverified in this audit. This
+is a payload format inside a [resource pack](packs.md); the pack entry flag has
 already been removed. Offsets are zero-based from the payload, and counts
 refer to elements rather than bytes. `u8` / `s8` are unsigned / signed bytes;
 `u16le` / `s16le` and `s32le` are little-endian integers.
@@ -42,9 +42,11 @@ short[] with two 16-bit values, −3 and 300.
 The integer readers use explicit little-endian shifts. For types 1 and 2,
 a narrow stored signed value is widened to the declared result type; it
 must not be interpreted as unsigned. The game catches many read exceptions
-without surfacing the error; an offline parser should reject truncated or
-invalid input. The nonmatching-method report at the analyzed revision lists
-`GameLib.openPack`, `GameLib.readPackOffsets`, `GameLib.seekPackEntry` and
-`GameLib.readArray` as not bytecode-identical; these layouts describe the
-visible reader logic and await retail-file verification, especially
-nested-array descriptor combinations.
+without surfacing the error. A failed recursive child can return null,
+which can be assigned to an outer array; that is error handling, not an
+encoded null marker. `GameLib.readPackArray` ignores the payload length
+returned by `GameLib.seekPackEntry` and updates the stream position using
+its counted reads. An offline parser should instead bound each array to
+its entry and reject truncated or invalid input. These layouts describe
+the visible reader logic; which nested-array descriptor combinations
+actually occur in the retail files remains unverified.

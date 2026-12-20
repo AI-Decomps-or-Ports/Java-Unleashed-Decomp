@@ -5,8 +5,10 @@ This reference describes the **English 1.2.9, 176×220** build identified in
 checked-in decompiled readers at commit
 `353a3b698c9717b0ad1bcdcd2e44d616dc57de8e`, not leaked source. The
 layouts are **code-inferred**, not newly tested against the retail file.
-The relevant reader changes through `d83f347d5db146c8d29a2c1a2144770327f91072`
-were also checked for format or naming changes.
+This documentation was audited against the checked-in Java at
+`39766fa27dc59dd68a19efd661c3f4d9d898bde5`. The actual file contents,
+resource presence, complete value ranges, and runtime/rendering behavior
+remain **unverified** unless explicitly established by the code.
 No game content or extracted assets are included.
 
 ## Start here
@@ -44,20 +46,23 @@ see [extract/README.md](../../extract/README.md).
   analyzed revision. Overloads include argument types when needed.
   Names still subject to remapping may differ in later revisions.
 - **Confidence:** a field directly consumed by a reader is distinguished
-  from a skipped or unestablished field. Synthetic examples explain the
-  encoding without containing game content. Do not assume values or meanings
-  that are not established.
+  from a skipped or unestablished field, marked **unverified**. An inferred
+  role is not necessarily the original format name or authoring intent.
+  Synthetic examples explain the encoding without containing game content.
+  No retail-file extraction or runtime test was performed for this audit.
 
 ## Reading order for a porter
 
 First implement the pack reader, then dispatch entries according to the
-resource-role table in [packs.md](packs.md). Text, sound and sprite payloads
-are independent. Tile drawing depends on a decoded sprite and the level's
-palette choice. Treat tile graphics, collision codes, actor records and task
-instructions as separate structures; a tile index is not a collision code.
+resource-role table in [packs.md](packs.md). The payload readers are separate;
+sound loading also uses the raw string table for MIME hints, and displaying
+text depends on the font/sprite reader. Tile drawing depends on a decoded
+sprite and the level's palette choice. Treat tile graphics, collision codes,
+actor records and task instructions as separate structures; a tile index is
+not a collision code.
 
 The extractor deliberately does **not** implement gameplay, a J2ME renderer,
 an emulator, or a game runtime. Some resources or fields have no consumer
 identified in the examined code, and some code methods are not yet
-bytecode-matched. These remain open questions for a future code/retail-file
-review rather than assumptions baked into the decoder.
+bytecode-matched. Those interpretations and any untested decoder behavior
+remain **unverified**, rather than assumptions baked into the decoder.
