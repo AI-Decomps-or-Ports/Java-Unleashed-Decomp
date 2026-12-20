@@ -5110,54 +5110,53 @@ public class Actor extends Entity {
          }
    }
 
-   private void T() {
-      boolean var1;
-      int var2;
-      label278: {
-         var1 = (super.drawFlags & 1) == 0;
-         var2 = this.xFixed;
-         if (player.state == 10 && player.stateArg == 1) {
-            Player var5 = player;
-            if ((player.drawFlags & 1) != 0 && this.xFixed < var5.xFixed || (var5.drawFlags & 1) == 0 && this.xFixed > var5.xFixed) {
-               boolean var10000;
-               label262: {
-                  ((Actor)player).getWorldAFrameBounds(scratchInts);
-                  this.writeWorldBoundsToScratch(4);
-                  boolean var7 = (player.drawFlags & 1) == 0;
-                  if ((this.flags & 262144) != 0) {
-                     if (GameLib.abs(this.yFixed - player.yFixed) > 12288) {
-                        var10000 = false;
-                        break label262;
-                     }
+   /** Lets a spinning player that faces this actor and is in range hit it. Inlined by the original's optimizer. */
+   private boolean tryPlayerSpinAttack() {
+      if (player.state == 10 && player.stateArg == 1 && isFacingToward(player, this)) {
+         ((Actor) player).getWorldAFrameBounds(scratchInts);
+         this.writeWorldBoundsToScratch(4);
+         if (this.isInSpinAttackRange()) {
+            this.onActorInteraction(player, 2);
+            return true;
+         }
+      }
 
-                     if (var7) {
-                        if (this.xFixed < player.xFixed) {
-                           var10000 = false;
-                           break label262;
-                        }
-                     } else if (this.xFixed > player.xFixed) {
-                        var10000 = false;
-                        break label262;
-                     }
+      return false;
+   }
 
-                     if (approxDistance(player.xFixed - this.xFixed, player.yFixed - this.yFixed) > 16384) {
-                        var10000 = false;
-                        break label262;
-                     }
-                  }
+   /** Whether {@code actor} faces toward {@code other}. Inlined by the original's optimizer. */
+   private static boolean isFacingToward(Actor actor, Actor other) {
+      return (actor.drawFlags & 1) != 0 && other.xFixed < actor.xFixed || (actor.drawFlags & 1) == 0 && other.xFixed > actor.xFixed;
+   }
 
-                  var10000 = true;
-               }
-
-               if (var10000) {
-                  this.onActorInteraction(player, 2);
-                  var10000 = true;
-                  break label278;
-               }
-            }
+   /** Whether the player is close enough, and in front, to hit this actor. Inlined by the original's optimizer. */
+   private boolean isInSpinAttackRange() {
+      boolean facingRight = (player.drawFlags & 1) == 0;
+      if ((this.flags & 262144) != 0) {
+         if (GameLib.abs(this.yFixed - player.yFixed) > 12288) {
+            return false;
          }
 
+         if (facingRight) {
+            if (this.xFixed < player.xFixed) {
+               return false;
+            }
+         } else if (this.xFixed > player.xFixed) {
+            return false;
+         }
+
+         if (approxDistance(player.xFixed - this.xFixed, player.yFixed - this.yFixed) > 16384) {
+            return false;
+         }
       }
+
+      return true;
+   }
+
+   private void T() {
+      boolean var1 = (super.drawFlags & 1) == 0;
+      int var2 = this.xFixed;
+      this.tryPlayerSpinAttack();
 
       if (!this.S() && movingActorsOverlap(this, player) && this.state != 16 && this.state != 32 && this.state != 256) {
          if ((isPlayerAboveSpeedThreshold() || player.getAnim() == 6 || player.getAnim() == 181 || player.getAnim() == 182 || ag()) && this.getAnim() != 72) {
@@ -5191,12 +5190,12 @@ public class Actor extends Entity {
                   return;
               }
               int var9;
-              if (((var9 = var2 + this.velX) <= this.params[5] || !var1) && (var9 >= this.params[4] || var1)) {
-                  this.xFixed = this.xFixed + this.velX;
+              if ((var9 = var2 + this.velX) > this.params[5] && var1 || var9 < this.params[4] && !var1) {
+                  this.setAnim(this.params[9], 0);
+                  this.state = 2;
                   return;
               }
-              this.setAnim(this.params[9], 0);
-              this.state = 2;
+              this.xFixed += this.velX;
               return;
           case 2:
               if (this.getClampedAFrame() < this.getAFrameCount() - 1) {
@@ -5234,19 +5233,19 @@ public class Actor extends Entity {
                       this.velX = -1536;
                   }
                   int var11;
-                  if ((var11 = var2 + this.velX) <= this.params[2] && var11 >= this.params[0]) {
-                      this.xFixed = this.xFixed + this.velX;
+                  if ((var11 = var2 + this.velX) > this.params[2] || var11 < this.params[0]) {
+                      this.velX = 0;
+                      this.state = 1;
                       return;
                   }
-                  this.velX = 0;
-                  this.state = 1;
+                  this.xFixed += this.velX;
                   return;
               }
               this.state = 1;
               return;
           case 16:
-              this.xFixed = this.xFixed + this.velX;
-              this.yFixed = this.yFixed - this.velY;
+              this.xFixed += this.velX;
+              this.yFixed -= this.velY;
               if (this.animationCompleted) {
                   Game.scoreCounter200++;
                   this.setAnim(this.params[13], 0);
@@ -5272,8 +5271,8 @@ public class Actor extends Entity {
                   this.state = 1;
                   return;
               }
-              this.xFixed = this.xFixed + this.velX;
-              this.yFixed = this.yFixed + this.velY;
+              this.xFixed += this.velX;
+              this.yFixed += this.velY;
               return;
           case 128:
               if (this.animationCompleted) {
@@ -5284,32 +5283,32 @@ public class Actor extends Entity {
               break;
           case 256:
               if (this.params[15] != 10 && this.params[15] != 8) {
-                  this.xFixed = this.xFixed + this.velX;
-                  this.yFixed = this.yFixed - this.velY;
+                  this.xFixed += this.velX;
+                  this.yFixed -= this.velY;
               }
               if (this.animationCompleted) {
-                  if (this.params[15] != 10 && this.params[15] != 8) {
-                      this.flags |= 262144;
-                      if (this.params[18] < 1) {
-                          this.setAnim(this.params[13], 0);
-                          this.state = 32;
-                          this.params[18] = 0;
-                          return;
+                  if (this.params[15] == 10 || this.params[15] == 8) {
+                      if (this.params[15] == 10) {
+                          this.params[15] = 9;
+                      } else if (this.params[15] == 8) {
+                          this.params[15] = 7;
                       }
-                      if ((player.xFixed >= this.xFixed || !var1) && (player.xFixed <= this.xFixed || var1)) {
-                          this.state = 1;
-                          return;
-                      }
+                      this.setAnim(this.params[15], 6);
+                      return;
+                  }
+                  this.flags |= 262144;
+                  if (this.params[18] < 1) {
+                      this.setAnim(this.params[13], 0);
+                      this.state = 32;
+                      this.params[18] = 0;
+                      return;
+                  }
+                  if (player.xFixed < this.xFixed && var1 || player.xFixed > this.xFixed && !var1) {
                       this.setAnim(this.params[9], 0);
                       this.state = 2;
                       return;
                   }
-                  if (this.params[15] == 10) {
-                      this.params[15] = 9;
-                  } else if (this.params[15] == 8) {
-                      this.params[15] = 7;
-                  }
-                  this.setAnim(this.params[15], 6);
+                  this.state = 1;
                   return;
               }
               break;
@@ -5322,19 +5321,19 @@ public class Actor extends Entity {
                   } else {
                       this.velX = -2048;
                   }
-                  this.xFixed = this.xFixed + this.velX;
+                  this.xFixed += this.velX;
                   Game.startCameraShake(3, 2, 5);
               }
               this.flags |= 262144;
               if (this.animationCompleted) {
-                  if ((this.params[21] > 0 || !var15) && this.params[18] >= 1) {
-                      this.state = 1;
+                  if (this.params[21] <= 0 && var15 || this.params[18] < 1) {
+                      this.params[18] = 0;
+                      Game.scoreCounter200++;
+                      this.setAnim(this.params[13], 0);
+                      this.state = 32;
                       return;
                   }
-                  this.params[18] = 0;
-                  Game.scoreCounter200++;
-                  this.setAnim(this.params[13], 0);
-                  this.state = 32;
+                  this.state = 1;
                   return;
               }
               break;
