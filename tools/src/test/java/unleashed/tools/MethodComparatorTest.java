@@ -160,6 +160,20 @@ class MethodComparatorTest {
     }
 
     @Test
+    void variablesAfterARemovedUnreadStoreAreNumberedTheSame() {
+        int S = Opcodes.ACC_STATIC;
+        // original: x * 2 also stored into unread local 1, then a real local 2 = x + 1 returned;
+        // rebuild: no unread store, the real local is 1
+        ClassNode original = withMethod("f", "(I)I", S,
+                v(Opcodes.ILOAD, 0), Opcodes.ICONST_2, Opcodes.IMUL, Opcodes.DUP, v(Opcodes.ISTORE, 1), Opcodes.POP,
+                v(Opcodes.ILOAD, 0), Opcodes.ICONST_1, Opcodes.IADD, v(Opcodes.ISTORE, 2), v(Opcodes.ILOAD, 2), Opcodes.IRETURN);
+        ClassNode rebuilt = withMethod("f", "(I)I", S,
+                v(Opcodes.ILOAD, 0), Opcodes.ICONST_2, Opcodes.IMUL, Opcodes.POP,
+                v(Opcodes.ILOAD, 0), Opcodes.ICONST_1, Opcodes.IADD, v(Opcodes.ISTORE, 1), v(Opcodes.ILOAD, 1), Opcodes.IRETURN);
+        assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
+
+    @Test
     void unreadStoreIsTheSameAsPop() {
         ClassNode original = withMethod("f", "(Ljava/lang/Object;)V", Opcodes.ACC_STATIC,
                 v(Opcodes.ALOAD, 0), Opcodes.POP, Opcodes.RETURN);

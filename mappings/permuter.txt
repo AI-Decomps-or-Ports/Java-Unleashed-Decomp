@@ -22,3 +22,4 @@ e.a(Le;Z)Z compound:0
 e.B()V compoundall:0
 f.b(IZ)V compound:0
 g.aa()V guard:0,compoundall:0
+d.a(Ljava/lang/String;)V guard:0,nest:0

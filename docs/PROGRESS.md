@@ -1,6 +1,6 @@
 # Match report
 
-**313 of 451 methods match (69.4%).**
+**319 of 451 methods match (70.73%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -11,10 +11,10 @@ never read.
 | `Entity` | 36 | 43 |
 | `Sprite` | 28 | 44 |
 | `Constants` | 1 | 1 |
-| `GameLib` | 59 | 68 |
-| `Actor` | 79 | 127 |
-| `Game` | 68 | 112 |
-| `Player` | 37 | 51 |
+| `GameLib` | 60 | 68 |
+| `Actor` | 82 | 127 |
+| `Game` | 69 | 112 |
+| `Player` | 38 | 51 |
 | `GloftSOUN` | 5 | 5 |
 
 ## Not matched
@@ -33,8 +33,8 @@ never read.
 | `Sprite` | `getFrame0ModuleY(II)I` | MISMATCH | instruction 1: original ALOAD, rebuild GETFIELD | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `getAFrameBounds([IIIIII)V` | MISMATCH | instruction 10: original ALOAD, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (6 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `getFrameBounds([IIIII)V` | MISMATCH | instruction 12: original ILOAD, rebuild CHECKCAST | **unexplained** |
-| `Sprite` | `getAFrameRect(III[II)V` | MISMATCH | instruction 22: original ISTORE, rebuild ISTORE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape. |
-| `Sprite` | `paintAFrame(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 22: original ISTORE, rebuild ISTORE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape. |
+| `Sprite` | `getAFrameRect(III[II)V` | MISMATCH | instruction 23: original ALOAD, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape. |
+| `Sprite` | `paintAFrame(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 27: original ICONST_0, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `paintFrameAt(Ljavax/microedition/lcdui/Graphics;IIIIII)V` | MISMATCH | instruction 11: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (16 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `paintModule(Ljavax/microedition/lcdui/Graphics;IIII)V` | MISMATCH | instruction 227: original IF_ICMPLE, rebuild IF_ICMPLE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (10 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `decodeModule(I)[I` | MISMATCH | instruction 11: original ALOAD, rebuild GETFIELD | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
@@ -42,14 +42,13 @@ never read.
 | `Sprite` | `wrapText(Ljava/lang/String;I)Ljava/lang/String;` | MISMATCH | instruction 4: original ALOAD, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (11 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `measureText(Ljava/lang/String;[C)V` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNONNULL (operands differ) | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `drawString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;IIIZ)V` | MISMATCH | instruction 0: original ALOAD, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (8 place(s)); javac never compiles Java source to that shape. |
-| `Sprite` | `drawMultilineString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;III)V` | MISMATCH | instruction 0: original ALOAD, rebuild ALOAD (operands differ) | The original's inliner stored a local while other values were still on the operand stack (11 place(s)); javac never compiles Java source to that shape. |
+| `Sprite` | `drawMultilineString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;III)V` | MISMATCH | instruction 1: original ALOAD, rebuild INVOKEVIRTUAL | The original's inliner stored a local while other values were still on the operand stack (11 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `<clinit>()V` | MISMATCH | instruction 111: original ICONST_4, rebuild ICONST_5 | **unexplained** |
 | `GameLib` | `run()V` | MISMATCH | instruction 58: original PUTSTATIC, rebuild CHECKCAST | **unexplained** |
-| `GameLib` | `paint(Ljavax/microedition/lcdui/Graphics;)V` | MISMATCH | instruction 0: original ALOAD, rebuild ALOAD (operands differ) | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
+| `GameLib` | `paint(Ljavax/microedition/lcdui/Graphics;)V` | MISMATCH | instruction 1: original ALOAD, rebuild ASTORE | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
 | `GameLib` | `keyReleased(I)V` | MISMATCH | instruction 6: original IFLE, rebuild IFLE (operands differ) | **unexplained** |
 | `GameLib` | `setKeyMapping(ZII)V` | MISMATCH | instruction 8: original DUP, rebuild ASTORE | **unexplained** |
 | `GameLib` | `atan2(II)I` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNONNULL (operands differ) | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
-| `GameLib` | `openPack(Ljava/lang/String;)V` | MISMATCH | instruction 1: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
 | `GameLib` | `readPackOffsets()V` | MISMATCH | instruction 50: original INVOKESTATIC, rebuild IOR | **unexplained** |
 | `GameLib` | `readArray(Ljava/io/InputStream;)Ljava/lang/Object;` | MISMATCH | instruction 25: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `GameLib` | `readIntCounted(Ljava/io/InputStream;)I` | MISMATCH | instruction 17: original ALOAD, rebuild IOR | **unexplained** |
@@ -61,7 +60,6 @@ never read.
 | `Actor` | `q(I)V` | MISMATCH | instruction 5: original IFNONNULL, rebuild IFNULL | **unexplained** |
 | `Actor` | `b(II)V` | MISMATCH | instruction 50: original DUP, rebuild ALOAD | **unexplained** |
 | `Actor` | `t()Z` | MISMATCH | instruction 26: original IFEQ, rebuild IFEQ (operands differ) | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. |
-| `Actor` | `u()Z` | MISMATCH | instruction 160: original ISTORE, rebuild ISTORE (operands differ) | **unexplained** |
 | `Actor` | `G()Z` | MISMATCH | instruction 22: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Actor` | `v()V` | MISMATCH | instruction 6: original IFNONNULL, rebuild IFNULL | **unexplained** |
 | `Actor` | `w()V` | MISMATCH | instruction 2: original IFEQ, rebuild IFNE | **unexplained** |
@@ -90,7 +88,6 @@ never read.
 | `Actor` | `X()V` | MISMATCH | instruction 5: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Actor` | `Z()V` | MISMATCH | instruction 12: original IF_ICMPLE, rebuild IF_ICMPLE (operands differ) | **unexplained** |
 | `Actor` | `ab()V` | MISMATCH | instruction 24: original DUP2, rebuild ALOAD | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
-| `Actor` | `C()V` | MISMATCH | instruction 15: original ISTORE, rebuild ISTORE (operands differ) | **unexplained** |
 | `Actor` | `ac()V` | MISMATCH | instruction 44: original IF_ICMPEQ, rebuild IF_ICMPEQ (operands differ) | **unexplained** |
 | `Actor` | `d(LActor;)V` | MISMATCH | instruction 36: original GETSTATIC, rebuild DUP | **unexplained** |
 | `Actor` | `e(LActor;)V` | MISMATCH | instruction 4: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
@@ -98,7 +95,6 @@ never read.
 | `Actor` | `af()V` | MISMATCH | instruction 29: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | The original's inliner stored a local while other values were still on the operand stack (5 place(s)); javac never compiles Java source to that shape. |
 | `Actor` | `a(LActor;I)V` | MISMATCH | instruction 2: original LOOKUPSWITCH, rebuild LOOKUPSWITCH (operands differ) | **unexplained** |
 | `Actor` | `aj()V` | MISMATCH | instruction 49: original DUP, rebuild ALOAD | **unexplained** |
-| `Actor` | `ak()V` | MISMATCH | instruction 21: original ASTORE, rebuild ASTORE (operands differ) | **unexplained** |
 | `Actor` | `am()V` | MISMATCH | instruction 14: original DUP, rebuild ALOAD | **unexplained** |
 | `Actor` | `<clinit>()V` | MISMATCH | instruction 0: original BIPUSH, rebuild BIPUSH (operands differ) | **unexplained** |
 | `Game` | `o()V` | MISMATCH | instruction 2: original IFNE, rebuild IFNE (operands differ) | **unexplained** |
@@ -135,7 +131,6 @@ never read.
 | `Game` | `g(LActor;)V` | MISMATCH | instruction 11: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
 | `Game` | `S()V` | MISMATCH | instruction 40: original IFLE, rebuild IFLE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
 | `Game` | `c(Z)V` | MISMATCH | instruction 109: original SIPUSH, rebuild ICONST_1 | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
-| `Game` | `keyReleased(I)V` | MISMATCH | instruction 23: original ISTORE, rebuild ISTORE (operands differ) | **unexplained** |
 | `Game` | `T()V` | MISMATCH | instruction 47: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Game` | `U()V` | MISMATCH | instruction 55: original DUP, rebuild ASTORE | **unexplained** |
 | `Game` | `V()V` | MISMATCH | instruction 15: original PUTSTATIC, rebuild CHECKCAST | **unexplained** |
@@ -148,7 +143,6 @@ never read.
 | `Player` | `q()V` | MISMATCH | instruction 196: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
 | `Player` | `i(II)V` | MISMATCH | instruction 21: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
 | `Player` | `B(I)Z` | MISMATCH | instruction 19: original LOOKUPSWITCH, rebuild LOOKUPSWITCH (operands differ) | **unexplained** |
-| `Player` | `S()Z` | MISMATCH | instruction 21: original ISTORE, rebuild ISTORE (operands differ) | **unexplained** |
 | `Player` | `H()V` | MISMATCH | instruction 24: original ALOAD, rebuild GETFIELD | The original's inliner stored a local while other values were still on the operand stack (10 place(s)); javac never compiles Java source to that shape. |
 | `Player` | `V()V` | MISMATCH | instruction 52: original ALOAD, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. |
 | `Player` | `K()Z` | MISMATCH | instruction 11: original IFNE, rebuild IFNE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |

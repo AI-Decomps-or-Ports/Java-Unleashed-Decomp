@@ -489,20 +489,18 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    static void openPack(String var0) {
-      if (packName == null || var0.compareTo(packName) != 0) {
-         closePack();
-         packName = var0;
-         packStream = openResource(var0);
-         packEntryCount = (short)readShort();
-         packFileFirstEntry = new short[packFileCount = (short)readShort()];
-
-         for (int var1 = 0; var1 < packFileCount; var1++) {
-            packFileFirstEntry[var1] = (short)readShort();
-         }
-
-         packCurrentFile = 0;
-         readPackOffsets();
-      }
+       if (!(packName == null || var0.compareTo(packName) != 0)) {
+           return;
+       }
+       closePack();
+       packStream = openResource(packName = var0);
+       packEntryCount = (short) readShort();
+       packFileFirstEntry = new short[packFileCount = (short) readShort()];
+       for (int var1 = 0; var1 < packFileCount; var1++) {
+           packFileFirstEntry[var1] = (short) readShort();
+       }
+       packCurrentFile = 0;
+       readPackOffsets();
    }
 
    private static InputStream openResource(String var0) {

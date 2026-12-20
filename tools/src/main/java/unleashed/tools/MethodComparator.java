@@ -132,10 +132,19 @@ public final class MethodComparator {
         Map<LabelNode, Integer> target = new HashMap<>();
         labelIndex.forEach((l, i) -> target.put(l, newIndex[i]));
 
+        // Number the variables that remain by first use, so a removed unread store doesn't shift
+        // the numbers of the variables after it.
+        Map<Integer, Integer> canon = new HashMap<>();
+        for (int i = 0; i < code.size(); i++) {
+            AbstractInsnNode insn = code.get(i);
+            if (kind[i] == null && (insn instanceof VarInsnNode || insn instanceof IincInsnNode)) {
+                canon.putIfAbsent(web[i], canon.size());
+            }
+        }
         List<Norm> out = new ArrayList<>();
         for (int i = 0; i < code.size(); i++) {
             AbstractInsnNode insn = code.get(i);
-            if (kind[i] == null) out.add(new Norm(Printer.OPCODES[insn.getOpcode()], operands(insn, web[i], target)));
+            if (kind[i] == null) out.add(new Norm(Printer.OPCODES[insn.getOpcode()], operands(insn, canon.getOrDefault(web[i], -1), target)));
             else if (!kind[i].isEmpty()) out.add(new Norm(kind[i], ""));
         }
         for (TryCatchBlockNode t : m.tryCatchBlocks) {
