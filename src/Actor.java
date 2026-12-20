@@ -2716,204 +2716,190 @@ public class Actor extends Entity {
    }
 
    public final boolean handleActorCollisions() {
-      if ((this.flags & 1073741824) != 0 && (this).animationCompleted) {
+      if ((this.flags & 1073741824) != 0 && this.animationCompleted) {
          Game.removeActorPermanently(this);
          return true;
       } else {
-         if ((this.flags & 262144) != 0 || (this.flags & 1048576) != 0 || (this.flags & 2097152) != 0) {
-            Actor var2 = this;
-            int var3 = 0;
-
-            boolean var10000;
-            while (true) {
-               if (var3 >= Game.activeActorCount) {
-                  var10000 = false;
-                  break;
-               }
-
-               label235: {
-                  Actor var4 = Game.activeActors[var3];
-                  if ((var2.flags & 262144) != 0 && var4.type == 65547) {
-                     if (var4.state == 0 || var4.state == 3) {
-                        break label235;
-                     }
-
-                     if (var2.overlapsActorBounds(var4, false)) {
-                        var4.updatePlayerLinkActor(var2);
-                        var2.onActorInteraction(var4, 1);
-                        var10000 = true;
-                        break;
-                     }
-                  }
-
-                  if ((var2.flags & 1048576) != 0 && var4.type == 49) {
-                     if (var2.overlapsActorBounds(var4, false)) {
-                        var2.onActorInteraction(var4, 3);
-                        var10000 = true;
-                        break;
-                     }
-
-                     if (movingActorsOverlap(var4, player)) {
-                        player.onActorInteraction(var4, 3);
-                        var10000 = true;
-                        break;
-                     }
-                  }
-
-                  if ((var2.flags & 2097152) != 0 && var4.type == 50 && var2.overlapsActorBounds(var4, false)) {
-                     var2.onActorInteraction(var4, 4);
-                     var10000 = true;
-                     break;
-                  }
-               }
-
-               var3++;
-            }
-
-            if (var10000) {
-               return true;
-            }
+         if (((this.flags & 262144) != 0 || (this.flags & 1048576) != 0 || (this.flags & 2097152) != 0) && this.collideWithLinkedActors()) {
+            return true;
          }
 
          if ((this.flags & 495) != 0) {
-            boolean var16;
-            label248: {
-               Player var5 = player;
-               int var6 = this.flags;
-               if ((var5.drawFlags & 8388608) == 0 && this != var5 && (this.bbox[1] > 0 || this.type != 45)) {
-                  if (this.bbox[2] <= this.bbox[0] || this.bbox[3] <= this.bbox[1]) {
-                     var16 = false;
-                     break label248;
-                  }
-
-                  if (var5.bbox[2] <= var5.bbox[0] || var5.bbox[3] <= var5.bbox[1]) {
-                     var16 = false;
-                     break label248;
-                  }
-
-                  if (var5 != player || var5.state != 20) {
-                     collisionProbeActor.copyCollisionStateFrom(var5);
-                     int var9 = this.getActorContactMask(var5, var6);
-                     if (player.state == 3 && player.attachedActor == this || var9 != 0) {
-                        if ((this.flags & 524288) != 0) {
-                           player.onActorInteraction(this, 0);
-                           Game.playGameSound(1, -1, false);
-                        }
-
-                        switch (this.type) {
-                           case 44:
-                              if (player.attachedActor != this) {
-                                 if (this.params[0] != 15) {
-                                    this.setAnim(this.params[0] + 1, 0);
-                                 }
-
-                                 player.attachedActor = this;
-                                 player.handleActorContactMode(this, 1, 0);
-                              }
-                              break;
-                           case 45:
-                              player.attachedActor = this;
-                              player.xFixed = this.xFixed;
-                              player.handleActorContactMode(this, 1, 0);
-                              break;
-                           case 47:
-                              if (player.attachedActor != this) {
-                                 player.attachedActor = this;
-                                 player.handleActorContactMode(this, 1, 0);
-                              }
-                              break;
-                           case 55:
-                              if (player.attachedActor != this) {
-                                 player.attachedActor = this;
-                                 player.handleActorContactMode(this, 1, 0);
-                              }
-                        }
-                     }
-
-                     int var10;
-                     int var11 = (var10 = var6 >> 5) & 511;
-                     if (collisionProbeActor.velX * var5.velX < 0) {
-                        collisionProbeActor.velX = var5.velX;
-                     }
-
-                     if (collisionProbeActor.velY * var5.velY < 0) {
-                        collisionProbeActor.velY = var5.velY;
-                     }
-
-                     int var12;
-                     if ((var12 = this.getActorContactMask(collisionProbeActor, var11)) != 0) {
-                        if (this.type == 65538 && this.state == 1 && (player.getAnim() == 4 || player.getAnim() == 6 || player.getAnim() == 181)) {
-                           this.onActorInteraction(player, 0);
-                           var16 = true;
-                           break label248;
-                        }
-
-                        boolean var13 = (super.drawFlags & 1) == 0;
-                        if ((var12 & 12) != 0 && var5.attachedActor != this) {
-                           if ((this.flags & 32768) == 0) {
-                              player.setFacingRelativeSpeed(0, true);
-                           } else if (Math.abs(player.getSignedSpeed()) > 1792) {
-                              player.setFacingRelativeSpeed(1792, true);
-                           }
-
-                           int var14 = 2139062143;
-                           if ((var12 & 4) != 0) {
-                              if (var13) {
-                                 var14 = this.xFixed + this.bbox[2] - player.bbox[0] + 512;
-                              } else {
-                                 var14 = this.xFixed + this.bbox[0] - player.bbox[2] - 512;
-                              }
-                           }
-
-                           if ((var12 & 8) != 0) {
-                              if (!var13) {
-                                 var14 = this.xFixed + this.bbox[2] - player.bbox[0] + 512;
-                              } else {
-                                 var14 = this.xFixed + this.bbox[0] - player.bbox[2] - 512;
-                              }
-                           }
-
-                           if (var14 != 2139062143) {
-                              collisionProbeActor.copyCollisionStateFrom(player);
-                              collisionProbeActor.tileCollisionFlags = 33;
-                              collisionProbeActor.velX = var14 - collisionProbeActor.xFixed;
-                              collisionProbeActor.velY = 0;
-                              collisionProbeActor.pathIndex = -1;
-                              collisionProbeActor.moveWithCollisionChecks();
-                              player.xFixed = collisionProbeActor.xFixed;
-                           }
-                        }
-
-                        if (var5 == player && (var12 & 3) != 0) {
-                           int var15 = player.yFixed + player.bbox[3] - (this.yFixed + this.bbox[1]);
-                           if ((var12 & 1) != 0 && player.attachedActor != this && (var15 <= 0 || var15 < this.velY + player.velY)) {
-                              player.handleActorContactMode(this, 1, 0);
-                              if ((this.flags & 65536) == 0) {
-                                 player.velY = 0;
-                              }
-                           }
-
-                           if ((var12 & 2) != 0) {
-                              player.yFixed = this.yFixed + this.bbox[3] - player.bbox[1];
-                              if ((this.flags & 65536) == 0) {
-                                 player.velY = 0;
-                              }
-                           }
-                        }
-                     }
-                  }
-               }
-
-               var16 = false;
-            }
-
-            if (var16) {
+            Player var5 = player;
+            if (this.collideWithActor(var5, this.flags)) {
                return true;
             }
          }
 
          return false;
       }
+   }
+
+   /**
+    * Checks the active actors this actor reacts to through flags 262144, 1048576 and 2097152.
+    * Inlined by the original's optimizer.
+    */
+   private boolean collideWithLinkedActors() {
+      for (int i = 0; i < Game.activeActorCount; i++) {
+         Actor other = Game.activeActors[i];
+         if ((this.flags & 262144) != 0 && other.type == 65547) {
+            if (other.state == 0 || other.state == 3) {
+               continue;
+            }
+
+            if (this.overlapsActorBounds(other, false)) {
+               other.updatePlayerLinkActor(this);
+               this.onActorInteraction(other, 1);
+               return true;
+            }
+         }
+
+         if ((this.flags & 1048576) != 0 && other.type == 49) {
+            if (this.overlapsActorBounds(other, false)) {
+               this.onActorInteraction(other, 3);
+               return true;
+            }
+
+            if (movingActorsOverlap(other, player)) {
+               player.onActorInteraction(other, 3);
+               return true;
+            }
+         }
+
+         if ((this.flags & 2097152) != 0 && other.type == 50 && this.overlapsActorBounds(other, false)) {
+            this.onActorInteraction(other, 4);
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   /**
+    * Resolves contact between this solid actor and {@code other} (the player).
+    * Inlined by the original's optimizer.
+    */
+   private boolean collideWithActor(Actor other, int flags) {
+      if ((other.drawFlags & 8388608) == 0 && this != other && (this.bbox[1] > 0 || this.type != 45)) {
+         if (this.bbox[2] <= this.bbox[0] || this.bbox[3] <= this.bbox[1]) {
+            return false;
+         }
+
+         if (other.bbox[2] <= other.bbox[0] || other.bbox[3] <= other.bbox[1]) {
+            return false;
+         }
+
+         if (other != player || other.state != 20) {
+            collisionProbeActor.copyCollisionStateFrom(other);
+            int mask = this.getActorContactMask(other, flags);
+            if (player.state == 3 && player.attachedActor == this || mask != 0) {
+               if ((this.flags & 524288) != 0) {
+                  player.onActorInteraction(this, 0);
+                  Game.playGameSound(1, -1, false);
+               }
+
+               switch (this.type) {
+                  case 44:
+                     if (player.attachedActor != this) {
+                        if (this.params[0] != 15) {
+                           this.setAnim(this.params[0] + 1, 0);
+                        }
+
+                        player.attachedActor = this;
+                        player.handleActorContactMode(this, 1, 0);
+                     }
+                     break;
+                  case 45:
+                     player.attachedActor = this;
+                     player.xFixed = this.xFixed;
+                     player.handleActorContactMode(this, 1, 0);
+                     break;
+                  case 47:
+                     if (player.attachedActor != this) {
+                        player.attachedActor = this;
+                        player.handleActorContactMode(this, 1, 0);
+                     }
+                     break;
+                  case 55:
+                     if (player.attachedActor != this) {
+                        player.attachedActor = this;
+                        player.handleActorContactMode(this, 1, 0);
+                     }
+               }
+            }
+
+            flags = (flags >>= 5) & 511;
+            if (collisionProbeActor.velX * other.velX < 0) {
+               collisionProbeActor.velX = other.velX;
+            }
+
+            if (collisionProbeActor.velY * other.velY < 0) {
+               collisionProbeActor.velY = other.velY;
+            }
+
+            if ((mask = this.getActorContactMask(collisionProbeActor, flags)) != 0) {
+               if (this.type == 65538 && this.state == 1 && (player.getAnim() == 4 || player.getAnim() == 6 || player.getAnim() == 181)) {
+                  this.onActorInteraction(player, 0);
+                  return true;
+               }
+
+               boolean facingRight = (super.drawFlags & 1) == 0;
+               if ((mask & 12) != 0 && other.attachedActor != this) {
+                  if ((this.flags & 32768) == 0) {
+                     player.setFacingRelativeSpeed(0, true);
+                  } else if (Math.abs(player.getSignedSpeed()) > 1792) {
+                     player.setFacingRelativeSpeed(1792, true);
+                  }
+
+                  int targetX = 2139062143;
+                  if ((mask & 4) != 0) {
+                     if (facingRight) {
+                        targetX = this.xFixed + this.bbox[2] - player.bbox[0] + 512;
+                     } else {
+                        targetX = this.xFixed + this.bbox[0] - player.bbox[2] - 512;
+                     }
+                  }
+
+                  if ((mask & 8) != 0) {
+                     if (!facingRight) {
+                        targetX = this.xFixed + this.bbox[2] - player.bbox[0] + 512;
+                     } else {
+                        targetX = this.xFixed + this.bbox[0] - player.bbox[2] - 512;
+                     }
+                  }
+
+                  if (targetX != 2139062143) {
+                     collisionProbeActor.copyCollisionStateFrom(player);
+                     collisionProbeActor.tileCollisionFlags = 33;
+                     collisionProbeActor.velX = targetX - collisionProbeActor.xFixed;
+                     collisionProbeActor.velY = 0;
+                     collisionProbeActor.pathIndex = -1;
+                     collisionProbeActor.moveWithCollisionChecks();
+                     player.xFixed = collisionProbeActor.xFixed;
+                  }
+               }
+
+               if (other == player && (mask & 3) != 0) {
+                  int overlapY = player.yFixed + player.bbox[3] - (this.yFixed + this.bbox[1]);
+                  if ((mask & 1) != 0 && player.attachedActor != this && (overlapY <= 0 || overlapY < this.velY + player.velY)) {
+                     player.handleActorContactMode(this, 1, 0);
+                     if ((this.flags & 65536) == 0) {
+                        player.velY = 0;
+                     }
+                  }
+
+                  if ((mask & 2) != 0) {
+                     player.yFixed = this.yFixed + this.bbox[3] - player.bbox[1];
+                     if ((this.flags & 65536) == 0) {
+                        player.velY = 0;
+                     }
+                  }
+               }
+            }
+         }
+      }
+
+      return false;
    }
 
    public final boolean resolveTileCollisions() {
@@ -3995,97 +3981,92 @@ public class Actor extends Entity {
 
    public static boolean findMovementSegmentIntersection(int var0, int var1, int var2, int var3, int var4, int var5) {
       loadSegmentEndpoints(var2, var3);
-      if (betweenWithMargin(var0, segmentStartXFixed, segmentEndXFixed, 32768) && betweenWithMargin(var1, segmentStartYFixed, segmentEndYFixed, 32768)) {
-         int var6 = var0 + var4;
-         int var7 = var1 + var5;
-         int var8 = var0 + 128 >> 8;
-         int var9 = var1 + 128 >> 8;
-         int var10 = var6 + 128 >> 8;
-         int var11 = var7 + 128 >> 8;
-         segmentStartXFixed = segmentStartXFixed + 128 >> 8;
-         segmentStartYFixed = segmentStartYFixed + 128 >> 8;
-         segmentEndXFixed = segmentEndXFixed + 128 >> 8;
-         segmentEndYFixed = segmentEndYFixed + 128 >> 8;
-         if (Math.abs(segmentStartYFixed - segmentEndYFixed) <= 1 && Math.abs((var9 + var11) / 2 - segmentStartYFixed) <= 1) {
-            scratchInts[0] = var10 << 8;
-            scratchInts[1] = segmentStartYFixed << 8;
-            return between(var10, segmentStartXFixed, segmentEndXFixed);
-         } else {
-            int var12 = segmentEndYFixed;
-            int var13 = segmentEndXFixed;
-            int var14 = segmentStartYFixed;
-            int var15 = segmentStartXFixed;
-            long var20 = var8 - var10;
-            long var22 = var9 - var11;
-            long var24 = var15 - var13;
-            long var26 = var14 - var12;
-            long var28 = var10 * var9 - var8 * var11;
-            long var30 = var13 * var14 - var15 * var12;
-            long var32 = var20 << 8;
-            long var34 = var22 << 8;
-            long var36 = var24 << 8;
-            long var38 = var26 << 8;
-            long var40 = var28 << 8;
-            long var42 = var30 << 8;
-            boolean var10000;
-            if (var32 == 0L && var36 == 0L) {
-               var10000 = false;
-            } else if (var32 == 0L && var38 == 0L && between(var8, var15, var13) && between(var14, var9, var11)) {
-               scratchInts[0] = var8;
-               scratchInts[1] = var14;
-               var10000 = true;
-            } else if (var34 == 0L && var36 == 0L && between(var15, var8, var10) && between(var9, var14, var12)) {
-               scratchInts[0] = var15;
-               scratchInts[1] = var9;
-               var10000 = true;
-            } else {
-               long var44 = var36 * var34 - var32 * var38;
-               if (var36 * var34 == var32 * var38) {
-                  var10000 = false;
-               } else {
-                  long var46;
-                  long var52;
-                  label87: {
-                     var46 = var36 * var40 - var32 * var42;
-                     long var48 = var40 * var44;
-                     long var50 = var42 * var44;
-                     if (var38 != 0L || var36 == 0L) {
-                        if (var34 == 0L && var32 != 0L) {
-                           var52 = (var34 * var46 - var48) / (var32 * var44);
-                           break label87;
-                        }
-
-                        if (var32 != 0L) {
-                           var52 = (var34 * var46 - var48) / (var32 * var44);
-                           break label87;
-                        }
-                     }
-
-                     var52 = (var38 * var46 - var50) / (var36 * var44);
-                  }
-
-                  scratchInts[0] = (int)(var46 / var44);
-                  scratchInts[1] = (int)var52;
-                  var10000 = true;
-               }
-            }
-
-            if (var10000) {
-               scratchInts[0] = scratchInts[0] << 8;
-               scratchInts[1] = scratchInts[1] << 8;
-               if (pointInRect(scratchInts[0] >> 8, scratchInts[1] >> 8, var8, var9, var10, var11)
-                  && pointInRect(scratchInts[0] >> 8, scratchInts[1] >> 8, segmentStartXFixed, segmentStartYFixed, segmentEndXFixed, segmentEndYFixed)) {
-                      return true;
-                  } else {
-                      return false;
-                  }
-            } else {
-               return false;
-            }
-         }
-      } else {
+      if (!betweenWithMargin(var0, segmentStartXFixed, segmentEndXFixed, 32768) || !betweenWithMargin(var1, segmentStartYFixed, segmentEndYFixed, 32768)) {
          return false;
       }
+      int var6 = var0 + var4;
+      int var7 = var1 + var5;
+      int var8 = var0 + 128 >> 8;
+      int var9 = var1 + 128 >> 8;
+      int var10 = var6 + 128 >> 8;
+      int var11 = var7 + 128 >> 8;
+      segmentStartXFixed = segmentStartXFixed + 128 >> 8;
+      segmentStartYFixed = segmentStartYFixed + 128 >> 8;
+      segmentEndXFixed = segmentEndXFixed + 128 >> 8;
+      segmentEndYFixed = segmentEndYFixed + 128 >> 8;
+      if (Math.abs(segmentStartYFixed - segmentEndYFixed) <= 1 && Math.abs((var9 + var11) / 2 - segmentStartYFixed) <= 1) {
+         scratchInts[0] = var10 << 8;
+         scratchInts[1] = segmentStartYFixed << 8;
+         return between(var10, segmentStartXFixed, segmentEndXFixed);
+      }
+      if (intersectLines(var8, var9, var10, var11, segmentStartXFixed, segmentStartYFixed, segmentEndXFixed, segmentEndYFixed)) {
+         scratchInts[0] <<= 8;
+         scratchInts[1] <<= 8;
+         if (pointInRect(scratchInts[0] >> 8, scratchInts[1] >> 8, var8, var9, var10, var11)
+            && pointInRect(scratchInts[0] >> 8, scratchInts[1] >> 8, segmentStartXFixed, segmentStartYFixed, segmentEndXFixed, segmentEndYFixed)) {
+            return true;
+         }
+         return false;
+      }
+      return false;
+   }
+
+   /**
+    * Intersects the line through (x1, y1)-(x2, y2) with the line through (x3, y3)-(x4, y4) and
+    * writes the point to scratchInts[0..1]. Inlined by the original's optimizer.
+    */
+   private static boolean intersectLines(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4) {
+      long dx1 = x1 - x2;
+      long dy1 = y1 - y2;
+      long dx2 = x3 - x4;
+      long dy2 = y3 - y4;
+      long c1 = x2 * y1 - x1 * y2;
+      long c2 = x4 * y3 - x3 * y4;
+      dx1 <<= 8;
+      dy1 <<= 8;
+      dx2 <<= 8;
+      dy2 <<= 8;
+      c1 <<= 8;
+      c2 <<= 8;
+      if (dx1 == 0L && dx2 == 0L) {
+         return false;
+      }
+      if (dx1 == 0L && dy2 == 0L && between(x1, x3, x4) && between(y3, y1, y2)) {
+         scratchInts[0] = x1;
+         scratchInts[1] = y3;
+         return true;
+      }
+      if (dy1 == 0L && dx2 == 0L && between(x3, x1, x2) && between(y1, y3, y4)) {
+         scratchInts[0] = x3;
+         scratchInts[1] = y1;
+         return true;
+      }
+      long det = dx2 * dy1 - dx1 * dy2;
+      if (dx2 * dy1 == dx1 * dy2) {
+         return false;
+      }
+      long xNum = dx2 * c1 - dx1 * c2;
+      c1 *= det;
+      c2 *= det;
+      long y;
+      computeY: {
+         if (dy2 != 0L || dx2 == 0L) {
+            if (dy1 == 0L && dx1 != 0L) {
+               y = (dy1 * xNum - c1) / (dx1 * det);
+               break computeY;
+            }
+
+            if (dx1 != 0L) {
+               y = (dy1 * xNum - c1) / (dx1 * det);
+               break computeY;
+            }
+         }
+
+         y = (dy2 * xNum - c2) / (dx2 * det);
+      }
+      scratchInts[0] = (int)(xNum / det);
+      scratchInts[1] = (int)y;
+      return true;
    }
 
    public static boolean isWithinSegmentBounds(int var0, int var1, int var2, int var3) {
