@@ -1076,6 +1076,10 @@ public final class Sprite {
       return this.moduleDataOffset[index];
    }
 
+   // ORIGINAL BEHAVIOR (not byte-identical): The retail bytecode decrements counters as 'ILOAD;
+   //   DUP; ICONST_1; ISUB; ISTORE' (no IINC), which no compiler or ProGuard setting tried
+   //   produces (javac 8, ProGuard 4.0 to 4.4); a dead 'int color = 0' store also remains.
+   //   Behavior is identical.
    private void decodePixels(byte[] var1, int var2, int var3, int var4) {
       int var5 = 0;
       int var6 = var3 * var4;

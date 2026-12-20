@@ -44,7 +44,7 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 
 ## `Game`
 
-15 methods, 29 J2ME API uses.
+16 methods, 30 J2ME API uses.
 
 | Method | J2ME APIs used |
 | --- | --- |
@@ -59,7 +59,8 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 | `loadProgressRecord` | `rms.RecordStore.addRecord`, `rms.RecordStore.closeRecordStore`, `rms.RecordStore.getNumRecords`, `rms.RecordStore.getRecord`, `rms.RecordStore.openRecordStore` |
 | `runCreditsPhase` | `midlet.MIDlet.getAppProperty` |
 | `runFrame` | `lcdui.Graphics.setColor` |
-| `runStatePhase` | `lcdui.Graphics.setColor` |
+| `runLevelResultsPhase` | `lcdui.Graphics.setColor` |
+| `runPauseMenuPhase` | `lcdui.Graphics.setColor` |
 | `saveProgressRecord` | `rms.RecordStore.openRecordStore`, `rms.RecordStore.setRecord` |
 | `setRgbColor` | `lcdui.Graphics.setColor` |
 | `updateDebugInputAndOverlay` | `lcdui.Graphics.drawString`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.setColor` |

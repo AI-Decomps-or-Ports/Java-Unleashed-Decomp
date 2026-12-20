@@ -530,6 +530,10 @@ class Entity implements Runnable {
       layerTileset[var0] = null;
    }
 
+   // ORIGINAL BEHAVIOR (not byte-identical): Everything matches except one spot:
+   //   blitLayerBuffer(..., y + 0), where the retail bytecode keeps 'ILOAD y; ICONST_0; IADD'. Our
+   //   ProGuard 4.2 replay folds the '+ 0' away in every source form tried (literal, local, static
+   //   field, getter). Behavior is identical.
    static void drawLayer(Graphics var0, int var1, int var2, int var3) {
       if (tilemapReady) {
          int var4 = 0;
@@ -685,6 +689,11 @@ class Entity implements Runnable {
       var0.drawImage(layerBuffer[var1][0], var6 - var2, var7 - var3, 0);
    }
 
+   // ORIGINAL BEHAVIOR (not byte-identical): The retail bytecode decrements a loop counter as
+   //   'ILOAD; DUP; ICONST_1; ISUB; ISTORE' (no IINC). javac always uses IINC for an int local,
+   //   and our ProGuard turns 'x = x - 1' back into IINC; no setting tried (javac 8, ProGuard 4.0
+   //   to 4.4, 1 or 3 passes) produces it. The rest of the method is fixable. Behavior is
+   //   identical.
    private static void drawLayerTiles(Graphics var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
       boolean var8 = hasLayerFlag(var1, 4);
       boolean var9 = hasLayerFlag(var1, 1);

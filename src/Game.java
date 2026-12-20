@@ -422,6 +422,12 @@ public final class Game extends GameLib implements Constants {
       stateChangePending = true;
    }
 
+   // ORIGINAL BEHAVIOR (not byte-identical): One spot differs, in state 24 (the stage intro's draw
+   //   phase): the retail bytecode has 'GETSTATIC; INVOKESTATIC; BIPUSH 56; ISUB; POP2', left
+   //   behind when Gameloft's optimizer inlined a helper and dropped its two unused int arguments
+   //   with one POP2. Our ProGuard 4.2 replay either deletes that argument code or keeps it as
+   //   separate POPs/ISTOREs; javac never compiles source to that shape. Every other instruction
+   //   and jump target matches. Behavior is identical.
    private void runStatePhase(int var1) {
       try {
          switch (gameState) {
