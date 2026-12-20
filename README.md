@@ -18,7 +18,7 @@
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
 | 🚧 | Bytecode matching | 331 of 451 methods (73.39%) |
 | ✅ | Class names | 8 of 8 |
-| 🚧 | Field and method names | 386 of 927 (`GameLib`, `Sprite`, `Entity`, `GloftSOUN` done; `Actor`, `Game` started) |
+| 🚧 | Field and method names | 891 of 927 (the rest are uncertain and kept as-is until their purpose is clear) |
 | ⬜ | Magic numbers to named constants, `switch` state labels | Not started |
 | ⬜ | Javadoc comments | Not started |
 | 🚧 | CI on GitHub | Compiles on every push and pull request; full verification also needs the private game-file setup |
@@ -131,8 +131,10 @@ one or even started one. So I decided to make my own with ai but then I thought 
 
 - Cleaned up the decompiler's output.
 - Gave the obfuscated classes, fields, and methods readable names.
-- Wrote comments and documented the game's data formats.
-- Wrote the tools in `tools/` and `scripts/`.
+- Wrote comments and documented the game's data formats (ChatGPT, `docs/formats/`).
+- Proposed most of the names for `Actor`, `Game` and `Player` (ChatGPT,
+  `docs/naming-proposals.md`); Claude checked them and applied them through the renamer.
+- Wrote the tools in `tools/`, `scripts/` and `extract/`.
 
 The AI used was Claude (Anthropic), with ChatGPT (OpenAI) helping on some parts. Commits
 containing AI-produced changes carry an `AI-assisted:` trailer naming the model.
@@ -171,8 +173,9 @@ searches for new ones and keeps only edits that make a method match exactly.
 
 - **Gameloft**: original developer of Sonic Unleashed for mobile phones.
 - **Sega**: owner of Sonic the Hedgehog and Sonic Unleashed.
-- **Vineflower** and **CFR** decompilers, the **ASM** bytecode library, **MicroEmulator**
-  API stubs, and the **FreeJ2ME** emulator.
+- **Vineflower** and **CFR** decompilers, the **ASM** bytecode library, **JavaParser**,
+  **ProGuard** (used to replay the original's optimizer), **MicroEmulator** API stubs, and the
+  **FreeJ2ME** emulator.
 
 This is an unofficial fan project. It is not affiliated with or endorsed by Gameloft or Sega.
 It is not for sale and never will be.

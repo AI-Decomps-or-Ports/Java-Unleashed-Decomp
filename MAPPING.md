@@ -237,6 +237,15 @@ in the original `.class` files.
 | `i` | `setPalette` | `(int) void` |
 | `a` | `readShorts` | `(byte[], int, short[], int, int, boolean) int` |
 
+## `Constants` (original `c`)
+
+### Fields
+
+| Original | Clean name | Type |
+| --- | --- | --- |
+| `a` | `soundOptionLabelYPositions` | `int[]` |
+| `b` | `settingsOptionYPositions` | `int[]` |
+
 ## `GameLib` (original `d`)
 
 ### Fields
@@ -399,6 +408,47 @@ in the original `.class` files.
 | `x` | `dynamicSlot` | `short` |
 | `y` | `player` | `Player` |
 | `ah` | `tempRect` | `int[]` |
+| `i` | `aframeOffsetXFixed` | `int` |
+| `j` | `aframeOffsetYFixed` | `int` |
+| `q` | `stateArg` | `int` |
+| `ac` | `isUpdatingMotion` | `boolean` |
+| `ad` | `animationCompleted` | `boolean` |
+| `z` | `playerLinkActor` | `Actor` |
+| `A` | `bossActor` | `Actor` |
+| `B` | `bossAuxiliaryActor` | `Actor` |
+| `C` | `spawnedType58Actors` | `Actor[]` |
+| `D` | `encounterZoneActor` | `Actor` |
+| `af` | `encounterPositionEnabled` | `boolean[]` |
+| `E` | `collisionProbeActor` | `Actor` |
+| `F` | `attachedActor` | `Actor` |
+| `ag` | `encounterTargetActor` | `Actor` |
+| `G` | `scratchInts` | `int[]` |
+| `H` | `tileCollisionResults` | `byte[][]` |
+| `I` | `tileCollisionFlags` | `int` |
+| `J` | `pathData` | `int[][]` |
+| `K` | `pathCount` | `int` |
+| `L` | `segmentStartXFixed` | `int` |
+| `M` | `segmentEndXFixed` | `int` |
+| `N` | `segmentStartYFixed` | `int` |
+| `O` | `segmentEndYFixed` | `int` |
+| `P` | `pathIndex` | `short` |
+| `Q` | `pathSegmentIndex` | `short` |
+| `R` | `pathXFixed` | `int` |
+| `S` | `pathYFixed` | `int` |
+| `T` | `pathForward` | `boolean` |
+| `U` | `pathSpeedFixed` | `int` |
+| `V` | `pathSlopeAccelerationFixed` | `int` |
+| `W` | `pathSegmentTagFilter` | `int` |
+| `ai` | `isHandlingTileCollision` | `boolean` |
+| `aj` | `bossActionPattern` | `int[]` |
+| `ak` | `encounterPositionPatterns` | `boolean[][]` |
+| `al` | `lineRectIntersectionPoints` | `int[][]` |
+| `Y` | `stateFrameCounter` | `byte` |
+| `am` | `playerLinkStartOffsets` | `byte[][]` |
+| `an` | `playerLinkFirstEndOffsets` | `byte[][]` |
+| `ao` | `playerLinkSecondEndOffsets` | `byte[][]` |
+| `Z` | `suppressRingSpawnSoundFlag` | `int` |
+| `aa` | `updatedDynamicSlot` | `int` |
 
 ### Methods
 
@@ -426,6 +476,90 @@ in the original `.class` files.
 | `a` | `initActor` | `(Actor, int, int, int, int, short[]) Actor` |
 | `a` | `initFromParams` | `(short[]) void` |
 | `x` | `getSprite` | `(int) Sprite` |
+| `n` | `isCollisionCodeOne` | `(int) boolean` |
+| `o` | `isCollisionCodeZero` | `(int) boolean` |
+| `a` | `rectsOverlapScratch` | `(int[], int, int[], int) boolean` |
+| `p` | `setActivationFlags` | `(int) void` |
+| `m` | `activate` | `() void` |
+| `n` | `deactivate` | `() void` |
+| `E` | `isActivated` | `() boolean` |
+| `c` | `setFacingFlipped` | `(boolean) void` |
+| `v` | `setFacingFlag` | `(int) void` |
+| `o` | `getClampedAFrame` | `() int` |
+| `F` | `updateAFrameOffsets` | `() void` |
+| `p` | `updateBoundingBox` | `() int[]` |
+| `w` | `updateBoundingBoxFromRect` | `(int) void` |
+| `b` | `getWorldAFrameBounds` | `(int[]) void` |
+| `a` | `adjustVerticalVelocityMagnitude` | `(int, boolean, int) void` |
+| `a` | `adjustFacingRelativeVelocityX` | `(int, boolean, boolean, int) void` |
+| `q` | `updateActor` | `() void` |
+| `r` | `drawActor` | `() void` |
+| `a` | `drawPathSegments` | `(javax.microedition.lcdui.Graphics) void` |
+| `q` | `advanceAnimation` | `(int) void` |
+| `s` | `hasAnimationCompleted` | `() boolean` |
+| `t` | `handleActorCollisions` | `() boolean` |
+| `u` | `resolveTileCollisions` | `() boolean` |
+| `d` | `handleTileCollisionCallback` | `(boolean) boolean` |
+| `G` | `tryAttachToPath` | `() boolean` |
+| `c` | `copyCollisionStateFrom` | `(Actor) void` |
+| `b` | `getActorContactMask` | `(Actor, int) int` |
+| `b` | `moveTowardPosition` | `(int, int, int) boolean` |
+| `a` | `overlapsActorWithVerticalAdjustment` | `(Actor, boolean) boolean` |
+| `b` | `overlapsActorBounds` | `(Actor, boolean) boolean` |
+| `y` | `writeWorldBoundsToScratch` | `(int) void` |
+| `v` | `sampleTileCollisions` | `() void` |
+| `w` | `moveWithCollisionChecks` | `() void` |
+| `d` | `advanceAlongPath` | `(int, int) int` |
+| `a` | `setFacingRelativeSpeed` | `(int, boolean) void` |
+| `x` | `getSignedSpeed` | `() int` |
+| `z` | `clearPathOnModeOne` | `(int) void` |
+| `a` | `projectVelocityOntoPath` | `(int, int, int, int, boolean) boolean` |
+| `c` | `writeSegmentNormalVelocity` | `(int, int, int) void` |
+| `a` | `writePositionAlongSegment` | `(int, int, int, int, int, boolean) void` |
+| `e` | `getSegmentOrientationCode` | `(int, int) int` |
+| `r` | `getPathFlags` | `(int) int` |
+| `s` | `getPathSegmentCount` | `(int) int` |
+| `f` | `getSegmentFlags` | `(int, int) int` |
+| `i` | `getSegmentLengthFixed` | `(int, int) int` |
+| `a` | `tryAdvancePathSegment` | `(int, int, int, int, boolean, boolean) boolean` |
+| `g` | `loadSegmentEndpoints` | `(int, int) void` |
+| `b` | `findMovementSegmentIntersection` | `(int, int, int, int, int, int) boolean` |
+| `b` | `isWithinSegmentBounds` | `(int, int, int, int) boolean` |
+| `a` | `adjustSpeedForSegmentTransition` | `(int, int, int, boolean) int` |
+| `A` | `attachToNearestPathEndpoint` | `(int) void` |
+| `h` | `getPathTraversalDirection` | `(int, int) boolean` |
+| `K` | `prepareBossState` | `() void` |
+| `b` | `intersectLineWithRect` | `(int, int, int, int, int, int, int, int) int` |
+| `O` | `spawnType58Actors` | `() void` |
+| `y` | `createBossAuxiliaryActor` | `() void` |
+| `R` | `isPlayerAboveSpeedThreshold` | `() boolean` |
+| `U` | `updateCollectibleState` | `() void` |
+| `a` | `spawnHudPickupAnimation` | `(short) void` |
+| `e` | `updateRegionActorTrigger` | `(boolean) void` |
+| `W` | `updateActorStateTrigger` | `() void` |
+| `A` | `resetCameraBounds` | `() void` |
+| `a` | `enforceHorizontalCameraBounds` | `(Actor) void` |
+| `X` | `updateCameraBoundsTrigger` | `() void` |
+| `Y` | `setAnimationFromParams` | `() void` |
+| `Z` | `updateParallaxPosition` | `() void` |
+| `a` | `spawnAnimatedActor` | `(int, int, int, int, int, int, int) Actor` |
+| `B` | `applyParamDisplacement` | `() void` |
+| `aa` | `updateProximityAnimation` | `() void` |
+| `ab` | `updateSwingingActor` | `() void` |
+| `C` | `updateAttachedPlayerFrame` | `() void` |
+| `b` | `positionActorAtAngle` | `(Actor) void` |
+| `ac` | `updateMovingPlatform` | `() void` |
+| `e` | `updatePlayerLinkActor` | `(Actor) void` |
+| `t` | `getLinkAngleIndex` | `(int) int` |
+| `ae` | `updateEncounterZone` | `() void` |
+| `af` | `updateRegionHazard` | `() void` |
+| `a` | `onActorInteraction` | `(Actor, int) void` |
+| `B` | `spawnContactEffect` | `(int) void` |
+| `ah` | `updateRingRewardPickup` | `() void` |
+| `ai` | `updateCheckpointTrigger` | `() void` |
+| `aj` | `updateCrushingPlatform` | `() void` |
+| `u` | `positionBossAtMarker` | `(int) void` |
+| `al` | `updateFallingActor` | `() void` |
 
 ## `Game` (original `f`)
 
@@ -455,6 +589,224 @@ in the original `.class` files.
 | `T` | `keysPressed` | `int` |
 | `U` | `keysHeld` | `int` |
 | `do` | `do_` | `int` |
+| `Z` | `unusedDisplay` | `javax.microedition.lcdui.Display` |
+| `k` | `gameState` | `int` |
+| `aa` | `pendingGameState` | `int` |
+| `ab` | `stateChangePending` | `boolean` |
+| `ac` | `stateEntryPending` | `boolean` |
+| `ad` | `stateElapsedMs` | `int` |
+| `o` | `viewHeight` | `int` |
+| `q` | `layerHeightTiles` | `int` |
+| `v` | `cameraMaxY` | `int` |
+| `x` | `cameraMinY` | `int` |
+| `y` | `activeCameraRegionActor` | `Actor` |
+| `ag` | `cameraMode` | `int` |
+| `B` | `levelIndex` | `int` |
+| `ah` | `timeTrialLevelIndex` | `int` |
+| `aj` | `highestUnlockedLevel` | `int` |
+| `ak` | `highestTimeTrialLevel` | `int` |
+| `al` | `soundVolumeLevels` | `int[]` |
+| `ao` | `musicDurationSeconds` | `byte[]` |
+| `ap` | `musicLoopStartMs` | `long` |
+| `aq` | `interruptedSoundId` | `int` |
+| `ar` | `currentSoundId` | `int` |
+| `as` | `resumeSoundLoop` | `boolean` |
+| `at` | `activeLoadKind` | `int` |
+| `au` | `screenStepOrScrollY` | `int` |
+| `av` | `loadStepCount` | `int` |
+| `aw` | `requestedLoadKind` | `int` |
+| `ax` | `deferredGameState` | `int` |
+| `ay` | `menuReturnState` | `int` |
+| `az` | `loadTransitionPending` | `boolean` |
+| `aA` | `loadComplete` | `boolean` |
+| `aB` | `drawLoadingProgress` | `boolean` |
+| `aD` | `loadStatusText` | `java.lang.String` |
+| `aE` | `leftSoftKeyTextId` | `int` |
+| `aF` | `rightSoftKeyTextId` | `int` |
+| `aH` | `savedMenuSelectionIndices` | `int[]` |
+| `aI` | `menuSourceTextIds` | `int[]` |
+| `aJ` | `menuTextIds` | `int[]` |
+| `aK` | `menuSelectionIndex` | `int` |
+| `aL` | `menuFirstVisibleIndex` | `int` |
+| `aM` | `menuItemCount` | `int` |
+| `aN` | `menuVisibleItemLimit` | `int` |
+| `aO` | `pendingMenuAction` | `int` |
+| `aP` | `hasEnabledMenuItems` | `boolean` |
+| `aQ` | `showMenuScrollArrows` | `boolean` |
+| `aR` | `selectedStageGroup` | `int` |
+| `aS` | `maxSelectableStageGroup` | `int` |
+| `aT` | `stageTabColors` | `int[]` |
+| `aU` | `mainMenuTextIds` | `int[]` |
+| `aV` | `pauseMenuTextIds` | `int[]` |
+| `aW` | `levelTitleTextIds` | `int[]` |
+| `aX` | `timeTrialResultMenuTextIds` | `int[]` |
+| `aY` | `stageGroup0TextIds` | `int[]` |
+| `aZ` | `stageGroup1TextIds` | `int[]` |
+| `ba` | `stageGroup2TextIds` | `int[]` |
+| `bb` | `stageGroupTextIds` | `int[][]` |
+| `bc` | `dialogVisible` | `boolean` |
+| `bd` | `dialogResultPending` | `boolean` |
+| `be` | `dialogKind` | `int` |
+| `bf` | `dialogTextId` | `int` |
+| `bg` | `dialogRawText` | `java.lang.String` |
+| `bh` | `dialogSelection` | `int` |
+| `bi` | `dialogAllowsCancel` | `boolean` |
+| `bj` | `dialogTextHeight` | `int` |
+| `bk` | `elapsedTimeScore` | `int` |
+| `bl` | `actorInteractionScore` | `int` |
+| `bm` | `collectedItemScore` | `int` |
+| `bn` | `totalStageScore` | `int` |
+| `bo` | `stageRankIndex` | `int` |
+| `bp` | `rankLabels` | `java.lang.String[]` |
+| `bq` | `slowerTimeScoreThresholdMs` | `long` |
+| `br` | `fasterTimeScoreThresholdMs` | `long` |
+| `C` | `scoreCounter300` | `int` |
+| `D` | `scoreCounter200` | `int` |
+| `bs` | `soundEnabled` | `boolean` |
+| `bt` | `unlockedRewardBits` | `int` |
+| `bw` | `bestLevelRanks` | `int[]` |
+| `bx` | `bestLevelTimesMs` | `int[]` |
+| `by` | `unusedStartupValue` | `int` |
+| `bz` | `levelDrawWarmupCounter` | `int` |
+| `bA` | `bootLoadStep` | `int` |
+| `bB` | `startupTextLines` | `java.lang.String[]` |
+| `bC` | `loadingScreenDirty` | `boolean` |
+| `bD` | `loadingTipTextIds` | `int[]` |
+| `bE` | `loadingTipState` | `int` |
+| `bF` | `restartMenuMusic` | `int` |
+| `bG` | `settingsSelectionIndex` | `int` |
+| `bH` | `showAlternateAboutText` | `boolean` |
+| `bI` | `creditsTextLines` | `java.lang.String[]` |
+| `bJ` | `helpPageIndex` | `int` |
+| `bK` | `helpSectionIndex` | `int` |
+| `bL` | `resultsDismissedState` | `int` |
+| `bM` | `nextStageRoute` | `int` |
+| `bN` | `timeTrialMode` | `boolean` |
+| `bO` | `newTimeRankIndex` | `int` |
+| `bP` | `resultTimeMs` | `long` |
+| `bQ` | `rewardDisplayActor` | `Actor` |
+| `bR` | `levelRewardAnimationIds` | `int[][]` |
+| `bS` | `rewardSlotAnimationIds` | `int[]` |
+| `bT` | `rewardDisplayState` | `int` |
+| `bU` | `rewardRevealAnimationId` | `int` |
+| `bV` | `rewardSlotX` | `int` |
+| `bW` | `hasAutoPaused` | `boolean` |
+| `bX` | `tilesetSprites` | `Sprite[]` |
+| `F` | `fontSprites` | `Sprite[]` |
+| `bY` | `splashSprites` | `Sprite` |
+| `bZ` | `hudSprites` | `Sprite` |
+| `ca` | `menuSprites` | `Sprite` |
+| `cb` | `titleBackgroundSprite` | `Sprite` |
+| `cc` | `currentWrappedText` | `java.lang.String` |
+| `cd` | `currentTextHeight` | `int` |
+| `ce` | `menuTransitionDirection` | `int` |
+| `cf` | `menuTransitionElapsedMs` | `long` |
+| `cg` | `unusedInstanceFlag` | `boolean` |
+| `ch` | `screenDirty` | `boolean` |
+| `ci` | `pauseMenuDirty` | `boolean` |
+| `cj` | `tileLayerEntities` | `Entity[]` |
+| `ck` | `levelActorData` | `byte[]` |
+| `cl` | `requiredSpriteMask` | `long` |
+| `cm` | `spriteLoadIndex` | `int` |
+| `cn` | `levelPackBaseId` | `int` |
+| `co` | `tilesetPackBaseId` | `int` |
+| `cp` | `stageTypeFlags` | `int[]` |
+| `cq` | `layerEntryPayloads` | `byte[][]` |
+| `I` | `levelActorParams` | `short[][]` |
+| `cs` | `savedActorRemovedFlags` | `byte[]` |
+| `ct` | `regionActorParams` | `short[][]` |
+| `cu` | `regionActorCount` | `int` |
+| `cv` | `levelActorParamCount` | `int` |
+| `M` | `activeActors` | `Actor[]` |
+| `N` | `activeActorCount` | `int` |
+| `cw` | `actorDrawList` | `Actor[]` |
+| `cx` | `actorDrawCount` | `int` |
+| `cy` | `savedCameraState` | `int[]` |
+| `cz` | `savedPlayerState` | `int[]` |
+| `cA` | `savedLevelIndex` | `int` |
+| `cB` | `removedActorIdCount` | `int` |
+| `cC` | `removedActorIds` | `short[]` |
+| `cD` | `collisionTileData` | `byte[]` |
+| `P` | `actorScanFrameInterval` | `int` |
+| `cE` | `cameraLeadX` | `int` |
+| `Q` | `cameraCatchupXFixed8` | `int` |
+| `R` | `cameraCatchupElapsedMs` | `int` |
+| `S` | `cameraCatchupLatched` | `boolean` |
+| `cF` | `unusedStaticFlag` | `boolean` |
+| `cG` | `cameraShakeOffsetX` | `int` |
+| `cH` | `cameraShakeOffsetY` | `int` |
+| `cI` | `cameraShakeElapsedMs` | `int` |
+| `cJ` | `cameraShakeDurationMs` | `int` |
+| `cK` | `cameraShakeAmplitudeX` | `int` |
+| `cL` | `cameraShakeAmplitudeY` | `int` |
+| `cM` | `rawKeyMask` | `int` |
+| `cN` | `releasedBeforeFrameMask` | `int` |
+| `cO` | `rawPathSegmentRecords` | `int[][]` |
+| `cP` | `rawPathSegmentCount` | `int` |
+| `cQ` | `regionRectCapacity` | `int` |
+| `V` | `levelRegionRects` | `int[][]` |
+| `cR` | `levelRegionRectCount` | `int` |
+| `cS` | `debugCodeInput` | `java.lang.String` |
+| `cT` | `debugKeyHistory` | `int[]` |
+| `cU` | `debugCodeSubmitPending` | `boolean` |
+| `cV` | `debugFlags` | `int` |
+| `cW` | `debugKeyHistoryIndex` | `int` |
+| `cX` | `debugCodeStrings` | `java.lang.String[]` |
+| `cY` | `levelTaskData` | `byte[]` |
+| `W` | `taskRunning` | `boolean` |
+| `cZ` | `taskSkipEnabled` | `boolean` |
+| `da` | `taskScanIndex` | `int` |
+| `db` | `taskStartOffset` | `int` |
+| `dc` | `taskEndOffset` | `int` |
+| `dd` | `taskInstructionOffset` | `int` |
+| `de` | `taskInstructionCount` | `int` |
+| `df` | `taskWaitFrames` | `int` |
+| `dg` | `taskCameraXFixed8` | `int` |
+| `dh` | `taskCameraYFixed8` | `int` |
+| `di` | `taskCameraTargetXFixed8` | `int` |
+| `dj` | `taskCameraTargetYFixed8` | `int` |
+| `dk` | `taskCameraMoveFrames` | `int` |
+| `X` | `taskActors` | `Actor[]` |
+| `dl` | `taskAnimationBases` | `int[]` |
+| `dm` | `taskFastForward` | `boolean` |
+| `dn` | `taskDialogWaiting` | `boolean` |
+| `do` | `taskDialogWaitFrames` | `int` |
+| `dp` | `dialogSpeakerSlot` | `int` |
+| `dq` | `dialogMessageTextId` | `int` |
+| `dr` | `taskDialogVisible` | `boolean` |
+| `ds` | `taskDialogX` | `int` |
+| `dt` | `taskDialogY` | `int` |
+| `du` | `taskDialogWidth` | `int` |
+| `dv` | `taskDialogHeight` | `int` |
+| `dw` | `taskDialogStepX` | `int` |
+| `dx` | `taskDialogStepY` | `int` |
+| `dy` | `taskDialogPage` | `int` |
+| `dz` | `taskDialogPageCount` | `int` |
+| `dA` | `taskDialogContinueLabel` | `java.lang.String` |
+| `dB` | `taskDialogPages` | `java.lang.String[]` |
+| `dC` | `taskDialogActor` | `Actor` |
+| `dD` | `taskDialogActorFrames` | `int` |
+| `dE` | `taskDialogActorLeaving` | `boolean` |
+| `dF` | `letterboxBarHeight` | `int` |
+| `dG` | `letterboxState` | `int` |
+| `dH` | `letterboxTargetHeight` | `int` |
+| `dI` | `screenOverlayState` | `int` |
+| `dJ` | `screenOverlayAmount` | `int` |
+| `Y` | `pausePlayerMeterDrain` | `boolean` |
+| `dK` | `levelElapsedMs` | `long` |
+| `dL` | `levelTimerText` | `java.lang.String` |
+| `dM` | `timedIdSlots` | `int[][]` |
+| `dN` | `lastSpeedMeterWidth` | `int` |
+| `dO` | `lastHudCounterText` | `java.lang.String` |
+| `dP` | `lastPlayerMeterWidth` | `int` |
+| `dQ` | `lastHudParam14` | `int` |
+| `dR` | `hudBackgroundDirty` | `boolean` |
+| `dS` | `lastOtherActorMeterWidth` | `int` |
+| `dT` | `lastPlayerNarrowMeterWidth` | `int` |
+| `dU` | `hudBarWidthScratch` | `int` |
+| `dV` | `hudValuesDirty` | `boolean` |
+| `dW` | `timeTrialFailed` | `boolean` |
+| `dX` | `creditsAdvanceRequested` | `boolean` |
 
 ### Methods
 
@@ -462,6 +814,178 @@ in the original `.class` files.
 | --- | --- | --- |
 | `p` | `findFreeActorSlot` | `() byte` |
 | `a` | `addLevelActor` | `(Actor) void` |
+| `o` | `ensureLevelMusic` | `() void` |
+| `v` | `initializeSoundEngine` | `() void` |
+| `a` | `playGameSound` | `(int, int, boolean) void` |
+| `k` | `stopPrimarySound` | `(int) void` |
+| `w` | `stopGameSounds` | `() void` |
+| `l` | `releasePrimarySound` | `(int) void` |
+| `v` | `isPrimarySoundPlaying` | `(int) boolean` |
+| `w` | `requestGameState` | `(int) void` |
+| `x` | `runStatePhase` | `(int) void` |
+| `x` | `tryFinishLoadTransition` | `() boolean` |
+| `a` | `loadSpriteFromPack` | `(int, int, boolean, boolean) Sprite` |
+| `a` | `loadSpriteFromPackInto` | `(Sprite, int, int, boolean, boolean) Sprite` |
+| `b` | `loadSpriteFromPack` | `(Sprite, int, int, boolean, boolean) Sprite` |
+| `b` | `setSoftKeyLabels` | `(int, int, boolean) void` |
+| `a` | `drawSoftKeyLabels` | `(javax.microedition.lcdui.Graphics) void` |
+| `a` | `initializeMenuItems` | `(int, int[], int) void` |
+| `b` | `removeMenuItem` | `(int, boolean) void` |
+| `y` | `updateMenuSelection` | `() void` |
+| `b` | `updateMenuTransition` | `(boolean) boolean` |
+| `a` | `drawMenuItems` | `(javax.microedition.lcdui.Graphics, int) void` |
+| `z` | `initializeStageSelectionMenu` | `() void` |
+| `A` | `updateStageSelectionMenu` | `() void` |
+| `y` | `getLevelIndexForGroupRow` | `(int) int` |
+| `B` | `drawStageSelectionMenu` | `() void` |
+| `b` | `drawStageGroupTab` | `(int, int, int) void` |
+| `c` | `prepareConfirmationDialog` | `(int, int, boolean) void` |
+| `z` | `setRgbColor` | `(int) void` |
+| `e` | `fillClippedRect` | `(int, int, int, int) void` |
+| `C` | `saveProgressRecord` | `() void` |
+| `D` | `loadProgressRecord` | `() void` |
+| `E` | `resetProgress` | `() void` |
+| `F` | `hasSavedLevel` | `() boolean` |
+| `a` | `drawCenteredText` | `(int, int, java.lang.String, int, int, int) void` |
+| `G` | `drawLevelAndHud` | `() void` |
+| `H` | `drawSettingsMenu` | `() void` |
+| `d` | `splitTextLines` | `(java.lang.String) java.lang.String[]` |
+| `A` | `runCreditsPhase` | `(int) void` |
+| `I` | `advanceStageRoute` | `() void` |
+| `J` | `dispatchStageRoute` | `() void` |
+| `B` | `runTimeTrialSelectionPhase` | `(int) void` |
+| `C` | `runTimeTrialRecordPhase` | `(int) void` |
+| `a` | `insertBestLevelTime` | `(long) int` |
+| `D` | `getStageGroupForLevel` | `(int) int` |
+| `E` | `getLevelRowInSelectedGroup` | `(int) int` |
+| `F` | `runRewardDisplayPhase` | `(int) void` |
+| `K` | `initializeSpriteSlots` | `() void` |
+| `L` | `releaseLevelResources` | `() void` |
+| `M` | `ensureTitleBackgroundLoaded` | `() void` |
+| `N` | `drawMenuBackground` | `() void` |
+| `O` | `unloadLevelStep` | `() void` |
+| `P` | `unloadAllLevelSteps` | `() void` |
+| `G` | `isBaseTilesetStageZero` | `(int) boolean` |
+| `H` | `hasStageFlag1And512` | `(int) boolean` |
+| `n` | `isAlternateModeStage` | `(int) boolean` |
+| `I` | `isTilesetStageOne` | `(int) boolean` |
+| `J` | `isTilesetStageTwo` | `(int) boolean` |
+| `o` | `hasStageFlag512` | `(int) boolean` |
+| `p` | `hasStageFlag2And512` | `(int) boolean` |
+| `Q` | `loadLevelStep` | `() void` |
+| `e` | `addActiveActor` | `(Actor) void` |
+| `b` | `removeActorPermanently` | `(Actor) void` |
+| `f` | `removeLevelActor` | `(Actor) void` |
+| `R` | `cullDistantActors` | `() void` |
+| `a` | `parseLevelActorData` | `(byte[]) void` |
+| `a` | `instantiateLevelActor` | `(int, short[]) Actor` |
+| `K` | `sortActorParamsByX` | `(int) void` |
+| `e` | `getCollisionTileCode` | `(int, int) int` |
+| `a` | `insertActorIntoList` | `(Actor[], Actor, int, int) void` |
+| `q` | `findLevelActorById` | `(int) Actor` |
+| `g` | `insertActorInDrawOrder` | `(Actor) void` |
+| `c` | `shouldUpdateActor` | `(Actor) boolean` |
+| `h` | `shouldDrawActor` | `(Actor) boolean` |
+| `S` | `updateActorListsAndActors` | `() void` |
+| `c` | `clampInt` | `(int, int, int) int` |
+| `L` | `getSmoothedCameraDelta` | `(int) int` |
+| `c` | `updateFollowCamera` | `(boolean) void` |
+| `a` | `startCameraShake` | `(int, int, int) void` |
+| `M` | `mapKeyCodeToMask` | `(int) int` |
+| `a` | `hasNewKeyInput` | `(boolean) boolean` |
+| `a` | `isKeyMaskActive` | `(int, boolean) boolean` |
+| `r` | `clearKeyMask` | `(int) void` |
+| `a` | `addRawPathSegment` | `(int[]) void` |
+| `T` | `buildPathSegments` | `() void` |
+| `d` | `findContainingLevelRegion` | `(Actor) int` |
+| `U` | `updateDebugInputAndOverlay` | `() void` |
+| `s` | `isDebugFlagSet` | `(int) boolean` |
+| `q` | `saveCheckpointState` | `() void` |
+| `r` | `clearActiveCameraRegion` | `() void` |
+| `V` | `clearActorTables` | `() void` |
+| `t` | `restartLevelState` | `(int) void` |
+| `u` | `startLevelTask` | `(int) boolean` |
+| `s` | `stopLevelTask` | `() void` |
+| `W` | `skipLevelTask` | `() void` |
+| `X` | `stepLevelTask` | `() void` |
+| `g` | `showTaskDialog` | `(int, int) void` |
+| `a` | `drawRoundedPanel` | `(javax.microedition.lcdui.Graphics, int, int, int, int, int) void` |
+| `f` | `queueTimedId` | `(int, int) void` |
+| `b` | `formatElapsedTime` | `(long) java.lang.String` |
+| `c` | `formatRecordTime` | `(long) java.lang.String` |
+| `t` | `onLevelCompleted` | `() void` |
+| `u` | `onLevelFailed` | `() void` |
+
+## `Player` (original `g`)
+
+### Fields
+
+| Original | Clean name | Type |
+| --- | --- | --- |
+| `ah` | `previousState` | `int` |
+| `ai` | `previousStateArg` | `int` |
+| `aj` | `maxMoveSpeedFixed` | `int` |
+| `ab` | `abilityFlags` | `int` |
+| `ac` | `excludedPathSegmentKey` | `int` |
+| `ad` | `disabledKeyMask` | `int` |
+| `ae` | `disabledKeyFramesRemaining` | `int` |
+| `al` | `aimTarget` | `Actor` |
+| `am` | `pendingInteractionActor` | `Actor` |
+| `af` | `allocateCollisionResultsForNextActor` | `int` |
+| `ag` | `scatteredRingRecoveryCount` | `int` |
+| `an` | `lastComboPressFrame` | `int` |
+| `ao` | `comboPressWithinWindow` | `boolean` |
+
+### Methods
+
+| Original | Clean name | Signature |
+| --- | --- | --- |
+| `v` | `hasAbilityFlag` | `(int) boolean` |
+| `j` | `resetPlayerStatics` | `() void` |
+| `a` | `initPlayer` | `(int, int, int, boolean, int) void` |
+| `D` | `isFollowingPath` | `() boolean` |
+| `P` | `isOnSegmentFlag512` | `() boolean` |
+| `E` | `hasCurrentSegmentFlag256` | `() boolean` |
+| `F` | `hasNextSegmentFlag256` | `() boolean` |
+| `Q` | `isOnPathFlag2048` | `() boolean` |
+| `G` | `advanceAlongPath` | `() void` |
+| `q` | `updateActor` | `() void` |
+| `i` | `setPlayerState` | `(int, int) void` |
+| `B` | `updateSpeedAnimation` | `(int) boolean` |
+| `R` | `requiresSlopeMotion` | `() boolean` |
+| `S` | `usesInclinedIdlePose` | `() boolean` |
+| `T` | `beginBrakeOrTurnAnimation` | `() void` |
+| `C` | `isActionChainAnimation` | `(int) boolean` |
+| `U` | `beginActionChain` | `() void` |
+| `w` | `forceBackwardInputForFrames` | `(int) void` |
+| `H` | `updatePathSlopeAcceleration` | `() void` |
+| `x` | `getBaseAnimationId` | `(int) int` |
+| `V` | `handleGroundControls` | `() void` |
+| `I` | `reverseFacing` | `() void` |
+| `W` | `handlePathControls` | `() void` |
+| `J` | `resolveMovementStep` | `() boolean` |
+| `K` | `resolveGroundContact` | `() boolean` |
+| `y` | `selectPathAnimation` | `(int) int` |
+| `L` | `tryAttachToPath` | `() boolean` |
+| `b` | `selectMoveAnimationBySpeed` | `(int, boolean) boolean` |
+| `X` | `updateLandingAnimation` | `() void` |
+| `D` | `applyMeteredSpeedBoost` | `(int) void` |
+| `z` | `dropUntilGroundContact` | `(int) void` |
+| `M` | `freezeControlUpdate` | `() void` |
+| `N` | `resumeControlUpdate` | `() void` |
+| `A` | `moveToTaskActorPosition` | `(int) void` |
+| `a` | `onActorInteraction` | `(Actor, int) void` |
+| `Y` | `checkLethalTileContact` | `() boolean` |
+| `Z` | `startDeathSequence` | `() void` |
+| `d` | `scatterRingsOrUseProtection` | `(int, int, int) boolean` |
+| `r` | `drawActor` | `() void` |
+| `a` | `handleActorContactMode` | `(Actor, int, int) void` |
+| `j` | `blockInputKeys` | `(int, int) void` |
+| `O` | `clearInputBlock` | `() void` |
+| `aa` | `updateTimedRegionCountdown` | `() void` |
+| `ab` | `launchAimedActor` | `() int` |
+| `a` | `findNearestDirectionalTarget` | `(boolean, boolean) Actor` |
+| `d` | `updateComboAnimation` | `(boolean) void` |
 
 ## `GloftSOUN` (original `GloftSOUN`)
 

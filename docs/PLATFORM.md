@@ -19,8 +19,8 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 
 | Method | J2ME APIs used |
 | --- | --- |
-| `a` | `lcdui.Graphics.drawLine`, `lcdui.Graphics.setClip`, `lcdui.Graphics.setColor` |
-| `r` | `lcdui.Graphics.drawRect`, `lcdui.Graphics.setColor` |
+| `drawActor` | `lcdui.Graphics.drawRect`, `lcdui.Graphics.setColor` |
+| `drawPathSegments` | `lcdui.Graphics.drawLine`, `lcdui.Graphics.setClip`, `lcdui.Graphics.setColor` |
 
 ## `Entity`
 
@@ -46,16 +46,16 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 | Method | J2ME APIs used |
 | --- | --- |
 | `<init>` | `lcdui.Display.getDisplay` |
-| `A` | `midlet.MIDlet.getAppProperty` |
-| `C` | `rms.RecordStore.openRecordStore`, `rms.RecordStore.setRecord` |
-| `D` | `rms.RecordStore.addRecord`, `rms.RecordStore.closeRecordStore`, `rms.RecordStore.getNumRecords`, `rms.RecordStore.getRecord`, `rms.RecordStore.openRecordStore` |
-| `G` | `lcdui.Graphics.drawRect`, `lcdui.Graphics.drawString`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.setClip`, `lcdui.Graphics.setColor` |
-| `U` | `lcdui.Graphics.drawString`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.setColor` |
-| `a` | `lcdui.Graphics.drawLine`, `lcdui.Graphics.getColor`, `lcdui.Graphics.setColor` |
-| `b` | `lcdui.Graphics.fillRect`, `lcdui.Graphics.setColor` |
+| `drawLevelAndHud` | `lcdui.Graphics.drawRect`, `lcdui.Graphics.drawString`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.setClip`, `lcdui.Graphics.setColor` |
+| `drawRoundedPanel` | `lcdui.Graphics.drawLine`, `lcdui.Graphics.getColor`, `lcdui.Graphics.setColor` |
+| `drawStageGroupTab` | `lcdui.Graphics.fillRect`, `lcdui.Graphics.setColor` |
+| `loadProgressRecord` | `rms.RecordStore.addRecord`, `rms.RecordStore.closeRecordStore`, `rms.RecordStore.getNumRecords`, `rms.RecordStore.getRecord`, `rms.RecordStore.openRecordStore` |
 | `onFrame` | `lcdui.Graphics.setColor` |
-| `x` | `lcdui.Graphics.setColor` |
-| `z` | `lcdui.Graphics.setColor` |
+| `runCreditsPhase` | `midlet.MIDlet.getAppProperty` |
+| `runStatePhase` | `lcdui.Graphics.setColor` |
+| `saveProgressRecord` | `rms.RecordStore.openRecordStore`, `rms.RecordStore.setRecord` |
+| `setRgbColor` | `lcdui.Graphics.setColor` |
+| `updateDebugInputAndOverlay` | `lcdui.Graphics.drawString`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.setColor` |
 
 ## `GameLib`
 

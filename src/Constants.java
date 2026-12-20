@@ -1,4 +1,4 @@
 interface Constants {
-   int[] a = new int[]{40};
-   int[] b = new int[]{65, 170};
+   int[] soundOptionLabelYPositions = new int[]{40};
+   int[] settingsOptionYPositions = new int[]{65, 170};
 }

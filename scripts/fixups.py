@@ -97,6 +97,12 @@ def main(root):
     edit("e", lambda t: re.sub(rf"(?<![\w.]){re.escape(field)}\.{re.escape(method)}\({re.escape(arg)}\)",
                                f"(({owner}){field}).{method}({arg})", t))
 
+    # 4. Same for a private Actor method called on Player-typed values: Player has its own
+    #    method with the same original name, so without the upcast Java would pick that one.
+    bounds = member("e", "y", "(I)V", classes, members)
+    edit("e", lambda t: re.sub(rf"(?<![\w.)])(?!this\.)(\w+)\.{re.escape(bounds)}\(",
+                               rf"(({owner})\1).{bounds}(", t))
+
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else ".")
