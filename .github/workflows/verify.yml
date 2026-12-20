@@ -71,6 +71,7 @@ jobs:
         env:
           JAVA8_HOME: ${{ steps.java8.outputs.path }}
         run: |
+          sudo apt-get update -qq > /dev/null
           sudo apt-get install -y -qq xvfb imagemagick > /dev/null
           scripts/smoke.sh game/game.jar 60
 
