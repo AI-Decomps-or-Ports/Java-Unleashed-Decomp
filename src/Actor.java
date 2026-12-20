@@ -105,6 +105,118 @@ public class Actor extends Entity {
    public static int suppressRingSpawnSoundFlag = 0;
    static int updatedDynamicSlot = -1;
 
+   // ---------------------------------------------------------------------------------------
+   // Named constants. They are compile-time constants, so javac inlines them and the compiled
+   // code is the same as with the plain numbers. Meanings come from reading the code; see also
+   // docs/objects.md.
+   // ---------------------------------------------------------------------------------------
+
+   /** Actor type: generic sprite, scenery or flagged collision object. */
+   private static final int TYPE_GENERIC = Integer.MIN_VALUE;
+   /** Actor type: region trigger that runs an action when watched actors are inside it. */
+   private static final int TYPE_REGION_TRIGGER = 37;
+   /** Actor type: region trigger that starts or stops scripted tasks. */
+   private static final int TYPE_REGION_TASK_TRIGGER = 38;
+   /** Actor type: trigger that tests the state of other actors. */
+   private static final int TYPE_STATE_TRIGGER = 39;
+   /** Actor type: camera region that limits the camera while the player is inside. */
+   private static final int TYPE_CAMERA_REGION = 40;
+   /** Actor type: object that plays an animation when the player comes near or touches it. */
+   private static final int TYPE_PROXIMITY_ANIMATED = 41;
+   /** Actor type: swinging chain of links the player can hang on. */
+   private static final int TYPE_SWING_CHAIN = 42;
+   /** Actor type: moving platform that can also collapse. */
+   private static final int TYPE_MOVING_PLATFORM = 44;
+   /** Actor type: lift that carries the player upward. */
+   private static final int TYPE_LIFT = 45;
+   /** Actor type: enemy-group encounter zone (see encounterZoneActor). */
+   private static final int TYPE_ENCOUNTER_ZONE = 48;
+   /** Actor type: short-lived animated effect that can hurt the player. */
+   private static final int TYPE_HAZARD_EFFECT = 49;
+   /** Actor type: hazard that starts moving when the player enters its region. */
+   private static final int TYPE_REGION_HAZARD = 50;
+   /** Actor type: checkpoint. */
+   private static final int TYPE_CHECKPOINT = 51;
+   /** Actor type: object that gives the player rings when touched. */
+   private static final int TYPE_RING_REWARD = 52;
+   /** Actor type: platform moving back and forth inside a rectangle; can crush the player. */
+   private static final int TYPE_CRUSHING_PLATFORM = 53;
+   /** Actor type: hazard that hurts the player on touch. */
+   private static final int TYPE_TOUCH_HAZARD = 54;
+   /** Actor type: the scrolling-stage boss (second boss kind; see bossActor). */
+   private static final int TYPE_SCROLLING_BOSS = 55;
+   /** Actor type: object with no update of its own (use unknown). */
+   private static final int TYPE_INERT = 56;
+   /** Actor type: falling hazard spawned in groups during the scrolling boss fight. */
+   private static final int TYPE_BOSS_FALLING_HAZARD = 58;
+   /** Actor type: moving hazard spawned during a boss encounter. */
+   private static final int TYPE_BOSS_MOVING_HAZARD = 59;
+   /** Actor type: companion actor linked to the scrolling boss (see bossAuxiliaryActor). */
+   private static final int TYPE_BOSS_COMPANION = 60;
+   /** Actor type: sprite placed relative to the camera (parallax decoration). */
+   private static final int TYPE_PARALLAX_SPRITE = 61;
+   /** Actor type: object that activates or synchronizes a boss encounter. */
+   private static final int TYPE_ENCOUNTER_SWITCH = 62;
+   /** Actor type: emitter that spawns TYPE_FALLING_HAZARD actors. */
+   private static final int TYPE_HAZARD_EMITTER = 63;
+   /** Actor type: falling hazard spawned by TYPE_HAZARD_EMITTER. */
+   private static final int TYPE_FALLING_HAZARD = 64;
+   /** Actor type: animated moving hazard or projectile. */
+   private static final int TYPE_PROJECTILE = 65;
+   /** Actor type: display-only actor made by the four-argument constructor. */
+   private static final int TYPE_DISPLAY = 99;
+   /** Actor type: spring or other launcher that throws the player. */
+   private static final int TYPE_LAUNCHER = 65537;
+   /** Actor type: breakable object (for example an item box). */
+   private static final int TYPE_BREAKABLE = 65538;
+   /** Actor type: the laser boss (first boss kind; see bossActor). */
+   private static final int TYPE_LASER_BOSS = 65539;
+   /** Actor type: patrolling enemy. */
+   private static final int TYPE_ENEMY = 65542;
+   /** Actor type: ring or other collectible. */
+   private static final int TYPE_COLLECTIBLE = 65543;
+   /** Actor type: enemy that leaps at the player. */
+   private static final int TYPE_LEAPING_ENEMY = 65545;
+   /** Actor type: tether / hook that links the player to a point (see playerLinkActor). */
+   private static final int TYPE_PLAYER_LINK = 65547;
+   /** Actor type: level-data alias of TYPE_ENEMY with another animation set; becomes TYPE_ENEMY. */
+   private static final int TYPE_ENEMY_ALT = 65548;
+   /** Actor type: the player. */
+   private static final int TYPE_PLAYER = 196608;
+   /** Actor type: short-lived animated effect, removed when its animation ends. */
+   private static final int TYPE_EFFECT = 1073741824;
+
+   /** drawFlags bit: sprite mirrored horizontally. Clear means the actor faces right. */
+   private static final int DRAW_FLIP_X = 1;
+   /** drawFlags bit: sprite mirrored vertically. */
+   private static final int DRAW_FLIP_Y = 2;
+   /** drawFlags bit: actor is disabled: neither updated nor drawn (Game.shouldUpdateActor). */
+   private static final int DRAW_DISABLED = 262144;
+   /** drawFlags bit: actor is activated (updated and drawn when near the camera). */
+   private static final int DRAW_ACTIVE = 2097152;
+   /** drawFlags bit: actor is updated and drawn even when not near the camera. */
+   private static final int DRAW_ACTIVE_ANYWHERE = 4194304;
+   /** drawFlags bit: actor is updated whenever it is visible, even when not activated. */
+   private static final int DRAW_ALWAYS_UPDATE = 1073741824;
+   /** drawFlags bit: actor is drawn whenever it is visible, even when not activated. */
+   private static final int DRAW_ALWAYS_DRAW = Integer.MIN_VALUE;
+
+   /** visibilityFlags bit: the actor's bounds overlap the on-screen update rectangle. */
+   private static final int VISIBLE_ON_SCREEN = 1;
+   /** visibilityFlags bit: the actor is inside the larger near-camera rectangle. */
+   private static final int VISIBLE_NEAR = 2;
+
+   /** Key mask (Game key bits): left d-pad plus the 1, 4 and 7 keys. */
+   private static final int KEYS_LEFT = 4242;
+   /** Key mask (Game key bits): right d-pad plus the 3, 6 and 9 keys. */
+   private static final int KEYS_RIGHT = 8776;
+
+   /** Speed-limit argument meaning "no limit" (adjustFacingRelativeVelocityX). */
+   private static final int NO_SPEED_LIMIT = 2139062143;
+   /** Boss state that switches to the pending state stored in params[10]. */
+   private static final int BOSS_STATE_GOTO_PENDING = 13;
+
+   /** Clears every per-actor field back to its default so a pooled actor can be reused. */
    public final void resetActor() {
       this.reset();
       this.xFixed = 0;
@@ -140,13 +252,17 @@ public class Actor extends Entity {
       this.stateFrameCounter = 0;
    }
 
+   /**
+    * Forgets all static actor references (player, boss, encounter actors). Called when a level
+    * is unloaded or restarted.
+    */
    static void clearStaticActors() {
       player = null;
       playerLinkActor = null;
       bossActor = null;
       if (spawnedType58Actors != null) {
-         for (int var0 = 0; var0 < spawnedType58Actors.length; var0++) {
-            spawnedType58Actors[var0] = null;
+         for (int i = 0; i < spawnedType58Actors.length; i++) {
+            spawnedType58Actors[i] = null;
          }
       }
 
@@ -159,71 +275,81 @@ public class Actor extends Entity {
       updatedDynamicSlot = -1;
    }
 
+   /**
+    * Packs position, flags, state, animation and params into an int array so the actor can be
+    * restored after a checkpoint restart. Index 8 is left unused; params start at index 11.
+    */
    final int[] saveState() {
-      int var1 = this.params != null ? this.params.length : 0;
-      int[] var2;
-      (var2 = new int[var1 + 11])[0] = this.uniqueId;
-      var2[1] = this.xFixed;
-      var2[2] = this.yFixed;
-      var2[3] = this.aframeOffsetXFixed;
-      var2[4] = this.aframeOffsetYFixed;
-      var2[5] = super.drawFlags;
-      var2[6] = this.state;
-      if (this.type == 40) {
-         var2[6] = 0;
+      int paramCount = this.params != null ? this.params.length : 0;
+      int[] saved;
+      (saved = new int[paramCount + 11])[0] = this.uniqueId;
+      saved[1] = this.xFixed;
+      saved[2] = this.yFixed;
+      saved[3] = this.aframeOffsetXFixed;
+      saved[4] = this.aframeOffsetYFixed;
+      saved[5] = super.drawFlags;
+      saved[6] = this.state;
+      if (this.type == TYPE_CAMERA_REGION) {
+         saved[6] = 0;
       }
 
-      var2[7] = this.stateArg;
-      var2[9] = this.getAnim();
-      var2[10] = this.getAFrame();
+      saved[7] = this.stateArg;
+      saved[9] = this.getAnim();
+      saved[10] = this.getAFrame();
 
-      for (int var3 = 0; var3 < var1; var3++) {
-         var2[var3 + 11] = this.params[var3];
+      for (int i = 0; i < paramCount; i++) {
+         saved[i + 11] = this.params[i];
       }
 
-      return var2;
+      return saved;
    }
 
-   final void loadState(int[] var1) {
-      this.xFixed = var1[1];
-      this.yFixed = var1[2];
-      this.aframeOffsetXFixed = var1[3];
-      this.aframeOffsetYFixed = var1[4];
-      super.drawFlags = var1[5];
-      this.state = var1[6];
-      this.stateArg = var1[7];
-      this.setAnim(var1[9], 0);
-      int var2 = this.params != null ? this.params.length : 0;
+   /** Restores the fields written by saveState() (the reverse of saveState). */
+   final void loadState(int[] saved) {
+      this.xFixed = saved[1];
+      this.yFixed = saved[2];
+      this.aframeOffsetXFixed = saved[3];
+      this.aframeOffsetYFixed = saved[4];
+      super.drawFlags = saved[5];
+      this.state = saved[6];
+      this.stateArg = saved[7];
+      this.setAnim(saved[9], 0);
+      int paramCount = this.params != null ? this.params.length : 0;
 
-      for (int var3 = 0; var3 < var2; var3++) {
-         this.params[var3] = var1[var3 + 11];
+      for (int i = 0; i < paramCount; i++) {
+         this.params[i] = saved[i + 11];
       }
    }
 
+   /**
+    * Recomputes visibilityFlags: VISIBLE_ON_SCREEN if the actor's bounds overlap the camera's
+    * update rectangle and VISIBLE_NEAR if it is inside the larger near-camera rectangle. Actors
+    * more than a screen width from the player stay invisible (0).
+    */
    final void updateVisibility() {
       this.visibilityFlags = 0;
       if (player.xFixed - this.xFixed > Game.viewWidth << 8 || player.xFixed - this.xFixed < -(Game.viewWidth << 8)) {
          return;
       }
 
-      if (this.type == 44 && this.state == 0) {
+      if (this.type == TYPE_MOVING_PLATFORM && this.state == 0) {
          this.setAnim(this.params[0], 0);
       }
 
-      int[] var1;
-      int var2;
-      if (this.type == 37
-         || this.type == 38
-         || this.type == 40
-         || this.type == 39
+      int[] box;
+      int i;
+      if (this.type == TYPE_REGION_TRIGGER
+         || this.type == TYPE_REGION_TASK_TRIGGER
+         || this.type == TYPE_CAMERA_REGION
+         || this.type == TYPE_STATE_TRIGGER
          || this.type == 43
          || this.type == 57
          || this.type == 47
-         || this.type == 48) {
-         var1 = this.updateBoundingBox();
+         || this.type == TYPE_ENCOUNTER_ZONE) {
+         box = this.updateBoundingBox();
 
-         for (var2 = 0; var2 < tempRect.length; var2++) {
-            tempRect[var2] = var1[var2];
+         for (i = 0; i < tempRect.length; i++) {
+            tempRect[i] = box[i];
          }
       } else {
          if (super.sprite != null) {
@@ -246,9 +372,9 @@ public class Actor extends Entity {
                tempRect[2] = this.xFixed + (tempRect[2] << 8);
                tempRect[1] = this.yFixed + (tempRect[1] << 8);
                tempRect[3] = this.yFixed + (tempRect[3] << 8);
-            } catch (Exception var4) {
+            } catch (Exception e) {
                System.out.println("error in screen test act id = " + this.actorId);
-               var4.printStackTrace();
+               e.printStackTrace();
             }
          }
       }
@@ -261,7 +387,7 @@ public class Actor extends Entity {
          this.visibilityFlags |= 2;
       }
 
-      if ((this.type == 47 || this.type == 43 || this.type == 57 || this.type == 48 || this.type == 40) && rectsOverlap(tempRect, Game.nearRect)) {
+      if ((this.type == 47 || this.type == 43 || this.type == 57 || this.type == TYPE_ENCOUNTER_ZONE || this.type == TYPE_CAMERA_REGION) && rectsOverlap(tempRect, Game.nearRect)) {
          this.visibilityFlags |= 2;
          if (this.type == 43 || this.type == 57) {
             this.visibilityFlags |= 1;
@@ -269,132 +395,159 @@ public class Actor extends Entity {
       }
    }
 
-   public static boolean isCollisionCodeOne(int var0) {
-      if (var0 == 1) {
+   /** Returns true if a tile collision code is 1. */
+   public static boolean isCollisionCodeOne(int code) {
+      if (code == 1) {
           return true;
       } else {
           return false;
       }
    }
 
-   public static boolean isCollisionCodeZero(int var0) {
-      if (var0 == 0) {
+   /** Returns true if a tile collision code is 0 (empty). */
+   public static boolean isCollisionCodeZero(int code) {
+      if (code == 0) {
           return true;
       } else {
           return false;
       }
    }
 
-   static final boolean pointInRect(int var0, int var1, int var2, int var3, int var4, int var5) {
-      if (between(var0, var2, var4) && between(var1, var3, var5)) {
+   /**
+    * Returns true if the point lies inside the rectangle (inclusive). The corners may be given
+    * in either order.
+    */
+   static final boolean pointInRect(int x, int y, int left, int top, int right, int bottom) {
+      if (between(x, left, right) && between(y, top, bottom)) {
           return true;
       } else {
           return false;
       }
    }
 
-   public static final boolean pointInRect(int var0, int var1, int[] var2) {
-      if (between(var0, var2[0], var2[2]) && between(var1, var2[1], var2[3])) {
+   /** Returns true if the point lies inside rect {left, top, right, bottom} (inclusive). */
+   public static final boolean pointInRect(int x, int y, int[] rect) {
+      if (between(x, rect[0], rect[2]) && between(y, rect[1], rect[3])) {
           return true;
       } else {
           return false;
       }
    }
 
-   private static boolean rectsOverlap(int[] var0, int[] var1) {
-       if (!(var0[0] <= var1[2] && var0[2] >= var1[0] && var0[1] <= var1[3] && var0[3] >= var1[1])) {
+   /** Returns true if two {left, top, right, bottom} rectangles overlap (touching counts). */
+   private static boolean rectsOverlap(int[] a, int[] b) {
+       if (!(a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1])) {
            return false;
        } else {
            return true;
        }
    }
 
-   static final boolean rectsOverlap(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-       if (!(var0 <= var6 && var2 >= var4 && var1 <= var7 && var3 >= var5)) {
+   /** Returns true if two rectangles given by their edges overlap (touching counts). */
+   static final boolean rectsOverlap(int left1, int top1, int right1, int bottom1, int left2, int top2, int right2, int bottom2) {
+       if (!(left1 <= right2 && right1 >= left2 && top1 <= bottom2 && bottom1 >= top2)) {
            return false;
        } else {
            return true;
        }
    }
 
-   private static boolean movingActorsOverlap(Actor var0, Actor var1) {
-      int var2 = 0;
-      int var3 = 0;
-      int var4 = 0;
-      int var5 = 0;
-      int var6 = 0;
-      int var7 = 0;
-      int var8 = 0;
-      int var9 = 0;
-      if (var0.velX >= 0) {
-         var3 = var0.velX;
+   /**
+    * Returns true if the bounding boxes of two actors overlap after each box is stretched by
+    * that actor's velocity this frame (a swept test, so fast actors do not pass through each
+    * other).
+    */
+   private static boolean movingActorsOverlap(Actor a, Actor b) {
+      int aExtendLeft = 0;
+      int aExtendRight = 0;
+      int aExtendUp = 0;
+      int aExtendDown = 0;
+      int bExtendLeft = 0;
+      int bExtendRight = 0;
+      int bExtendUp = 0;
+      int bExtendDown = 0;
+      if (a.velX >= 0) {
+         aExtendRight = a.velX;
       } else {
-         var2 = var0.velX;
+         aExtendLeft = a.velX;
       }
 
-      if (var0.velY >= 0) {
-         var5 = var0.velY;
+      if (a.velY >= 0) {
+         aExtendDown = a.velY;
       } else {
-         var4 = var0.velY;
+         aExtendUp = a.velY;
       }
 
-      if (var1.velX >= 0) {
-         var7 = var1.velX;
+      if (b.velX >= 0) {
+         bExtendRight = b.velX;
       } else {
-         var6 = var1.velX;
+         bExtendLeft = b.velX;
       }
 
-      if (var1.velY >= 0) {
-         var9 = var1.velY;
+      if (b.velY >= 0) {
+         bExtendDown = b.velY;
       } else {
-         var8 = var1.velY;
+         bExtendUp = b.velY;
       }
 
       return rectsOverlap(
-         var0.bbox[0] + var0.xFixed + var2,
-         var0.bbox[1] + var0.yFixed + var4,
-         var0.bbox[2] + var0.xFixed + var3,
-         var0.bbox[3] + var0.yFixed + var5,
-         var1.bbox[0] + var1.xFixed + var6,
-         var1.bbox[1] + var1.yFixed + var8,
-         var1.bbox[2] + var1.xFixed + var7,
-         var1.bbox[3] + var1.yFixed + var9
+         a.bbox[0] + a.xFixed + aExtendLeft,
+         a.bbox[1] + a.yFixed + aExtendUp,
+         a.bbox[2] + a.xFixed + aExtendRight,
+         a.bbox[3] + a.yFixed + aExtendDown,
+         b.bbox[0] + b.xFixed + bExtendLeft,
+         b.bbox[1] + b.yFixed + bExtendUp,
+         b.bbox[2] + b.xFixed + bExtendRight,
+         b.bbox[3] + b.yFixed + bExtendDown
       );
    }
 
-   private static boolean actorOverlapsRect(Actor var0, int[] var1) {
+   /**
+    * Returns true if the actor's world bounding box overlaps rect {left, top, right, bottom}.
+    */
+   private static boolean actorOverlapsRect(Actor actor, int[] rect) {
       return rectsOverlap(
-         var0.bbox[0] + var0.xFixed, var0.bbox[1] + var0.yFixed, var0.bbox[2] + var0.xFixed, var0.bbox[3] + var0.yFixed, var1[0], var1[1], var1[2], var1[3]
+         actor.bbox[0] + actor.xFixed, actor.bbox[1] + actor.yFixed, actor.bbox[2] + actor.xFixed, actor.bbox[3] + actor.yFixed, rect[0], rect[1], rect[2], rect[3]
       );
    }
 
-   private static boolean actorOriginInside(Actor var0, Actor var1) {
+   /** Returns true if actor's position (origin) lies inside container's world bounding box. */
+   private static boolean actorOriginInside(Actor actor, Actor container) {
       return pointInRect(
-         var0.xFixed, var0.yFixed, var1.xFixed + var1.bbox[0], var1.yFixed + var1.bbox[1], var1.xFixed + var1.bbox[2], var1.yFixed + var1.bbox[3]
+         actor.xFixed, actor.yFixed, container.xFixed + container.bbox[0], container.yFixed + container.bbox[1], container.xFixed + container.bbox[2], container.yFixed + container.bbox[3]
       );
    }
 
+   /**
+    * Returns true if the player's position lies inside this actor's bbox (used only where bbox
+    * holds world coordinates).
+    */
    private boolean containsPlayer() {
       return pointInRect(player.xFixed, player.yFixed, this.bbox);
    }
 
-   private static boolean rectsOverlapScratch(int[] var0, int var1, int[] var2, int var3) {
-      if (var0[0] <= var2[6] && var2[4] <= var0[2] && var0[1] <= var2[7] && var2[5] <= var0[3]) {
+   /**
+    * Returns true if rect overlaps the rectangle stored in scratch[4..7]. The two int arguments
+    * are not used.
+    */
+   private static boolean rectsOverlapScratch(int[] rect, int unusedIndex, int[] scratch, int unusedIndex2) {
+      if (rect[0] <= scratch[6] && scratch[4] <= rect[2] && rect[1] <= scratch[7] && scratch[5] <= rect[3]) {
           return true;
       } else {
           return false;
       }
    }
 
-   private static boolean between(int var0, int var1, int var2) {
-      if (var1 < var2) {
-          if (var0 >= var1 && var0 <= var2) {
+   /** Returns true if value lies between the two bounds (inclusive), in either order. */
+   private static boolean between(int value, int bound1, int bound2) {
+      if (bound1 < bound2) {
+          if (value >= bound1 && value <= bound2) {
               return true;
           } else {
               return false;
           }
       } else {
-          if (var0 >= var2 && var0 <= var1) {
+          if (value >= bound2 && value <= bound1) {
               return true;
           } else {
               return false;
@@ -402,15 +555,16 @@ public class Actor extends Entity {
       }
    }
 
-   private static boolean betweenWithMargin(int var0, int var1, int var2, int var3) {
-      if (var1 < var2) {
-          if (var0 >= var1 - var3 && var0 <= var2 + var3) {
+   /** Like between(), but widens the range by margin on both sides. */
+   private static boolean betweenWithMargin(int value, int bound1, int bound2, int margin) {
+      if (bound1 < bound2) {
+          if (value >= bound1 - margin && value <= bound2 + margin) {
               return true;
           } else {
               return false;
           }
       } else {
-          if (var0 >= var2 - var3 && var0 <= var1 + var3) {
+          if (value >= bound2 - margin && value <= bound1 + margin) {
               return true;
           } else {
               return false;
@@ -418,38 +572,47 @@ public class Actor extends Entity {
       }
    }
 
-   public static final int approxDistance(int var0, int var1) {
-      if (var0 < 0) {
-         var0 = -var0;
+   /**
+    * Approximates sqrt(dx*dx + dy*dy) with shifts and adds: about 0.96*max + 0.40*min. Works in
+    * any unit.
+    */
+   public static final int approxDistance(int dx, int dy) {
+      if (dx < 0) {
+         dx = -dx;
       }
 
-      if (var1 < 0) {
-         var1 = -var1;
+      if (dy < 0) {
+         dy = -dy;
       }
 
-      int var2;
-      int var3;
-      if (var0 < var1) {
-         var2 = var0;
-         var3 = var1;
+      int minor;
+      int major;
+      if (dx < dy) {
+         minor = dx;
+         major = dy;
       } else {
-         var2 = var1;
-         var3 = var0;
+         minor = dy;
+         major = dx;
       }
 
-      return (var3 << 8) + (var3 << 3) - (var3 << 4) - (var3 << 1) + (var2 << 7) - (var2 << 5) + (var2 << 3) - (var2 << 1) >> 8;
+      return (major << 8) + (major << 3) - (major << 4) - (major << 1) + (minor << 7) - (minor << 5) + (minor << 3) - (minor << 1) >> 8;
    }
 
-   public boolean isPressingForward(boolean var1) {
-      int var2 = var1 ? Game.keysPressed : Game.keysHeld;
+   /**
+    * Returns true if a key pointing AWAY from the way the actor faces is down now
+    * (currentlyDown) or was newly pressed this frame (!currentlyDown). Despite the name, this is
+    * the "brake / turn around" test: facing right it checks the left keys.
+    */
+   public boolean isPressingForward(boolean currentlyDown) {
+      int keys = currentlyDown ? Game.keysPressed : Game.keysHeld;
       if ((super.drawFlags & 1) == 0) {
-          if ((var2 & 4242) != 0) {
+          if ((keys & 4242) != 0) {
               return true;
           } else {
               return false;
           }
       } else {
-          if ((var2 & 8776) != 0) {
+          if ((keys & 8776) != 0) {
               return true;
           } else {
               return false;
@@ -457,16 +620,21 @@ public class Actor extends Entity {
       }
    }
 
-   public boolean isPressingBackward(boolean var1) {
-      int var2 = var1 ? Game.keysPressed : Game.keysHeld;
+   /**
+    * Returns true if a key pointing the SAME way the actor faces is down now (currentlyDown) or
+    * was newly pressed this frame (!currentlyDown). Despite the name, this is the "accelerate"
+    * test: facing right it checks the right keys.
+    */
+   public boolean isPressingBackward(boolean currentlyDown) {
+      int keys = currentlyDown ? Game.keysPressed : Game.keysHeld;
       if ((super.drawFlags & 1) != 0) {
-          if ((var2 & 4242) != 0) {
+          if ((keys & 4242) != 0) {
               return true;
           } else {
               return false;
           }
       } else {
-          if ((var2 & 8776) != 0) {
+          if ((keys & 8776) != 0) {
               return true;
           } else {
               return false;
@@ -558,7 +726,7 @@ public class Actor extends Entity {
       this.xFixed = var2 << 8;
       this.yFixed = var3 << 8;
       this.layer = (byte)var4;
-      this.type = 99;
+      this.type = TYPE_DISPLAY;
       super.sprite = getSprite(var1);
       super.drawFlags = -2147483616;
    }
@@ -574,20 +742,20 @@ public class Actor extends Entity {
       }
 
       switch (this.type) {
-         case 50:
-         case 53:
-         case 54:
-         case 55:
-         case 58:
-         case 59:
-         case 60:
-         case 64:
-         case 65:
-         case 65539:
+         case TYPE_REGION_HAZARD:
+         case TYPE_CRUSHING_PLATFORM:
+         case TYPE_TOUCH_HAZARD:
+         case TYPE_SCROLLING_BOSS:
+         case TYPE_BOSS_FALLING_HAZARD:
+         case TYPE_BOSS_MOVING_HAZARD:
+         case TYPE_BOSS_COMPANION:
+         case TYPE_FALLING_HAZARD:
+         case TYPE_PROJECTILE:
+         case TYPE_LASER_BOSS:
          case 65540:
-         case 65542:
-         case 65545:
-         case 196608:
+         case TYPE_ENEMY:
+         case TYPE_LEAPING_ENEMY:
+         case TYPE_PLAYER:
             this.tileCollisionResults = new byte[3][8];
          default:
             if (Player.allocateCollisionResultsForNextActor == 1) {
@@ -615,7 +783,7 @@ public class Actor extends Entity {
    /** Sets up params and state for this actor's type from its level data. Inlined by the original's optimizer. */
    private void initTypeParams(int[] var4) {
       switch (this.type) {
-      case 65537:
+      case TYPE_LAUNCHER:
          this.params = new int[10];
          this.params[0] = var4[1];
          this.params[1] = var4[2] * 95 / 100;
@@ -672,13 +840,13 @@ public class Actor extends Entity {
          this.params[6] = 1;
          this.layer = (byte)var4[4];
          return;
-      case 54:
+      case TYPE_TOUCH_HAZARD:
          this.setFacingFlag(var4[0]);
          this.params = new int[var4.length];
          System.arraycopy(var4, 0, this.params, 0, var4.length);
          this.state = 0;
          return;
-      case 65545:
+      case TYPE_LEAPING_ENEMY:
          this.state = 1;
          this.setFacingFlag(var4[0]);
          this.params = new int[5];
@@ -689,7 +857,7 @@ public class Actor extends Entity {
          this.params[4] = 0;
          this.layer = (byte)var4[6];
          return;
-      case 65548:
+      case TYPE_ENEMY_ALT:
          this.state = 1024;
          this.setFacingFlag(var4[0]);
          this.params = new int[25];
@@ -730,10 +898,10 @@ public class Actor extends Entity {
 
                this.layer = (byte)var4[6];
                this.flags |= 2359296;
-               this.type = 65542;
+               this.type = TYPE_ENEMY;
                return;
          }
-      case 65542:
+      case TYPE_ENEMY:
          this.state = 1024;
          this.setFacingFlag(var4[0]);
          this.params = new int[25];
@@ -779,7 +947,7 @@ public class Actor extends Entity {
                this.flags |= 2359296;
                return;
          }
-      case 65543:
+      case TYPE_COLLECTIBLE:
          this.state = 1;
          this.setFacingFlag(var4[0]);
          this.params = new int[10];
@@ -798,7 +966,7 @@ public class Actor extends Entity {
 
          this.layer = (byte)var4[2];
          return;
-      case 65538:
+      case TYPE_BREAKABLE:
          this.setFacingFlag(var4[0]);
          this.params = new int[var4.length];
          System.arraycopy(var4, 0, this.params, 0, var4.length);
@@ -806,7 +974,7 @@ public class Actor extends Entity {
          super.drawFlags |= 1073741824;
          this.flags |= 262144;
          return;
-      case 56:
+      case TYPE_INERT:
          this.setFacingFlag(var4[0]);
          this.params = new int[var4.length];
          System.arraycopy(var4, 0, this.params, 0, var4.length);
@@ -814,7 +982,7 @@ public class Actor extends Entity {
          this.state = 0;
          super.drawFlags |= 1073741824;
          return;
-      case 61:
+      case TYPE_PARALLAX_SPRITE:
          this.setFacingFlag(var4[0]);
          this.params = new int[4];
          System.arraycopy(var4, 0, this.params, 0, var4.length);
@@ -822,16 +990,16 @@ public class Actor extends Entity {
          this.params[2] = this.xFixed >> 8;
          this.params[3] = this.yFixed >> 8;
          return;
-      case Integer.MIN_VALUE:
-      case 41:
-      case 51:
-      case 62:
+      case TYPE_GENERIC:
+      case TYPE_PROXIMITY_ANIMATED:
+      case TYPE_CHECKPOINT:
+      case TYPE_ENCOUNTER_SWITCH:
          this.setFacingFlag(var4[0]);
          this.params = var4;
          this.layer = (byte)this.params[2];
          // The labeled block and the second return reproduce the original's jump layout.
          setState: {
-            if (this.type == 51) {
+            if (this.type == TYPE_CHECKPOINT) {
                if (this.params[1] == 0) {
                   this.state = 0;
                   break setState;
@@ -844,18 +1012,18 @@ public class Actor extends Entity {
          }
 
          return;
-      case 37:
-      case 38:
-      case 39:
-      case 40:
+      case TYPE_REGION_TRIGGER:
+      case TYPE_REGION_TASK_TRIGGER:
+      case TYPE_STATE_TRIGGER:
+      case TYPE_CAMERA_REGION:
          this.params = var4;
          this.updateBoundingBox();
          return;
-      case 42:
+      case TYPE_SWING_CHAIN:
          this.initChainParams(var4);
          this.flags |= 270336;
          return;
-      case 44:
+      case TYPE_MOVING_PLATFORM:
          this.params = new int[10];
 
          for (int var13 = 0; var13 < var4.length; var13++) {
@@ -873,7 +1041,7 @@ public class Actor extends Entity {
          }
 
          return;
-      case 45:
+      case TYPE_LIFT:
          this.state = 1;
          this.params = new int[4];
          this.params[0] = var4[1];
@@ -883,7 +1051,7 @@ public class Actor extends Entity {
          this.layer = (byte)var4[2];
          this.flags |= 1;
          return;
-      case 65539:
+      case TYPE_LASER_BOSS:
          this.state = 0;
          this.params = new int[30];
          this.params[0] = var4[1];
@@ -891,14 +1059,14 @@ public class Actor extends Entity {
          this.tileCollisionFlags = 82;
          this.params[25] = 0;
          return;
-      case 58:
-      case 59:
+      case TYPE_BOSS_FALLING_HAZARD:
+      case TYPE_BOSS_MOVING_HAZARD:
       case 65540:
          this.state = 1;
          this.params = new int[var4.length];
          System.arraycopy(var4, 0, this.params, 0, var4.length);
          return;
-      case 55:
+      case TYPE_SCROLLING_BOSS:
          this.state = 0;
          this.params = new int[30];
          this.params[0] = var4[1];
@@ -909,19 +1077,19 @@ public class Actor extends Entity {
          this.params[1] = 6;
          this.params[25] = 0;
          return;
-      case 60:
+      case TYPE_BOSS_COMPANION:
          this.state = 0;
          this.params = new int[var4.length];
          System.arraycopy(var4, 0, this.params, 0, var4.length);
          return;
-      case 65547:
+      case TYPE_PLAYER_LINK:
          super.drawFlags |= 1082130432;
          playerLinkActor = this;
          this.params = new int[5];
          System.arraycopy(var4, 0, this.params, 0, var4.length);
          this.layer = 21;
          return;
-      case 48:
+      case TYPE_ENCOUNTER_ZONE:
          this.state = 0;
          this.params = new int[16];
          this.params[0] = this.xFixed - ((var4[1] << 8) + (var4[3] << 8)) / 2;
@@ -942,7 +1110,7 @@ public class Actor extends Entity {
          this.layer = (byte)var4[6];
          encounterZoneActor = this;
          return;
-      case 50:
+      case TYPE_REGION_HAZARD:
          this.state = 0;
          this.params = new int[4];
          this.params[0] = this.xFixed + (var4[1] << 8);
@@ -953,13 +1121,13 @@ public class Actor extends Entity {
          this.tileCollisionFlags = 115;
          super.drawFlags |= 1073741824;
          return;
-      case 52:
+      case TYPE_RING_REWARD:
          this.state = 0;
          this.setFacingFlag(var4[0]);
          this.params = var4;
          this.layer = (byte)this.params[2];
          return;
-      case 53:
+      case TYPE_CRUSHING_PLATFORM:
          this.state = 0;
          this.params = new int[7];
          this.params[0] = this.xFixed + (var4[1] << 8);
@@ -976,19 +1144,19 @@ public class Actor extends Entity {
 
          this.layer = (byte)var4[8];
          return;
-      case 63:
+      case TYPE_HAZARD_EMITTER:
          this.state = 0;
          this.params = new int[1];
          this.params[0] = var4[0];
          this.layer = 30;
          return;
-      case 64:
+      case TYPE_FALLING_HAZARD:
          this.state = 0;
          this.params = new int[1];
          this.params[0] = var4[0];
          this.layer = 30;
          return;
-      case 65:
+      case TYPE_PROJECTILE:
          this.tileCollisionFlags = 115;
          break;
       }
@@ -1017,7 +1185,7 @@ public class Actor extends Entity {
    final void deactivate() {
       super.drawFlags &= -2097153;
       super.drawFlags &= -1073741825;
-      if (this.type == 40 && this.state == 1 && Game.activeCameraRegionActor == this) {
+      if (this.type == TYPE_CAMERA_REGION && this.state == 1 && Game.activeCameraRegionActor == this) {
          Game.activeCameraRegionActor.state = 0;
          Game.activeCameraRegionActor = null;
          this.resetCameraBounds();
@@ -1076,29 +1244,29 @@ public class Actor extends Entity {
    }
 
    final int[] updateBoundingBox() {
-       if (this.type == 37 || this.type == 38) {
+       if (this.type == TYPE_REGION_TRIGGER || this.type == TYPE_REGION_TASK_TRIGGER) {
            this.bbox[0] = this.xFixed;
            this.bbox[1] = this.yFixed;
            this.bbox[2] = this.xFixed + (this.params[0] << 8);
            this.bbox[3] = this.yFixed + (this.params[1] << 8);
-       } else if (this.type == 40) {
+       } else if (this.type == TYPE_CAMERA_REGION) {
            this.bbox[0] = this.xFixed + (this.params[3] << 8);
            this.bbox[1] = this.yFixed + (this.params[4] << 8);
            this.bbox[2] = this.bbox[0] + (this.params[5] << 8);
            this.bbox[3] = this.bbox[1] + (this.params[6] << 8);
-       } else if (this.type == 39) {
+       } else if (this.type == TYPE_STATE_TRIGGER) {
            this.bbox[0] = this.xFixed;
            this.bbox[1] = this.yFixed;
            this.bbox[2] = this.xFixed + 4096;
            this.bbox[3] = this.yFixed + 4096;
-       } else if (this.type == 43 || this.type == 47 || this.type == 57 || this.type == 48) {
+       } else if (this.type == 43 || this.type == 47 || this.type == 57 || this.type == TYPE_ENCOUNTER_ZONE) {
            this.bbox[0] = this.params[0];
            this.bbox[1] = this.params[1];
            this.bbox[2] = this.params[2];
            this.bbox[3] = this.params[3];
        } else if (super.sprite != null) {
            this.updateAFrameOffsets();
-           if (!(this.type != 196608 && this.type != 44 && this.type != 45 && this.type != 65543 && this.type != 65538 && this.type != 65539 && this.type != 53 && this.type != 54 && this.type != 65542 && this.type != 55 && this.type != 60 && (this.flags & 524288) == 0)) {
+           if (!(this.type != TYPE_PLAYER && this.type != TYPE_MOVING_PLATFORM && this.type != TYPE_LIFT && this.type != TYPE_COLLECTIBLE && this.type != TYPE_BREAKABLE && this.type != TYPE_LASER_BOSS && this.type != TYPE_CRUSHING_PLATFORM && this.type != TYPE_TOUCH_HAZARD && this.type != TYPE_ENEMY && this.type != TYPE_SCROLLING_BOSS && this.type != TYPE_BOSS_COMPANION && (this.flags & 524288) == 0)) {
                super.sprite.getAFrameRect(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.getClampedAFrame(), 0), 0, this.bbox, super.drawFlags);
                this.bbox[2] += this.bbox[0];
                this.bbox[3] += this.bbox[1];
@@ -1210,103 +1378,103 @@ public class Actor extends Entity {
       }
 
       switch (this.type) {
-      case 65537:
+      case TYPE_LAUNCHER:
          this.updatePlayerLauncher();
          return;
-      case 65539:
+      case TYPE_LASER_BOSS:
          this.updateLaserBoss();
          break;
-      case 55:
+      case TYPE_SCROLLING_BOSS:
          this.updateScrollingBoss();
          return;
-      case 58:
+      case TYPE_BOSS_FALLING_HAZARD:
          this.N();
          return;
-      case 59:
+      case TYPE_BOSS_MOVING_HAZARD:
          this.P();
          return;
-      case 60:
+      case TYPE_BOSS_COMPANION:
          this.Q();
          return;
-      case 65542:
+      case TYPE_ENEMY:
          this.T();
          return;
-      case 65543:
+      case TYPE_COLLECTIBLE:
          this.updateCollectibleState();
          return;
-      case 37:
+      case TYPE_REGION_TRIGGER:
          this.updateRegionActorTrigger(false);
          return;
-      case 38:
+      case TYPE_REGION_TASK_TRIGGER:
          this.updateRegionActorTrigger(true);
          return;
-      case 39:
+      case TYPE_STATE_TRIGGER:
          this.updateActorStateTrigger();
          return;
-      case 40:
+      case TYPE_CAMERA_REGION:
          this.updateCameraBoundsTrigger();
          return;
-      case Integer.MIN_VALUE:
+      case TYPE_GENERIC:
          this.setAnimationFromParams();
          return;
-      case 61:
+      case TYPE_PARALLAX_SPRITE:
          this.updateParallaxPosition();
          return;
-      case 41:
+      case TYPE_PROXIMITY_ANIMATED:
          this.updateProximityAnimation();
          return;
-      case 49:
-      case 1073741824:
+      case TYPE_HAZARD_EFFECT:
+      case TYPE_EFFECT:
          this.updateEffectActor();
          return;
-      case 44:
+      case TYPE_MOVING_PLATFORM:
          this.updateMovingPlatform();
          return;
-      case 45:
+      case TYPE_LIFT:
          this.ad();
          return;
-      case 65547:
+      case TYPE_PLAYER_LINK:
          this.updatePlayerLinkActor(null);
          return;
-      case 48:
+      case TYPE_ENCOUNTER_ZONE:
          this.updateEncounterZone();
          return;
-      case 52:
+      case TYPE_RING_REWARD:
          this.updateRingRewardPickup();
          return;
-      case 54:
+      case TYPE_TOUCH_HAZARD:
          this.H();
          return;
-      case 65545:
+      case TYPE_LEAPING_ENEMY:
          this.V();
          return;
-      case 42:
+      case TYPE_SWING_CHAIN:
          this.updateSwingingActor();
          return;
-      case 50:
+      case TYPE_REGION_HAZARD:
          this.updateRegionHazard();
          return;
-      case 53:
+      case TYPE_CRUSHING_PLATFORM:
          this.updateCrushingPlatform();
          return;
-      case 63:
+      case TYPE_HAZARD_EMITTER:
          this.ak();
          return;
-      case 64:
+      case TYPE_FALLING_HAZARD:
          this.updateFallingActor();
          return;
-      case 65:
+      case TYPE_PROJECTILE:
          this.am();
          return;
-      case 65538:
+      case TYPE_BREAKABLE:
          this.I();
          return;
-      case 56:
+      case TYPE_INERT:
          return;
-      case 62:
+      case TYPE_ENCOUNTER_SWITCH:
          this.J();
          return;
-      case 51:
+      case TYPE_CHECKPOINT:
          this.updateCheckpointTrigger();
          break;
       }
@@ -1461,7 +1629,7 @@ public class Actor extends Entity {
                   this.params[7] = 0;
                   Player.excludedPathSegmentKey = -1;
                   Game.playGameSound(1, -1, false);
-                  if (player.attachedActor != null && player.attachedActor.type == 45) {
+                  if (player.attachedActor != null && player.attachedActor.type == TYPE_LIFT) {
                      player.attachedActor.setAnim(2, 0);
                      player.attachedActor.state = 8;
                      Player.clearInputBlock();
@@ -2240,35 +2408,35 @@ public class Actor extends Entity {
          return;
       }
 
-      if (this.type == 55 && Game.taskRunning) {
+      if (this.type == TYPE_SCROLLING_BOSS && Game.taskRunning) {
          return;
       }
 
-      if (this.type == 65543 && this.params[2] == 1 && Game.frameCounter % 2 == 1 && this.params[3] >= player.params[22] * 3 / 5
-         || this.type == 65542 && (this.getAnim() == 9 || this.getAnim() == 7) && Game.frameCounter % 2 == 1) {
+      if (this.type == TYPE_COLLECTIBLE && this.params[2] == 1 && Game.frameCounter % 2 == 1 && this.params[3] >= player.params[22] * 3 / 5
+         || this.type == TYPE_ENEMY && (this.getAnim() == 9 || this.getAnim() == 7) && Game.frameCounter % 2 == 1) {
          return;
       }
 
-      if (this.type == 42) {
+      if (this.type == TYPE_SWING_CHAIN) {
          this.drawChain(GameLib.graphics);
          return;
       }
 
       int var14 = (this.xFixed >> 8) - Entity.getScrollX(1);
       int var15 = (this.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
-      if (this.type != 65543 || this.params[5] != 1) {
+      if (this.type != TYPE_COLLECTIBLE || this.params[5] != 1) {
          this.setPosition(var14, var15);
       }
 
-      if (this.type == 48 && this.params[11] == 1) {
+      if (this.type == TYPE_ENCOUNTER_ZONE && this.params[11] == 1) {
          this.drawScoreboardOverlay();
       }
 
-      if (this.type == 48 && (this.state == 0 || this.state == 3)) {
+      if (this.type == TYPE_ENCOUNTER_ZONE && (this.state == 0 || this.state == 3)) {
          return;
       }
 
-      if (this.type == 196608 && playerLinkActor != null && playerLinkActor.state != 0) {
+      if (this.type == TYPE_PLAYER && playerLinkActor != null && playerLinkActor.state != 0) {
          Actor var21 = this;
          int var22 = (playerLinkActor.xFixed >> 8) - Entity.getScrollX(1);
          int var23 = (playerLinkActor.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
@@ -2315,7 +2483,7 @@ public class Actor extends Entity {
          );
       }
 
-      if (this.type == 61
+      if (this.type == TYPE_PARALLAX_SPRITE
          && (
             bossActor.state == 23
                || bossActor.state == 24
@@ -2332,12 +2500,12 @@ public class Actor extends Entity {
       }
 
       this.paint();
-      if (this.type == 45 && this.state == 4) {
+      if (this.type == TYPE_LIFT && this.state == 4) {
          int var29 = (this.params[0] - this.params[3] / 2 + 1) / 3;
          Game.fontSprites[0].drawString(GameLib.graphics, "" + var29, super.posX - 5, super.posY - 45, 0);
-      } else if (this.type == 65542 && (this.state == 256 || this.state == 512) && this.params[18] >= 1) {
+      } else if (this.type == TYPE_ENEMY && (this.state == 256 || this.state == 512) && this.params[18] >= 1) {
          Game.fontSprites[0].drawString(GameLib.graphics, "" + this.params[18], super.posX - 5, (this.bbox[1] >> 8) + super.posY - 20, 0);
-      } else if (this.type == 65539 && this.state == 4) {
+      } else if (this.type == TYPE_LASER_BOSS && this.state == 4) {
          if (this.params[16] != -1) {
             GameLib.setColor(16711680);
             GameLib.drawLine(
@@ -2385,12 +2553,12 @@ public class Actor extends Entity {
                   GameLib.graphics, 27, Game.frameCounter % 3, this.params[18] - Game.cameraX, this.params[19] - Game.cameraY, 0, 0, 0
                );
          }
-      } else if (this.type == 65539 && this.state == 16 && player.yFixed <= 45568) {
+      } else if (this.type == TYPE_LASER_BOSS && this.state == 16 && player.yFixed <= 45568) {
          if (this.params[12] >= 0) {
             int var30 = this.xFixed < 0 ? 10 : 230;
             Game.sprites[22].paintAFrame(GameLib.graphics, 35, this.params[12], var30, 140, 0, 0, 0);
          }
-      } else if (this.type == 65539
+      } else if (this.type == TYPE_LASER_BOSS
          && (this.state == 7 || this.state == 8 || this.state == 9 || this.state == 11 || this.state == 10 || this.state == 6)) {
          if (this.state == 9) {
             Game.sprites[22].paintAFrame(GameLib.graphics, 32, this.params[11] % 4, super.posX, super.posY - 20, 0, 0, 0);
@@ -2400,7 +2568,7 @@ public class Actor extends Entity {
          this.params[11]++;
       }
 
-      if (this.type == 65539 && (this.state == 36 || this.state == 38)) {
+      if (this.type == TYPE_LASER_BOSS && (this.state == 36 || this.state == 38)) {
          for (int var31 = 0; var31 < 7; var31++) {
             Game.sprites[14]
                .paintAFrame(
@@ -2409,7 +2577,7 @@ public class Actor extends Entity {
          }
       }
 
-      if (this.type == 65539 && (this.state == 37 || this.state == 38 && player.params[17] == 50)) {
+      if (this.type == TYPE_LASER_BOSS && (this.state == 37 || this.state == 38 && player.params[17] == 50)) {
          GameLib.setColor(16711680);
          player.params[20] = 20000 - GameLib.frameDeltaMs;
 
@@ -2456,7 +2624,7 @@ public class Actor extends Entity {
          }
       }
 
-      if (this.type == 65539 && this.state == 39) {
+      if (this.type == TYPE_LASER_BOSS && this.state == 39) {
          for (int var33 = 0; var33 < 7; var33++) {
             if (Game.frameCounter % 2 != 0) {
                Game.sprites[14]
@@ -2465,7 +2633,7 @@ public class Actor extends Entity {
          }
       }
 
-      if (this.type == 196608 && bossActor != null && bossActor.state == 17) {
+      if (this.type == TYPE_PLAYER && bossActor != null && bossActor.state == 17) {
          Game.sprites[35]
             .paintAFrame(
                GameLib.graphics,
@@ -2479,16 +2647,16 @@ public class Actor extends Entity {
             );
       }
 
-      if (this.type == 55 && this.state == 21) {
+      if (this.type == TYPE_SCROLLING_BOSS && this.state == 21) {
          Game.sprites[30].paintAFrame(GameLib.graphics, 27, 0, this.params[7] - Game.cameraX, this.params[8], 0, 0, 0);
       }
 
-      if (this.type == 55 && this.state == 22) {
+      if (this.type == TYPE_SCROLLING_BOSS && this.state == 22) {
          Game.sprites[30]
             .paintAFrame(GameLib.graphics, 9, 0, this.params[7] - Game.cameraX, this.params[8], this.params[25] == 0 ? 0 : 1, 0, 0);
       }
 
-      if (this.type == 196608 && Game.hasStageFlag2And512(Game.levelIndex) && (bossActor.state == 17 || bossActor.state == 4)) {
+      if (this.type == TYPE_PLAYER && Game.hasStageFlag2And512(Game.levelIndex) && (bossActor.state == 17 || bossActor.state == 4)) {
          for (int var34 = 0; var34 < 3; var34++) {
             if (ae[var34 * 3] != 0) {
                if (ae[var34 * 3 + 2] >= 0) {
@@ -2523,20 +2691,20 @@ public class Actor extends Entity {
 
       if (Game.isDebugFlagSet(1)
          && (
-            this.type == 196608
-               || this.type == 65545
-               || this.type == 65542
-               || this.type == 65543
-               || this.type == 41
+            this.type == TYPE_PLAYER
+               || this.type == TYPE_LEAPING_ENEMY
+               || this.type == TYPE_ENEMY
+               || this.type == TYPE_COLLECTIBLE
+               || this.type == TYPE_PROXIMITY_ANIMATED
                || this.type == 43
                || this.type == 57
-               || this.type == 44
+               || this.type == TYPE_MOVING_PLATFORM
                || this.type == 47
-               || this.type == 49
-               || this.type == 65538
-               || this.type == 53
-               || this.type == 55
-               || this.type == 60
+               || this.type == TYPE_HAZARD_EFFECT
+               || this.type == TYPE_BREAKABLE
+               || this.type == TYPE_CRUSHING_PLATFORM
+               || this.type == TYPE_SCROLLING_BOSS
+               || this.type == TYPE_BOSS_COMPANION
          )) {
          this.updateBoundingBox();
          GameLib.graphics.setColor(16711680);
@@ -2548,7 +2716,7 @@ public class Actor extends Entity {
                this.bbox[3] - this.bbox[1] >> 8
             );
          GameLib.graphics.drawRect((this.xFixed >> 8) - Game.cameraX, (this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY), 1, 1);
-         if (this.type == 65545 || this.type == 65542 || this.type == 43 || this.type == 47 || this.type == 53 || this.type == 57) {
+         if (this.type == TYPE_LEAPING_ENEMY || this.type == TYPE_ENEMY || this.type == 43 || this.type == 47 || this.type == TYPE_CRUSHING_PLATFORM || this.type == 57) {
             GameLib.graphics.setColor(16711680);
             GameLib.graphics
                .drawRect(
@@ -2746,7 +2914,7 @@ public class Actor extends Entity {
 
    final void setAnim(int var1, int var2) {
       switch (this.type) {
-         case 196608:
+         case TYPE_PLAYER:
             if ((var2 & 256) == 0 && player.isFollowingPath()) {
                if ((var1 == 0 || var1 == 10 || var1 == 11) && Player.getBaseAnimationId(this.getAnim()) != this.getAnim()) {
                   return;
@@ -2829,7 +2997,7 @@ public class Actor extends Entity {
    private boolean collideWithLinkedActors() {
       for (int i = 0; i < Game.activeActorCount; i++) {
          Actor other = Game.activeActors[i];
-         if ((this.flags & 262144) != 0 && other.type == 65547) {
+         if ((this.flags & 262144) != 0 && other.type == TYPE_PLAYER_LINK) {
             if (other.state == 0 || other.state == 3) {
                continue;
             }
@@ -2841,7 +3009,7 @@ public class Actor extends Entity {
             }
          }
 
-         if ((this.flags & 1048576) != 0 && other.type == 49) {
+         if ((this.flags & 1048576) != 0 && other.type == TYPE_HAZARD_EFFECT) {
             if (this.overlapsActorBounds(other, false)) {
                this.onActorInteraction(other, 3);
                return true;
@@ -2853,7 +3021,7 @@ public class Actor extends Entity {
             }
          }
 
-         if ((this.flags & 2097152) != 0 && other.type == 50 && this.overlapsActorBounds(other, false)) {
+         if ((this.flags & 2097152) != 0 && other.type == TYPE_REGION_HAZARD && this.overlapsActorBounds(other, false)) {
             this.onActorInteraction(other, 4);
             return true;
          }
@@ -2867,7 +3035,7 @@ public class Actor extends Entity {
     * Inlined by the original's optimizer.
     */
    private boolean collideWithActor(Actor other, int flags) {
-      if ((other.drawFlags & 8388608) == 0 && this != other && (this.bbox[1] > 0 || this.type != 45)) {
+      if ((other.drawFlags & 8388608) == 0 && this != other && (this.bbox[1] > 0 || this.type != TYPE_LIFT)) {
          if (this.bbox[2] <= this.bbox[0] || this.bbox[3] <= this.bbox[1]) {
             return false;
          }
@@ -2886,7 +3054,7 @@ public class Actor extends Entity {
                }
 
                switch (this.type) {
-                  case 44:
+                  case TYPE_MOVING_PLATFORM:
                      if (player.attachedActor != this) {
                         if (this.params[0] != 15) {
                            this.setAnim(this.params[0] + 1, 0);
@@ -2896,7 +3064,7 @@ public class Actor extends Entity {
                         player.handleActorContactMode(this, 1, 0);
                      }
                      break;
-                  case 45:
+                  case TYPE_LIFT:
                      player.attachedActor = this;
                      player.xFixed = this.xFixed;
                      player.handleActorContactMode(this, 1, 0);
@@ -2907,7 +3075,7 @@ public class Actor extends Entity {
                         player.handleActorContactMode(this, 1, 0);
                      }
                      break;
-                  case 55:
+                  case TYPE_SCROLLING_BOSS:
                      if (player.attachedActor != this) {
                         player.attachedActor = this;
                         player.handleActorContactMode(this, 1, 0);
@@ -2925,7 +3093,7 @@ public class Actor extends Entity {
             }
 
             if ((mask = this.getActorContactMask(collisionProbeActor, flags)) != 0) {
-               if (this.type == 65538 && this.state == 1 && (player.getAnim() == 4 || player.getAnim() == 6 || player.getAnim() == 181)) {
+               if (this.type == TYPE_BREAKABLE && this.state == 1 && (player.getAnim() == 4 || player.getAnim() == 6 || player.getAnim() == 181)) {
                   this.onActorInteraction(player, 0);
                   return true;
                }
@@ -3032,7 +3200,7 @@ public class Actor extends Entity {
             }
 
             if ((this.tileCollisionFlags & 16) != 0) {
-               if (this.type == 65543) {
+               if (this.type == TYPE_COLLECTIBLE) {
                   if (this.params[2] == 1 && this.velY > 0) {
                      this.velY = -(this.velY - (this.velY >> 1));
                   } else {
@@ -3059,7 +3227,7 @@ public class Actor extends Entity {
          return false;
       } else {
          isHandlingTileCollision = true;
-         if (this.type == 196608 && var1 && (this.state == 0 || this.state == 3 || player.isFollowingPath())) {
+         if (this.type == TYPE_PLAYER && var1 && (this.state == 0 || this.state == 3 || player.isFollowingPath())) {
             this.velX = 0;
          }
 
@@ -3079,7 +3247,7 @@ public class Actor extends Entity {
 
          for (int var5 = 0; var5 < pathCount; var5++) {
             int var6 = getPathFlags(var5);
-            if ((this.type != 196608 || (var6 & 16384) != 16384)
+            if ((this.type != TYPE_PLAYER || (var6 & 16384) != 16384)
                && pointInRect(var3, var4, pathData[var5][2], pathData[var5][3], pathData[var5][4], pathData[var5][5])) {
                for (int var7 = 0; var7 < pathData[var5][1]; var7++) {
                   if (findMovementSegmentIntersection(var3, var4, var5, var7, this.velX, this.velY) && (var3 != scratchInts[0] || var4 != scratchInts[1])) {
@@ -3108,7 +3276,7 @@ public class Actor extends Entity {
             this.clearPathOnModeOne(0);
             this.velY = 0;
             this.velX = 0;
-            if (this.type == 65543 && this.params[2] == 1) {
+            if (this.type == TYPE_COLLECTIBLE && this.params[2] == 1) {
                this.params[4] = 0;
             }
 
@@ -3343,7 +3511,7 @@ public class Actor extends Entity {
          boolean var6 = true;
          int var7 = 0;
          short var8 = 256;
-         if (this.type == 196608 && this.state == 0 && this.velY == 0) {
+         if (this.type == TYPE_PLAYER && this.state == 0 && this.velY == 0) {
             var8 = 1024;
          }
 
@@ -3474,7 +3642,7 @@ public class Actor extends Entity {
       }
 
       this.isUpdatingMotion = true;
-      if (this.type == 196608) {
+      if (this.type == TYPE_PLAYER) {
          if (player.isFollowingPath()) {
             player.advanceAlongPath();
             this.isUpdatingMotion = false;
@@ -3511,7 +3679,7 @@ public class Actor extends Entity {
       int var9 = this.xFixed;
       int var10 = this.yFixed;
       int var11 = var9;
-      if (this.type == 196608) {
+      if (this.type == TYPE_PLAYER) {
          if (player.tryAttachToPath()) {
             var8 = -1;
             Player.excludedPathSegmentKey = -1;
@@ -3551,7 +3719,7 @@ public class Actor extends Entity {
          var4 -= var14;
          this.yFixed += var14;
          this.sampleTileCollisions();
-         if (this.type == 196608) {
+         if (this.type == TYPE_PLAYER) {
             if (!player.resolveMovementStep()) {
                break;
             }
@@ -3585,7 +3753,7 @@ public class Actor extends Entity {
          var10 = this.yFixed;
       }
 
-      if (this.xFixed != var11 && this.type == 196608) {
+      if (this.xFixed != var11 && this.type == TYPE_PLAYER) {
          collisionProbeActor.copyCollisionStateFrom(this);
          collisionProbeActor.tileCollisionFlags = 33;
          collisionProbeActor.velX = collisionProbeActor.xFixed - var11;
@@ -3677,7 +3845,7 @@ public class Actor extends Entity {
                this.yFixed += var17;
                this.pathYFixed += var17;
                if (tryAdvancePathSegment(this.pathXFixed, this.pathYFixed, this.pathIndex, this.pathSegmentIndex, this.pathForward, (var2 & 1) != 0)) {
-                  if (this.type != 196608 || !player.hasCurrentSegmentFlag256() && !player.hasNextSegmentFlag256()) {
+                  if (this.type != TYPE_PLAYER || !player.hasCurrentSegmentFlag256() && !player.hasNextSegmentFlag256()) {
                      this.pathSpeedFixed = adjustSpeedForSegmentTransition(this.pathIndex, this.pathSegmentIndex, this.pathSpeedFixed, this.pathForward);
                   }
 
@@ -3686,7 +3854,7 @@ public class Actor extends Entity {
                   }
 
                   this.pathSegmentIndex = (short)scratchInts[0];
-                  if (this.type == 196608) {
+                  if (this.type == TYPE_PLAYER) {
                      if ((this.state & -2147483648) == 0) {
                         if ((getPathFlags(this.pathIndex) & 15) == 1 && (getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 4096) == 0) {
                            player.setPlayerState(2, this.stateArg);
@@ -3719,7 +3887,7 @@ public class Actor extends Entity {
                   this.bbox[3] -= 512;
                   this.sampleTileCollisions();
                   this.bbox[3] += 512;
-                  if (this.type == 196608) {
+                  if (this.type == TYPE_PLAYER) {
                      player.resolveGroundContact();
                   }
                }
@@ -3733,7 +3901,7 @@ public class Actor extends Entity {
                   break;
                }
 
-               if (this.type == 196608 && (this.state & -2147483648) == 0) {
+               if (this.type == TYPE_PLAYER && (this.state & -2147483648) == 0) {
                   if (!player.resolveMovementStep()) {
                      break;
                   }
@@ -5193,7 +5361,7 @@ public class Actor extends Entity {
          || player.getAnim() == 232
          || player.getAnim() == 233
          || player.state == 10 && player.stateArg == 1
-         || this.type == 65542 && this.state == 512) {
+         || this.type == TYPE_ENEMY && this.state == 512) {
              return true;
          } else {
              return false;
@@ -6174,7 +6342,7 @@ public class Actor extends Entity {
 
    private void d(Actor var1) {
       this.state = 3;
-      if (var1.type == 42) {
+      if (var1.type == TYPE_SWING_CHAIN) {
          this.state = 4;
          this.attachedActor = var1;
       }
@@ -6314,7 +6482,7 @@ public class Actor extends Entity {
 
          for (int var1 = 0; var1 < Game.levelActorCount; var1++) {
             Actor var2;
-            if ((var2 = Game.levelActors[var1]).type == 65542 && var2.params[16] == this.actorId) {
+            if ((var2 = Game.levelActors[var1]).type == TYPE_ENEMY && var2.params[16] == this.actorId) {
                this.params[7]++;
             }
          }
@@ -6332,7 +6500,7 @@ public class Actor extends Entity {
 
                for (int var3 = 0; var3 < Game.levelActorCount; var3++) {
                   Actor var4;
-                  if ((var4 = Game.levelActors[var3]).type == 65542 && var4.params[16] == this.actorId && var4.params[17] == this.params[4]) {
+                  if ((var4 = Game.levelActors[var3]).type == TYPE_ENEMY && var4.params[16] == this.actorId && var4.params[17] == this.params[4]) {
                      if (var4.params[17] == this.params[4]) {
                         this.params[6] = 1;
                      }
@@ -6497,7 +6665,7 @@ public class Actor extends Entity {
 
    void onActorInteraction(Actor var1, int var2) {
       switch(this.type) {
-          case 65543:
+          case TYPE_COLLECTIBLE:
               Actor var3;
               switch((var3 = this).params[1]) {
                   case 1:
@@ -6574,13 +6742,13 @@ public class Actor extends Entity {
                   Game.scoreCounter300++;
               }
               break;
-          case 65542:
+          case TYPE_ENEMY:
               if (this.state == 16 || this.state == 32 || this.state == 256 || this.getAnim() == 72) {
                   return;
               }
               if (var2 == 0 && !ag() && this.params[21] <= 0 || var2 == 4) {
                   this.params[18] = 0;
-                  if (var1.type == 196608 && var1.getAnim() == 6 || var2 == 4) {
+                  if (var1.type == TYPE_PLAYER && var1.getAnim() == 6 || var2 == 4) {
                       this.velX = 0;
                       this.velY = 0;
                       this.setAnim(this.params[12], 134);
@@ -6695,7 +6863,7 @@ public class Actor extends Entity {
               this.spawnContactEffect(var2);
               Game.playGameSound(1, -1, false);
               return;
-          case 65545:
+          case TYPE_LEAPING_ENEMY:
               this.velY = 3840;
               this.velX = var1.velX;
               this.params[4] = 1;
@@ -6703,7 +6871,7 @@ public class Actor extends Entity {
               Game.scoreCounter200++;
               Game.playGameSound(1, -1, false);
               return;
-          case 65538:
+          case TYPE_BREAKABLE:
               if (var2 == 1 || var2 == 0) {
                   this.setAnim(this.params[1] + 1, 128);
                   Game.startCameraShake(3, 3, 7);
@@ -6715,9 +6883,9 @@ public class Actor extends Entity {
               }
               this.spawnContactEffect(var2);
               return;
-          case 56:
+          case TYPE_INERT:
               return;
-          case 65539:
+          case TYPE_LASER_BOSS:
               if (player.getAnim() == 6 && player.velY > 0) {
                   player.velY = -player.velY;
               }
@@ -6725,7 +6893,7 @@ public class Actor extends Entity {
               this.setAnim(12, 128);
               this.spawnContactEffect(var2);
               break;
-          case 55:
+          case TYPE_SCROLLING_BOSS:
               if (player.getAnim() == 6) {
                   label323: {
                       if (this.state == 30) {
@@ -6773,7 +6941,7 @@ public class Actor extends Entity {
       } else if (ag()) {
          spawnAnimatedActor(1073741824, 7, 6, this.xFixed >> 8, var2 >> 8, this.layer + 1, super.drawFlags);
          return;
-      } else if (this.type == 65539) {
+      } else if (this.type == TYPE_LASER_BOSS) {
          spawnAnimatedActor(1073741824, 7, 7, this.xFixed >> 8, var2 >> 8, this.layer + 1, super.drawFlags);
          return;
       } else {
