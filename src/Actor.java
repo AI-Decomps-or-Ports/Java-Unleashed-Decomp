@@ -6179,7 +6179,7 @@ public class Actor extends Entity {
                   this.attachedActor.positionActorAtAngle(player);
                   this.attachedActor.params[9] = (player.drawFlags & 1) == 0 ? 0 : 1;
                   this.attachedActor.params[6] = ((player.drawFlags & 1) == 0 ? -1 : 1) * (Math.abs(this.params[3]) % GameLib.ANGLE_90);
-                  this.attachedActor.params[6] = this.attachedActor.params[6] << 8;
+                  this.attachedActor.params[6] <<= 8;
                   player.state = 7;
                   player.setAnim(81, 0);
                   this.attachedActor.updateAttachedPlayerFrame();
@@ -6402,9 +6402,9 @@ public class Actor extends Entity {
                           player.params[13] = 0;
                       }
                       if (var3.uniqueId == 29999) {
-                          player.params[13] = player.params[13] + Player.scatteredRingRecoveryCount;
+                          player.params[13] += Player.scatteredRingRecoveryCount;
                       } else if (var3.uniqueId == 29998) {
-                          player.params[13] = player.params[13] + 5;
+                          player.params[13] += 5;
                       } else {
                           player.params[13]++;
                       }
@@ -6419,7 +6419,7 @@ public class Actor extends Entity {
                   case 2:
                       var3.setAnim(4, 0);
                       spawnHudPickupAnimation((short) 5);
-                      player.params[15] = player.params[15] + 30;
+                      player.params[15] += 30;
                       if (player.params[15] > 100) {
                           player.params[15] = 100;
                       }
@@ -6430,11 +6430,11 @@ public class Actor extends Entity {
                       if (player.params[13] < 0) {
                           player.params[13] = 0;
                       }
-                      player.params[13] = player.params[13] + 5;
+                      player.params[13] += 5;
                       if (player.params[13] > 999) {
                           player.params[13] = 999;
                       }
-                      player.params[15] = player.params[15] + 5;
+                      player.params[15] += 5;
                       if (player.params[15] > 100) {
                           player.params[15] = 100;
                       }
@@ -6538,7 +6538,7 @@ public class Actor extends Entity {
                           this.velY = 0;
                           if (var1.params[4] >= 3 && this.params[8] != 33 && player.getAnim() != 197 && player.getAnim() != 199 && player.getAnim() != 200 && player.getAnim() != 201 && player.getAnim() != 202) {
                               this.params[18] = 0;
-                              this.velX = this.velX + (this.velX * (var1.params[4] - 3) >> 2);
+                              this.velX += (this.velX * (var1.params[4] - 3) >> 2);
                               this.velY = 640;
                           } else {
                               this.params[18]--;
