@@ -1,7 +1,7 @@
 # Tile layers
 
 Scope: English 176x220 target build. This layout is inferred from the
-decompiled readers; it has not been checked against a retail data file.
+decompiled readers; retail-file validation remains **unverified**.
 Offsets below are zero-based within a **pack entry payload**, after the pack
 framing byte described in [packs.md](packs.md). `u8` is an unsigned byte;
 `s16le` is a signed little-endian 16-bit integer.
@@ -13,10 +13,11 @@ sprite supplying the graphics. `Entity.initTilemap` sets the cell dimensions to
 16, regardless of the supplied size arguments; its first two arguments are
 the viewport width and height in pixels, not map dimensions.
 
-`Game.Q` opens the level pack at file number `12 + levelIndex` and the tileset
-pack at `8 + (cp[levelIndex] & 255)`. The tileset palette is 1 when
-`Game.n(levelIndex)` is true (bit 8 of `Game.cp`), otherwise 0. This selection
-is code metadata, not a field in a layer entry.
+`Game.loadLevelStep` opens the level pack at file number `12 + levelIndex`
+and the tileset pack at `8 + (stageTypeFlags[levelIndex] & 255)`. The tileset
+palette is 1 when `Game.isAlternateModeStage(levelIndex)` is true (bit 8,
+mask 0x100, of `Game.stageTypeFlags`), otherwise 0. This selection is code
+metadata, not a field in a layer entry.
 
 | Level pack | Tileset pack | Selected palette |
 | --- | --- | --- |
@@ -33,16 +34,16 @@ Entries used by the loader:
 
 | Entry index | Payload role | Reader |
 | --- | --- | --- |
-| 0 / 3 | Dimensions for layer 0 / 1 | `Game.Q`, `Entity.loadLayer` |
-| 1 / 4 | Cell sprite IDs for layer 0 / 1 | `Game.Q`, `Entity.drawLayerTiles` |
-| 2 / 5 | Cell attribute bytes for layer 0 / 1 | `Game.Q`, `Entity.drawLayerTiles` |
-| 6 | Not identified by these readers; do not assume it is empty | — |
-| 7 | Foreground collision grid | `Game.Q`, `Game.e(int,int)`; see [collision.md](collision.md) |
-| 8 | Actor records | `Game.Q`, `Game.a(byte[])`; see [levels.md](levels.md) |
-| 9 | Task blocks | `Game.Q`, `Game.u(int)`; see [level-tasks.md](level-tasks.md) |
+| 0 / 3 | Dimensions for layer 0 / 1 | `Game.loadLevelStep`, `Entity.loadLayer` |
+| 1 / 4 | Cell sprite IDs for layer 0 / 1 | `Game.loadLevelStep`, `Entity.drawLayerTiles` |
+| 2 / 5 | Cell attribute bytes for layer 0 / 1 | `Game.loadLevelStep`, `Entity.drawLayerTiles` |
+| 6 | Purpose unverified; not read by this level loader, do not assume it is empty | — |
+| 7 | Foreground collision grid | `Game.loadLevelStep`, `Game.getCollisionTileCode(int,int)`; see [collision.md](collision.md) |
+| 8 | Actor records | `Game.loadLevelStep`, `Game.parseLevelActorData(byte[])`; see [levels.md](levels.md) |
+| 9 | Task blocks | `Game.loadLevelStep`, `Game.startLevelTask(int)`; see [level-tasks.md](level-tasks.md) |
 
-The selected tileset pack contains the sprite for layer 0 at entry 0 and the
-sprite for layer 1 at entry 1. `Game.b(Sprite,int,int,boolean,boolean)` reads
+The reader expects the selected tileset pack to contain the sprite for
+layer 0 at entry 0 and the sprite for layer 1 at entry 1. `Game.loadSpriteFromPack(Sprite,int,int,boolean,boolean)` reads
 each sprite payload and calls `Sprite.load`; see [sprites.md](sprites.md).
 
 ## Dimensions entry
@@ -81,8 +82,8 @@ out-of-bounds read. Empty ID cells do not consult attributes.
 For bitmap modules, bits 0 and 1 request horizontal and vertical flips;
 bit 2 participates in the eight-way rotation/reflection mapping
 (`Sprite.FLIP_TO_TRANSFORM`). The raw byte is passed to the sprite routines.
-Bits outside the known transform mask should be preserved rather than assigned
-speculative meanings.
+Any additional attribute-specific meaning beyond the sprite routines'
+transform handling is unverified; preserve the whole byte.
 
 ## Drawing and scrolling
 
@@ -94,8 +95,8 @@ multiple modules with their own offsets and transforms.
 
 Layer 0 is configured to wrap horizontally and vertically; layer 1 is
 non-wrapping. These flags come from the arguments to `Entity.loadLayer` in
-`Game.Q`, not the entries. The foreground (layer 1) determines the level's
-map dimensions. Runtime scrolling, buffering, and parallax are separate
+`Game.loadLevelStep`, not the entries. The foreground (layer 1) determines
+the level's map dimensions. Runtime scrolling, buffering, and parallax are separate
 from the stored grid. The extractor represents a single finite extent per
 layer, rather than repeating the scrolling background or drawing a game scene.
 
