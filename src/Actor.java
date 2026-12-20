@@ -4367,6 +4367,11 @@ public class Actor extends Entity {
             this.setAnim(7, 128);
             this.params[9] = 0;
             return;
+         case 35:
+            this.setAnim(3, 0);
+            this.velY = 0;
+            this.velX = 2560;
+            return;
          case 27:
             if (this.params[25] == 0) {
                X = 0;
@@ -4405,10 +4410,6 @@ public class Actor extends Entity {
             }
          default:
             return;
-         case 35:
-            this.setAnim(3, 0);
-            this.velY = 0;
-            this.velX = 2560;
       }
    }
 
