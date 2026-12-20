@@ -674,55 +674,49 @@ public final class Sprite {
       int var8 = this.frameModuleCount[var2] & 255;
 
       for (int var9 = 0; var9 < var8; var9++) {
-         int var10 = var7;
-         int var19 = this.frameFirstModule[var2] + var9;
-         int var20 = this.fmoduleFlags[var19] & 255;
-         int var21 = this.fmoduleModule[var19] & 255;
-         if ((this.flags & 16384) != 0) {
-            this.currentPalette = this.fmodulePalette[var19] & 255;
-         }
+         this.paintFrameModule(var1, var2, var9, var3, var4, var5, var6, var7);
+      }
+   }
 
-         int var24;
-         int var29;
-         if ((var20 & 16) != 0) {
-            if ((var5 & 1) != 0) {
-               int var22 = var19;
-               var24 = var3 - this.fmoduleX[var22];
-            } else {
-               int var25 = var19;
-               var24 = var3 + this.fmoduleX[var25];
-            }
+   /** Paints module {@code index} of frame {@code frame}. Inlined by the original's optimizer. */
+   private void paintFrameModule(Graphics g, int frame, int index, int x, int y, int flags, int offsetX, int offsetY) {
+      int fmodule = this.frameFirstModule[frame] + index;
+      int fmoduleFlags = this.fmoduleFlags[fmodule] & 255;
+      int module = this.fmoduleModule[fmodule] & 255;
+      if ((this.flags & 16384) != 0) {
+         this.currentPalette = this.fmodulePalette[fmodule] & 255;
+      }
 
-            if ((var5 & 2) != 0) {
-               int var27 = var19;
-               var29 = var4 - this.fmoduleY[var27];
-            } else {
-               int var30 = var19;
-               var29 = var4 + this.fmoduleY[var30];
-            }
+      if ((fmoduleFlags & 16) != 0) {
+         if ((flags & 1) != 0) {
+            x -= this.getModuleX(fmodule);
          } else {
-            if ((var5 & 1) != 0) {
-               int var32 = var19;
-               var24 = var3 - (this.fmoduleX[var32] + this.getModuleWidth(var21));
-            } else {
-               int var34 = var19;
-               var24 = var3 + this.fmoduleX[var34];
-            }
-
-            if ((var5 & 2) != 0) {
-               int var36 = var19;
-               var29 = var4 - (this.fmoduleY[var36] + this.getModuleHeight(var21));
-            } else {
-               int var38 = var19;
-               var29 = var4 + this.fmoduleY[var38];
-            }
+            x += this.getModuleX(fmodule);
          }
 
-         if ((var20 & 16) != 0) {
-            this.paintFrameAt(var1, var21, var24, var29, var5 ^ var20 & 15, var6, var10);
+         if ((flags & 2) != 0) {
+            y -= this.getModuleY(fmodule);
          } else {
-            this.paintModule(var1, var21, var24, var29, var5 ^ var20 & 15);
+            y += this.getModuleY(fmodule);
          }
+      } else {
+         if ((flags & 1) != 0) {
+            x -= this.getModuleX(fmodule) + this.getModuleWidth(module);
+         } else {
+            x += this.getModuleX(fmodule);
+         }
+
+         if ((flags & 2) != 0) {
+            y -= this.getModuleY(fmodule) + this.getModuleHeight(module);
+         } else {
+            y += this.getModuleY(fmodule);
+         }
+      }
+
+      if ((fmoduleFlags & 16) != 0) {
+         this.paintFrameAt(g, module, x, y, flags ^ fmoduleFlags & 15, offsetX, offsetY);
+      } else {
+         this.paintModule(g, module, x, y, flags ^ fmoduleFlags & 15);
       }
    }
 
