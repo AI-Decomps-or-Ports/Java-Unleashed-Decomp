@@ -4224,7 +4224,9 @@ public class Actor extends Entity {
 
    /**
     * Moves the point ({@code x}, {@code y}) {@code step} along segment {@code segment} of path
-    * {@code path} and leaves the resulting segment and position in scratchInts[0..2]. Inlined by the original's optimizer.
+    * {@code path} and leaves the resulting segment and position in scratchInts[0..2]. The only caller
+    * always passes {@code checkBounds} = true; the original kept that constant argument, but how the
+    * body used it is a guess. Inlined by the original's optimizer.
     */
    private boolean projectAlongPath(int x, int y, int step, int path, int segment, boolean forward, boolean checkBounds, boolean wrap) {
       if (path < 0 || segment < 0) {
