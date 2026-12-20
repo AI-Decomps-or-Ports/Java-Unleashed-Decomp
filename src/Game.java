@@ -4537,8 +4537,39 @@ public final class Game extends GameLib implements Constants {
       return var2 * var1;
    }
 
+   /**
+    * MATCHING AID (not original code): does nothing for the 0 it is called with; the check only
+    * stops the optimizer from dropping the argument as unused. Gameloft's optimizer kept an unused
+    * constant 0 at the start of updateFollowCamera, but our ProGuard replay would delete it; passing
+    * it to this method keeps it, so the bytecode matches. Behavior is unaffected and the optimizer
+    * removes the call.
+    */
+   private static void ignoreInt(int value) {
+      if (value != 0) {
+         throw new IllegalArgumentException();
+      }
+   }
+
+   /** Tells whether none of the keys in a mask is newly pressed (or held). Inlined by the original's optimizer. */
+   private static boolean isKeyMaskUp(int mask, boolean pressed) {
+      if (pressed) {
+          if ((mask & keysPressed) == 0) {
+              return true;
+          } else {
+              return false;
+          }
+      } else {
+          if ((mask & keysHeld) == 0) {
+              return true;
+          } else {
+              return false;
+          }
+      }
+   }
+
    private static void updateFollowCamera(boolean var0) {
       byte var1 = 32;
+      ignoreInt(0);
       int var3 = Actor.player.yFixed;
       int var4;
       if (cameraCatchupXFixed8 == 0) {
@@ -4569,7 +4600,7 @@ public final class Game extends GameLib implements Constants {
          }
       }
 
-      if ((16416 & keysPressed) == 0) {
+      if (isKeyMaskUp(16416, true)) {
          cameraCatchupLatched = false;
       }
 
