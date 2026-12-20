@@ -146,6 +146,793 @@ final class Player extends Actor {
       }
    }
 
+   /** Starts a grab on the nearest grabbable actor ahead when the attack key is pressed. Inlined by the original's optimizer. */
+   private boolean tryStartGrabAttack() {
+      if (hasAbilityFlag(4) && Game.isKeyMaskActive(16416, true)) {
+         Actor target;
+         if ((target = this.findNearestGrabTarget()) != null) {
+            Actor.player.setAnim(248, 128);
+            Actor.player.setPlayerState(5, 0);
+            Actor.player.yFixed = target.yFixed + 7936;
+            pendingInteractionActor = target;
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   /** The nearest grabbable actor (flag 8192) ahead within range, or null. Inlined by the original's optimizer. */
+   private Actor findNearestGrabTarget() {
+      Actor nearest = null;
+      int nearestDistance = 12288;
+      Actor.scratchInts[0] = 12288;
+      int distance = 0;
+      boolean facingRight = (super.drawFlags & 1) == 0;
+
+      for (int i = 0; i < Game.activeActorCount; i++) {
+         Actor actor;
+         if (((actor = Game.activeActors[i]).flags & 8192) == 0) {
+            continue;
+         }
+
+         if (facingRight) {
+            if (actor.xFixed < super.xFixed) {
+               continue;
+            }
+         } else if (actor.xFixed > super.xFixed) {
+            continue;
+         }
+
+         if ((distance = Actor.approxDistance(super.xFixed - actor.xFixed, super.yFixed - actor.yFixed)) <= 12288
+            && (nearest == null || nearest != null && distance < nearestDistance)) {
+            nearestDistance = distance;
+            nearest = actor;
+            Actor.scratchInts[0] = distance;
+         }
+      }
+
+      return nearest;
+   }
+
+   /** State 3: standing on the attached actor; falls (state 16) once it is gone. Inlined by the original's optimizer. */
+   private void updateOnAttachedActor() {
+      if (this.attachedActor == null || !this.attachedActor.overlapsActorWithVerticalAdjustment(this, false)) {
+         this.attachedActor = null;
+         this.setPlayerState(16, 0);
+      } else {
+         this.handleGroundControls();
+         int anim;
+         if ((anim = this.getAnim()) == 180) {
+            this.velY = this.velX = 0;
+            if (this.hasAnimationCompleted()) {
+               this.setAnim(181, 0);
+            }
+
+            // The original's jump layout needs this return (its false branch ends here, not at the chain's end).
+            return;
+         }
+
+         if (anim == 181) {
+            this.setAnim(182, 128);
+            Game.startCameraShake(3, 3, 7);
+         } else if (anim == 173) {
+            this.setAnim(9, 46);
+         }
+      }
+   }
+
+   /** State 16: airborne (jumping or falling). Inlined by the original's optimizer. */
+   private void updateAirborne() {
+      int anim = this.getAnim();
+      if (this.attachedActor != null && !this.attachedActor.overlapsActorWithVerticalAdjustment(this, true)) {
+         this.attachedActor = null;
+      }
+
+      if (anim == 180) {
+         this.velY = this.velX = 0;
+         if (this.hasAnimationCompleted()) {
+            this.setAnim(181, 0);
+            this.velY = 4032;
+         }
+
+         // The original's jump layout needs this return (its false branch ends here, not at the method's end).
+         return;
+      } else {
+         int var6;
+         if ((var6 = Game.findContainingLevelRegion(this)) >= 0 && (this.stateArg & 32768) == 0) {
+            Actor.spawnAnimatedActor(1073741824, 0, 165, this.xFixed >> 8, Game.levelRegionRects[var6][1] >> 8, 30, 0);
+         }
+
+         if (var6 >= 0) {
+            this.stateArg |= 32768;
+            this.updateTimedRegionCountdown();
+         } else {
+            this.stateArg &= -32769;
+            this.params[20] = 20000;
+         }
+
+         Actor var7;
+         if ((this.stateArg & 1024) != 0
+            && hasAbilityFlag(2)
+            && Game.isKeyMaskActive(16416, false)
+            && this.getAnim() == 6
+            && (var7 = this.findNearestDirectionalTarget(true, true)) != null
+            && Actor.approxDistance(this.xFixed - var7.xFixed, this.yFixed - var7.yFixed) <= 32768) {
+            this.params[28] = var7.xFixed;
+            this.params[29] = var7.yFixed;
+            this.stateArg |= 2048;
+         } else {
+            if ((this.stateArg & 2048) != 0) {
+               if (this.moveTowardPosition(this.params[28], this.params[29], 7168)) {
+                  this.stateArg &= -2049;
+               }
+
+               if (this.velY == 0) {
+                  this.setAnim(9, 14);
+                  this.stateArg &= -2049;
+               }
+
+               if (this.velY != 0) {
+                  return;
+               }
+            }
+
+            if (!this.tryStartGrabAttack()) {
+               if (anim != 180 && anim != 181 && Game.isKeyMaskActive(16416, true) && hasAbilityFlag(1) && this.params[15] >= 20) {
+                  this.params[15] -= 20;
+                  this.setAnim(180, 128);
+                  this.velY = this.velX = 0;
+               } else if (this.velY == 0 && (this.tileCollisionResults[2][0] & 16) != 0) {
+                  this.yFixed += this.bbox[3];
+                  if (this.state == 16) {
+                     this.setPlayerState(0, 0);
+                     this.updateLandingAnimation();
+                     this.velY = 0;
+                  }
+
+                  this.yFixed = ((this.yFixed + this.bbox[3] + 256) / 4096 << 12) - 256 - this.bbox[3];
+                  if (Game.isKeyMaskActive(2304, true)) {
+                     this.setAnim(15, 128);
+                  }
+
+                  // The original's jump layout needs this return (its false branch ends here, not at the method's end).
+                  return;
+               } else {
+                  if (((this.stateArg & 64) == 0 || this.velY > 0) && ((this.stateArg & 128) == 0 || this.velY < 0) && (this.stateArg & 512) != 0) {
+                     short var19;
+                     if (Game.isKeyMaskActive(this.params[5], true) && !hasAbilityFlag(4)) {
+                        var19 = 280;
+                        if ((this.stateArg & 32768) != 0) {
+                           var19 = 196;
+                        }
+
+                        this.velY -= var19;
+                        if (this.velY < -5376) {
+                           this.velY = -5376;
+                        }
+                     } else {
+                        this.stateArg &= -513;
+                     }
+                  }
+
+                  if (this.getAnim() == 173) {
+                     this.drawFlags |= 4096;
+                  }
+
+                  if ((
+                        this.isPressingForward(false)
+                           || (this.drawFlags & 1) == 0 && Game.isKeyMaskActive(2, true)
+                           || (this.drawFlags & 1) != 0 && Game.isKeyMaskActive(8, true)
+                     )
+                     && this.getAnim() != 6) {
+                     this.reverseFacing();
+                  }
+
+                  int var20;
+                  int var21;
+                  if (this.hasAnimationCompleted() && (var21 = getBaseAnimationId(var20 = this.getAnim())) != var20) {
+                     var20--;
+                     switch(var21) {
+                         case 2:
+                             if (var20 < 17) {
+                                 var20 = 2;
+                             }
+                             break;
+                         case 3:
+                             if (var20 < 26) {
+                                 var20 = 3;
+                             }
+                             break;
+                         case 4:
+                             if (var20 < 35) {
+                                 var20 = 4;
+                             }
+                             break;
+                         case 6:
+                             if (var20 < 44) {
+                                 var20 = 6;
+                             }
+                         }
+
+                     this.setAnim(var20, 14);
+                  }
+
+                  if (this.velY >= 0
+                     && this.getAnim() != 6
+                     && this.getAnim() != 4
+                     && this.getAnim() != 9
+                     && (this.stateArg & 448) == 0
+                     && this.getAnim() != 181
+                     && (this.stateArg & 4) == 0) {
+                     if (this.getAnim() == 240 || this.getAnim() == 239) {
+                        this.setAnim(9, 46);
+                     } else if ((this.stateArg & 33) != 0) {
+                        this.setAnim(8, 14);
+                     } else {
+                        this.setAnim(9, 14);
+                     }
+
+                     this.drawFlags |= 4096;
+                     if ((this.drawFlags & 1) == 0 && this.velX < 0 || (this.drawFlags & 1) != 0 && this.velX > 0) {
+                        this.reverseFacing();
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   /** State 19: falls until it lands, then returns to state 0. Inlined by the original's optimizer. */
+   private void updateState19() {
+      this.handleGroundControls();
+      if (this.velY == 0 && (this.tileCollisionResults[2][0] & 16) != 0) {
+         this.yFixed += this.bbox[3];
+         this.yFixed = ((this.yFixed + this.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[3];
+         this.setPlayerState(0, 0);
+         this.setAnim(0, 0);
+         if (this.z()) {
+            return;
+         }
+      }
+
+      this.velY += 672;
+   }
+
+   /** State 7: swinging on the attached actor; a jump key releases it. Inlined by the original's optimizer. */
+   private void updateSwinging() {
+      boolean var24 = Game.isKeyMaskActive(1028, false);
+      boolean var25 = Game.isKeyMaskActive(2, false);
+      boolean var26 = Game.isKeyMaskActive(8, false);
+      if (this.attachedActor != null) {
+         this.attachedActor.positionActorAtAngle(this);
+      }
+
+      if (var24 || var25 || var26) {
+         this.setPlayerState(16, 1537);
+         this.params[4] = 0;
+         this.velY -= 5600;
+         if (var25) {
+            this.velX -= 672;
+            this.drawFlags |= 1;
+         }
+
+         if (var26) {
+            this.velX += 672;
+            this.drawFlags &= -2;
+         }
+
+         this.params[5] = var24 ? 1028 : (var25 ? 2 : 8);
+         int var27 = Actor.player.sprite.getAFrameCount(81);
+         int var28 = this.attachedActor.params[6] / 2275;
+         int var29 = var27 / 2 - 1;
+         if (Math.abs(var28) >= var29) {
+            this.drawFlags &= -2;
+            this.velX = 1792;
+            this.velY = -5600;
+            if (var28 < 0) {
+               this.drawFlags |= 1;
+               this.velX = -this.velX;
+            }
+         }
+
+         if (hasAbilityFlag(4)) {
+            this.setAnim(173, 46);
+         } else {
+            this.setAnim(6, 46);
+         }
+
+         this.attachedActor.state = 2;
+         this.attachedActor = null;
+      }
+   }
+
+   /** State 5: grab and launch from the grabbed actor (animations 176 and 248). Inlined by the original's optimizer. */
+   private void updateGrabLaunch() {
+      switch (this.getAnim()) {
+         case 176:
+            if (this.hasAnimationCompleted()) {
+               this.setPlayerState(16, 16);
+               this.setAnim(173, 0);
+               int var31 = 1792 * GameLib.sin(this.params[23]) >> 8;
+               this.velX = Math.max(Math.abs(var31), 512);
+               if ((this.drawFlags & 1) != 0) {
+                  this.velX = -this.velX;
+               }
+
+               this.velY = -1792;
+            }
+            break;
+         case 248:
+            if (this.hasAnimationCompleted()) {
+               if (pendingInteractionActor.type == 42) {
+                  this.attachedActor = pendingInteractionActor;
+                  this.attachedActor.params[7] = 0;
+                  this.attachedActor.state = 1;
+                  this.attachedActor.positionActorAtAngle(this);
+                  this.attachedActor.params[9] = (this.drawFlags & 1) == 0 ? 0 : 1;
+                  this.attachedActor.params[6] = ((this.drawFlags & 1) == 0 ? -1 : 1)
+                     * (
+                        GameLib.ANGLE_90
+                           - GameLib.atan2(
+                                 Math.abs(this.xFixed - pendingInteractionActor.xFixed), Math.abs(pendingInteractionActor.yFixed - this.yFixed)
+                              )
+                              % GameLib.ANGLE_90
+                     );
+                  this.attachedActor.params[6] <<= 8;
+                  this.state = 7;
+                  this.setAnim(81, 0);
+                  this.attachedActor.updateAttachedPlayerFrame();
+               } else {
+                  this.xFixed = pendingInteractionActor.xFixed;
+                  this.yFixed = pendingInteractionActor.yFixed;
+                  this.velX = 896;
+                  this.params[23] = GameLib.ANGLE_90 / 2;
+                  Actor.player.setPlayerState(5, 0);
+                  Actor.player.setAnim(176, 128);
+               }
+
+               pendingInteractionActor = null;
+            }
+         default:
+            return;
+      }
+   }
+
+   /** State 11: pulling along the grabbed actor (animation 233). Inlined by the original's optimizer. */
+   private void updateGrabbedPull() {
+      // Declared here, not in the block, so javac's jump layout matches the original's.
+      int var33;
+      int var34;
+      switch (this.getAnim()) {
+         case 233:
+            if (this.velX != 0) {
+               this.xFixed += this.velX;
+               this.xFixed -= this.velX;
+               var33 = pendingInteractionActor.xFixed;
+               if (this.velX > 0) {
+                  var34 = var33 + pendingInteractionActor.bbox[0];
+               } else {
+                  var34 = var33 + pendingInteractionActor.bbox[2];
+               }
+
+               if (this.moveTowardPosition(var34, pendingInteractionActor.yFixed, 5120)) {
+                  this.xFixed = var34;
+                  if (this.velX > 0) {
+                     this.xFixed -= this.bbox[2];
+                  } else {
+                     this.xFixed -= this.bbox[0];
+                  }
+
+                  pendingInteractionActor = null;
+                  this.velX = 0;
+               }
+            } else {
+               this.setAnim(this.stateArg, 128);
+               this.setPlayerState(10, 1);
+            }
+         default:
+            return;
+      }
+   }
+
+   /** Applies the current state's horizontal movement rules. Inlined by the original's optimizer. */
+   private void applyStateMovement() {
+      switch (this.state) {
+         case 0:
+         case 3:
+            this.applyGroundMovement();
+            break;
+         case 1:
+         case 2:
+            this.applyPathMovement();
+            break;
+
+         case 16:
+            label770: {
+               Player var53;
+               if (((var53 = this).stateArg & 256) == 0) {
+                  short var54 = 512;
+                  short var55 = 1024;
+                  short var56 = 1280;
+                  if ((var53.stateArg & 32768) != 0) {
+                     var54 = 409;
+                     var55 = 819;
+                     var56 = 1024;
+                  }
+
+                  if ((var53.stateArg & 1) != 0) {
+                     var53.velY += var55;
+                  } else if ((var53.stateArg & 2) != 0) {
+                     var53.velY += var56;
+                  } else {
+                     if ((var53.stateArg & 16) != 0) {
+                        var53.velY += var54;
+                        break label770;
+                     }
+
+                     var53.velY += var54;
+                  }
+               }
+
+               if ((var53.stateArg & 192) != 192) {
+                  int var57 = getBaseAnimationId(var53.getAnim());
+                  int var58 = 1792;
+                  if (var57 == 4) {
+                     var58 = 2139062143;
+                  }
+
+                  boolean var59 = (var53.drawFlags & 1) == 0 && Game.isKeyMaskActive(8776, true);
+                  boolean var60 = (var53.drawFlags & 1) != 0 && Game.isKeyMaskActive(4242, true);
+                  if (((var53.stateArg & 64) == 0 || var53.velY > 0) && ((var53.stateArg & 128) == 0 || var53.velY < 0) && var57 != 181) {
+                     if (var59 || var60) {
+                        short var61 = 768;
+                        if ((var53.stateArg & 16384) != 0 && var53.velY < 0) {
+                           var61 = 128;
+                        }
+
+                        var53.adjustFacingRelativeVelocityX(var61, true, false, 1792);
+                     } else if (var53.isPressingForward(true)) {
+                        var53.adjustFacingRelativeVelocityX(768, false, false, var58);
+                     } else if ((var53.stateArg & 516) == 0) {
+                        var53.adjustFacingRelativeVelocityX(128, false, true, var58);
+                     }
+                  }
+
+                  if (var53.velY >= 4608) {
+                     var53.velY = 4608;
+                  }
+               }
+            }
+            break;
+         case 7:
+            this.velX = this.velY = 0;
+            break;
+         case 4:
+         case 5:
+         case 6:
+         case 8:
+         case 9:
+         case 10:
+         case 11:
+         case 12:
+         case 13:
+         case 14:
+         case 15:
+         default:
+            break;
+      }
+   }
+
+   /** States 0 and 3: ground acceleration, braking and turning. Inlined by the original's optimizer. */
+   private void applyGroundMovement() {
+      if (this.getAnim() == 12 || this.getAnim() == 13 || this.getAnim() == 199 || this.getAnim() == 200) {
+         if (hasAbilityFlag(2)) {
+            this.adjustFacingRelativeVelocityX(588, false, true, this.maxMoveSpeedFixed);
+         } else {
+            this.adjustFacingRelativeVelocityX(140, false, true, this.maxMoveSpeedFixed);
+         }
+
+         // The original's jump layout needs this return (an extra jump that its optimizer shortened only once).
+         return;
+      } else {
+         if (this.updateSpeedAnimation(Math.abs(this.velX))) {
+            if (!isActionChainAnimation(this.getAnim()) && hasAbilityFlag(1) && Game.isKeyMaskActive(16416, true)) {
+               this.beginActionChain();
+            }
+
+            if (this.isPressingBackward(true)) {
+               this.adjustFacingRelativeVelocityX(168, true, true, this.maxMoveSpeedFixed);
+            } else if (this.isPressingForward(true)) {
+               if (this.getAnim() == 6) {
+                  this.adjustFacingRelativeVelocityX(168, false, true, 4076);
+               } else {
+                  if (this.getAnim() == 2) {
+                     this.setAnim(0, 0);
+                  }
+
+                  if (isActionChainAnimation(this.getAnim())) {
+                     this.reverseFacing();
+                  } else if (this.getAnim() != 2) {
+                     this.beginBrakeOrTurnAnimation();
+                  }
+               }
+            } else if (this.velX > 5824) {
+               this.adjustFacingRelativeVelocityX(112, false, true, this.maxMoveSpeedFixed);
+            } else if (this.getAnim() != 6 && (this.getAnim() == 2 || this.getAnim() == 3)) {
+               this.adjustFacingRelativeVelocityX(294, false, true, this.maxMoveSpeedFixed);
+            } else {
+               this.adjustFacingRelativeVelocityX(168, false, true, this.maxMoveSpeedFixed);
+            }
+         }
+
+         if ((this.drawFlags & 1) != 0 && this.velX > 0) {
+            this.velX = 0;
+         }
+
+         if ((this.drawFlags & 1) == 0 && this.velX < 0) {
+            this.velX = 0;
+         }
+      }
+   }
+
+   /** States 1 and 2: speed along the current path, slope handling and falling off steep segments. Inlined by the original's optimizer. */
+   private void applyPathMovement() {
+      if ((Actor.getPathFlags(this.pathIndex) & 8192) != 0) {
+         this.pathSpeedFixed = 4480;
+      } else {
+         boolean var41 = this.updateSpeedAnimation(this.pathSpeedFixed);
+         if (this.hasCurrentSegmentFlag256()) {
+            var41 = true;
+         }
+
+         if (var41) {
+            boolean var42 = (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 32768) != 0;
+            boolean var47 = false;
+            boolean var48 = false;
+            boolean var45 = (this.drawFlags & 1) == 0;
+            boolean var46 = this.params[0] > 0;
+            var47 = this.isPressingBackward(true);
+            var48 = this.isPressingForward(true);
+            if (var47) {
+               var47 = this.params[0] == 0 ? true : (var45 ? var46 : !var46);
+               if (var42) {
+                  var47 = !var47;
+               }
+
+               var48 = !var47;
+            } else if (var48 && this.stateArg != 2) {
+               if (this.params[0] == 0) {
+                  var47 = false;
+               } else if (var45) {
+                  var47 = !var46;
+               } else {
+                  var47 = var46;
+               }
+
+               if (var42) {
+                  var47 = !var47;
+               }
+
+               var48 = !var47;
+            }
+
+            if ((var47 || var48) && !var42) {
+               Actor.loadSegmentEndpoints(this.pathIndex, this.pathSegmentIndex);
+               if (Actor.segmentStartXFixed != Actor.segmentEndXFixed) {
+                  boolean var49 = Actor.segmentStartXFixed > Actor.segmentEndXFixed;
+                  Actor.loadSegmentEndpoints(this.pathIndex, 0);
+                  if (var49 != Actor.segmentStartXFixed > Actor.segmentEndXFixed || Actor.segmentStartXFixed > Actor.segmentEndXFixed) {
+                     boolean var50 = var47;
+                     var47 = var48;
+                     var48 = var50;
+                  }
+               }
+            }
+
+            if (!isActionChainAnimation(this.getAnim()) && hasAbilityFlag(1) && Game.isKeyMaskActive(16416, true)) {
+               this.beginActionChain();
+            }
+
+            if (var47) {
+               if ((Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 2048) == 0 || this.hasCurrentSegmentFlag256()) {
+                  if ((Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 512) != 0) {
+                     this.pathSpeedFixed += 290;
+                  } else {
+                     this.pathSpeedFixed += 336;
+                  }
+               } else {
+                  this.pathSpeedFixed += 448;
+               }
+            } else if (this.isFollowingPath() && (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 512) == 0) {
+               if (this.getAnim() == 13 || this.getAnim() == 12 || this.getAnim() == 199 || this.getAnim() == 200) {
+                  if (hasAbilityFlag(2)) {
+                     this.pathSpeedFixed -= 588;
+                  } else {
+                     this.pathSpeedFixed -= 140;
+                  }
+               } else {
+                  if (var48) {
+                     if (this.getAnim() == 6) {
+                        this.pathSpeedFixed -= 784;
+                     } else if (this.hasCurrentSegmentFlag256()) {
+                        this.pathSpeedFixed -= 1008;
+                     } else if (this.isOnPathFlag2048()) {
+                        this.pathSpeedFixed -= 672;
+                     } else {
+                        if (isActionChainAnimation(this.getAnim())) {
+                           System.out.println("turn!!!!!!!!!!!!!!!!!!");
+                           this.reverseFacing();
+                           this.pathSpeedFixed = 336;
+                           return;
+                        }
+
+                        if (!this.requiresSlopeMotion()) {
+                           this.beginBrakeOrTurnAnimation();
+                        }
+                     }
+                  } else if (this.pathSpeedFixed > 5824) {
+                     this.pathSpeedFixed -= 112;
+                  } else if (this.stateArg == 2) {
+                     if (!this.requiresSlopeMotion()) {
+                        this.pathSpeedFixed -= 224;
+                     }
+                  } else if (!this.requiresSlopeMotion()) {
+                     if (this.getAnim() == 2 || this.getAnim() == 3) {
+                        this.pathSpeedFixed -= 294;
+                     } else if (this.hasCurrentSegmentFlag256()) {
+                        this.pathSpeedFixed -= 672;
+                     } else if (this.isOnPathFlag2048()) {
+                        this.pathSpeedFixed -= 224;
+                     } else {
+                        this.pathSpeedFixed -= 448;
+                     }
+                  }
+               }
+            }
+
+            if (this.pathSpeedFixed < 0) {
+               this.pathSpeedFixed = 0;
+            }
+
+            if (this.pathSpeedFixed > this.maxMoveSpeedFixed) {
+               this.pathSpeedFixed = this.maxMoveSpeedFixed;
+            }
+
+            if (this.getAnim() == 13 || this.getAnim() == 12 || this.getAnim() == 199 || this.getAnim() == 200 || this.getAnim() == 240) {
+               int unused = 0;
+               return;
+            }
+
+            if (this.getAnim() == 239) {
+               if (this.pathSpeedFixed == 0) {
+                  this.setAnim(240, 0);
+               }
+               return;
+            }
+         }
+
+         label827:
+         if (this.isFollowingPath()) {
+            if (this.getAnim() != 0
+               && this.getAnim() != 10
+               && this.getAnim() != 11
+               && (this.pathSpeedFixed != 0 || (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 512) != 0)) {
+               int var51 = this.pathSlopeAccelerationFixed;
+               if (this.velY >= 0 && var51 > 0 && this.stateArg != 2) {
+                  var51 *= 6;
+               }
+
+               this.pathSpeedFixed += var51;
+            }
+
+            if (this.pathSpeedFixed < 0) {
+               this.pathSpeedFixed = 0;
+            }
+
+            if (this.pathSpeedFixed > this.maxMoveSpeedFixed) {
+               this.pathSpeedFixed = this.maxMoveSpeedFixed;
+            }
+
+            if (this.pathSpeedFixed < 1344 || this.pathSpeedFixed < 3449 && (Actor.getPathFlags(this.pathIndex) & 4096) != 0) {
+               if ((Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 512) != 0) {
+                  if (this.pathSpeedFixed == 0) {
+                     this.reverseFacing();
+                     this.pathSpeedFixed += 336;
+                     break label827;
+                  }
+               } else if ((
+                     (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 32768) != 0
+                        || (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 256) != 0
+                  )
+                  && (this.velY <= 0 || (Actor.getSegmentFlags(this.pathIndex, this.pathSegmentIndex) & 256) != 0)) {
+                  Actor.loadSegmentEndpoints(this.pathIndex, this.pathSegmentIndex);
+                  if (Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) << 2
+                     > Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed)) {
+                     Actor.writeSegmentNormalVelocity(2240, this.pathIndex, this.pathSegmentIndex);
+                     this.velX = Actor.scratchInts[0] * 3 / 4;
+                     if (Math.abs(this.velX) < 768) {
+                        this.velX = Actor.scratchInts[0];
+                     }
+
+                     if (this.hasCurrentSegmentFlag256()) {
+                        this.velX = 0;
+                     }
+
+                     this.velY = Actor.scratchInts[1];
+                     this.setPlayerState(16, 192);
+                     this.params[4] = 0;
+                     this.xFixed += (this.bbox[0] + this.bbox[2]) / 2;
+                     this.yFixed += this.bbox[3];
+                     this.setAnim(9, 14);
+                     this.pathIndex = -1;
+                     break label827;
+                  }
+               }
+            }
+
+            label793:
+            if (this.pathSpeedFixed == 0) {
+               if (this.stateArg == 2) {
+                  this.pathForward = !this.pathForward;
+                  this.setAnim(0, 0);
+               }
+
+               this.stateArg = 0;
+               boolean var52 = true;
+               if (this.requiresSlopeMotion()) {
+                  if (this.pathSlopeAccelerationFixed < 0) {
+                     if (this.isPressingForward(true)) {
+                        this.reverseFacing();
+                        break label793;
+                     }
+
+                     this.pathForward = !this.pathForward;
+                     this.updatePathSlopeAcceleration();
+                     this.pathSpeedFixed = 1344;
+                     this.stateArg = 2;
+                  } else {
+                     this.updatePathSlopeAcceleration();
+                     this.pathSpeedFixed = 896;
+                  }
+
+                  var52 = false;
+               } else if (this.getAnim() != 11
+                  && this.getAnim() != 10
+                  && this.getAnim() != 0
+                  && this.getAnim() != 6
+                  && this.getAnim() != 7
+                  && this.getAnim() != 15
+                  && this.getAnim() != 179
+                  && this.getAnim() != 178
+                  && this.getAnim() != 177
+                  && this.getAnim() != 182
+                  && (this.getAnim() < 183 || this.getAnim() > 196)
+                  && this.getAnim() != 197
+                  && this.getAnim() != 198
+                  && this.getAnim() != 199
+                  && this.getAnim() != 200
+                  && this.getAnim() != 201
+                  && this.getAnim() != 202
+                  && this.getAnim() != 203
+                  && this.getAnim() != 240
+                  && this.getAnim() != 239) {
+                  if (this.usesInclinedIdlePose()) {
+                     this.setAnim(this.selectPathAnimation(10), 256);
+                  } else {
+                     this.setAnim(0, 256);
+                  }
+               }
+
+               if (var52) {
+                  this.pathForward = this.projectVelocityOntoPath(this.pathIndex, this.pathSegmentIndex, 0, 0, (this.drawFlags & 1) == 0);
+               }
+            }
+         }
+      }
+   }
+
    final void updateActor() {
       this.handleActorCollisions();
       if (super.params[17] > 0) {
@@ -219,803 +1006,103 @@ final class Player extends Actor {
                      Game.restartLevelState(1);
                   }
 
-                  Actor.player.params[14] = --var1;
-               } else {
-                  Game.onLevelFailed();
-               }
-            }
-         } else if (!this.checkLethalTileContact()) {
-            label1019:
-            switch (super.state) {
-               case 0:
-                  this.handleGroundControls();
-                  break;
-               case 1:
-                  this.handlePathControls();
-                  break;
-               case 2:
-                  this.handlePathControls();
-                  break;
-               case 3:
-                  Player var2;
-                  if ((var2 = this).attachedActor != null && var2.attachedActor.overlapsActorWithVerticalAdjustment(var2, false)) {
-                     var2.handleGroundControls();
-                     int var3;
-                     if ((var3 = var2.getAnim()) == 180) {
-                        var2.velY = var2.velX = 0;
-                        if (var2.hasAnimationCompleted()) {
-                           var2.setAnim(181, 0);
-                        }
-                     } else if (var3 == 181) {
-                        var2.setAnim(182, 128);
-                        Game.startCameraShake(3, 3, 7);
-                     } else if (var3 == 173) {
-                        var2.setAnim(9, 46);
-                     }
-                  } else {
-                     var2.attachedActor = null;
-                     var2.setPlayerState(16, 0);
-                  }break;
-
-               case 4:
-               case 6:
-               case 8:
-               case 9:
-               case 12:
-               case 13:
-               case 14:
-               case 15:
-               case 17:
-               case 18:
-               default:
-                  break;
-               case 5:
-                  Player var30;
-                  switch ((var30 = this).getAnim()) {
-                     case 176:
-                        if (var30.hasAnimationCompleted()) {
-                           var30.setPlayerState(16, 16);
-                           var30.setAnim(173, 0);
-                           int var31 = 1792 * GameLib.sin(var30.params[23]) >> 8;
-                           var30.velX = Math.max(Math.abs(var31), 512);
-                           if ((var30.drawFlags & 1) != 0) {
-                              var30.velX = -var30.velX;
-                           }
-
-                           var30.velY = -1792;
-                        }
-                        break label1019;
-                     case 248:
-                        if (var30.hasAnimationCompleted()) {
-                           if (pendingInteractionActor.type == 42) {
-                              var30.attachedActor = pendingInteractionActor;
-                              var30.attachedActor.params[7] = 0;
-                              var30.attachedActor.state = 1;
-                              var30.attachedActor.positionActorAtAngle(var30);
-                              var30.attachedActor.params[9] = (var30.drawFlags & 1) == 0 ? 0 : 1;
-                              var30.attachedActor.params[6] = ((var30.drawFlags & 1) == 0 ? -1 : 1)
-                                 * (
-                                    GameLib.ANGLE_90
-                                       - GameLib.atan2(
-                                             Math.abs(var30.xFixed - pendingInteractionActor.xFixed), Math.abs(pendingInteractionActor.yFixed - var30.yFixed)
-                                          )
-                                          % GameLib.ANGLE_90
-                                 );
-                              var30.attachedActor.params[6] = var30.attachedActor.params[6] << 8;
-                              var30.state = 7;
-                              var30.setAnim(81, 0);
-                              var30.attachedActor.updateAttachedPlayerFrame();
-                           } else {
-                              var30.xFixed = pendingInteractionActor.xFixed;
-                              var30.yFixed = pendingInteractionActor.yFixed;
-                              var30.velX = 896;
-                              var30.params[23] = GameLib.ANGLE_90 / 2;
-                              Actor.player.setPlayerState(5, 0);
-                              Actor.player.setAnim(176, 128);
-                           }
-
-                           pendingInteractionActor = null;
-                        }
-                     default:
-                        break label1019;
-                  }
-               case 7:
-                  Player var23 = this;
-                  boolean var24 = Game.isKeyMaskActive(1028, false);
-                  boolean var25 = Game.isKeyMaskActive(2, false);
-                  boolean var26 = Game.isKeyMaskActive(8, false);
-                  if (var23.attachedActor != null) {
-                     var23.attachedActor.positionActorAtAngle(var23);
-                  }
-
-                  if (var24 || var25 || var26) {
-                     var23.setPlayerState(16, 1537);
-                     var23.params[4] = 0;
-                     var23.velY -= 5600;
-                     if (var25) {
-                        var23.velX -= 672;
-                        var23.drawFlags |= 1;
-                     }
-
-                     if (var26) {
-                        var23.velX += 672;
-                        var23.drawFlags &= -2;
-                     }
-
-                     var23.params[5] = var24 ? 1028 : (var25 ? 2 : 8);
-                     int var27 = Actor.player.sprite.getAFrameCount(81);
-                     int var28 = var23.attachedActor.params[6] / 2275;
-                     int var29 = var27 / 2 - 1;
-                     if (Math.abs(var28) >= var29) {
-                        var23.drawFlags &= -2;
-                        var23.velX = 1792;
-                        var23.velY = -5600;
-                        if (var28 < 0) {
-                           var23.drawFlags |= 1;
-                           var23.velX = -var23.velX;
-                        }
-                     }
-
-                     if (hasAbilityFlag(4)) {
-                        var23.setAnim(173, 46);
-                     } else {
-                        var23.setAnim(6, 46);
-                     }
-
-                     var23.attachedActor.state = 2;
-                     var23.attachedActor = null;
-                  }
-                  break;
-               case 10:
-                  this.updateComboAnimation(false);
-                  break;
-               case 11:
-                  Player var32;
-                  switch ((var32 = this).getAnim()) {
-                     case 233:
-                        if (var32.velX != 0) {
-                           var32.xFixed = var32.xFixed + var32.velX;
-                           var32.xFixed = var32.xFixed - var32.velX;
-                           int var33 = pendingInteractionActor.xFixed;
-                           int var34;
-                           if (var32.velX > 0) {
-                              var34 = var33 + pendingInteractionActor.bbox[0];
-                           } else {
-                              var34 = var33 + pendingInteractionActor.bbox[2];
-                           }
-
-                           if (var32.moveTowardPosition(var34, pendingInteractionActor.yFixed, 5120)) {
-                              var32.xFixed = var34;
-                              if (var32.velX > 0) {
-                                 var32.xFixed = var32.xFixed - var32.bbox[2];
-                              } else {
-                                 var32.xFixed = var32.xFixed - var32.bbox[0];
-                              }
-
-                              pendingInteractionActor = null;
-                              var32.velX = 0;
-                           }
-                        } else {
-                           var32.setAnim(var32.stateArg, 128);
-                           var32.setPlayerState(10, 1);
-                        }
-                     default:
-                        break label1019;
-                  }
-               case 16:
-                  Player var4;
-                  int var5 = (var4 = this).getAnim();
-                  if (var4.attachedActor != null && !var4.attachedActor.overlapsActorWithVerticalAdjustment(var4, true)) {
-                     var4.attachedActor = null;
-                  }
-
-                  if (var5 == 180) {
-                     var4.velY = var4.velX = 0;
-                     if (var4.hasAnimationCompleted()) {
-                        var4.setAnim(181, 0);
-                        var4.velY = 4032;
-                     }
-                  } else {
-                     int var6;
-                     if ((var6 = Game.findContainingLevelRegion(var4)) >= 0 && (var4.stateArg & 32768) == 0) {
-                        Actor.spawnAnimatedActor(1073741824, 0, 165, var4.xFixed >> 8, Game.levelRegionRects[var6][1] >> 8, 30, 0);
-                     }
-
-                     if (var6 >= 0) {
-                        var4.stateArg |= 32768;
-                        var4.updateTimedRegionCountdown();
-                     } else {
-                        var4.stateArg &= -32769;
-                        var4.params[20] = 20000;
-                     }
-
-                     Actor var7;
-                     if ((var4.stateArg & 1024) != 0
-                        && hasAbilityFlag(2)
-                        && Game.isKeyMaskActive(16416, false)
-                        && var4.getAnim() == 6
-                        && (var7 = var4.findNearestDirectionalTarget(true, true)) != null
-                        && Actor.approxDistance(var4.xFixed - var7.xFixed, var4.yFixed - var7.yFixed) <= 32768) {
-                        var4.params[28] = var7.xFixed;
-                        var4.params[29] = var7.yFixed;
-                        var4.stateArg |= 2048;
-                     } else {
-                        if ((var4.stateArg & 2048) != 0) {
-                           if (var4.moveTowardPosition(var4.params[28], var4.params[29], 7168)) {
-                              var4.stateArg &= -2049;
-                           }
-
-                           if (var4.velY == 0) {
-                              var4.setAnim(9, 14);
-                              var4.stateArg &= -2049;
-                           }
-
-                           if (var4.velY != 0) {
-                              break;
-                           }
-                        }
-
-                        boolean var10000;
-                        label993: {
-                           Player var9 = var4;
-                           if (hasAbilityFlag(4) && Game.isKeyMaskActive(16416, true)) {
-                              Player var10 = var9;
-                              Actor var11 = null;
-                              int var12 = 12288;
-                              Actor.scratchInts[0] = 12288;
-                              boolean var14 = (var10.drawFlags & 1) == 0;
-
-                              for (int var15 = 0; var15 < Game.activeActorCount; var15++) {
-                                 Actor var16;
-                                 int var17;
-                                 if (((var16 = Game.activeActors[var15]).flags & 8192) != 0
-                                    && (var14 ? var16.xFixed >= var10.xFixed : var16.xFixed <= var10.xFixed)
-                                    && (var17 = Actor.approxDistance(var10.xFixed - var16.xFixed, var10.yFixed - var16.yFixed)) <= 12288
-                                    && (var11 == null || var11 != null && var17 < var12)) {
-                                    var12 = var17;
-                                    var11 = var16;
-                                    Actor.scratchInts[0] = var17;
-                                 }
-                              }
-
-                              Actor var18;
-                              if ((var18 = var11) != null) {
-                                 Actor.player.setAnim(248, 128);
-                                 Actor.player.setPlayerState(5, 0);
-                                 Actor.player.yFixed = var18.yFixed + 7936;
-                                 pendingInteractionActor = var18;
-                                 var10000 = true;
-                                 break label993;
-                              }
-                           }
-
-                           var10000 = false;
-                        }
-
-                        if (!var10000) {
-                           if (var5 != 180 && var5 != 181 && Game.isKeyMaskActive(16416, true) && hasAbilityFlag(1) && var4.params[15] >= 20) {
-                              var4.params[15] = var4.params[15] - 20;
-                              var4.setAnim(180, 128);
-                              var4.velY = var4.velX = 0;
-                           } else if (var4.velY == 0 && (var4.tileCollisionResults[2][0] & 16) != 0) {
-                              var4.yFixed = var4.yFixed + var4.bbox[3];
-                              if (var4.state == 16) {
-                                 var4.setPlayerState(0, 0);
-                                 var4.updateLandingAnimation();
-                                 var4.velY = 0;
-                              }
-
-                              var4.yFixed = ((var4.yFixed + var4.bbox[3] + 256) / 4096 << 12) - 256 - var4.bbox[3];
-                              if (Game.isKeyMaskActive(2304, true)) {
-                                 var4.setAnim(15, 128);
-                              }
-                           } else {
-                              if (((var4.stateArg & 64) == 0 || var4.velY > 0) && ((var4.stateArg & 128) == 0 || var4.velY < 0) && (var4.stateArg & 512) != 0) {
-                                 if (Game.isKeyMaskActive(var4.params[5], true) && !hasAbilityFlag(4)) {
-                                    short var19 = 280;
-                                    if ((var4.stateArg & 32768) != 0) {
-                                       var19 = 196;
-                                    }
-
-                                    var4.velY -= var19;
-                                    if (var4.velY < -5376) {
-                                       var4.velY = -5376;
-                                    }
-                                 } else {
-                                    var4.stateArg &= -513;
-                                 }
-                              }
-
-                              if (var4.getAnim() == 173) {
-                                 var4.drawFlags |= 4096;
-                              }
-
-                              if ((
-                                    var4.isPressingForward(false)
-                                       || (var4.drawFlags & 1) == 0 && Game.isKeyMaskActive(2, true)
-                                       || (var4.drawFlags & 1) != 0 && Game.isKeyMaskActive(8, true)
-                                 )
-                                 && var4.getAnim() != 6) {
-                                 var4.reverseFacing();
-                              }
-
-                              int var20;
-                              int var21;
-                              if (var4.hasAnimationCompleted() && (var21 = getBaseAnimationId(var20 = var4.getAnim())) != var20) {
-                                 var20--;
-                                 switch(var21) {
-                                     case 2:
-                                         if (var20 < 17) {
-                                             var20 = 2;
-                                         }
-                                         break;
-                                     case 3:
-                                         if (var20 < 26) {
-                                             var20 = 3;
-                                         }
-                                         break;
-                                     case 4:
-                                         if (var20 < 35) {
-                                             var20 = 4;
-                                         }
-                                         break;
-                                     case 6:
-                                         if (var20 < 44) {
-                                             var20 = 6;
-                                         }
-                                     }
-
-                                 var4.setAnim(var20, 14);
-                              }
-
-                              if (var4.velY >= 0
-                                 && var4.getAnim() != 6
-                                 && var4.getAnim() != 4
-                                 && var4.getAnim() != 9
-                                 && (var4.stateArg & 448) == 0
-                                 && var4.getAnim() != 181
-                                 && (var4.stateArg & 4) == 0) {
-                                 if (var4.getAnim() == 240 || var4.getAnim() == 239) {
-                                    var4.setAnim(9, 46);
-                                 } else if ((var4.stateArg & 33) != 0) {
-                                    var4.setAnim(8, 14);
-                                 } else {
-                                    var4.setAnim(9, 14);
-                                 }
-
-                                 var4.drawFlags |= 4096;
-                                 if ((var4.drawFlags & 1) == 0 && var4.velX < 0 || (var4.drawFlags & 1) != 0 && var4.velX > 0) {
-                                    var4.reverseFacing();
-                                 }
-                              }
-                           }
-                        }
-                     }
-                  }
-                  break;
-               case 19:
-                  label908: {
-                     Player var22;
-                     (var22 = this).handleGroundControls();
-                     if (var22.velY == 0 && (var22.tileCollisionResults[2][0] & 16) != 0) {
-                        var22.yFixed = var22.yFixed + var22.bbox[3];
-                        var22.yFixed = ((var22.yFixed + var22.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - var22.bbox[3];
-                        var22.setPlayerState(0, 0);
-                        var22.setAnim(0, 0);
-                        if (var22.z()) {
-                           break label908;
-                        }
-                     }
-
-                     var22.velY += 672;
-                  }
-            }
-
-            if (hasAbilityFlag(2)) {
-               if (this.isFollowingPath()) {
-                  this.maxMoveSpeedFixed = 5824;
-               } else {
-                  this.maxMoveSpeedFixed = 5824;
-               }
-            } else if (this.isOnPathFlag2048()) {
-               this.maxMoveSpeedFixed = 1344;
-            } else {
-               this.maxMoveSpeedFixed = 2482;
-            }
-
-            Player var36;
-            switch ((var36 = this).state) {
-               case 0:
-               case 3:
-                  Player var37;
-                  if ((var37 = var36).getAnim() != 12 && var37.getAnim() != 13 && var37.getAnim() != 199 && var37.getAnim() != 200) {
-                     if (var37.updateSpeedAnimation(Math.abs(var37.velX))) {
-                        if (!isActionChainAnimation(var37.getAnim()) && hasAbilityFlag(1) && Game.isKeyMaskActive(16416, true)) {
-                           var37.beginActionChain();
-                        }
-
-                        if (var37.isPressingBackward(true)) {
-                           var37.adjustFacingRelativeVelocityX(168, true, true, var37.maxMoveSpeedFixed);
-                        } else if (var37.isPressingForward(true)) {
-                           if (var37.getAnim() == 6) {
-                              var37.adjustFacingRelativeVelocityX(168, false, true, 4076);
-                           } else {
-                              if (var37.getAnim() == 2) {
-                                 var37.setAnim(0, 0);
-                              }
-
-                              if (isActionChainAnimation(var37.getAnim())) {
-                                 var37.reverseFacing();
-                              } else if (var37.getAnim() != 2) {
-                                 var37.beginBrakeOrTurnAnimation();
-                              }
-                           }
-                        } else if (var37.velX > 5824) {
-                           var37.adjustFacingRelativeVelocityX(112, false, true, var37.maxMoveSpeedFixed);
-                        } else if (var37.getAnim() == 6 || var37.getAnim() != 2 && var37.getAnim() != 3) {
-                           var37.adjustFacingRelativeVelocityX(168, false, true, var37.maxMoveSpeedFixed);
-                        } else {
-                           var37.adjustFacingRelativeVelocityX(294, false, true, var37.maxMoveSpeedFixed);
-                        }
-                     }
-
-                     if ((var37.drawFlags & 1) != 0 && var37.velX > 0) {
-                        var37.velX = 0;
-                     }
-
-                     if ((var37.drawFlags & 1) == 0 && var37.velX < 0) {
-                        var37.velX = 0;
-                     }
-                  } else if (hasAbilityFlag(2)) {
-                     var37.adjustFacingRelativeVelocityX(588, false, true, var37.maxMoveSpeedFixed);
-                  } else {
-                     var37.adjustFacingRelativeVelocityX(140, false, true, var37.maxMoveSpeedFixed);
-                  }
-                  break;
-               case 1:
-               case 2:
-                  Player var39;
-                  if ((Actor.getPathFlags((var39 = var36).pathIndex) & 8192) != 0) {
-                     var39.pathSpeedFixed = 4480;
-                  } else {
-                     label1063: {
-                        boolean var41 = var39.updateSpeedAnimation(var39.pathSpeedFixed);
-                        if (var39.hasCurrentSegmentFlag256()) {
-                           var41 = true;
-                        }
-
-                        if (var41) {
-                           boolean var42 = (Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 32768) != 0;
-                           boolean var45 = (var39.drawFlags & 1) == 0;
-                           boolean var46 = var39.params[0] > 0;
-                           boolean var47 = var39.isPressingBackward(true);
-                           boolean var48 = var39.isPressingForward(true);
-                           if (var47) {
-                              var47 = var39.params[0] == 0 ? true : (var45 ? var46 : !var46);
-                              if (var42) {
-                                 var47 = !var47;
-                              }
-
-                              var48 = !var47;
-                           } else if (var48 && var39.stateArg != 2) {
-                              if (var39.params[0] == 0) {
-                                 var47 = false;
-                              } else if (var45) {
-                                 var47 = !var46;
-                              } else {
-                                 var47 = var46;
-                              }
-
-                              if (var42) {
-                                 var47 = !var47;
-                              }
-
-                              var48 = !var47;
-                           }
-
-                           if ((var47 || var48) && !var42) {
-                              Actor.loadSegmentEndpoints(var39.pathIndex, var39.pathSegmentIndex);
-                              if (Actor.segmentStartXFixed != Actor.segmentEndXFixed) {
-                                 boolean var49 = Actor.segmentStartXFixed > Actor.segmentEndXFixed;
-                                 Actor.loadSegmentEndpoints(var39.pathIndex, 0);
-                                 if (var49 != Actor.segmentStartXFixed > Actor.segmentEndXFixed || Actor.segmentStartXFixed > Actor.segmentEndXFixed) {
-                                    boolean var50 = var47;
-                                    var47 = var48;
-                                    var48 = var50;
-                                 }
-                              }
-                           }
-
-                           if (!isActionChainAnimation(var39.getAnim()) && hasAbilityFlag(1) && Game.isKeyMaskActive(16416, true)) {
-                              var39.beginActionChain();
-                           }
-
-                           if (var47) {
-                              if ((Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 2048) != 0 && !var39.hasCurrentSegmentFlag256()) {
-                                 var39.pathSpeedFixed += 448;
-                              } else if ((Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 512) != 0) {
-                                 var39.pathSpeedFixed += 290;
-                              } else {
-                                 var39.pathSpeedFixed += 336;
-                              }
-                           } else if (var39.isFollowingPath() && (Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 512) == 0) {
-                              if (var39.getAnim() != 13 && var39.getAnim() != 12 && var39.getAnim() != 199 && var39.getAnim() != 200) {
-                                 if (var48) {
-                                    if (var39.getAnim() == 6) {
-                                       var39.pathSpeedFixed -= 784;
-                                    } else if (var39.hasCurrentSegmentFlag256()) {
-                                       var39.pathSpeedFixed -= 1008;
-                                    } else if (var39.isOnPathFlag2048()) {
-                                       var39.pathSpeedFixed -= 672;
-                                    } else {
-                                       if (isActionChainAnimation(var39.getAnim())) {
-                                          System.out.println("turn!!!!!!!!!!!!!!!!!!");
-                                          var39.reverseFacing();
-                                          var39.pathSpeedFixed = 336;
-                                          break label1063;
-                                       }
-
-                                       if (!var39.requiresSlopeMotion()) {
-                                          var39.beginBrakeOrTurnAnimation();
-                                       }
-                                    }
-                                 } else if (var39.pathSpeedFixed > 5824) {
-                                    var39.pathSpeedFixed -= 112;
-                                 } else if (var39.stateArg == 2) {
-                                    if (!var39.requiresSlopeMotion()) {
-                                       var39.pathSpeedFixed -= 224;
-                                    }
-                                 } else if (!var39.requiresSlopeMotion()) {
-                                    if (var39.getAnim() == 2 || var39.getAnim() == 3) {
-                                       var39.pathSpeedFixed -= 294;
-                                    } else if (var39.hasCurrentSegmentFlag256()) {
-                                       var39.pathSpeedFixed -= 672;
-                                    } else if (var39.isOnPathFlag2048()) {
-                                       var39.pathSpeedFixed -= 224;
-                                    } else {
-                                       var39.pathSpeedFixed -= 448;
-                                    }
-                                 }
-                              } else if (hasAbilityFlag(2)) {
-                                 var39.pathSpeedFixed -= 588;
-                              } else {
-                                 var39.pathSpeedFixed -= 140;
-                              }
-                           }
-
-                           if (var39.pathSpeedFixed < 0) {
-                              var39.pathSpeedFixed = 0;
-                           }
-
-                           if (var39.pathSpeedFixed > var39.maxMoveSpeedFixed) {
-                              var39.pathSpeedFixed = var39.maxMoveSpeedFixed;
-                           }
-
-                           if (var39.getAnim() == 13 || var39.getAnim() == 12 || var39.getAnim() == 199 || var39.getAnim() == 200 || var39.getAnim() == 240) {
-                              break label1063;
-                           }
-
-                           if (var39.getAnim() == 239) {
-                              if (var39.pathSpeedFixed == 0) {
-                                 var39.setAnim(240, 0);
-                              }
-                              break label1063;
-                           }
-                        }
-
-                        label827:
-                        if (var39.isFollowingPath()) {
-                           if (var39.getAnim() != 0
-                              && var39.getAnim() != 10
-                              && var39.getAnim() != 11
-                              && (var39.pathSpeedFixed != 0 || (Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 512) != 0)) {
-                              int var51 = var39.pathSlopeAccelerationFixed;
-                              if (var39.velY >= 0 && var51 > 0 && var39.stateArg != 2) {
-                                 var51 *= 6;
-                              }
-
-                              var39.pathSpeedFixed += var51;
-                           }
-
-                           if (var39.pathSpeedFixed < 0) {
-                              var39.pathSpeedFixed = 0;
-                           }
-
-                           if (var39.pathSpeedFixed > var39.maxMoveSpeedFixed) {
-                              var39.pathSpeedFixed = var39.maxMoveSpeedFixed;
-                           }
-
-                           if (var39.pathSpeedFixed < 1344 || var39.pathSpeedFixed < 3449 && (Actor.getPathFlags(var39.pathIndex) & 4096) != 0) {
-                              if ((Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 512) != 0) {
-                                 if (var39.pathSpeedFixed == 0) {
-                                    var39.reverseFacing();
-                                    var39.pathSpeedFixed += 336;
-                                    break label827;
-                                 }
-                              } else if ((
-                                    (Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 32768) != 0
-                                       || (Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 256) != 0
-                                 )
-                                 && (var39.velY <= 0 || (Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 256) != 0)) {
-                                 Actor.loadSegmentEndpoints(var39.pathIndex, var39.pathSegmentIndex);
-                                 if (Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) << 2
-                                    > Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed)) {
-                                    Actor.writeSegmentNormalVelocity(2240, var39.pathIndex, var39.pathSegmentIndex);
-                                    var39.velX = Actor.scratchInts[0] * 3 / 4;
-                                    if (Math.abs(var39.velX) < 768) {
-                                       var39.velX = Actor.scratchInts[0];
-                                    }
-
-                                    if (var39.hasCurrentSegmentFlag256()) {
-                                       var39.velX = 0;
-                                    }
-
-                                    var39.velY = Actor.scratchInts[1];
-                                    var39.setPlayerState(16, 192);
-                                    var39.params[4] = 0;
-                                    var39.xFixed = var39.xFixed + (var39.bbox[0] + var39.bbox[2]) / 2;
-                                    var39.yFixed = var39.yFixed + var39.bbox[3];
-                                    var39.setAnim(9, 14);
-                                    var39.pathIndex = -1;
-                                    break label827;
-                                 }
-                              }
-                           }
-
-                           label793:
-                           if (var39.pathSpeedFixed == 0) {
-                              if (var39.stateArg == 2) {
-                                 var39.pathForward = !var39.pathForward;
-                                 var39.setAnim(0, 0);
-                              }
-
-                              var39.stateArg = 0;
-                              boolean var52 = true;
-                              if (var39.requiresSlopeMotion()) {
-                                 if (var39.pathSlopeAccelerationFixed < 0) {
-                                    if (var39.isPressingForward(true)) {
-                                       var39.reverseFacing();
-                                       break label793;
-                                    }
-
-                                    var39.pathForward = !var39.pathForward;
-                                    var39.updatePathSlopeAcceleration();
-                                    var39.pathSpeedFixed = 1344;
-                                    var39.stateArg = 2;
-                                 } else {
-                                    var39.updatePathSlopeAcceleration();
-                                    var39.pathSpeedFixed = 896;
-                                 }
-
-                                 var52 = false;
-                              } else if (var39.getAnim() != 11
-                                 && var39.getAnim() != 10
-                                 && var39.getAnim() != 0
-                                 && var39.getAnim() != 6
-                                 && var39.getAnim() != 7
-                                 && var39.getAnim() != 15
-                                 && var39.getAnim() != 179
-                                 && var39.getAnim() != 178
-                                 && var39.getAnim() != 177
-                                 && var39.getAnim() != 182
-                                 && (var39.getAnim() < 183 || var39.getAnim() > 196)
-                                 && var39.getAnim() != 197
-                                 && var39.getAnim() != 198
-                                 && var39.getAnim() != 199
-                                 && var39.getAnim() != 200
-                                 && var39.getAnim() != 201
-                                 && var39.getAnim() != 202
-                                 && var39.getAnim() != 203
-                                 && var39.getAnim() != 240
-                                 && var39.getAnim() != 239) {
-                                 if (var39.usesInclinedIdlePose()) {
-                                    var39.setAnim(var39.selectPathAnimation(10), 256);
-                                 } else {
-                                    var39.setAnim(0, 256);
-                                 }
-                              }
-
-                              if (var52) {
-                                 var39.pathForward = var39.projectVelocityOntoPath(var39.pathIndex, var39.pathSegmentIndex, 0, 0, (var39.drawFlags & 1) == 0);
-                              }
-                           }
-                        }
-                     }
-                  }break;
-
-               case 4:
-               case 5:
-               case 6:
-               case 8:
-               case 9:
-               case 10:
-               case 11:
-               case 12:
-               case 13:
-               case 14:
-               case 15:
-               default:
-                  break;
-               case 7:
-                  var36.velX = var36.velY = 0;
-                  break;
-               case 16:
-                  label770: {
-                     Player var53;
-                     if (((var53 = var36).stateArg & 256) == 0) {
-                        short var54 = 512;
-                        short var55 = 1024;
-                        short var56 = 1280;
-                        if ((var53.stateArg & 32768) != 0) {
-                           var54 = 409;
-                           var55 = 819;
-                           var56 = 1024;
-                        }
-
-                        if ((var53.stateArg & 1) != 0) {
-                           var53.velY += var55;
-                        } else if ((var53.stateArg & 2) != 0) {
-                           var53.velY += var56;
-                        } else {
-                           if ((var53.stateArg & 16) != 0) {
-                              var53.velY += var54;
-                              break label770;
-                           }
-
-                           var53.velY += var54;
-                        }
-                     }
-
-                     if ((var53.stateArg & 192) != 192) {
-                        int var57 = getBaseAnimationId(var53.getAnim());
-                        int var58 = 1792;
-                        if (var57 == 4) {
-                           var58 = 2139062143;
-                        }
-
-                        boolean var59 = (var53.drawFlags & 1) == 0 && Game.isKeyMaskActive(8776, true);
-                        boolean var60 = (var53.drawFlags & 1) != 0 && Game.isKeyMaskActive(4242, true);
-                        if (((var53.stateArg & 64) == 0 || var53.velY > 0) && ((var53.stateArg & 128) == 0 || var53.velY < 0) && var57 != 181) {
-                           if (var59 || var60) {
-                              short var61 = 768;
-                              if ((var53.stateArg & 16384) != 0 && var53.velY < 0) {
-                                 var61 = 128;
-                              }
-
-                              var53.adjustFacingRelativeVelocityX(var61, true, false, 1792);
-                           } else if (var53.isPressingForward(true)) {
-                              var53.adjustFacingRelativeVelocityX(768, false, false, var58);
-                           } else if ((var53.stateArg & 516) == 0) {
-                              var53.adjustFacingRelativeVelocityX(128, false, true, var58);
-                           }
-                        }
-
-                        if (var53.velY >= 4608) {
-                           var53.velY = 4608;
-                        }
-                     }
-                  }
-            }
-
-            Player var62 = Actor.player;
-            if (Actor.player.params[19] == 1) {
-               if (var62.xFixed < Game.updateRect[0] + 4096) {
-                  var62.xFixed = Game.updateRect[0] + 4096;
-               } else if (var62.xFixed > Game.updateRect[2] - 4096) {
-                  var62.xFixed = Game.updateRect[2] - 4096;
+                  var1--;
+                  Actor.player.params[14] = var1;
+                  return;
                }
 
-               if (var62.bbox[1] < Game.updateRect[1]) {
-                  var62.yFixed = var62.yFixed + (Game.updateRect[1] - var62.bbox[1]);
-               } else if (var62.bbox[3] > Game.updateRect[3]) {
-                  var62.yFixed = var62.yFixed - (var62.bbox[3] - Game.updateRect[3]);
-               }
+               Game.onLevelFailed();
+               return;
             }
 
-            if (Game.activeCameraRegionActor != null && Game.activeCameraRegionActor.state == 1) {
-               Game.activeCameraRegionActor.enforceHorizontalCameraBounds(var62);
-            }
+            return;
          }
+
+         if (this.checkLethalTileContact()) {
+            return;
+         }
+
+         switch (super.state) {
+            case 0:
+               this.handleGroundControls();
+               break;
+            case 3:
+               this.updateOnAttachedActor();
+               break;
+            case 16:
+               this.updateAirborne();
+               break;
+            case 1:
+               this.handlePathControls();
+               break;
+            case 2:
+               this.handlePathControls();
+               break;
+            case 19:
+               this.updateState19();
+               break;
+            case 7:
+               this.updateSwinging();
+               break;
+            case 5:
+               this.updateGrabLaunch();
+               break;
+            case 10:
+               this.updateComboAnimation(false);
+               break;
+            case 11:
+               this.updateGrabbedPull();
+               break;
+            case 4:
+            case 6:
+            case 8:
+            case 9:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 17:
+            case 18:
+            default:
+               break;
+         }
+
+         if (hasAbilityFlag(2)) {
+            if (this.isFollowingPath()) {
+               this.maxMoveSpeedFixed = 5824;
+            } else {
+               this.maxMoveSpeedFixed = 5824;
+            }
+         } else if (this.isOnPathFlag2048()) {
+            this.maxMoveSpeedFixed = 1344;
+         } else {
+            this.maxMoveSpeedFixed = 2482;
+         }
+
+         this.applyStateMovement();
+
+         Actor.player.keepInsideUpdateRect();
+      }
+   }
+
+   /** Keeps this player inside the update area when params[19] asks for it, then applies the camera region's bounds. Inlined by the original's optimizer. */
+   private void keepInsideUpdateRect() {
+      if (super.params[19] == 1) {
+         if (super.xFixed < Game.updateRect[0] + 4096) {
+            super.xFixed = Game.updateRect[0] + 4096;
+         } else if (super.xFixed > Game.updateRect[2] - 4096) {
+            super.xFixed = Game.updateRect[2] - 4096;
+         }
+
+         if (super.bbox[1] < Game.updateRect[1]) {
+            super.yFixed += (Game.updateRect[1] - super.bbox[1]);
+         } else if (super.bbox[3] > Game.updateRect[3]) {
+            super.yFixed -= (super.bbox[3] - Game.updateRect[3]);
+         }
+      }
+
+      if (Game.activeCameraRegionActor != null && Game.activeCameraRegionActor.state == 1) {
+         Game.activeCameraRegionActor.enforceHorizontalCameraBounds(this);
       }
    }
 
