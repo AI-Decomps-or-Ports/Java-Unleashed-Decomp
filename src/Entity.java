@@ -237,13 +237,9 @@ class Entity implements Runnable {
       queueSoundCommand(var0, 3, var1, var4, 100, 1);
    }
 
-   // ORIGINAL BEHAVIOR: this method does exactly what the retail game does, but it is not
-   // byte-identical. In the retail bytecode, the command value 4 is stored into a local
-   // variable that is never read: a leftover from Gameloft's optimizer (ProGuard) inlining a
-   // small helper in its last pass. That most likely happened because Gameloft's source had
-   // another call to the helper in code that can never run (debug code, for example), which
-   // the optimizer deleted first. That code isn't in the retail game, so it isn't recreated
-   // here, and the game doesn't need it. See mappings/nonmatching.tsv.
+   // Matches the retail bytecode in the 1-pass ProGuard replay: the retail game keeps the
+   // command value 4 in a local that is never read, a leftover of the optimizer inlining
+   // queueChannelCommand in its last pass, and a single pass reproduces that leftover.
    static final void stopChannel(int var0) {
       queueChannelCommand(var0, 4);
    }

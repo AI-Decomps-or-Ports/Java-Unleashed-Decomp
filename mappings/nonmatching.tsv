@@ -1,6 +1,5 @@
 # owner	name	desc	reason
 a	a	(Ljava/lang/String;I)V	The original's inliner stored a local while other values were still on the operand stack (5 place(s)); javac never compiles Java source to that shape.
-a	f	(I)V	The retail bytecode stores the constant 4 into a local that is never read, a leftover of ProGuard inlining a helper in its final pass (reproduced with a test helper and one optimization pass). Most likely Gameloft's source had a second call to that helper in never-run code that the optimizer deleted first; that code is not recreated. Behavior is identical.
 a	a	(Ljavax/microedition/lcdui/Graphics;III)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
 a	b	(Ljavax/microedition/lcdui/Graphics;IIIIIII)V	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
 a	a	(III)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
