@@ -64,6 +64,13 @@ final class Player extends Actor {
    /** Path flag: the player never attaches to it, and falls if it is on one. */
    private static final int PATH_FLAG_NO_ATTACH = 16384;
 
+   /** stateArg value in STATE_COMBO: attacking (Actor tests this for hits). */
+   private static final int COMBO_ATTACKING = 1;
+   /** handleActorContactMode mode: land on the actor and stand on it (state 3). */
+   private static final int CONTACT_STAND_ON = 1;
+   /** handleActorContactMode mode: move toward the actor, then play an animation (state 11). */
+   private static final int CONTACT_APPROACH = 4;
+
    /** stateArg value on a path: sliding back down a slope that was too steep. */
    private static final int PATH_SLIDING_BACK = 2;
 
@@ -116,6 +123,8 @@ final class Player extends Actor {
    private static final int DRAW_HIDDEN = 8388608;
 
    // ---- Option bits for setAnim(anim, options) ----
+   /** setAnim option: restart the animation even if it is already playing. */
+   private static final int ANIM_RESTART = 1;
    /** setAnim option: keep velX (otherwise it is set to 0). */
    private static final int ANIM_KEEP_VEL_X = 2;
    /** setAnim option: keep velY (otherwise it is set to 0). */
@@ -352,6 +361,10 @@ final class Player extends Actor {
    private static final int AUTO_SPIN_PATH_SPEED = 4480;
    /** Speed, along the segment's normal, of a fall off a path that is too steep for the current speed. */
    private static final int PATH_FALL_OFF_SPEED = 2240;
+   /** Speed given when starting to walk from standing. */
+   private static final int START_WALK_SPEED = 896;
+   /** Inside a region (probably water) ground speeds below this are cut by 10% each update. */
+   private static final int WATER_SLOW_SPEED_LIMIT = 3360;
    /** Least speed for ANIM_WALK. */
    private static final int WALK_SPEED = 448;
    /** Least speed for ANIM_RUN. */
@@ -366,8 +379,8 @@ final class Player extends Actor {
    private static final int HOMING_SPEED = 7168;
    /** Range of the homing attack and of target search (128 pixels). */
    private static final int TARGET_RANGE = 32768;
-   /** Range of the grab and of the "too close to throw" test (48 pixels). */
-   private static final int GRAB_RANGE = 12288;
+   /** Range of the grab, of a combo that needs no approach, and of the "too close to throw" test (48 pixels). */
+   private static final int CLOSE_RANGE = 12288;
    /** Upward speed of a jump off a swinging attachment. */
    private static final int SWING_JUMP_SPEED = 5600;
    /** Sideways push of a diagonal jump off a swinging attachment. */
@@ -380,6 +393,8 @@ final class Player extends Actor {
    private static final int GRAB_LAUNCH_MIN_SPEED_X = 512;
    /** Speed of the move toward a combo target (state 11). */
    private static final int APPROACH_SPEED = 5120;
+   /** Range of a combo on a patrolling enemy; beyond CLOSE_RANGE the player first moves to it (about 85 pixels). */
+   private static final int COMBO_APPROACH_RANGE = 21845;
    /** Horizontal and vertical speed of the hurt knockback. */
    private static final int KNOCKBACK_SPEED = 2688;
    /** Frames of damage protection after a hit. */
@@ -597,8 +612,8 @@ final class Player extends Actor {
    /** The nearest grabbable actor (flag 8192) ahead within range, or null. Inlined by the original's optimizer. */
    private Actor findNearestGrabTarget() {
       Actor nearest = null;
-      int nearestDistance = GRAB_RANGE;
-      Actor.scratchInts[0] = GRAB_RANGE;
+      int nearestDistance = CLOSE_RANGE;
+      Actor.scratchInts[0] = CLOSE_RANGE;
       int distance = 0;
       boolean facingRight = (super.drawFlags & DRAW_FLIP_X) == 0;
 
@@ -616,7 +631,7 @@ final class Player extends Actor {
             continue;
          }
 
-         if ((distance = Actor.approxDistance(super.xFixed - actor.xFixed, super.yFixed - actor.yFixed)) <= GRAB_RANGE
+         if ((distance = Actor.approxDistance(super.xFixed - actor.xFixed, super.yFixed - actor.yFixed)) <= CLOSE_RANGE
             && (nearest == null || nearest != null && distance < nearestDistance)) {
             nearestDistance = distance;
             nearest = actor;
@@ -977,7 +992,7 @@ final class Player extends Actor {
                }
             } else {
                this.setAnim(this.stateArg, ANIM_PLAY_ONCE);
-               this.setPlayerState(STATE_COMBO, 1);
+               this.setPlayerState(STATE_COMBO, COMBO_ATTACKING);
             }
          default:
             return;
@@ -2105,7 +2120,12 @@ final class Player extends Actor {
       return false;
    }
 
-   /** Starts a combo attack toward the nearest target when the attack key is pressed with the link actor ready; true if it did. Inlined by the original's optimizer. */
+   /**
+    * Werehog: when fire is newly pressed while standing or walking on the ground with the arm actor
+    * (playerLinkActor) idle, hits a near patrolling enemy, moves to a farther one, starts an arm-throw
+    * charge, or starts a combo. Returns true for the first three; a plain combo start returns false, so the
+    * ground controls go on. Inlined by the original's optimizer.
+    */
    private boolean tryStartComboAttack(int anim) {
       label518:
       if (hasAbilityFlag(ABILITY_COMBAT)) {
@@ -2120,32 +2140,34 @@ final class Player extends Actor {
             return false;
          }
 
-         Actor var17 = this.findNearestDirectionalTarget(true, false);
-         if (!this.isFollowingPath() && var17 != null && var17.type == TYPE_PATROL_ENEMY && Actor.scratchInts[0] <= 21845) {
-            if (Actor.scratchInts[0] <= 12288) {
+         // A patrolling enemy in range: hit it now, or first move to it
+         Actor target = this.findNearestDirectionalTarget(true, false);
+         if (!this.isFollowingPath() && target != null && target.type == TYPE_PATROL_ENEMY && Actor.scratchInts[0] <= COMBO_APPROACH_RANGE) {
+            if (Actor.scratchInts[0] <= CLOSE_RANGE) {
                this.updateComboAnimation(true);
-               this.setPlayerState(STATE_COMBO, 1);
+               this.setPlayerState(STATE_COMBO, COMBO_ATTACKING);
                this.setAnim(ANIM_COMBO_1, 0);
             } else {
-               Actor.player.handleActorContactMode(var17, 4, 226);
+               Actor.player.handleActorContactMode(target, CONTACT_APPROACH, ANIM_COMBO_1);
             }
 
             return true;
          }
 
-         if (this.isFollowingPath() || var17 != null && (var17.flags & 4202496) != 0) {
+         // On a path, or the target needs the arm: charge an arm throw (when the target is not level with the player)
+         if (this.isFollowingPath() || target != null && (target.flags & 4202496) != 0) {
             if (Actor.playerLinkActor.state != 0) {
                break label518;
             }
 
-            if (var17 == null || (var17.flags & 4202496) == 0 || super.state != STATE_GROUND || Math.abs(var17.yFixed - super.yFixed >> 8) >= 2) {
-               this.setAnim(ANIM_ARM_CHARGE_START, ANIM_NO_PATH_VARIANT | 1);
+            if (target == null || (target.flags & 4202496) == 0 || super.state != STATE_GROUND || Math.abs(target.yFixed - super.yFixed >> 8) >= 2) {
+               this.setAnim(ANIM_ARM_CHARGE_START, ANIM_NO_PATH_VARIANT | ANIM_RESTART);
                return true;
             }
          }
 
          this.updateComboAnimation(true);
-         this.setPlayerState(STATE_COMBO, 1);
+         this.setPlayerState(STATE_COMBO, COMBO_ATTACKING);
          this.setAnim(ANIM_COMBO_1, 0);
       }
 
@@ -2157,10 +2179,14 @@ final class Player extends Actor {
       return super.stateArg != 2;
    }
 
+   /**
+    * Ground controls for states 0, 1, 2, 3 and 19: boost, jump, attacks, crouch and spin dash, then the
+    * per-animation rules (turning, starting to walk, brake and chain endings), and the water region.
+    */
    private void handleGroundControls() {
-      boolean var1 = Game.isKeyMaskActive(KEYS_DOWN, true);
-      boolean var2 = Game.isKeyMaskActive(KEY_NUM7, true);
-      boolean var3 = Game.isKeyMaskActive(KEY_NUM9, true);
+      boolean crouchDown = Game.isKeyMaskActive(KEYS_DOWN, true);
+      boolean crouchDownLeft = Game.isKeyMaskActive(KEY_NUM7, true);
+      boolean crouchDownRight = Game.isKeyMaskActive(KEY_NUM9, true);
       if (this.getAnim() < 0) {
          this.setAnim(ANIM_IDLE, 0);
       }
@@ -2169,16 +2195,18 @@ final class Player extends Actor {
          super.attachedActor = null;
       }
 
-      int var4 = this.getAnim();
+      // Boost while fire is held (needs ABILITY_BOOST; see applyMeteredSpeedBoost)
+      int jumpAnim = this.getAnim();
       if (Game.isKeyMaskActive(KEYS_FIRE, true) && super.state != STATE_HURT) {
-         this.applyMeteredSpeedBoost(7168);
+         this.applyMeteredSpeedBoost(BOOST_SPEED);
       }
 
       if (this.isFollowingPath()) {
-         var4 = getBaseAnimationId(this.getAnim());
+         jumpAnim = getBaseAnimationId(this.getAnim());
       }
 
-      if (this.tryStartJump(var4)) {
+      // Jump, fall off paths the player cannot stay on, or start a werehog attack
+      if (this.tryStartJump(jumpAnim)) {
          Game.playGameSound(1, -1, false);
          return;
       } else {
@@ -2189,58 +2217,60 @@ final class Player extends Actor {
                return;
             }
 
-            if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_NEEDS_SPEED) != 0 && Math.abs(super.velX) < 3449) {
+            if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_NEEDS_SPEED) != 0 && Math.abs(super.velX) < MIN_FLAG4096_PATH_SPEED) {
                this.setPlayerState(STATE_AIRBORNE, 0);
                this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
                return;
             }
          }
 
-         if (this.tryStartComboAttack(var4)) {
+         if (this.tryStartComboAttack(jumpAnim)) {
             return;
          }
 
-         int var18;
-         if (((var18 = this.getAnim()) == ANIM_IDLE || var18 == 2 || var18 == 3 || var18 == 4 || var18 == 10 || var18 == 11) && (var1 || var2 || var3)) {
-            super.params[P_CROUCH_KEYS] = var1 ? KEYS_DOWN : (var2 ? KEY_NUM7 : KEY_NUM9);
-            if (this.isPressingForward(true) && var18 == 0) {
+         int anim;
+         // Crouch with down or keypad 7 / 9 (Sonic rolls instead when already moving)
+         if (((anim = this.getAnim()) == ANIM_IDLE || anim == ANIM_WALK || anim == ANIM_RUN || anim == ANIM_DASH || anim == 10 || anim == 11) && (crouchDown || crouchDownLeft || crouchDownRight)) {
+            super.params[P_CROUCH_KEYS] = crouchDown ? KEYS_DOWN : (crouchDownLeft ? KEY_NUM7 : KEY_NUM9);
+            if (this.isPressingForward(true) && anim == ANIM_IDLE) {
                this.reverseFacing();
             }
 
             if (hasAbilityFlag(ABILITY_SPIN_DASH)) {
-               if ((var18 == 2 || var18 == 3 || var18 == 4) && this.getSignedSpeed() != 0) {
+               if ((anim == ANIM_WALK || anim == ANIM_RUN || anim == ANIM_DASH) && this.getSignedSpeed() != 0) {
                   this.setAnim(ANIM_SPIN, ANIM_KEEP_MOTION);
                } else {
                   this.setAnim(ANIM_CROUCH, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
                }
 
-               if (var18 == 0 || var18 == 10 || var18 == 11) {
+               if (anim == ANIM_IDLE || anim == 10 || anim == 11) {
                   super.params[P_SPIN_DASH_PENDING] = 1;
                }
 
                return;
             }
 
-            if (var18 != 2 && var18 != 3 && var18 != 4) {
+            if (anim != ANIM_WALK && anim != ANIM_RUN && anim != ANIM_DASH) {
                this.setAnim(ANIM_CROUCH, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
                return;
             }
          }
 
-         switch (var18) {
-            case 174:
+         // What the current animation does with the input
+         switch (anim) {
+            case ANIM_WEREHOG_LAND:
                if (this.getAnim() == ANIM_WEREHOG_LAND && this.hasAnimationCompleted()) {
                   this.setAnim(ANIM_IDLE, 0);
                }
                break;
-            case 9:
+            case ANIM_FALL:
                this.setAnim(ANIM_IDLE, 0);
-            case 0:
+            case ANIM_IDLE:
             case 10:
             case 11:
                if (this.isFollowingPath() && this.usesInclinedIdlePose()) {
-                  this.setAnim(this.selectPathAnimation(10), 256);
-               } else if (!this.isFollowingPath() && var18 == 10) {
+                  this.setAnim(this.selectPathAnimation(10), ANIM_NO_PATH_VARIANT);
+               } else if (!this.isFollowingPath() && anim == 10) {
                   if (this.isPressingForward(false)) {
                      this.setAnim(ANIM_IDLE, 0);
                   }
@@ -2254,9 +2284,9 @@ final class Player extends Actor {
                if (this.isPressingBackward(true)) {
                   this.setAnim(ANIM_WALK, 0);
                   if (this.isFollowingPath()) {
-                     super.pathSpeedFixed = 896;
+                     super.pathSpeedFixed = START_WALK_SPEED;
                   } else {
-                     this.adjustFacingRelativeVelocityX(896, true, true, this.maxMoveSpeedFixed);
+                     this.adjustFacingRelativeVelocityX(START_WALK_SPEED, true, true, this.maxMoveSpeedFixed);
                   }
                }
 
@@ -2264,24 +2294,25 @@ final class Player extends Actor {
                   this.reverseFacing();
                }
                break;
-            case 15:
+            case ANIM_CROUCH:
                // Declared here, not in the block, so javac's jump layout matches the original's.
-               int var19;
-               int var20;
+               int savedFrame;
+               int savedVelY;
                if (!Game.isKeyMaskActive(super.params[P_CROUCH_KEYS], true)) {
-                  var19 = this.getAFrame();
-                  var20 = super.velY;
+                  // Crouch key released: stand up only if the standing box fits (probe one pixel up)
+                  savedFrame = this.getAFrame();
+                  savedVelY = super.velY;
                   this.setAnim(ANIM_IDLE, -1);
                   this.updateBoundingBox();
                   super.velY = -256;
                   this.sampleTileCollisions();
                   this.setAnim(ANIM_CROUCH, ANIM_PLAY_ONCE);
-                  this.setAFrame(var19);
+                  this.setAFrame(savedFrame);
                   this.updateBoundingBox();
-                  super.velY = var20;
+                  super.velY = savedVelY;
                   if (super.tileCollisionResults[1][0] == 0) {
                      this.setAnim(ANIM_IDLE, 0);
-                     if (this.isFollowingPath() && super.stateArg == 2) {
+                     if (this.isFollowingPath() && super.stateArg == PATH_SLIDING_BACK) {
                         super.stateArg = 0;
                      }
                   }
@@ -2289,42 +2320,43 @@ final class Player extends Actor {
                   this.setAnim(ANIM_SPIN_DASH_CHARGE, ANIM_KEEP_MOTION);
                }
                break;
-            case 2:
-               boolean var21;
+            case ANIM_WALK:
+               boolean stopWalking;
                if (!(
-                  var21 = this.isPressingForward(true)
+                  stopWalking = this.isPressingForward(true)
                      && (!this.isFollowingPath() || (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 512) == 0)
                )) {
                   if (this.isFollowingPath()) {
-                     var21 = this.isNotSlidingBack() && super.pathSpeedFixed == 0;
+                     stopWalking = this.isNotSlidingBack() && super.pathSpeedFixed == 0;
                   } else {
-                     var21 = super.velX == 0 && !this.isPressingBackward(true);
+                     stopWalking = super.velX == 0 && !this.isPressingBackward(true);
                   }
                }
 
-               if (var21) {
+               if (stopWalking) {
                   this.setAnim(ANIM_IDLE, 0);
                }
 
                break;
-            case 12:
-            case 13:
-            case 200:
+            case ANIM_BRAKE:
+            case ANIM_BRAKE_FAST:
+            case ANIM_TURN_STRIKE:
                if (this.hasAnimationCompleted()) {
-                  if (var18 == 200) {
+                  if (anim == ANIM_TURN_STRIKE) {
                      this.reverseFacing();
                   }
 
                   this.setAnim(ANIM_IDLE, 0);
                }
                break;
-            case 6:
+            case ANIM_SPIN:
                break;
-            case 7:
+            case ANIM_SPIN_DASH_CHARGE:
+               // Releasing the crouch key lets the spin dash go (with a boost only if it began from standing)
                Game.playGameSound(1, -1, false);
                if (!Game.isKeyMaskActive(super.params[P_CROUCH_KEYS], true)) {
                   if (super.params[P_SPIN_DASH_PENDING] == 1) {
-                     this.applyMeteredSpeedBoost(4076);
+                     this.applyMeteredSpeedBoost(SPIN_DASH_SPEED);
                      super.params[P_SPIN_DASH_PENDING] = 0;
                   }
 
@@ -2336,10 +2368,10 @@ final class Player extends Actor {
                   this.selectMoveAnimationBySpeed(this.getSignedSpeed(), true);
                }
                break;
-            case 240:
+            case ANIM_HANG_IDLE:
                if (this.isPressingBackward(true)) {
                   this.setAnim(ANIM_HANG_MOVE, 0);
-                  super.pathSpeedFixed = 896;
+                  super.pathSpeedFixed = START_WALK_SPEED;
                }
 
                if (this.isPressingForward(true)) {
@@ -2352,38 +2384,38 @@ final class Player extends Actor {
                }
                break;
             case 78:
-            case 79:
+            case ANIM_HURT:
                if (this.hasAnimationCompleted()) {
                   this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
                }
                break;
-            case 178:
+            case ANIM_ARM_CHARGE_START:
                Actor.playerLinkActor.params[4] = 0;
                if (!Game.isKeyMaskActive(KEYS_FIRE, true)) {
-                  int var23;
-                  if ((var23 = this.launchAimedActor()) == -1) {
+                  int throwAngle;
+                  if ((throwAngle = this.launchAimedActor()) == -1) {
                      this.setAnim(197, ANIM_PLAY_ONCE);
                   } else {
-                     this.setAnim(ANIM_ARM_THROW + Actor.getLinkAngleIndex(var23), ANIM_PLAY_ONCE);
+                     this.setAnim(ANIM_ARM_THROW + Actor.getLinkAngleIndex(throwAngle), ANIM_PLAY_ONCE);
                   }
                } else if (this.hasAnimationCompleted()) {
                   this.setAnim(ANIM_ARM_CHARGE, 0);
                }
                break;
-            case 179:
+            case ANIM_ARM_CHARGE:
                Actor.playerLinkActor.params[4]++;
                if (!Game.isKeyMaskActive(KEYS_FIRE, true)) {
-                  int var24;
-                  if ((var24 = this.launchAimedActor()) == -1) {
+                  int throwAngle;
+                  if ((throwAngle = this.launchAimedActor()) == -1) {
                      this.setAnim(198, ANIM_PLAY_ONCE);
                   } else {
-                     this.setAnim(ANIM_ARM_THROW + Actor.getLinkAngleIndex(var24), ANIM_PLAY_ONCE);
+                     this.setAnim(ANIM_ARM_THROW + Actor.getLinkAngleIndex(throwAngle), ANIM_PLAY_ONCE);
                   }
                }
                break;
-            case 201:
-            case 202:
-               if (Game.isKeyMaskActive(KEYS_FIRE, false) && super.params[P_ENERGY] >= 5) {
+            case ANIM_CHAIN_A:
+            case ANIM_CHAIN_B:
+               if (Game.isKeyMaskActive(KEYS_FIRE, false) && super.params[P_ENERGY] >= CHAIN_COST) {
                   super.params[P_CHAIN_INPUT] = 1;
                }
 
@@ -2391,17 +2423,17 @@ final class Player extends Actor {
                   if (super.params[P_CHAIN_INPUT] == 1) {
                      this.setAnim(ANIM_CHAIN_B, ANIM_KEEP_MOTION);
                      super.params[P_CHAIN_INPUT] = 0;
-                     super.params[P_ENERGY] -= 5;
+                     super.params[P_ENERGY] -= CHAIN_COST;
                   } else {
                      this.setAnim(ANIM_CHAIN_END, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
                   }
                }
                break;
-            case 199:
+            case ANIM_CHAIN_START:
                if (Game.isKeyMaskActive(KEYS_FIRE, false)) {
                   this.setAnim(ANIM_CHAIN_A, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
                   super.params[P_CHAIN_INPUT] = 0;
-                  super.params[P_ENERGY] -= 5;
+                  super.params[P_ENERGY] -= CHAIN_COST;
                }
 
                if (this.hasAnimationCompleted()) {
@@ -2410,11 +2442,12 @@ final class Player extends Actor {
                break;
             case 197:
             case 198:
+               // After a charge with the target too close to throw at: fire within 8 frames starts the chain
                super.params[P_CHAIN_INPUT]++;
-               if (Game.isKeyMaskActive(KEYS_FIRE, false) && super.params[P_CHAIN_INPUT] <= 8 && super.params[P_ENERGY] >= 5) {
+               if (Game.isKeyMaskActive(KEYS_FIRE, false) && super.params[P_CHAIN_INPUT] <= 8 && super.params[P_ENERGY] >= CHAIN_COST) {
                   this.setAnim(ANIM_CHAIN_A, ANIM_PLAY_ONCE);
                   super.params[P_CHAIN_INPUT] = 0;
-                  super.params[P_ENERGY] -= 5;
+                  super.params[P_ENERGY] -= CHAIN_COST;
                   Actor.playerLinkActor.state = 0;
                }
 
@@ -2422,7 +2455,7 @@ final class Player extends Actor {
                   this.setAnim(ANIM_IDLE, 0);
                }
                break;
-            case 203:
+            case ANIM_CHAIN_END:
                if (this.hasAnimationCompleted()) {
                   this.setAnim(ANIM_IDLE, 0);
                }
@@ -2434,31 +2467,33 @@ final class Player extends Actor {
             case 194:
             case 195:
             case 196:
-               if (Game.isKeyMaskActive(KEYS_FIRE, false) && Actor.playerLinkActor.state == 1 && super.params[P_ENERGY] >= 5) {
+               // Arm throw (ANIM_ARM_THROW + angle index): fire while the arm is out starts the chain
+               if (Game.isKeyMaskActive(KEYS_FIRE, false) && Actor.playerLinkActor.state == 1 && super.params[P_ENERGY] >= CHAIN_COST) {
                   this.setAnim(ANIM_CHAIN_A, ANIM_PLAY_ONCE);
                   super.params[P_CHAIN_INPUT] = 0;
-                  super.params[P_ENERGY] -= 5;
+                  super.params[P_ENERGY] -= CHAIN_COST;
                   Actor.playerLinkActor.state = 0;
                } else if (this.hasAnimationCompleted() && Actor.playerLinkActor.state == 0) {
                   this.setAnim(ANIM_IDLE, 0);
                }
                break;
-            case 182:
+            case ANIM_GROUND_POUND_LAND:
                if (this.hasAnimationCompleted()) {
                   this.setAnim(ANIM_IDLE, 0);
                }
             default:
          }
 
+         // Inside a region (probably water): slow down and use up air
          if (Game.findContainingLevelRegion(this) >= 0) {
-            if (Math.abs(this.getSignedSpeed()) < 3360) {
-               int var25 = this.getSignedSpeed() * 90 / 100;
-               this.setFacingRelativeSpeed(this.isFollowingPath() ? Math.abs(var25) : var25, (super.drawFlags & DRAW_FLIP_X) == 0);
+            if (Math.abs(this.getSignedSpeed()) < WATER_SLOW_SPEED_LIMIT) {
+               int slowedSpeed = this.getSignedSpeed() * 90 / 100;
+               this.setFacingRelativeSpeed(this.isFollowingPath() ? Math.abs(slowedSpeed) : slowedSpeed, (super.drawFlags & DRAW_FLIP_X) == 0);
             }
 
             this.updateTimedRegionCountdown();
          } else {
-            super.params[P_AIR_LEFT] = 20000;
+            super.params[P_AIR_LEFT] = AIR_FULL;
          }
       }
    }
