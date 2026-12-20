@@ -601,3 +601,85 @@ members must be reviewed separately rather than treated as overrides.
 | --- | --- | --- | --- |
 | Constants | `a: int[]` | `soundOptionLabelYPositions` | `Game.H()` uses element 0 as the Y coordinate for the sound-setting label; the settings state in `Game.x(int)` toggles `Game.bs` when the first option is selected. Only one element is currently read; the array is not a sound ID table (`Game.java:856–952,2481–2491`). |
 | Constants | `b: int[]` | `settingsOptionYPositions` | `Game.H()` loops over both menu choices and indexes this array to position each centered string vertically; `Game.bG` selects the highlighted row (`Game.java:2492–2526`). |
+
+## Follow-up queue — 39766fa27dc59dd68a19efd661c3f4d9d898bde5
+
+The preceding queue remains a historical snapshot of the initial research.
+This section uses the newer, hand-maintained source and its corresponding
+generated mapping at `39766fa27dc59dd68a19efd661c3f4d9d898bde5`. Most initial
+proposals have already been applied; they are not repeated here. The following
+rows identify declarations that **still exist** with short names, using their
+current signatures and current callers. They supersede only the earlier
+`unsure` rows for the same declarations. No source or mapping changes are
+included in this research.
+
+Several formerly uncertain dispatch methods can be described by their
+observed function without assuming the object's visual identity. The
+checkpoint and progress-record fields whose use is limited to storage
+receive **storage-descriptor placeholders**, not inferred gameplay or
+settings meanings; retain the distinction if these names are adopted.
+The source lines below refer to this newer revision. The prior coverage
+figures describe the prior snapshot and are not recalculated by this addendum.
+
+### Remaining short names
+
+32 declarations: 30 proposals (including storage-descriptor placeholders),
+2 still unsure.
+
+| Class | Current name + descriptor | Proposed name | Evidence |
+| --- | --- | --- | --- |
+| Actor | `ab: int` | `actorStatusTriggerValue` | Actor.java:15,121,5744–5750; initialized/reset to 1, compared against zero by Actor.z(), which Actor.updateActorStateTrigger() calls to evaluate a referenced actor. No other write found; the value's intended meaning remains unknown. A descriptor for its observed use, not an asserted health count. |
+| Actor | `ae: int[]` | `bossEffectData` | Actor.updateBossTrackPlayer/updateBossBeams (1757–1868) allocate and use seven horizontal coordinates and one shared vertical coordinate. Actor.updateBossGrabStates (2180–2223) reuses the array as position/position/frame-counter triples; Actor.drawActor (2402–2518), Actor.N() and spawnType58Actors() consume those values. Mixed units/layouts: not simply a position array. |
+| Actor | `X: int` | `cameraSmoothingCountdown` | Actor.prepareBossState() (4478–4491) sets 0 or 10 at a boss transition; Game.updateFollowCamera() (4822–4841) post-decrements it in the condition for smoothed camera movement. Not necessarily decremented on every frame because preceding OR terms can short-circuit. |
+| Actor | `H(): void` | `updateTouchHazard` | Actor.updateActor() (1277–1280) dispatches type 54; H() (4324–4343) initializes its animation, invokes the player interaction callback on contact, and removes it after a stage-dependent timeout. Appearance unspecified. |
+| Actor | `I(): void` | `updateBreakableActor` | Type 65538 dispatch (1301–1304); I() (4345–4377) handles contact with attacking player or boss and transitions after the affected animation completes; Actor.onActorInteraction(Actor,int) (6706–6717) advances the hit animation and changes interaction flags. Specific object art remains unknown. |
+| Actor | `J(): void` | `updateBossInteractionTrigger` | Type 62 dispatch (1306–1309); J() (4379–4442) reads boss states, reacts to player contact, changes boss motion/animation and coordinates the auxiliary actor. The role is established; the specific object identity is not. |
+| Actor | `L(): void` | `prepareScrollingBossState` | Actor.updateScrollingBoss() (2060–2075) enters the selected state and calls L(). L() (4588–4659) initializes motion, animation, and auxiliary-actor state for that transition, including cleanup on an encounter-phase change. Distinct from prepareBossState() for the other boss. |
+| Actor | `M(): void` | `updateScrollingBossEncounterStates` | Actor.updateScrollingBoss() (2149–2161) dispatches selected encounter states to M(); M() (4662–4910) updates their transitions, movement, player contact, spawned hazards, and auxiliary actor. A broader name than an assumed single attack type. |
+| Actor | `N(): void` | `updateEncounterFallingHazard` | Type 58 dispatch (1222–1225); N() (4913–5004) waits for activation, moves down, checks tile or stored-target arrival, plays impact animation, and removes or completes grouped hazards. |
+| Actor | `P(): void` | `updateEncounterHorizontalHazard` | Type 59 dispatch (1225–1228); P() (5023–5069) waits for boss state, moves horizontally in a selected direction, checks player contact and removes on timeout or leaving the active region. |
+| Actor | `Q(): void` | `updateBossAuxiliaryActor` | Type 60 dispatch (1228–1231); Q() (5072–5160) follows boss position/state and handles coordinated encounter interactions. Actor.createBossAuxiliaryActor() creates this type and stores the instance in bossAuxiliaryActor (5163–5174). |
+| Actor | `S(): boolean` | `isComboOrEnemyHitReaction` | S() (5187–5200) tests selected player combo animations or combo state, and the receiving type-65542 actor's reaction state. Actor.I() uses it for breakable contact, Actor.T() to suppress ordinary contact handling. Player.updateComboAnimation() confirms the animation family. Not a general player-state-only predicate. |
+| Actor | `T(): void` | `updatePatrollingEnemy` | Type 65542 dispatch (1231–1234); T() (5246 onward) handles patrol-limit turns, approach/contact, attack and reaction animations, hits and defeat cleanup. Actor.onActorInteraction(Actor,int) (6577 onward) changes its hit capacity and reaction state. No enemy species/appearance inferred. |
+| Actor | `V(): void` | `updateLeapingEnemy` | Type 65545 dispatch (1280–1283); V() (5557–5604) initiates movement when the player enters a region, updates the leap and descent animations, handles hit/defeat state and removes after completion. Actor.onActorInteraction(Actor,int) (6698–6705) sets its hit-reaction flag. |
+| Actor | `z(): boolean` | unsure | **Override coordination:** Actor.updateActorStateTrigger() (5687–5695) treats missing actor or true virtual z() as satisfying one condition mode; Actor.z() (5744–5750) compares its otherwise unexplained ab field. Player.z() has a state-changing death path. Do not assign one narrow semantic to both. |
+| Actor | `ad(): void` | `updateLiftingActor` | Type 45 dispatch (1265–1268); ad() (6115–6172) attaches player on overlap, blocks keys and carries both vertically outside boss encounters, then releases the player and rearms. |
+| Actor | `d(Actor): void` | `attachPlayerLinkToActor` | d(Actor) (6175–6190) changes the player-link actor to an attached state, records a swinging actor if applicable, anchors its position and triggers the corresponding player animation/state. updatePlayerLinkActor(Actor) calls it for eligible contacts while extending and returning (6199–6256). |
+| Actor | `ag(): boolean` | `isPlayerSpecialContactAnimation` | ag() (6784–6797) checks a particular set of player action-animation IDs. I(), T(), onActorInteraction(Actor,int) and spawnContactEffect(int) use it to distinguish special contact behavior/effects (4355,5252,6581–6593,6773). Not a claim that it covers every attack. |
+| Actor | `ak(): void` | `updateFallingHazardEmitter` | Type 63 dispatch (1292–1295); ak() (6947–6972) spawns type 64 from the active region's upper edge after animation completion, updates the remaining count and removes when exhausted. Type 64's handler is already named updateFallingActor(). |
+| Actor | `am(): void` | `updateMovingHazard` | Type 65 dispatch (1298–1301); am() (6989–7033) applies player-contact response, horizontal or arcing movement, collision/impact animation and cleanup. The exact projectile/object identity is not established. |
+| Game | `ae: int` | `checkpointCameraSlot3Value` | Storage descriptor only: Game.saveCheckpointState() (5195–5203) copies it into savedCameraState[3]; restartLevelState(int) (5304–5313) restores the same slot. No other consumer found. |
+| Game | `af: int` | `checkpointCameraSlot4Value` | Storage descriptor only: saved as savedCameraState[4] and restored by the paired checkpoint routines (5195–5203,5304–5313). No other consumer found. |
+| Game | `ai: boolean` | `progressRecordFlagByte6` | Storage descriptor only: saveProgressRecord() (2218–2226) writes this boolean at byte offset 6; loadProgressRecord() (2260–2268) reads the same offset and resetProgress() (2290–2297) clears it. Behavioral meaning unconfirmed. |
+| Game | `am: int` | `progressRecordValueByte4` | Storage descriptor only: save/loadProgressRecord use byte 4 (2223,2264; load sign-extends byte into int). runSoundPromptPhase(int) (645–655) sets it alongside an; no consumer establishing a setting/volume meaning found. |
+| Game | `an: int` | `progressRecordValueByte3` | Storage descriptor only: save/loadProgressRecord use byte 3 (2222,2263; load sign-extends byte into int). runSoundPromptPhase(int) sets it alongside am; no independent consumer found. |
+| Game | `aC: boolean` | `showLoadingBackground` | Game.runLoadingPhase(int) (780–781) sets this flag; its render phase (806–808) uses it together with loadingScreenDirty to gate drawMenuBackground(), except the resume path can draw independently. No clear path found. |
+| Game | `aG: boolean` | `softKeyLabelModeFlag` | Game.setSoftKeyLabels(int,int,boolean) (1797–1800) stores third argument; Game.runFrame() (3358–3373) preserves/restores it with label IDs around dialog rendering. No other behavior reads it; avoid asserting a visual mode. |
+| Game | `bu: boolean` | `progressRecordFlagByte0` | Storage descriptor only: saved and loaded as first boolean byte in progress record (2218,2260). No gameplay consumer found. |
+| Game | `bv: boolean` | `progressRecordFlagByte1` | Storage descriptor only: saved and loaded as second boolean byte (2219,2261). No gameplay consumer found. |
+| Game | `m(int): void` | `unusedBreakableHitHook` | Empty body (2699–2700); only call sites are the type-65538 branch of Actor.onActorInteraction(Actor,int) (6706–6715), following a camera shake. Names the observed call site and no-op status, not a guessed delay or vibration capability. |
+| Player | `ak: int` | `syntheticDirectionInputFlags` | Player.updateActor() (983–992) tests bit 0 and synthesizes a directional key bit when its facing/input condition is met; otherwise clears bit 0. No setter found in this snapshot, so the origin of the flag remains unknown. |
+| Player | `z(): boolean` | unsure | **Override coordination:** Player.z() (2685–2696) tests a pending-death param and starts the transition if set; Player.onActorInteraction(Actor,int) and state update invoke it. The inherited Actor.z() is a different check used by a trigger dispatcher; keep both undecided pending a common contract name. |
+
+### Refinements to names already mapped
+
+These optional refinements address a concrete limitation of the existing
+descriptors; unlike the short-name queue they represent already named members.
+They are not needed to improve the named-declaration count.
+
+| Class | Current name + descriptor | Proposed name | Evidence |
+| --- | --- | --- | --- |
+| Actor | `spawnedType58Actors: Actor[]` | `bossSpawnedHazards` | Existing name wrongly implies a single runtime type: Actor.spawnType58Actors() (5007–5019) creates type 58, while Actor.M() (4779–4790) fills the same field with type 59. Game.cullDistantActors() (3902–3913) recognizes either owned hazard set. |
+| Actor | `spawnType58Actors(): void` | `spawnBossFallingHazards` | Actor.updateBossGrabStates() (2211–2213) invokes the method; it creates type-58 falling hazards using entries in ae (5007–5021), paired with the proposed bossSpawnedHazards group. |
+| Actor | `isCollisionCodeOne(int): boolean` | `isSolidCollisionCode` | Returns true only for code 1 (272–278), the code marked solid in Actor.sampleTileCollisions() and resolved for wall/ceiling/ground contact; Player.resolveMovementStep() (2024–2029) snaps to ground based on it. Not inclusive of other nonzero hazard codes. See [collision layout](formats/collision.md). |
+| Actor | `isCollisionCodeZero(int): boolean` | `isEmptyCollisionCode` | Tests code 0 (280–286), which adds no collision indicator in Actor.sampleTileCollisions(); Player uses it when testing an empty tile adjacent to solid support (2103). See [collision layout](formats/collision.md). |
+| Game | `scoreCounter300: int` | `scoredRewardPickupCount` | Actor.onActorInteraction(Actor,int) (6572–6575) increments after collectible reward handling for all variants except ordinary ring kind 1; Game's result calculation (1449–1451) assigns 300 points per count. Includes bonus pickups, not necessarily only non-ring objects. |
+| Game | `scoreCounter200: int` | `scoredEnemyDefeatCount` | Actor.T() increments on specified enemy defeat-animation transitions (5340,5421); Actor.onActorInteraction(Actor,int) increments for type 65545's hit/defeat path (6703). Game's result calculation (1449–1451) assigns 200 points per count. |
+
+**Mapping hygiene (not a new rename):** In this snapshot, MAPPING.md:591
+and :773 both list the same original Game field `do: int` as `do_` and
+`taskDialogWaitFrames` respectively. Game.java:219, 5544–5588 declares
+and uses only `taskDialogWaitFrames`; `do_` was the earlier escaped name
+and appears to be a stale mapping alias. Verify the original descriptor
+and remove the stale alias in the mapping source through the maintainer's
+normal review process; do not edit generated MAPPING.md by hand.
