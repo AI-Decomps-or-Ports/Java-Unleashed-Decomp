@@ -5551,20 +5551,21 @@ public class Actor extends Entity {
 
       for (int var7 = 0; var7 < 3; var7++) {
          if (var2[var7] != null) {
-            if (!pointInRect(var2[var7].xFixed, var2[var7].yFixed, this.bbox[0], this.bbox[1], this.bbox[2], this.bbox[3])) {
+            if (pointInRect(var2[var7].xFixed, var2[var7].yFixed, this.bbox[0], this.bbox[1], this.bbox[2], this.bbox[3])) {
+               var6 = true;
+            } else {
                var6 = false;
                break;
             }
-
-            var6 = true;
          }
       }
 
       if (var6) {
+         int var8;
          switch (this.params[2]) {
             case 0:
             case 1:
-               for (int var8 = 0; var8 < 3; var8++) {
+               for (var8 = 0; var8 < 3; var8++) {
                   if (var1) {
                      if (this.params[var8 + 6] >= 0) {
                         if (this.params[2] == 0) {
