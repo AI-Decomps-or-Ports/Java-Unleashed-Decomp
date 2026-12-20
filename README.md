@@ -111,6 +111,10 @@ correctness is checked" below).
   The code keeps Gameloft's original structure so it can be verified, so these calls are not
   moved behind a new interface; most are already grouped in `GameLib`, `Sprite`, and the sound
   code in `Entity`.
+- [docs/formats/README.md](docs/formats/README.md): byte layouts, resource roles, reader
+  methods, and code-inferred format notes for porters.
+- [extract/README.md](extract/README.md): standalone local extractor for your own retail
+  file, with synthetic tests and no bundled assets.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules every change must follow.
 
 ## AI disclosure

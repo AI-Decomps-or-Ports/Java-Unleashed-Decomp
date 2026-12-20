@@ -26,3 +26,6 @@ build/
 # Local working files (planning notes and agent scratch space)
 docs/superpowers/
 .superpowers/
+
+# Local asset extraction (never commit any extracted files)
+/extract/out/
