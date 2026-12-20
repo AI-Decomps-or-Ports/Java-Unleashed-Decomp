@@ -1019,7 +1019,7 @@ public final class Game extends GameLib implements Constants {
       stateChangePending = true;
    }
 
-   // ORIGINAL BEHAVIOR (not byte-identical): One spot differs, in state 24 (the stage intro's draw
+   // ORIGINAL BEHAVIOR (not byte-identical): One spot differs, in state 24 (STATE_STAGE_INTRO's draw
    //   phase): the retail bytecode has 'GETSTATIC; INVOKESTATIC; BIPUSH 56; ISUB; POP2', left
    //   behind when Gameloft's optimizer inlined a helper and dropped its two unused int arguments
    //   with one POP2. Our ProGuard 4.2 replay either deletes that argument code or keeps it as
@@ -1107,7 +1107,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the startup (state 1). Inlined by the original's optimizer. */
+   /** Runs one phase of the startup (STATE_STARTUP). Inlined by the original's optimizer. */
    private void runStartupPhase(int phase) {
       if (phase == PHASE_ENTER) {
          Sprite.initImageCachePools(2);
@@ -1130,7 +1130,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the boot loading (state 2). Inlined by the original's optimizer. */
+   /** Runs one phase of the boot loading (STATE_BOOT_LOAD). Inlined by the original's optimizer. */
    private void runBootLoadPhase(int phase) {
 
       try {
@@ -1230,7 +1230,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the sound prompt (state 3). Inlined by the original's optimizer. */
+   /**
+    * Runs one phase of the sound prompt (STATE_SOUND_PROMPT). Inlined by the original's
+    * optimizer.
+    */
    private void runSoundPromptPhase(int phase) {
       if (phase == PHASE_ENTER) {
          setSoftKeyLabels(-1, -1, false);
@@ -1358,7 +1361,7 @@ public final class Game extends GameLib implements Constants {
       return 0;
    }
 
-   /** Runs one phase of the loading screen (state 4). Inlined by the original's optimizer. */
+   /** Runs one phase of the loading screen (STATE_LOADING). Inlined by the original's optimizer. */
    private void runLoadingPhase(int phase) {
       if (phase == PHASE_ENTER) {
          loadingScreenDirty = true;
@@ -1495,7 +1498,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the main menu (state 6). Inlined by the original's optimizer. */
+   /** Runs one phase of the main menu (STATE_MAIN_MENU). Inlined by the original's optimizer. */
    private void runMainMenuPhase(int phase) {
       this.keepReceiver();
       fontSprites[0].setLineSpacing(5);
@@ -1611,7 +1614,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the settings menu (state 7). Inlined by the original's optimizer. */
+   /** Runs one phase of the settings menu (STATE_OPTIONS). Inlined by the original's optimizer. */
    private void runSettingsPhase(int phase) {
       this.keepReceiver();
       if (phase == PHASE_ENTER) {
@@ -1709,7 +1712,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the stage selection (state 10). Inlined by the original's optimizer. */
+   /**
+    * Runs one phase of the stage selection (STATE_STAGE_SELECT). Inlined by the original's
+    * optimizer.
+    */
    private void runStageSelectPhase(int phase) {
       if (phase == PHASE_ENTER) {
          setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, false);
@@ -1745,7 +1751,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the pause menu (state 11). Inlined by the original's optimizer. */
+   /** Runs one phase of the pause menu (STATE_PAUSE_MENU). Inlined by the original's optimizer. */
    private void runPauseMenuPhase(int phase) {
       this.keepReceiver();
       if (phase == PHASE_ENTER) {
@@ -1883,7 +1889,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the level play (state 13). Inlined by the original's optimizer. */
+   /** Runs one phase of the level play (STATE_LEVEL). Inlined by the original's optimizer. */
    private void runLevelPhase(int phase) {
 
       try {
@@ -1968,7 +1974,7 @@ public final class Game extends GameLib implements Constants {
    private void keepReceiver() {
    }
 
-   /** Runs one phase of the help screens (state 15). Inlined by the original's optimizer. */
+   /** Runs one phase of the help screens (STATE_HELP). Inlined by the original's optimizer. */
    private static void runHelpPhase(int phase) {
       if (phase == PHASE_ENTER) {
          helpPageIndex = 0;
@@ -2024,7 +2030,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the level results (state 18). Inlined by the original's optimizer. */
+   /**
+    * Runs one phase of the level results (STATE_LEVEL_RESULTS). Inlined by the original's
+    * optimizer.
+    */
    private void runLevelResultsPhase(int phase) {
       if (phase == PHASE_ENTER) {
          setSoftKeyLabels(-1, TEXT_NEXT, false);
@@ -2142,7 +2151,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the stage clear (state 19). Inlined by the original's optimizer. */
+   /**
+    * Runs one phase of the level failed screen (STATE_LEVEL_FAILED): "Sonic lost! Restart?";
+    * yes restarts the level, no unloads it and returns to the main menu. Inlined by the
+    * original's optimizer.
+    */
    private void runStageClearPhase(int phase) {
       this.keepReceiver();
       if (phase == PHASE_ENTER) {
@@ -2187,7 +2200,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the time trial results (state 23). Inlined by the original's optimizer. */
+   /**
+    * Runs one phase of the time trial results (STATE_TIME_ATTACK_RESULT). Inlined by the
+    * original's optimizer.
+    */
    private void runTimeTrialResultPhase(int phase) {
       if (phase == PHASE_ENTER) {
          initializeMenuItems(MENU_SLOT_MAIN, timeTrialResultMenuTextIds, MENU_VISIBLE_ROWS);
@@ -2276,7 +2292,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the stage intro text (state 24). Inlined by the original's optimizer. */
+   /**
+    * Runs one phase of the stage intro text (STATE_STAGE_INTRO). Inlined by the original's
+    * optimizer.
+    */
    private void runStageIntroPhase(int phase) {
       if (phase == PHASE_ENTER) {
          currentWrappedText = getUpperCaseText(TEXT_FIRST_STAGE_STORY + levelIndex);
@@ -2336,7 +2355,7 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Runs one phase of the ending text (state 26). Inlined by the original's optimizer. */
+   /** Runs one phase of the ending text (STATE_ENDING). Inlined by the original's optimizer. */
    private static void runEndingPhase(int phase) {
       if (phase == PHASE_ENTER) {
          setSoftKeyLabels(-1, TEXT_SKIP, true);
@@ -4794,20 +4813,20 @@ public final class Game extends GameLib implements Constants {
 
             record[1] = (short)(nextDynamicActorId++);
             record[0] = 0;
-            if (record[2] != 106) {
+            if (record[2] != RECORD_KIND_CAMERA_REGION) {
                levelActorParams[levelActorParamCount++] = record;
             }
 
-            if ((kind = record[2]) == 19 || kind == 0) {
+            if ((kind = record[2]) == 19 || kind == RECORD_KIND_PLAYER) {
                spawnLevelActor(record);
             } else if (kind == 17) {
                spawnLevelActor(record);
                record[1] = -1;
-            } else if (kind == 100 || kind == 101 || kind == 105) {
+            } else if (kind == RECORD_KIND_PATH_START || kind == RECORD_KIND_PATH_POINT || kind == RECORD_KIND_LEVEL_REGION) {
                record[0] |= RECORD_REMOVED;
                spawnLevelActor(record);
                record[1] = -1;
-            } else if (kind == 106) {
+            } else if (kind == RECORD_KIND_CAMERA_REGION) {
                regionActorParams[regionActorCount++] = record;
             } else if (kind == 20) {
                record[4] += (record[8] + record[10]) / 2;
@@ -4896,13 +4915,13 @@ public final class Game extends GameLib implements Constants {
       }
 
       Actor actor = null;
-      if (kind == 106 && dynamicSlot != -1) {
+      if (kind == RECORD_KIND_CAMERA_REGION && dynamicSlot != -1) {
          record[0] &= ~RECORD_SPAWNED;
          return null;
       } else {
          if ((record[0] & RECORD_REMOVED) == 0) {
             byte poolSlot = findFreeActorSlot();
-            if (kind == 19 || kind == 0) {
+            if (kind == RECORD_KIND_PLAYER_ALT || kind == RECORD_KIND_PLAYER) {
                poolSlot = 0;
             }
 
@@ -4919,15 +4938,17 @@ public final class Game extends GameLib implements Constants {
             actor = new Actor();
          }
 
+         // Record kind -> Actor runtime type (see docs/objects.md); kinds without a case create nothing.
          switch (kind) {
-            case 0:
-            case 19:
+            case RECORD_KIND_PLAYER:
+            case RECORD_KIND_PLAYER_ALT:
                (Actor.player = (Player)actor).initPlayer(196608, x, y, actorParams[0] != 0, kind);
                break;
-            case 100:
+            // Path points: the activation flags field holds the point's speed.
+            case RECORD_KIND_PATH_START:
                addRawPathSegment(new int[]{actorId, 0, activationFlags & '\uffff', x, y, actorParams[0]});
                return null;
-            case 101:
+            case RECORD_KIND_PATH_POINT:
                addRawPathSegment(new int[]{actorId, 1, activationFlags & '\uffff', x, y, actorParams[0]});
                return null;
             case 102:
@@ -4943,7 +4964,7 @@ public final class Game extends GameLib implements Constants {
             case 37:
                Actor.initActor(actor, 65537, kind, x, y, actorParams);
                break;
-            case 105:
+            case RECORD_KIND_LEVEL_REGION:
                levelRegionRects[levelRegionRectCount] = new int[4];
                levelRegionRects[levelRegionRectCount][0] = (x + 8) / 16 << 4 << 8;
                levelRegionRects[levelRegionRectCount][1] = (y + 8) / 16 << 4 << 8;
@@ -4951,7 +4972,7 @@ public final class Game extends GameLib implements Constants {
                levelRegionRects[levelRegionRectCount][3] = (y + actorParams[1] + 8) / 16 << 4 << 8;
                levelRegionRectCount++;
                return null;
-            case 106:
+            case RECORD_KIND_CAMERA_REGION:
                Actor.initActor(actor, 40, kind, x, y, actorParams);
 
                break;
@@ -5328,7 +5349,7 @@ public final class Game extends GameLib implements Constants {
                }
 
                while (inRangeLeft) {
-                  if (record[2] != 106
+                  if (record[2] != RECORD_KIND_CAMERA_REGION
                      && recordY - Actor.player.yFixed > -(viewHeight << 8)
                      && recordY - Actor.player.yFixed < viewHeight << 8
                      && (record[0] & RECORD_REMOVED) == 0
@@ -5364,7 +5385,7 @@ public final class Game extends GameLib implements Constants {
                }
 
                while (inRangeRight) {
-                  if (record2[2] != 106
+                  if (record2[2] != RECORD_KIND_CAMERA_REGION
                      && recordY2 - Actor.player.yFixed > -(viewHeight << 8)
                      && recordY2 - Actor.player.yFixed < viewHeight << 8
                      && (record2[0] & RECORD_REMOVED) == 0
