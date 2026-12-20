@@ -98,4 +98,23 @@ class PermuterTest {
         assertTrue(Permuter.apply(m, "tryret", 0));
         assertTrue(norm(m.toString()).contains("try { g(a); return; } catch (Exception e) { }"), m.toString());
     }
+
+    @Test
+    void widenMakesASmallLocalAnInt() {
+        MethodDeclaration m = method("class T { int f(int a) { byte i = 2; short s = 1; while (i < a) { i += 2; } return i + s; } }");
+        assertEquals(2, Permuter.count(m, "widen"));
+        assertTrue(Permuter.apply(m, "widen", 0));
+        assertTrue(norm(m.toString()).contains("int i = 2; short s = 1;"), m.toString());
+    }
+
+    @Test
+    void compoundTurnsRepeatedTargetsIntoCompoundAssignments() {
+        MethodDeclaration m = method("class T { int x; int[] a; void f(int v) { this.x = this.x + v; a[v] = a[v] - 1; this.x = v + this.x; } }");
+        assertEquals(2, Permuter.count(m, "compound"));
+        assertEquals(1, Permuter.count(m, "compoundall"));
+        assertTrue(Permuter.apply(m, "compound", 1));
+        assertTrue(norm(m.toString()).contains("this.x = this.x + v; a[v] -= 1;"), m.toString());
+        assertTrue(Permuter.apply(m, "compoundall", 0));
+        assertTrue(norm(m.toString()).contains("this.x += v; a[v] -= 1; this.x = v + this.x;"), m.toString());
+    }
 }

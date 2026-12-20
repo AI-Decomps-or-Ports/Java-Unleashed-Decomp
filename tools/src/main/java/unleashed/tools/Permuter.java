@@ -42,7 +42,7 @@ import org.objectweb.asm.tree.MethodNode;
 public final class Permuter {
     private Permuter() {}
 
-    static final List<String> KINDS = List.of("swap", "invert", "guard", "tryret", "flip");
+    static final List<String> KINDS = List.of("swap", "invert", "guard", "tryret", "widen", "compoundall", "compound", "flip");
 
     static ParserConfiguration cfg() {
         return new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
@@ -60,6 +60,13 @@ public final class Permuter {
             case "swap" -> m.findAll(IfStmt.class, s -> s.getElseStmt().isPresent());
             case "invert" -> m.findAll(IfStmt.class, Permuter::invertible);
             case "flip" -> m.findAll(BinaryExpr.class, b -> mirror(b.getOperator()) != null);
+            case "compound" -> m.findAll(com.github.javaparser.ast.expr.AssignExpr.class, Permuter::compoundable);
+            case "compoundall" -> m.findAll(com.github.javaparser.ast.expr.AssignExpr.class, Permuter::compoundable).isEmpty()
+                    ? List.of() : List.of(m);
+            case "widen" -> m.findAll(com.github.javaparser.ast.body.VariableDeclarator.class, v ->
+                    v.getParentNode().orElse(null) instanceof com.github.javaparser.ast.expr.VariableDeclarationExpr
+                            && v.getType().isPrimitiveType()
+                            && List.of("byte", "short", "char").contains(v.getType().asString()));
             case "tryret" -> {
                 if (!m.getType().isVoidType() || m.getBody().isEmpty()) yield List.of();
                 var st = m.getBody().get().getStatements();
@@ -75,6 +82,37 @@ public final class Permuter {
             }
             default -> List.of();
         };
+    }
+
+    private static boolean compoundable(com.github.javaparser.ast.expr.AssignExpr a) {
+        if (a.getOperator() != com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN) return false;
+        if (!(a.getTarget() instanceof com.github.javaparser.ast.expr.FieldAccessExpr
+                || a.getTarget() instanceof com.github.javaparser.ast.expr.ArrayAccessExpr)) return false;
+        return a.getValue() instanceof BinaryExpr b && compoundOp(b.getOperator()) != null
+                && b.getLeft().toString().equals(a.getTarget().toString());
+    }
+
+    private static com.github.javaparser.ast.expr.AssignExpr.Operator compoundOp(BinaryExpr.Operator op) {
+        return switch (op) {
+            case PLUS -> com.github.javaparser.ast.expr.AssignExpr.Operator.PLUS;
+            case MINUS -> com.github.javaparser.ast.expr.AssignExpr.Operator.MINUS;
+            case MULTIPLY -> com.github.javaparser.ast.expr.AssignExpr.Operator.MULTIPLY;
+            case DIVIDE -> com.github.javaparser.ast.expr.AssignExpr.Operator.DIVIDE;
+            case REMAINDER -> com.github.javaparser.ast.expr.AssignExpr.Operator.REMAINDER;
+            case BINARY_AND -> com.github.javaparser.ast.expr.AssignExpr.Operator.BINARY_AND;
+            case BINARY_OR -> com.github.javaparser.ast.expr.AssignExpr.Operator.BINARY_OR;
+            case XOR -> com.github.javaparser.ast.expr.AssignExpr.Operator.XOR;
+            case LEFT_SHIFT -> com.github.javaparser.ast.expr.AssignExpr.Operator.LEFT_SHIFT;
+            case SIGNED_RIGHT_SHIFT -> com.github.javaparser.ast.expr.AssignExpr.Operator.SIGNED_RIGHT_SHIFT;
+            case UNSIGNED_RIGHT_SHIFT -> com.github.javaparser.ast.expr.AssignExpr.Operator.UNSIGNED_RIGHT_SHIFT;
+            default -> null;
+        };
+    }
+
+    private static void compound(com.github.javaparser.ast.expr.AssignExpr a) {
+        BinaryExpr b = (BinaryExpr) a.getValue();
+        a.setOperator(compoundOp(b.getOperator()));
+        a.setValue(b.getRight().clone());
     }
 
     private static boolean invertible(IfStmt s) {
@@ -116,6 +154,11 @@ public final class Permuter {
                 while (st.size() > i + 1) rest.add(st.remove(i + 1).clone());
                 st.set(i, new IfStmt(MatchFix.negate(s.getCondition()), new BlockStmt(rest), s.getThenStmt().clone()));
             }
+            case "compound" -> compound((com.github.javaparser.ast.expr.AssignExpr) node);
+            case "compoundall" -> m.findAll(com.github.javaparser.ast.expr.AssignExpr.class, Permuter::compoundable)
+                    .forEach(Permuter::compound);
+            case "widen" -> ((com.github.javaparser.ast.body.VariableDeclarator) node)
+                    .setType(com.github.javaparser.ast.type.PrimitiveType.intType());
             case "tryret" -> ((com.github.javaparser.ast.stmt.TryStmt) node).getTryBlock().addStatement(new ReturnStmt());
             case "guard" -> {
                 IfStmt s = (IfStmt) node;

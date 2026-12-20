@@ -10,3 +10,6 @@ g.F()Z swap:1
 g.R()Z swap:2,swap:5
 g.isPressingForward(Z)Z swap:0
 g.isPressingBackward(Z)Z swap:1
+b.l(I)I widen:0
+b.n(I)I widen:0
+g.d(III)Z widen:0

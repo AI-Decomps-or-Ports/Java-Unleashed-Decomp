@@ -1,6 +1,6 @@
 # Match report
 
-**295 of 451 methods match (65.41%).**
+**303 of 451 methods match (67.18%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -9,12 +9,12 @@ never read.
 | Class | Matched | Total |
 | --- | --- | --- |
 | `Entity` | 35 | 43 |
-| `Sprite` | 25 | 44 |
+| `Sprite` | 28 | 44 |
 | `Constants` | 1 | 1 |
-| `GameLib` | 56 | 68 |
-| `Actor` | 72 | 127 |
-| `Game` | 66 | 112 |
-| `Player` | 35 | 51 |
+| `GameLib` | 58 | 68 |
+| `Actor` | 73 | 127 |
+| `Game` | 67 | 112 |
+| `Player` | 36 | 51 |
 | `GloftSOUN` | 5 | 5 |
 
 ## Not matched
@@ -28,36 +28,31 @@ never read.
 | `Entity` | `setLayerFlag(IIZ)V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Entity` | `drawLayer(Ljavax/microedition/lcdui/Graphics;III)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
 | `Entity` | `drawLayerTiles(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 100: original IFEQ, rebuild IFNE | **unexplained** |
-| `Entity` | `setLayerScroll(III)V` | MISMATCH | instruction 11: original ILOAD, rebuild BIPUSH | **unexplained** |
+| `Entity` | `setLayerScroll(III)V` | MISMATCH | instruction 9: original BIPUSH, rebuild ASTORE | **unexplained** |
 | `Sprite` | `load([BI)V` | MISMATCH | instruction 0: original ALOAD, rebuild ACONST_NULL | **unexplained** |
 | `Sprite` | `getFrameFirstModuleX(II)I` | MISMATCH | instruction 1: original ALOAD, rebuild GETFIELD | **unexplained** |
 | `Sprite` | `getFrame0ModuleY(II)I` | MISMATCH | instruction 1: original ALOAD, rebuild GETFIELD | **unexplained** |
-| `Sprite` | `getAFrameBounds([IIIIII)V` | MISMATCH | instruction 10: original ALOAD, rebuild ICONST_0 | **unexplained** |
+| `Sprite` | `getAFrameBounds([IIIIII)V` | MISMATCH | instruction 10: original ALOAD, rebuild ILOAD | **unexplained** |
 | `Sprite` | `getFrameBounds([IIIII)V` | MISMATCH | instruction 12: original ILOAD, rebuild CHECKCAST | **unexplained** |
 | `Sprite` | `getAFrameRect(III[II)V` | MISMATCH | instruction 22: original ISTORE, rebuild ISTORE (operands differ) | **unexplained** |
 | `Sprite` | `paintAFrame(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 22: original ISTORE, rebuild ISTORE (operands differ) | **unexplained** |
 | `Sprite` | `paintFrameAt(Ljavax/microedition/lcdui/Graphics;IIIIII)V` | MISMATCH | instruction 11: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
-| `Sprite` | `findModuleShape(I)I` | MISMATCH | instruction 2: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
 | `Sprite` | `paintModule(Ljavax/microedition/lcdui/Graphics;IIII)V` | MISMATCH | instruction 227: original IF_ICMPLE, rebuild IF_ICMPLE (operands differ) | **unexplained** |
-| `Sprite` | `decodeModule(I)[I` | MISMATCH | instruction 14: original ILOAD, rebuild GETFIELD | **unexplained** |
+| `Sprite` | `decodeModule(I)[I` | MISMATCH | instruction 11: original ALOAD, rebuild GETFIELD | **unexplained** |
 | `Sprite` | `decodePixels([BIII)V` | MISMATCH | instruction 15: original IFNONNULL, rebuild IFNULL | **unexplained** |
-| `Sprite` | `setCharMap([S)V` | MISMATCH | instruction 123: original DUP, rebuild ALOAD | **unexplained** |
-| `Sprite` | `getCharFrame(I)I` | MISMATCH | instruction 30: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Sprite` | `wrapText(Ljava/lang/String;I)Ljava/lang/String;` | MISMATCH | instruction 4: original ALOAD, rebuild ILOAD | **unexplained** |
 | `Sprite` | `measureText(Ljava/lang/String;[C)V` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNONNULL (operands differ) | **unexplained** |
 | `Sprite` | `drawString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;IIIZ)V` | MISMATCH | instruction 0: original ALOAD, rebuild ILOAD | **unexplained** |
 | `Sprite` | `drawMultilineString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;III)V` | MISMATCH | instruction 0: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
 | `Sprite` | `<clinit>()V` | MISMATCH | instruction 111: original ICONST_4, rebuild ICONST_5 | **unexplained** |
-| `GameLib` | `run()V` | MISMATCH | instruction 51: original ALOAD, rebuild ACONST_NULL | **unexplained** |
+| `GameLib` | `run()V` | MISMATCH | instruction 58: original PUTSTATIC, rebuild CHECKCAST | **unexplained** |
 | `GameLib` | `paint(Ljavax/microedition/lcdui/Graphics;)V` | MISMATCH | instruction 0: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
 | `GameLib` | `keyReleased(I)V` | MISMATCH | instruction 6: original IFLE, rebuild IFLE (operands differ) | **unexplained** |
 | `GameLib` | `setKeyMapping(ZII)V` | MISMATCH | instruction 8: original DUP, rebuild ASTORE | **unexplained** |
 | `GameLib` | `loadMathTables(Ljava/lang/String;II)V` | MISMATCH | instruction 5: original PUTSTATIC, rebuild CHECKCAST | **unexplained** |
 | `GameLib` | `atan2(II)I` | MISMATCH | instruction 1: original IFNONNULL, rebuild IFNONNULL (operands differ) | **unexplained** |
 | `GameLib` | `openPack(Ljava/lang/String;)V` | MISMATCH | instruction 1: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
-| `GameLib` | `openResource(Ljava/lang/String;)Ljava/io/InputStream;` | MISMATCH | instruction 0: original ALOAD, rebuild LDC | **unexplained** |
 | `GameLib` | `readPackOffsets()V` | MISMATCH | instruction 50: original INVOKESTATIC, rebuild IOR | **unexplained** |
-| `GameLib` | `seekPackEntry(I)I` | MISMATCH | instruction 88: original ILOAD, rebuild ILOAD (operands differ) | **unexplained** |
 | `GameLib` | `readArray(Ljava/io/InputStream;)Ljava/lang/Object;` | MISMATCH | instruction 25: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `GameLib` | `readIntCounted(Ljava/io/InputStream;)I` | MISMATCH | instruction 17: original ALOAD, rebuild IOR | **unexplained** |
 | `Actor` | `resetActor()V` | MISMATCH | instruction 70: original PUTFIELD, rebuild CHECKCAST | **unexplained** |
@@ -79,9 +74,9 @@ never read.
 | `Actor` | `w()V` | MISMATCH | instruction 2: original IFEQ, rebuild IFNE | **unexplained** |
 | `Actor` | `d(II)I` | MISMATCH | instruction 15: original IFLE, rebuild IFLE (operands differ) | **unexplained** |
 | `Actor` | `c(III)V` | MISMATCH | instruction 30: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
-| `Actor` | `a(IIIIIZ)V` | MISMATCH | instruction 15: original ILOAD, rebuild ILOAD (operands differ) | **unexplained** |
-| `Actor` | `f(II)I` | MISMATCH | instruction 10: original ILOAD, rebuild ILOAD (operands differ) | **unexplained** |
-| `Actor` | `i(II)I` | MISMATCH | instruction 3: original ILOAD, rebuild ILOAD (operands differ) | **unexplained** |
+| `Actor` | `a(IIIIIZ)V` | MISMATCH | instruction 80: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
+| `Actor` | `f(II)I` | MISMATCH | instruction 10: original ILOAD, rebuild ASTORE | **unexplained** |
+| `Actor` | `i(II)I` | MISMATCH | instruction 3: original ILOAD, rebuild ASTORE | **unexplained** |
 | `Actor` | `g(II)V` | MISMATCH | instruction 1: original IFLT, rebuild IFLT (operands differ) | **unexplained** |
 | `Actor` | `b(IIIIII)Z` | MISMATCH | instruction 8: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Actor` | `b(IIII)Z` | MISMATCH | instruction 2: original BIPUSH, rebuild IADD | **unexplained** |
@@ -89,7 +84,6 @@ never read.
 | `Actor` | `h(II)Z` | MISMATCH | instruction 3: original ALOAD, rebuild ICONST_0 | **unexplained** |
 | `Actor` | `J()V` | MISMATCH | instruction 2: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `Actor` | `K()V` | MISMATCH | instruction 2: original LOOKUPSWITCH, rebuild LOOKUPSWITCH (operands differ) | **unexplained** |
-| `Actor` | `b(IIIIIIII)I` | MISMATCH | instruction 1: original ISTORE, rebuild ILOAD | **unexplained** |
 | `Actor` | `L()V` | MISMATCH | instruction 2: original LOOKUPSWITCH, rebuild LOOKUPSWITCH (operands differ) | **unexplained** |
 | `Actor` | `M()V` | MISMATCH | instruction 22: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `Actor` | `N()V` | MISMATCH | instruction 61: original DUP, rebuild ALOAD | **unexplained** |
@@ -100,7 +94,7 @@ never read.
 | `Actor` | `V()V` | MISMATCH | instruction 2: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `Actor` | `e(Z)V` | MISMATCH | instruction 46: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Actor` | `W()V` | MISMATCH | instruction 58: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
-| `Actor` | `X()V` | MISMATCH | instruction 2: original IFNE, rebuild IFNE (operands differ) | **unexplained** |
+| `Actor` | `X()V` | MISMATCH | instruction 5: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Actor` | `Z()V` | MISMATCH | instruction 12: original IF_ICMPLE, rebuild IF_ICMPLE (operands differ) | **unexplained** |
 | `Actor` | `B()V` | MISMATCH | instruction 14: original DUP, rebuild ALOAD | **unexplained** |
 | `Actor` | `ab()V` | MISMATCH | instruction 24: original DUP2, rebuild ALOAD | **unexplained** |
@@ -115,7 +109,6 @@ never read.
 | `Actor` | `ak()V` | MISMATCH | instruction 21: original ASTORE, rebuild ASTORE (operands differ) | **unexplained** |
 | `Actor` | `am()V` | MISMATCH | instruction 14: original DUP, rebuild ALOAD | **unexplained** |
 | `Actor` | `<clinit>()V` | MISMATCH | instruction 0: original BIPUSH, rebuild BIPUSH (operands differ) | **unexplained** |
-| `Game` | `hideNotify()V` | MISMATCH | instruction 0: original ALOAD, rebuild ICONST_M1 | **unexplained** |
 | `Game` | `o()V` | MISMATCH | instruction 2: original IFNE, rebuild IFNE (operands differ) | **unexplained** |
 | `Game` | `v()V` | MISMATCH | instruction 61: original RETURN, rebuild GOTO | **unexplained** |
 | `Game` | `a(IIZ)V` | MISMATCH | instruction 2: original IF_ICMPNE, rebuild IF_ICMPEQ | **unexplained** |
@@ -173,7 +166,6 @@ never read.
 | `Player` | `X()V` | MISMATCH | instruction 48: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Player` | `D(I)V` | MISMATCH | instruction 2: original IFNE, rebuild IFEQ | **unexplained** |
 | `Player` | `a(LActor;I)V` | MISMATCH | instruction 2: original IFEQ, rebuild IFNE | **unexplained** |
-| `Player` | `d(III)Z` | MISMATCH | instruction 77: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Player` | `aa()V` | MISMATCH | instruction 1: original IFEQ, rebuild IFNE | **unexplained** |
 | `Player` | `ab()I` | MISMATCH | instruction 43: original ALOAD, rebuild GETSTATIC | **unexplained** |
 | `Player` | `a(ZZ)LActor;` | MISMATCH | instruction 49: original IF_ICMPGE, rebuild IF_ICMPLT | **unexplained** |

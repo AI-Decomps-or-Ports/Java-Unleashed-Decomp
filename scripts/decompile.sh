@@ -13,7 +13,9 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 (cd "$ROOT" && "$TOOLS" remap "$1" "$WORK/named.jar" --split-locals)
 mkdir "$WORK/classes"
-(cd "$WORK/classes" && unzip -q "$WORK/named.jar" '*.class' && zip -qr "$WORK/classes.jar" .)
+# Copies left by the original's inliner are marked so Vineflower keeps them; matchfix removes the marks.
+(cd "$ROOT" && "$TOOLS" keep-copies "$WORK/named.jar" "$WORK/kept.jar")
+(cd "$WORK/classes" && unzip -q "$WORK/kept.jar" '*.class' && zip -qr "$WORK/classes.jar" .)
 mkdir "$WORK/out"
 java -jar "$DEPS/vineflower.jar" -dgs=1 -e="$DEPS/midpapi20.jar" -e="$DEPS/cldcapi10.jar" \
   "$WORK/classes.jar" "$WORK/out/" > "$WORK/vineflower.log" 2>&1 || { cat "$WORK/vineflower.log" >&2; exit 1; }

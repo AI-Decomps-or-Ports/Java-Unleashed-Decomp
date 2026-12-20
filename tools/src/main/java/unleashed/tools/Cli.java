@@ -29,6 +29,7 @@ public final class Cli {
             case "progress" -> progress(rest, root);
             case "matchfix" -> matchfix(rest, root);
             case "dump" -> dump(rest, root);
+            case "keep-copies" -> keepCopies(rest, root);
             case "permute" -> permute(rest, root);
             case "keep-new-matches" -> keepNewMatches(rest, root);
             case "mapping-doc" -> {
@@ -103,6 +104,13 @@ public final class Cli {
             else if (args[i].equals("--original") && i + 1 < args.length) originalJar = Path.of(args[++i]);
             else return usage();
         }
+        try (var files = Files.walk(Path.of(args[0]))) {
+            for (Path p : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String before = Files.readString(p);
+                String after = MatchFix.stripKeeps(before);
+                if (!after.equals(before)) Files.writeString(p, after);
+            }
+        }
         if (originalJar != null) {
             int n = 0;
             Map<String, org.objectweb.asm.tree.ClassNode> classes = Verifier.readJar(originalJar);
@@ -139,6 +147,28 @@ public final class Cli {
         Map<String, String> perms = new java.util.LinkedHashMap<>();
         for (var e : readPermutations(root).entrySet()) perms.put(readableKey(m, e.getKey()), e.getValue());
         System.out.println("matchfix: rewrote " + MatchFix.rewriteDir(Path.of(args[0]), rules, perms) + " files");
+        return 0;
+    }
+
+    // keep-copies <in.jar> <out.jar>: mark copied values so the decompiler keeps the copies (see KeepCopies)
+    // Methods listed (original names) in mappings/keepcopies-skip.txt are left alone: for those the
+    // marked copies trip up the decompiler.
+    private static int keepCopies(String[] args, Path root) throws Exception {
+        if (args.length != 2) return usage();
+        Map<String, org.objectweb.asm.tree.ClassNode> all = Verifier.readJar(Path.of(args[0]));
+        Mapping m = loadMapping(root);
+        java.util.Set<String> skip = new java.util.HashSet<>();
+        for (String k : JarRemapper.readThrowsList(root.resolve("mappings/keepcopies-skip.txt"))) skip.add(readableKey(m, k));
+        try (var out = new java.util.jar.JarOutputStream(Files.newOutputStream(Path.of(args[1])))) {
+            for (var n : all.values()) {
+                KeepCopies.apply(n, all, skip);
+                var cw = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+                n.accept(cw);
+                out.putNextEntry(new java.util.jar.JarEntry(n.name + ".class"));
+                out.write(cw.toByteArray());
+                out.closeEntry();
+            }
+        }
         return 0;
     }
 

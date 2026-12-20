@@ -232,23 +232,24 @@ final class Player extends Actor {
                   this.W();
                   break;
                case 3:
-                  if (super.F != null && super.F.a(this, false)) {
-                     this.V();
+                  Player var2;
+                  if ((var2 = this).F != null && var2.F.a(var2, false)) {
+                     var2.V();
                      int var3;
-                     if ((var3 = this.getAnim()) == 180) {
-                        super.velY = super.velX = 0;
-                        if (this.s()) {
-                           this.setAnim(181, 0);
+                     if ((var3 = var2.getAnim()) == 180) {
+                        var2.velY = var2.velX = 0;
+                        if (var2.s()) {
+                           var2.setAnim(181, 0);
                         }
                      } else if (var3 == 181) {
-                        this.setAnim(182, 128);
+                        var2.setAnim(182, 128);
                         Game.a(3, 3, 7);
                      } else if (var3 == 173) {
-                        this.setAnim(9, 46);
+                        var2.setAnim(9, 46);
                      }
                   } else {
-                     super.F = null;
-                     this.i(16, 0);
+                     var2.F = null;
+                     var2.i(16, 0);
                   }break;
 
                case 4:
@@ -264,39 +265,40 @@ final class Player extends Actor {
                default:
                   break;
                case 5:
-                  switch (this.getAnim()) {
+                  Player var30;
+                  switch ((var30 = this).getAnim()) {
                      case 176:
-                        if (this.s()) {
-                           this.i(16, 16);
-                           this.setAnim(173, 0);
-                           int var31 = 1792 * GameLib.sin(super.params[23]) >> 8;
-                           super.velX = Math.max(Math.abs(var31), 512);
-                           if ((super.drawFlags & 1) != 0) {
-                              super.velX = -super.velX;
+                        if (var30.s()) {
+                           var30.i(16, 16);
+                           var30.setAnim(173, 0);
+                           int var31 = 1792 * GameLib.sin(var30.params[23]) >> 8;
+                           var30.velX = Math.max(Math.abs(var31), 512);
+                           if ((var30.drawFlags & 1) != 0) {
+                              var30.velX = -var30.velX;
                            }
 
-                           super.velY = -1792;
+                           var30.velY = -1792;
                         }
                         break label1019;
                      case 248:
-                        if (this.s()) {
+                        if (var30.s()) {
                            if (am.type == 42) {
-                              super.F = am;
-                              super.F.params[7] = 0;
-                              super.F.state = 1;
-                              super.F.b(this);
-                              super.F.params[9] = (super.drawFlags & 1) == 0 ? 0 : 1;
-                              super.F.params[6] = ((super.drawFlags & 1) == 0 ? -1 : 1)
-                                 * (GameLib.ANGLE_90 - GameLib.atan2(Math.abs(super.xFixed - am.xFixed), Math.abs(am.yFixed - super.yFixed)) % GameLib.ANGLE_90);
-                              super.F.params[6] = super.F.params[6] << 8;
-                              super.state = 7;
-                              this.setAnim(81, 0);
-                              super.F.C();
+                              var30.F = am;
+                              var30.F.params[7] = 0;
+                              var30.F.state = 1;
+                              var30.F.b(var30);
+                              var30.F.params[9] = (var30.drawFlags & 1) == 0 ? 0 : 1;
+                              var30.F.params[6] = ((var30.drawFlags & 1) == 0 ? -1 : 1)
+                                 * (GameLib.ANGLE_90 - GameLib.atan2(Math.abs(var30.xFixed - am.xFixed), Math.abs(am.yFixed - var30.yFixed)) % GameLib.ANGLE_90);
+                              var30.F.params[6] = var30.F.params[6] << 8;
+                              var30.state = 7;
+                              var30.setAnim(81, 0);
+                              var30.F.C();
                            } else {
-                              super.xFixed = am.xFixed;
-                              super.yFixed = am.yFixed;
-                              super.velX = 896;
-                              super.params[23] = GameLib.ANGLE_90 / 2;
+                              var30.xFixed = am.xFixed;
+                              var30.yFixed = am.yFixed;
+                              var30.velX = 896;
+                              var30.params[23] = GameLib.ANGLE_90 / 2;
                               Actor.player.i(5, 0);
                               Actor.player.setAnim(176, 128);
                            }
@@ -307,147 +309,151 @@ final class Player extends Actor {
                         break label1019;
                   }
                case 7:
+                  Player var23 = this;
                   boolean var24 = Game.a(1028, false);
                   boolean var25 = Game.a(2, false);
                   boolean var26 = Game.a(8, false);
-                  if (super.F != null) {
-                     super.F.b(this);
+                  if (var23.F != null) {
+                     var23.F.b(var23);
                   }
 
                   if (var24 || var25 || var26) {
-                     this.i(16, 1537);
-                     super.params[4] = 0;
-                     super.velY -= 5600;
+                     var23.i(16, 1537);
+                     var23.params[4] = 0;
+                     var23.velY -= 5600;
                      if (var25) {
-                        super.velX -= 672;
-                        super.drawFlags |= 1;
+                        var23.velX -= 672;
+                        var23.drawFlags |= 1;
                      }
 
                      if (var26) {
-                        super.velX += 672;
-                        super.drawFlags &= -2;
+                        var23.velX += 672;
+                        var23.drawFlags &= -2;
                      }
 
-                     super.params[5] = var24 ? 1028 : (var25 ? 2 : 8);
+                     var23.params[5] = var24 ? 1028 : (var25 ? 2 : 8);
                      int var27 = Actor.player.sprite.getAFrameCount(81);
-                     int var28 = super.F.params[6] / 2275;
+                     int var28 = var23.F.params[6] / 2275;
                      int var29 = var27 / 2 - 1;
                      if (Math.abs(var28) >= var29) {
-                        super.drawFlags &= -2;
-                        super.velX = 1792;
-                        super.velY = -5600;
+                        var23.drawFlags &= -2;
+                        var23.velX = 1792;
+                        var23.velY = -5600;
                         if (var28 < 0) {
-                           super.drawFlags |= 1;
-                           super.velX = -super.velX;
+                           var23.drawFlags |= 1;
+                           var23.velX = -var23.velX;
                         }
                      }
 
                      if (v(4)) {
-                        this.setAnim(173, 46);
+                        var23.setAnim(173, 46);
                      } else {
-                        this.setAnim(6, 46);
+                        var23.setAnim(6, 46);
                      }
 
-                     super.F.state = 2;
-                     super.F = null;
+                     var23.F.state = 2;
+                     var23.F = null;
                   }
                   break;
                case 10:
                   this.d(false);
                   break;
                case 11:
-                  switch (this.getAnim()) {
+                  Player var32;
+                  switch ((var32 = this).getAnim()) {
                      case 233:
-                        if (super.velX != 0) {
-                           super.xFixed = super.xFixed + super.velX;
-                           super.xFixed = super.xFixed - super.velX;
+                        if (var32.velX != 0) {
+                           var32.xFixed = var32.xFixed + var32.velX;
+                           var32.xFixed = var32.xFixed - var32.velX;
                            int var33 = am.xFixed;
                            int var34;
-                           if (super.velX > 0) {
+                           if (var32.velX > 0) {
                               var34 = var33 + am.bbox[0];
                            } else {
                               var34 = var33 + am.bbox[2];
                            }
 
-                           if (this.b(var34, am.yFixed, 5120)) {
-                              super.xFixed = var34;
-                              if (super.velX > 0) {
-                                 super.xFixed = super.xFixed - super.bbox[2];
+                           if (var32.b(var34, am.yFixed, 5120)) {
+                              var32.xFixed = var34;
+                              if (var32.velX > 0) {
+                                 var32.xFixed = var32.xFixed - var32.bbox[2];
                               } else {
-                                 super.xFixed = super.xFixed - super.bbox[0];
+                                 var32.xFixed = var32.xFixed - var32.bbox[0];
                               }
 
                               am = null;
-                              super.velX = 0;
+                              var32.velX = 0;
                            }
                         } else {
-                           this.setAnim(super.q, 128);
-                           this.i(10, 1);
+                           var32.setAnim(var32.q, 128);
+                           var32.i(10, 1);
                         }
                      default:
                         break label1019;
                   }
                case 16:
-                  int var5 = this.getAnim();
-                  if (super.F != null && !super.F.a(this, true)) {
-                     super.F = null;
+                  Player var4;
+                  int var5 = (var4 = this).getAnim();
+                  if (var4.F != null && !var4.F.a(var4, true)) {
+                     var4.F = null;
                   }
 
                   if (var5 == 180) {
-                     super.velY = super.velX = 0;
-                     if (this.s()) {
-                        this.setAnim(181, 0);
-                        super.velY = 4032;
+                     var4.velY = var4.velX = 0;
+                     if (var4.s()) {
+                        var4.setAnim(181, 0);
+                        var4.velY = 4032;
                      }
                   } else {
                      int var6;
-                     if ((var6 = Game.d(this)) >= 0 && (super.q & 32768) == 0) {
-                        Actor.a(1073741824, 0, 165, super.xFixed >> 8, Game.V[var6][1] >> 8, 30, 0);
+                     if ((var6 = Game.d(var4)) >= 0 && (var4.q & 32768) == 0) {
+                        Actor.a(1073741824, 0, 165, var4.xFixed >> 8, Game.V[var6][1] >> 8, 30, 0);
                      }
 
                      if (var6 >= 0) {
-                        super.q |= 32768;
-                        this.aa();
+                        var4.q |= 32768;
+                        var4.aa();
                      } else {
-                        super.q &= -32769;
-                        super.params[20] = 20000;
+                        var4.q &= -32769;
+                        var4.params[20] = 20000;
                      }
 
                      Actor var7;
-                     if ((super.q & 1024) != 0
+                     if ((var4.q & 1024) != 0
                         && v(2)
                         && Game.a(16416, false)
-                        && this.getAnim() == 6
-                        && (var7 = this.a(true, true)) != null
-                        && Actor.approxDistance(super.xFixed - var7.xFixed, super.yFixed - var7.yFixed) <= 32768) {
-                        super.params[28] = var7.xFixed;
-                        super.params[29] = var7.yFixed;
-                        super.q |= 2048;
+                        && var4.getAnim() == 6
+                        && (var7 = var4.a(true, true)) != null
+                        && Actor.approxDistance(var4.xFixed - var7.xFixed, var4.yFixed - var7.yFixed) <= 32768) {
+                        var4.params[28] = var7.xFixed;
+                        var4.params[29] = var7.yFixed;
+                        var4.q |= 2048;
                      } else {
-                        if ((super.q & 2048) != 0) {
-                           if (this.b(super.params[28], super.params[29], 7168)) {
-                              super.q &= -2049;
+                        if ((var4.q & 2048) != 0) {
+                           if (var4.b(var4.params[28], var4.params[29], 7168)) {
+                              var4.q &= -2049;
                            }
 
-                           if (super.velY == 0) {
-                              this.setAnim(9, 14);
-                              super.q &= -2049;
+                           if (var4.velY == 0) {
+                              var4.setAnim(9, 14);
+                              var4.q &= -2049;
                            }
 
-                           if (super.velY != 0) {
+                           if (var4.velY != 0) {
                               break;
                            }
                         }
 
                         boolean var10000;
                         label993: {
+                           Player var9 = var4;
                            if (v(4) && Game.a(16416, true)) {
-                              Player var10 = this;
+                              Player var10 = var9;
                               Actor var11 = null;
                               int var12 = 12288;
                               Actor.G[0] = 12288;
                               boolean var13 = false;
-                              boolean var14 = (super.drawFlags & 1) == 0;
+                              boolean var14 = (var10.drawFlags & 1) == 0;
 
                               for (int var15 = 0; var15 < Game.N; var15++) {
                                  Actor var16;
@@ -462,11 +468,12 @@ final class Player extends Actor {
                                  }
                               }
 
-                              if (var11 != null) {
+                              Actor var18;
+                              if ((var18 = var11) != null) {
                                  Actor.player.setAnim(248, 128);
                                  Actor.player.i(5, 0);
-                                 Actor.player.yFixed = var11.yFixed + 7936;
-                                 am = var11;
+                                 Actor.player.yFixed = var18.yFixed + 7936;
+                                 am = var18;
                                  var10000 = true;
                                  break label993;
                               }
@@ -476,55 +483,55 @@ final class Player extends Actor {
                         }
 
                         if (!var10000) {
-                           if (var5 != 180 && var5 != 181 && Game.a(16416, true) && v(1) && super.params[15] >= 20) {
-                              super.params[15] = super.params[15] - 20;
-                              this.setAnim(180, 128);
-                              super.velY = super.velX = 0;
-                           } else if (super.velY == 0 && (super.H[2][0] & 16) != 0) {
-                              super.yFixed = super.yFixed + super.bbox[3];
-                              if (super.state == 16) {
-                                 this.i(0, 0);
-                                 this.X();
-                                 super.velY = 0;
+                           if (var5 != 180 && var5 != 181 && Game.a(16416, true) && v(1) && var4.params[15] >= 20) {
+                              var4.params[15] = var4.params[15] - 20;
+                              var4.setAnim(180, 128);
+                              var4.velY = var4.velX = 0;
+                           } else if (var4.velY == 0 && (var4.H[2][0] & 16) != 0) {
+                              var4.yFixed = var4.yFixed + var4.bbox[3];
+                              if (var4.state == 16) {
+                                 var4.i(0, 0);
+                                 var4.X();
+                                 var4.velY = 0;
                               }
 
-                              super.yFixed = ((super.yFixed + super.bbox[3] + 256) / 4096 << 12) - 256 - super.bbox[3];
+                              var4.yFixed = ((var4.yFixed + var4.bbox[3] + 256) / 4096 << 12) - 256 - var4.bbox[3];
                               if (Game.a(2304, true)) {
-                                 this.setAnim(15, 128);
+                                 var4.setAnim(15, 128);
                               }
                            } else {
-                              if (((super.q & 64) == 0 || super.velY > 0) && ((super.q & 128) == 0 || super.velY < 0) && (super.q & 512) != 0) {
-                                 if (Game.a(super.params[5], true) && !v(4)) {
+                              if (((var4.q & 64) == 0 || var4.velY > 0) && ((var4.q & 128) == 0 || var4.velY < 0) && (var4.q & 512) != 0) {
+                                 if (Game.a(var4.params[5], true) && !v(4)) {
                                     short var19 = 280;
-                                    if ((super.q & 32768) != 0) {
+                                    if ((var4.q & 32768) != 0) {
                                        var19 = 196;
                                     }
 
-                                    super.velY -= var19;
-                                    if (super.velY < -5376) {
-                                       super.velY = -5376;
+                                    var4.velY -= var19;
+                                    if (var4.velY < -5376) {
+                                       var4.velY = -5376;
                                     }
                                  } else {
-                                    super.q &= -513;
+                                    var4.q &= -513;
                                  }
                               }
 
-                              if (this.getAnim() == 173) {
-                                 super.drawFlags |= 4096;
+                              if (var4.getAnim() == 173) {
+                                 var4.drawFlags |= 4096;
                               }
 
                               if ((
-                                    this.isPressingForward(false)
-                                       || (super.drawFlags & 1) == 0 && Game.a(2, true)
-                                       || (super.drawFlags & 1) != 0 && Game.a(8, true)
+                                    var4.isPressingForward(false)
+                                       || (var4.drawFlags & 1) == 0 && Game.a(2, true)
+                                       || (var4.drawFlags & 1) != 0 && Game.a(8, true)
                                  )
-                                 && this.getAnim() != 6) {
-                                 this.I();
+                                 && var4.getAnim() != 6) {
+                                 var4.I();
                               }
 
                               int var20;
                               int var21;
-                              if (this.s() && (var21 = x(var20 = this.getAnim())) != var20) {
+                              if (var4.s() && (var21 = x(var20 = var4.getAnim())) != var20) {
                                  var20--;
                                  switch(var21) {
                                      case 2:
@@ -548,27 +555,27 @@ final class Player extends Actor {
                                          }
                                      }
 
-                                 this.setAnim(var20, 14);
+                                 var4.setAnim(var20, 14);
                               }
 
-                              if (super.velY >= 0
-                                 && this.getAnim() != 6
-                                 && this.getAnim() != 4
-                                 && this.getAnim() != 9
-                                 && (super.q & 448) == 0
-                                 && this.getAnim() != 181
-                                 && (super.q & 4) == 0) {
-                                 if (this.getAnim() == 240 || this.getAnim() == 239) {
-                                    this.setAnim(9, 46);
-                                 } else if ((super.q & 33) != 0) {
-                                    this.setAnim(8, 14);
+                              if (var4.velY >= 0
+                                 && var4.getAnim() != 6
+                                 && var4.getAnim() != 4
+                                 && var4.getAnim() != 9
+                                 && (var4.q & 448) == 0
+                                 && var4.getAnim() != 181
+                                 && (var4.q & 4) == 0) {
+                                 if (var4.getAnim() == 240 || var4.getAnim() == 239) {
+                                    var4.setAnim(9, 46);
+                                 } else if ((var4.q & 33) != 0) {
+                                    var4.setAnim(8, 14);
                                  } else {
-                                    this.setAnim(9, 14);
+                                    var4.setAnim(9, 14);
                                  }
 
-                                 super.drawFlags |= 4096;
-                                 if ((super.drawFlags & 1) == 0 && super.velX < 0 || (super.drawFlags & 1) != 0 && super.velX > 0) {
-                                    this.I();
+                                 var4.drawFlags |= 4096;
+                                 if ((var4.drawFlags & 1) == 0 && var4.velX < 0 || (var4.drawFlags & 1) != 0 && var4.velX > 0) {
+                                    var4.I();
                                  }
                               }
                            }
@@ -578,18 +585,19 @@ final class Player extends Actor {
                   break;
                case 19:
                   label908: {
-                     this.V();
-                     if (super.velY == 0 && (super.H[2][0] & 16) != 0) {
-                        super.yFixed = super.yFixed + super.bbox[3];
-                        super.yFixed = ((super.yFixed + super.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
-                        this.i(0, 0);
-                        this.setAnim(0, 0);
-                        if (this.z()) {
+                     Player var22;
+                     (var22 = this).V();
+                     if (var22.velY == 0 && (var22.H[2][0] & 16) != 0) {
+                        var22.yFixed = var22.yFixed + var22.bbox[3];
+                        var22.yFixed = ((var22.yFixed + var22.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - var22.bbox[3];
+                        var22.i(0, 0);
+                        var22.setAnim(0, 0);
+                        if (var22.z()) {
                            break label908;
                         }
                      }
 
-                     super.velY += 672;
+                     var22.velY += 672;
                   }
             }
 
@@ -605,81 +613,84 @@ final class Player extends Actor {
                this.aj = 2482;
             }
 
-            switch (super.state) {
+            Player var36;
+            switch ((var36 = this).state) {
                case 0:
                case 3:
-                  if (this.getAnim() != 12 && this.getAnim() != 13 && this.getAnim() != 199 && this.getAnim() != 200) {
-                     if (this.B(Math.abs(super.velX))) {
-                        if (!C(this.getAnim()) && v(1) && Game.a(16416, true)) {
-                           this.U();
+                  Player var37;
+                  if ((var37 = var36).getAnim() != 12 && var37.getAnim() != 13 && var37.getAnim() != 199 && var37.getAnim() != 200) {
+                     if (var37.B(Math.abs(var37.velX))) {
+                        if (!C(var37.getAnim()) && v(1) && Game.a(16416, true)) {
+                           var37.U();
                         }
 
-                        if (this.isPressingBackward(true)) {
-                           this.a(168, true, true, this.aj);
-                        } else if (this.isPressingForward(true)) {
-                           if (this.getAnim() == 6) {
-                              this.a(168, false, true, 4076);
+                        if (var37.isPressingBackward(true)) {
+                           var37.a(168, true, true, var37.aj);
+                        } else if (var37.isPressingForward(true)) {
+                           if (var37.getAnim() == 6) {
+                              var37.a(168, false, true, 4076);
                            } else {
-                              if (this.getAnim() == 2) {
-                                 this.setAnim(0, 0);
+                              if (var37.getAnim() == 2) {
+                                 var37.setAnim(0, 0);
                               }
 
-                              if (C(this.getAnim())) {
-                                 this.I();
-                              } else if (this.getAnim() != 2) {
-                                 this.T();
+                              if (C(var37.getAnim())) {
+                                 var37.I();
+                              } else if (var37.getAnim() != 2) {
+                                 var37.T();
                               }
                            }
-                        } else if (super.velX > 5824) {
-                           this.a(112, false, true, this.aj);
-                        } else if (this.getAnim() == 6 || this.getAnim() != 2 && this.getAnim() != 3) {
-                           this.a(168, false, true, this.aj);
+                        } else if (var37.velX > 5824) {
+                           var37.a(112, false, true, var37.aj);
+                        } else if (var37.getAnim() == 6 || var37.getAnim() != 2 && var37.getAnim() != 3) {
+                           var37.a(168, false, true, var37.aj);
                         } else {
-                           this.a(294, false, true, this.aj);
+                           var37.a(294, false, true, var37.aj);
                         }
                      }
 
-                     if ((super.drawFlags & 1) != 0 && super.velX > 0) {
-                        super.velX = 0;
+                     if ((var37.drawFlags & 1) != 0 && var37.velX > 0) {
+                        var37.velX = 0;
                      }
 
-                     if ((super.drawFlags & 1) == 0 && super.velX < 0) {
-                        super.velX = 0;
+                     if ((var37.drawFlags & 1) == 0 && var37.velX < 0) {
+                        var37.velX = 0;
                      }
                   } else if (v(2)) {
-                     this.a(588, false, true, this.aj);
+                     var37.a(588, false, true, var37.aj);
                   } else {
-                     this.a(140, false, true, this.aj);
+                     var37.a(140, false, true, var37.aj);
                   }
                   break;
                case 1:
                case 2:
-                  if ((Actor.r(super.P) & 8192) != 0) {
-                     super.U = 4480;
+                  Player var39;
+                  if ((Actor.r((var39 = var36).P) & 8192) != 0) {
+                     var39.U = 4480;
                   } else {
                      label1063: {
-                        boolean var41 = this.B(super.U);
-                        if (this.E()) {
+                        boolean var41 = var39.B(var39.U);
+                        if (var39.E()) {
                            var41 = true;
                         }
 
                         if (var41) {
-                           boolean var42 = (Actor.f(super.P, super.Q) & 32768) != 0;
+                           boolean var42 = (Actor.f(var39.P, var39.Q) & 32768) != 0;
                            boolean var43 = false;
                            boolean var44 = false;
-                           boolean var45 = (super.drawFlags & 1) == 0;
-                           boolean var46 = super.params[0] > 0;
-                           boolean var47 = this.isPressingBackward(true);
-                           boolean var48 = this.isPressingForward(true);
+                           boolean var45 = (var39.drawFlags & 1) == 0;
+                           boolean var46 = var39.params[0] > 0;
+                           boolean var47 = var39.isPressingBackward(true);
+                           boolean var48 = var39.isPressingForward(true);
                            if (var47) {
-                              var47 = super.params[0] == 0 ? true : (var45 ? var46 : !var46);
+                              var47 = var39.params[0] == 0 ? true : (var45 ? var46 : !var46);
                               if (var42) {
                                  var47 = !var47;
                               }
 
                               var48 = !var47;
-                           } else if (var48 && super.q != 2) {
-                              if (super.params[0] == 0) {
+                           } else if (var48 && var39.q != 2) {
+                              if (var39.params[0] == 0) {
                                  var47 = false;
                               } else if (var45) {
                                  var47 = !var46;
@@ -695,10 +706,10 @@ final class Player extends Actor {
                            }
 
                            if ((var47 || var48) && !var42) {
-                              Actor.g(super.P, super.Q);
+                              Actor.g(var39.P, var39.Q);
                               if (Actor.L != Actor.M) {
                                  boolean var49 = Actor.L > Actor.M;
-                                 Actor.g(super.P, 0);
+                                 Actor.g(var39.P, 0);
                                  if (var49 != Actor.L > Actor.M || Actor.L > Actor.M) {
                                     boolean var50 = var47;
                                     var47 = var48;
@@ -707,190 +718,193 @@ final class Player extends Actor {
                               }
                            }
 
-                           if (!C(this.getAnim()) && v(1) && Game.a(16416, true)) {
-                              this.U();
+                           if (!C(var39.getAnim()) && v(1) && Game.a(16416, true)) {
+                              var39.U();
                            }
 
                            if (var47) {
-                              if ((Actor.f(super.P, super.Q) & 2048) != 0 && !this.E()) {
-                                 super.U += 448;
-                              } else if ((Actor.f(super.P, super.Q) & 512) != 0) {
-                                 super.U += 290;
+                              if ((Actor.f(var39.P, var39.Q) & 2048) != 0 && !var39.E()) {
+                                 var39.U += 448;
+                              } else if ((Actor.f(var39.P, var39.Q) & 512) != 0) {
+                                 var39.U += 290;
                               } else {
-                                 super.U += 336;
+                                 var39.U += 336;
                               }
-                           } else if (this.D() && (Actor.f(super.P, super.Q) & 512) == 0) {
-                              if (this.getAnim() != 13 && this.getAnim() != 12 && this.getAnim() != 199 && this.getAnim() != 200) {
+                           } else if (var39.D() && (Actor.f(var39.P, var39.Q) & 512) == 0) {
+                              if (var39.getAnim() != 13 && var39.getAnim() != 12 && var39.getAnim() != 199 && var39.getAnim() != 200) {
                                  if (var48) {
-                                    if (this.getAnim() == 6) {
-                                       super.U -= 784;
-                                    } else if (this.E()) {
-                                       super.U -= 1008;
-                                    } else if (this.Q()) {
-                                       super.U -= 672;
+                                    if (var39.getAnim() == 6) {
+                                       var39.U -= 784;
+                                    } else if (var39.E()) {
+                                       var39.U -= 1008;
+                                    } else if (var39.Q()) {
+                                       var39.U -= 672;
                                     } else {
-                                       if (C(this.getAnim())) {
+                                       if (C(var39.getAnim())) {
                                           System.out.println("turn!!!!!!!!!!!!!!!!!!");
-                                          this.I();
-                                          super.U = 336;
+                                          var39.I();
+                                          var39.U = 336;
                                           break label1063;
                                        }
 
-                                       if (!this.R()) {
-                                          this.T();
+                                       if (!var39.R()) {
+                                          var39.T();
                                        }
                                     }
-                                 } else if (super.U > 5824) {
-                                    super.U -= 112;
-                                 } else if (super.q == 2) {
-                                    if (!this.R()) {
-                                       super.U -= 224;
+                                 } else if (var39.U > 5824) {
+                                    var39.U -= 112;
+                                 } else if (var39.q == 2) {
+                                    if (!var39.R()) {
+                                       var39.U -= 224;
                                     }
-                                 } else if (!this.R()) {
-                                    if (this.getAnim() == 2 || this.getAnim() == 3) {
-                                       super.U -= 294;
-                                    } else if (this.E()) {
-                                       super.U -= 672;
-                                    } else if (this.Q()) {
-                                       super.U -= 224;
+                                 } else if (!var39.R()) {
+                                    if (var39.getAnim() == 2 || var39.getAnim() == 3) {
+                                       var39.U -= 294;
+                                    } else if (var39.E()) {
+                                       var39.U -= 672;
+                                    } else if (var39.Q()) {
+                                       var39.U -= 224;
                                     } else {
-                                       super.U -= 448;
+                                       var39.U -= 448;
                                     }
                                  }
                               } else if (v(2)) {
-                                 super.U -= 588;
+                                 var39.U -= 588;
                               } else {
-                                 super.U -= 140;
+                                 var39.U -= 140;
                               }
                            }
 
-                           if (super.U < 0) {
-                              super.U = 0;
+                           if (var39.U < 0) {
+                              var39.U = 0;
                            }
 
-                           if (super.U > this.aj) {
-                              super.U = this.aj;
+                           if (var39.U > var39.aj) {
+                              var39.U = var39.aj;
                            }
 
-                           if (this.getAnim() == 13 || this.getAnim() == 12 || this.getAnim() == 199 || this.getAnim() == 200 || this.getAnim() == 240) {
+                           if (var39.getAnim() == 13 || var39.getAnim() == 12 || var39.getAnim() == 199 || var39.getAnim() == 200 || var39.getAnim() == 240) {
                               break label1063;
                            }
 
-                           if (this.getAnim() == 239) {
-                              if (super.U == 0) {
-                                 this.setAnim(240, 0);
+                           if (var39.getAnim() == 239) {
+                              if (var39.U == 0) {
+                                 var39.setAnim(240, 0);
                               }
                               break label1063;
                            }
                         }
 
                         label827:
-                        if (this.D()) {
-                           if (this.getAnim() != 0 && this.getAnim() != 10 && this.getAnim() != 11 && (super.U != 0 || (Actor.f(super.P, super.Q) & 512) != 0)) {
-                              int var51 = super.V;
-                              if (super.velY >= 0 && var51 > 0 && super.q != 2) {
+                        if (var39.D()) {
+                           if (var39.getAnim() != 0
+                              && var39.getAnim() != 10
+                              && var39.getAnim() != 11
+                              && (var39.U != 0 || (Actor.f(var39.P, var39.Q) & 512) != 0)) {
+                              int var51 = var39.V;
+                              if (var39.velY >= 0 && var51 > 0 && var39.q != 2) {
                                  var51 *= 6;
                               }
 
-                              super.U += var51;
+                              var39.U += var51;
                            }
 
-                           if (super.U < 0) {
-                              super.U = 0;
+                           if (var39.U < 0) {
+                              var39.U = 0;
                            }
 
-                           if (super.U > this.aj) {
-                              super.U = this.aj;
+                           if (var39.U > var39.aj) {
+                              var39.U = var39.aj;
                            }
 
-                           if (super.U < 1344 || super.U < 3449 && (Actor.r(super.P) & 4096) != 0) {
-                              if ((Actor.f(super.P, super.Q) & 512) != 0) {
-                                 if (super.U == 0) {
-                                    this.I();
-                                    super.U += 336;
+                           if (var39.U < 1344 || var39.U < 3449 && (Actor.r(var39.P) & 4096) != 0) {
+                              if ((Actor.f(var39.P, var39.Q) & 512) != 0) {
+                                 if (var39.U == 0) {
+                                    var39.I();
+                                    var39.U += 336;
                                     break label827;
                                  }
-                              } else if (((Actor.f(super.P, super.Q) & 32768) != 0 || (Actor.f(super.P, super.Q) & 256) != 0)
-                                 && (super.velY <= 0 || (Actor.f(super.P, super.Q) & 256) != 0)) {
-                                 Actor.g(super.P, super.Q);
+                              } else if (((Actor.f(var39.P, var39.Q) & 32768) != 0 || (Actor.f(var39.P, var39.Q) & 256) != 0)
+                                 && (var39.velY <= 0 || (Actor.f(var39.P, var39.Q) & 256) != 0)) {
+                                 Actor.g(var39.P, var39.Q);
                                  if (Math.abs(Actor.L - Actor.M) << 2 > Math.abs(Actor.N - Actor.O)) {
-                                    Actor.c(2240, super.P, super.Q);
-                                    super.velX = Actor.G[0] * 3 / 4;
-                                    if (Math.abs(super.velX) < 768) {
-                                       super.velX = Actor.G[0];
+                                    Actor.c(2240, var39.P, var39.Q);
+                                    var39.velX = Actor.G[0] * 3 / 4;
+                                    if (Math.abs(var39.velX) < 768) {
+                                       var39.velX = Actor.G[0];
                                     }
 
-                                    if (this.E()) {
-                                       super.velX = 0;
+                                    if (var39.E()) {
+                                       var39.velX = 0;
                                     }
 
-                                    super.velY = Actor.G[1];
-                                    this.i(16, 192);
-                                    super.params[4] = 0;
-                                    super.xFixed = super.xFixed + (super.bbox[0] + super.bbox[2]) / 2;
-                                    super.yFixed = super.yFixed + super.bbox[3];
-                                    this.setAnim(9, 14);
-                                    super.P = -1;
+                                    var39.velY = Actor.G[1];
+                                    var39.i(16, 192);
+                                    var39.params[4] = 0;
+                                    var39.xFixed = var39.xFixed + (var39.bbox[0] + var39.bbox[2]) / 2;
+                                    var39.yFixed = var39.yFixed + var39.bbox[3];
+                                    var39.setAnim(9, 14);
+                                    var39.P = -1;
                                     break label827;
                                  }
                               }
                            }
 
                            label793:
-                           if (super.U == 0) {
-                              if (super.q == 2) {
-                                 super.T = !super.T;
-                                 this.setAnim(0, 0);
+                           if (var39.U == 0) {
+                              if (var39.q == 2) {
+                                 var39.T = !var39.T;
+                                 var39.setAnim(0, 0);
                               }
 
-                              super.q = 0;
+                              var39.q = 0;
                               boolean var52 = true;
-                              if (this.R()) {
-                                 if (super.V < 0) {
-                                    if (this.isPressingForward(true)) {
-                                       this.I();
+                              if (var39.R()) {
+                                 if (var39.V < 0) {
+                                    if (var39.isPressingForward(true)) {
+                                       var39.I();
                                        break label793;
                                     }
 
-                                    super.T = !super.T;
-                                    this.H();
-                                    super.U = 1344;
-                                    super.q = 2;
+                                    var39.T = !var39.T;
+                                    var39.H();
+                                    var39.U = 1344;
+                                    var39.q = 2;
                                  } else {
-                                    this.H();
-                                    super.U = 896;
+                                    var39.H();
+                                    var39.U = 896;
                                  }
 
                                  var52 = false;
-                              } else if (this.getAnim() != 11
-                                 && this.getAnim() != 10
-                                 && this.getAnim() != 0
-                                 && this.getAnim() != 6
-                                 && this.getAnim() != 7
-                                 && this.getAnim() != 15
-                                 && this.getAnim() != 179
-                                 && this.getAnim() != 178
-                                 && this.getAnim() != 177
-                                 && this.getAnim() != 182
-                                 && (this.getAnim() < 183 || this.getAnim() > 196)
-                                 && this.getAnim() != 197
-                                 && this.getAnim() != 198
-                                 && this.getAnim() != 199
-                                 && this.getAnim() != 200
-                                 && this.getAnim() != 201
-                                 && this.getAnim() != 202
-                                 && this.getAnim() != 203
-                                 && this.getAnim() != 240
-                                 && this.getAnim() != 239) {
-                                 if (this.S()) {
-                                    this.setAnim(this.y(10), 256);
+                              } else if (var39.getAnim() != 11
+                                 && var39.getAnim() != 10
+                                 && var39.getAnim() != 0
+                                 && var39.getAnim() != 6
+                                 && var39.getAnim() != 7
+                                 && var39.getAnim() != 15
+                                 && var39.getAnim() != 179
+                                 && var39.getAnim() != 178
+                                 && var39.getAnim() != 177
+                                 && var39.getAnim() != 182
+                                 && (var39.getAnim() < 183 || var39.getAnim() > 196)
+                                 && var39.getAnim() != 197
+                                 && var39.getAnim() != 198
+                                 && var39.getAnim() != 199
+                                 && var39.getAnim() != 200
+                                 && var39.getAnim() != 201
+                                 && var39.getAnim() != 202
+                                 && var39.getAnim() != 203
+                                 && var39.getAnim() != 240
+                                 && var39.getAnim() != 239) {
+                                 if (var39.S()) {
+                                    var39.setAnim(var39.y(10), 256);
                                  } else {
-                                    this.setAnim(0, 256);
+                                    var39.setAnim(0, 256);
                                  }
                               }
 
                               if (var52) {
-                                 super.T = this.a(super.P, super.Q, 0, 0, (super.drawFlags & 1) == 0);
+                                 var39.T = var39.a(var39.P, var39.Q, 0, 0, (var39.drawFlags & 1) == 0);
                               }
                            }
                         }
@@ -911,60 +925,61 @@ final class Player extends Actor {
                default:
                   break;
                case 7:
-                  super.velX = super.velY = 0;
+                  var36.velX = var36.velY = 0;
                   break;
                case 16:
                   label770: {
-                     if ((super.q & 256) == 0) {
+                     Player var53;
+                     if (((var53 = var36).q & 256) == 0) {
                         short var54 = 512;
                         short var55 = 1024;
                         short var56 = 1280;
-                        if ((super.q & 32768) != 0) {
+                        if ((var53.q & 32768) != 0) {
                            var54 = 409;
                            var55 = 819;
                            var56 = 1024;
                         }
 
-                        if ((super.q & 1) != 0) {
-                           super.velY += var55;
-                        } else if ((super.q & 2) != 0) {
-                           super.velY += var56;
+                        if ((var53.q & 1) != 0) {
+                           var53.velY += var55;
+                        } else if ((var53.q & 2) != 0) {
+                           var53.velY += var56;
                         } else {
-                           if ((super.q & 16) != 0) {
-                              super.velY += var54;
+                           if ((var53.q & 16) != 0) {
+                              var53.velY += var54;
                               break label770;
                            }
 
-                           super.velY += var54;
+                           var53.velY += var54;
                         }
                      }
 
-                     if ((super.q & 192) != 192) {
-                        int var57 = x(this.getAnim());
+                     if ((var53.q & 192) != 192) {
+                        int var57 = x(var53.getAnim());
                         int var58 = 1792;
                         if (var57 == 4) {
                            var58 = 2139062143;
                         }
 
-                        boolean var59 = (super.drawFlags & 1) == 0 && Game.a(8776, true);
-                        boolean var60 = (super.drawFlags & 1) != 0 && Game.a(4242, true);
-                        if (((super.q & 64) == 0 || super.velY > 0) && ((super.q & 128) == 0 || super.velY < 0) && var57 != 181) {
+                        boolean var59 = (var53.drawFlags & 1) == 0 && Game.a(8776, true);
+                        boolean var60 = (var53.drawFlags & 1) != 0 && Game.a(4242, true);
+                        if (((var53.q & 64) == 0 || var53.velY > 0) && ((var53.q & 128) == 0 || var53.velY < 0) && var57 != 181) {
                            if (var59 || var60) {
                               short var61 = 768;
-                              if ((super.q & 16384) != 0 && super.velY < 0) {
+                              if ((var53.q & 16384) != 0 && var53.velY < 0) {
                                  var61 = 128;
                               }
 
-                              this.a(var61, true, false, 1792);
-                           } else if (this.isPressingForward(true)) {
-                              this.a(768, false, false, var58);
-                           } else if ((super.q & 516) == 0) {
-                              this.a(128, false, true, var58);
+                              var53.a(var61, true, false, 1792);
+                           } else if (var53.isPressingForward(true)) {
+                              var53.a(768, false, false, var58);
+                           } else if ((var53.q & 516) == 0) {
+                              var53.a(128, false, true, var58);
                            }
                         }
 
-                        if (super.velY >= 4608) {
-                           super.velY = 4608;
+                        if (var53.velY >= 4608) {
+                           var53.velY = 4608;
                         }
                      }
                   }
@@ -1012,12 +1027,15 @@ final class Player extends Actor {
                }
 
                this.setAnim(69, 14);
-            } else if (this.D() && (Actor.r(super.P) & 4096) != 0) {
-               this.setAnim(68, 14);
-            } else if (this.Q()) {
-               this.setAnim(240, 0);
-            } else if (this.ah == 10) {
-               this.setAnim(0, 0);
+            } else {
+               Player var3;
+               if ((var3 = this).D() && (Actor.r(var3.P) & 4096) != 0) {
+                  this.setAnim(68, 14);
+               } else if (this.Q()) {
+                  this.setAnim(240, 0);
+               } else if (this.ah == 10) {
+                  this.setAnim(0, 0);
+               }
             }
          }
 
@@ -1389,17 +1407,18 @@ final class Player extends Actor {
 
       boolean var10000;
       label658: {
-         if (var4 == 0
-            || var4 == 2
-            || var4 == 3
-            || var4 == 4
-            || var4 == 6
-            || var4 == 69
-            || var4 == 10
-            || var4 == 11
-            || var4 == 160
-            || var4 == 240
-            || var4 == 239) {
+         int var5 = var4;
+         if (var5 == 0
+            || var5 == 2
+            || var5 == 3
+            || var5 == 4
+            || var5 == 6
+            || var5 == 69
+            || var5 == 10
+            || var5 == 11
+            || var5 == 160
+            || var5 == 240
+            || var5 == 239) {
             boolean var7 = this.D();
             boolean var8 = Game.a(1028, false);
             boolean var9 = Game.a(2, false);
@@ -1419,7 +1438,7 @@ final class Player extends Actor {
                }
 
                if (var7 && (Actor.f(super.P, super.Q) & 8192) == 0) {
-                  super.params[4] = var4;
+                  super.params[4] = var5;
                   short var11 = super.P;
                   short var12 = super.Q;
                   if (this.E()) {
@@ -1451,16 +1470,16 @@ final class Player extends Actor {
                   break label658;
                }
 
-               if (var4 != 0 && var4 != 10 && var4 != 11) {
+               if (var5 != 0 && var5 != 10 && var5 != 11) {
                   this.i(16, 1537);
-                  super.params[4] = var4;
+                  super.params[4] = var5;
                   super.velY = -5152;
                   if (Game.n(Game.B)) {
                      super.velY = -5600;
                   }
 
                   super.params[5] = var8 ? 1028 : (var9 ? 2 : 8);
-                  if (var4 == 4 || var4 == 6) {
+                  if (var5 == 4 || var5 == 6) {
                      super.velY = -5152;
                   }
 
@@ -1547,6 +1566,7 @@ final class Player extends Actor {
          }
 
          label642: {
+            int var14 = var4;
             label518:
             if (v(1)) {
                if (!Game.a(16416, (ab & 1) == 0) || Actor.z == null) {
@@ -1554,7 +1574,7 @@ final class Player extends Actor {
                   break label642;
                }
 
-               if (var4 != 0 && var4 != 2 && var4 != 10 && var4 != 11 || super.H[2][0] == 0 && super.F == null || Actor.z.state != 0 && Actor.z.state != 3) {
+               if (var14 != 0 && var14 != 2 && var14 != 10 && var14 != 11 || super.H[2][0] == 0 && super.F == null || Actor.z.state != 0 && Actor.z.state != 3) {
                   var10000 = false;
                   break label642;
                }
@@ -1972,31 +1992,33 @@ final class Player extends Actor {
 
             super.yFixed = ((super.yFixed + super.bbox[3] + var5 >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
             if (v(2) && (this.getAnim() == 2 || this.getAnim() == 0)) {
+               Player var6;
                byte[] var7;
-               int var9 = (var7 = super.H[2])[0] & 15;
-               if (this.isPressingBackward(false)) {
+               int var9 = (var7 = (var6 = this).H[2])[0] & 15;
+               if (var6.isPressingBackward(false)) {
                   var9 = 0;
                }
 
                if (var9 >= 2) {
                   boolean var10000;
                   label61: {
+                     byte[] var10 = var7;
                      byte var12;
                      int var13;
-                     if ((var13 = (var12 = var7[0]) & 15) >= 2) {
+                     if ((var13 = (var12 = var10[0]) & 15) >= 2) {
                         byte var14;
                         byte var15;
-                        if ((super.drawFlags & 1) == 0) {
-                           var14 = var7[var13];
-                           var15 = var7[var13 - 1];
+                        if ((var6.drawFlags & 1) == 0) {
+                           var14 = var10[var13];
+                           var15 = var10[var13 - 1];
                         } else {
-                           var14 = var7[1];
-                           var15 = var7[2];
+                           var14 = var10[1];
+                           var15 = var10[2];
                         }
 
                         if (Actor.o(var14) && Actor.n(var15)) {
-                           if (super.type == 196608) {
-                              this.setAnim(10, 0);
+                           if (var6.type == 196608) {
+                              var6.setAnim(10, 0);
                            }
 
                            var10000 = true;
@@ -2008,7 +2030,7 @@ final class Player extends Actor {
                   }
 
                   if (var10000) {
-                     this.setAnim(10, 0);
+                     var6.setAnim(10, 0);
                      var10000 = true;
                      return var1;
                   }
@@ -2050,15 +2072,16 @@ final class Player extends Actor {
             int var8 = 2;
             int var9 = Actor.e(super.P, super.Q);
             if (var4) {
-               boolean var11 = (Actor.f(super.P, super.Q) & 15) == 1;
-               Actor.g(super.P, super.Q);
-               int var12 = Actor.e(super.P, super.Q);
-               boolean var13 = (super.drawFlags & 1) == 0;
+               Player var10;
+               boolean var11 = (Actor.f((var10 = this).P, var10.Q) & 15) == 1;
+               Actor.g(var10.P, var10.Q);
+               int var12 = Actor.e(var10.P, var10.Q);
+               boolean var13 = (var10.drawFlags & 1) == 0;
                int var14 = Math.abs(Actor.N - Actor.O);
                int var15 = Math.min(Actor.N, Actor.O);
                int var16 = Math.max(Actor.N, Actor.O);
-               boolean var17 = super.velY >= 0;
-               boolean var18 = this.P();
+               boolean var17 = var10.velY >= 0;
+               boolean var18 = var10.P();
                int var19 = 0;
                switch (var12) {
                   case 1:
@@ -2067,36 +2090,36 @@ final class Player extends Actor {
                         if (var17) {
                            if (!var13) {
                               if (var18) {
-                                 var19 = 154 + Math.abs(super.yFixed - var15) * 6 / var14;
+                                 var19 = 154 + Math.abs(var10.yFixed - var15) * 6 / var14;
                               } else {
-                                 var19 = 128 + Math.abs(super.yFixed - var15) * 6 / var14;
+                                 var19 = 128 + Math.abs(var10.yFixed - var15) * 6 / var14;
                               }
                            } else if (var18) {
-                              var19 = 148 + Math.abs(super.yFixed - var15) * 5 / var14;
+                              var19 = 148 + Math.abs(var10.yFixed - var15) * 5 / var14;
                            } else {
-                              var19 = 122 + Math.abs(super.yFixed - var15) * 5 / var14;
+                              var19 = 122 + Math.abs(var10.yFixed - var15) * 5 / var14;
                            }
                         } else if (!var13) {
                            if (var18) {
-                              var19 = 135 + Math.abs(super.yFixed - var16) * 6 / var14;
+                              var19 = 135 + Math.abs(var10.yFixed - var16) * 6 / var14;
                            } else {
-                              var19 = 109 + Math.abs(super.yFixed - var16) * 6 / var14;
+                              var19 = 109 + Math.abs(var10.yFixed - var16) * 6 / var14;
                            }
                         } else if (var18) {
-                           var19 = 141 + Math.abs(super.yFixed - var16) * 5 / var14;
+                           var19 = 141 + Math.abs(var10.yFixed - var16) * 5 / var14;
                         } else {
-                           var19 = 115 + Math.abs(super.yFixed - var16) * 5 / var14;
+                           var19 = 115 + Math.abs(var10.yFixed - var16) * 5 / var14;
                         }
                      } else if (!var13) {
                         if (var18) {
-                           var19 = 83 + Math.abs(super.yFixed - var16) * 6 / var14;
+                           var19 = 83 + Math.abs(var10.yFixed - var16) * 6 / var14;
                         } else {
-                           var19 = 96 + Math.abs(super.yFixed - var16) * 6 / var14;
+                           var19 = 96 + Math.abs(var10.yFixed - var16) * 6 / var14;
                         }
                      } else if (var18) {
-                        var19 = 89 + Math.abs(super.yFixed - var15) * 5 / var14;
+                        var19 = 89 + Math.abs(var10.yFixed - var15) * 5 / var14;
                      } else {
-                        var19 = 102 + Math.abs(super.yFixed - var15) * 5 / var14;
+                        var19 = 102 + Math.abs(var10.yFixed - var15) * 5 / var14;
                      }
                      break;
                   case 2:
@@ -2105,36 +2128,36 @@ final class Player extends Actor {
                         if (var17) {
                            if (var13) {
                               if (var18) {
-                                 var19 = 154 + Math.abs(super.yFixed - var15) * 6 / var14;
+                                 var19 = 154 + Math.abs(var10.yFixed - var15) * 6 / var14;
                               } else {
-                                 var19 = 128 + Math.abs(super.yFixed - var15) * 6 / var14;
+                                 var19 = 128 + Math.abs(var10.yFixed - var15) * 6 / var14;
                               }
                            } else if (var18) {
-                              var19 = 148 + Math.abs(super.yFixed - var15) * 5 / var14;
+                              var19 = 148 + Math.abs(var10.yFixed - var15) * 5 / var14;
                            } else {
-                              var19 = 122 + Math.abs(super.yFixed - var15) * 5 / var14;
+                              var19 = 122 + Math.abs(var10.yFixed - var15) * 5 / var14;
                            }
                         } else if (var13) {
                            if (var18) {
-                              var19 = 135 + Math.abs(super.yFixed - var16) * 6 / var14;
+                              var19 = 135 + Math.abs(var10.yFixed - var16) * 6 / var14;
                            } else {
-                              var19 = 109 + Math.abs(super.yFixed - var16) * 6 / var14;
+                              var19 = 109 + Math.abs(var10.yFixed - var16) * 6 / var14;
                            }
                         } else if (var18) {
-                           var19 = 141 + Math.abs(super.yFixed - var16) * 5 / var14;
+                           var19 = 141 + Math.abs(var10.yFixed - var16) * 5 / var14;
                         } else {
-                           var19 = 115 + Math.abs(super.yFixed - var16) * 5 / var14;
+                           var19 = 115 + Math.abs(var10.yFixed - var16) * 5 / var14;
                         }
                      } else if (var13) {
                         if (var18) {
-                           var19 = 83 + Math.abs(super.yFixed - var16) * 6 / var14;
+                           var19 = 83 + Math.abs(var10.yFixed - var16) * 6 / var14;
                         } else {
-                           var19 = 96 + Math.abs(super.yFixed - var16) * 6 / var14;
+                           var19 = 96 + Math.abs(var10.yFixed - var16) * 6 / var14;
                         }
                      } else if (var18) {
-                        var19 = 89 + Math.abs(super.yFixed - var15) * 5 / var14;
+                        var19 = 89 + Math.abs(var10.yFixed - var15) * 5 / var14;
                      } else {
-                        var19 = 102 + Math.abs(super.yFixed - var15) * 5 / var14;
+                        var19 = 102 + Math.abs(var10.yFixed - var15) * 5 / var14;
                      }
                }
 
@@ -2582,86 +2605,74 @@ final class Player extends Actor {
    }
 
    public final boolean d(int var1, int var2, int var3) {
-      if (super.params[24] == 1 && var3 <= 0) {
-         super.params[24] = 0;
-         return true;
-      } else if (super.params[13] == 0 && var3 <= 0) {
-         return false;
-      } else {
-         if (super.params[13] > 0 && Actor.Z != 1) {
-            Game.a(1, -1, false);
-            Actor.Z = 0;
-         }
-
-         int var4;
-         if (var3 <= 0) {
-            var4 = super.params[13];
-         } else {
-            var4 = var3;
-         }
-
-         int var5 = var4 / 5;
-         if (var4 % 5 > 5) {
-            var5++;
-         }
-
-         if (var5 == 0) {
-            var5 = 1;
-         }
-
-         if (var5 > 3) {
-            var5 = 3;
-         }
-
-         if (var3 == 0) {
-            var5 = 1;
-         }
-
-         byte var6 = 0;
-
-         for (int var7 = 0; var7 < var5; var7++) {
-            short[] var8;
-            (var8 = new short[3])[0] = 0;
-            var8[1] = 8;
-            var8[2] = 10;
-            int var9 = 10 * GameLib.sin((var6 << 8) / 360);
-            int var10 = 10 * GameLib.cos((var6 << 8) / 360);
-            int var11;
-            if (var3 <= 0) {
-               var11 = var2 - 5120;
-            } else {
-               var11 = var2;
-            }
-
-            af = 1;
-            Actor var12 = Actor.createDynamicActor(65543, 6, var1 >> 8, var11 >> 8, var8);
-            if (var3 != 0) {
-               var12.uniqueId = 29998;
-            } else {
-               var12.uniqueId = 29999;
-            }
-
-            ag = super.params[13];
-            var12.params[2] = 1;
-            var12.I = 123;
-            var12.drawFlags |= 1073741824;
-            var12.velX = var9;
-            if (var5 == 1) {
-               var12.velY = -var10;
-            } else {
-               var12.velY = var10;
-            }
-
-            var12.m();
-            var6 += 120;
-         }
-
-         if (var3 <= 0) {
-            super.params[13] = 0;
-         }
-
-         return true;
-      }
+       if (super.params[24] == 1 && var3 <= 0) {
+           super.params[24] = 0;
+           return true;
+       } else if (super.params[13] == 0 && var3 <= 0) {
+           return false;
+       } else {
+           if (super.params[13] > 0 && Actor.Z != 1) {
+               Game.a(1, -1, false);
+               Actor.Z = 0;
+           }
+           int var4;
+           if (var3 <= 0) {
+               var4 = super.params[13];
+           } else {
+               var4 = var3;
+           }
+           int var5 = var4 / 5;
+           if (var4 % 5 > 5) {
+               var5++;
+           }
+           if (var5 == 0) {
+               var5 = 1;
+           }
+           if (var5 > 3) {
+               var5 = 3;
+           }
+           if (var3 == 0) {
+               var5 = 1;
+           }
+           int var6 = 0;
+           for (int var7 = 0; var7 < var5; var7++) {
+               short[] var8;
+               (var8 = new short[3])[0] = 0;
+               var8[1] = 8;
+               var8[2] = 10;
+               int var9 = 10 * GameLib.sin((var6 << 8) / 360);
+               int var10 = 10 * GameLib.cos((var6 << 8) / 360);
+               int var11;
+               if (var3 <= 0) {
+                   var11 = var2 - 5120;
+               } else {
+                   var11 = var2;
+               }
+               af = 1;
+               Actor var12 = Actor.createDynamicActor(65543, 6, var1 >> 8, var11 >> 8, var8);
+               if (var3 != 0) {
+                   var12.uniqueId = 29998;
+               } else {
+                   var12.uniqueId = 29999;
+               }
+               ag = super.params[13];
+               var12.params[2] = 1;
+               var12.I = 123;
+               var12.drawFlags |= 1073741824;
+               var12.velX = var9;
+               if (var5 == 1) {
+                   var12.velY = -var10;
+               } else {
+                   var12.velY = var10;
+               }
+               var12.m();
+               var6 += 120;
+           }
+           if (var3 <= 0) {
+               super.params[13] = 0;
+           }
+           return true;
+       }
    }
 
    final void r() {
@@ -2753,19 +2764,20 @@ final class Player extends Actor {
       }
 
       int var10001 = Actor.z.params[4];
+      int var3 = var1;
       boolean var4 = false;
       int var5 = var10001;
       if (var5 > 6) {
          var5 = 6;
       }
 
-      Actor.z.setAnim(0 + Actor.t(var1), 0);
+      Actor.z.setAnim(0 + Actor.t(var3), 0);
       int var7 = 14336 + var5 * 768;
       Actor.z.drawFlags &= -2;
       Actor.z.drawFlags = Actor.z.drawFlags | super.drawFlags & 1;
-      Actor.z.velX = var7 * GameLib.sin(var1) >> 8;
-      Actor.z.velY = -var7 * GameLib.cos(var1) >> 8;
-      Actor.z.params[3] = var1;
+      Actor.z.velX = var7 * GameLib.sin(var3) >> 8;
+      Actor.z.velY = -var7 * GameLib.cos(var3) >> 8;
+      Actor.z.params[3] = var3;
       Actor.z.xFixed = super.xFixed;
       Actor.z.yFixed = super.yFixed + super.bbox[3];
       Actor.z.state = 1;

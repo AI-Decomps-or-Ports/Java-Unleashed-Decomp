@@ -506,12 +506,12 @@ class Entity implements Runnable {
             if (hasLayerFlag(var3, 4)) {
                int var15 = var13;
                int var16 = var14;
-               if (var13 < 0) {
-                  var15 = var13 - tilemapParams[2];
+               if (var15 < 0) {
+                  var15 -= tilemapParams[2];
                }
 
-               if (var14 < 0) {
-                  var16 = var14 - tilemapParams[5];
+               if (var16 < 0) {
+                  var16 -= tilemapParams[5];
                }
 
                int var17 = var15 / tilemapParams[2];
@@ -599,12 +599,12 @@ class Entity implements Runnable {
             } else {
                int var29 = var13;
                int var30 = var14;
-               if (var13 < 0) {
-                  var29 = var13 - tilemapParams[2];
+               if (var29 < 0) {
+                  var29 -= tilemapParams[2];
                }
 
-               if (var14 < 0) {
-                  var30 = var14 - tilemapParams[5];
+               if (var30 < 0) {
+                  var30 -= tilemapParams[5];
                }
 
                int var31 = var29 / tilemapParams[2];
@@ -723,11 +723,11 @@ class Entity implements Runnable {
                   int var26 = var19;
                   int var27 = var18;
                   if ((var25 & 1) != 0) {
-                     var26 = var19 + tilemapParams[2];
+                     var26 += tilemapParams[2];
                   }
 
                   if ((var25 & 2) != 0) {
-                     var27 = var18 + tilemapParams[5];
+                     var27 += tilemapParams[5];
                   }
 
                   layerTileset[var1].paintFrame(var0, var23, var26, var27, var25);
@@ -765,7 +765,9 @@ class Entity implements Runnable {
 
    static final void setLayerScroll(int var0, int var1, int var2) {
       layerInfo[var0][12] = var1;
-      layerInfo[var0][13] = hasLayerFlag(var0, 8) ? layerInfo[var0][5] - tilemapParams[1] - var2 : var2;
+      int[] var10000 = layerInfo[var0];
+      int var3 = var2;
+      var10000[13] = hasLayerFlag(var0, 8) ? layerInfo[var0][5] - tilemapParams[1] - var3 : var3;
       if (!hasLayerFlag(var0, 1)) {
          if (layerInfo[var0][12] < 0) {
             layerInfo[var0][12] = 0;

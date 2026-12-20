@@ -217,6 +217,7 @@ public abstract class GameLib extends Canvas implements Runnable {
          runState = -1;
       }
 
+      GameLib var3 = this;
       keysThisFrame = null;
       keysLive = null;
       stringTable = null;
@@ -505,7 +506,8 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    private static InputStream openResource(String var0) {
-      return "".getClass().getResourceAsStream(var0);
+      String var1 = var0;
+      return "".getClass().getResourceAsStream(var1);
    }
 
    private static void readPackOffsets() {
@@ -569,8 +571,8 @@ public abstract class GameLib extends Canvas implements Runnable {
       int var5 = packEntryOffsets[var4];
       int var6 = packEntryOffsets[var4 + 1] - packEntryOffsets[var4];
       int var7 = var5;
-      if (packPosition != var5) {
-         if (packPosition > var5) {
+      if (packPosition != var7) {
+         if (packPosition > var7) {
             closePack();
             if (packCurrentFile == 0) {
                packStream = openResource(packName);
@@ -578,7 +580,7 @@ public abstract class GameLib extends Canvas implements Runnable {
                packStream = openResource(packName + "." + packCurrentFile);
             }
          } else {
-            var7 = var5 - packPosition;
+            var7 -= packPosition;
          }
 
          skipBytes(var7);

@@ -101,7 +101,7 @@ public final class Sprite {
             byte[] var9 = var7;
             Sprite var11 = var8;
             int var10 = var6 + 1;
-            var8.moduleCount = (short)((var7[var6] & 255) + ((var7[var10++] & 255) << 8));
+            var8.moduleCount = (short)((var9[var6] & 255) + ((var9[var10++] & 255) << 8));
             if (var8.moduleCount > 0) {
                if ((var8.flags & 34) != 0) {
                   var8.moduleImageX = new short[var8.moduleCount];
@@ -265,7 +265,7 @@ public final class Sprite {
             Sprite var33 = var8;
             int var32 = var10 + 1;
             short var34;
-            if ((var34 = (short)((var7[var10] & 255) + ((var7[var32++] & 255) << 8))) > 0) {
+            if ((var34 = (short)((var31[var10] & 255) + ((var31[var32++] & 255) << 8))) > 0) {
                var8.fmoduleModule = new byte[var34];
                var8.fmoduleX = new byte[var34];
                var8.fmoduleY = new byte[var34];
@@ -291,19 +291,19 @@ public final class Sprite {
             Sprite var39 = var8;
             if ((var8.flags & 32768) != 0) {
                var38 = var32 + 1;
-               short var40 = (short)((var7[var32] & 255) + ((var7[var38++] & 255) << 8));
+               short var40 = (short)((var37[var32] & 255) + ((var37[var38++] & 255) << 8));
                if ((var8.flags & 1024) == 0) {
                   var8.frameRects = new byte[var40 << 2];
-                  System.arraycopy(var7, var38, var8.frameRects, 0, var40 << 2);
+                  System.arraycopy(var37, var38, var8.frameRects, 0, var40 << 2);
                   var38 += var40 << 2;
                } else {
                   var8.frameRectsShort = new short[var40 << 2];
-                  var38 = readShorts(var7, var38, var8.frameRectsShort, 0, var40 << 2, false);
+                  var38 = readShorts(var37, var38, var8.frameRectsShort, 0, var40 << 2, false);
                }
             }
 
             short var41;
-            if ((var41 = (short)((var7[var38++] & 255) + ((var7[var38++] & 255) << 8))) > 0) {
+            if ((var41 = (short)((var37[var38++] & 255) + ((var37[var38++] & 255) << 8))) > 0) {
                var8.frameModuleCount = new byte[var41];
                var8.frameFirstModule = new short[var41];
                if ((var8.flags & 32768) != 0) {
@@ -334,11 +334,12 @@ public final class Sprite {
                }
             }
 
+            int var44 = var38;
             byte[] var45 = var7;
             Sprite var47 = var8;
-            int var46 = var38 + 1;
+            int var46 = var44 + 1;
             short var48;
-            if ((var48 = (short)((var7[var38] & 255) + ((var7[var46++] & 255) << 8))) > 0) {
+            if ((var48 = (short)((var45[var44] & 255) + ((var45[var46++] & 255) << 8))) > 0) {
                var8.aframeFrame = new byte[var48];
                var8.aframeTime = new byte[var48];
                var8.aframeX = new byte[var48];
@@ -358,7 +359,7 @@ public final class Sprite {
             Sprite var53 = var8;
             int var52 = var46 + 1;
             short var54;
-            if ((var54 = (short)((var7[var46] & 255) + ((var7[var52++] & 255) << 8))) > 0) {
+            if ((var54 = (short)((var51[var46] & 255) + ((var51[var52++] & 255) << 8))) > 0) {
                var8.animFrameCount = new byte[var54];
                var8.animFirstAFrame = new short[var54];
 
@@ -556,10 +557,11 @@ public final class Sprite {
       boundsMaxX = Integer.MIN_VALUE;
       boundsMaxY = Integer.MIN_VALUE;
       boundsMode = 1;
+      int var7 = var6;
       byte var8 = 0;
       byte var9 = 0;
       Object var12 = null;
-      this.paintAFrame(null, var2, var3, var9, var8, var6, 0, 0);
+      this.paintAFrame(null, var2, var3, var9, var8, var7, 0, 0);
       boundsMode = 0;
       var1[0] = boundsMinX;
       var1[1] = boundsMinY;
@@ -636,16 +638,20 @@ public final class Sprite {
       int var11 = this.aframeFrame[var9] & 255 | (this.aframeFlags[var9] & 192) << 2;
       int var14;
       if ((var6 & 1) != 0) {
-         var14 = 0 + this.aframeX[var9];
+         int var12 = var9;
+         var14 = 0 + this.aframeX[var12];
       } else {
-         var14 = 0 - this.aframeX[var9];
+         int var15 = var9;
+         var14 = 0 - this.aframeX[var15];
       }
 
       int var19;
       if ((var6 & 2) != 0) {
-         var19 = 0 + this.aframeY[var9];
+         int var17 = var9;
+         var19 = 0 + this.aframeY[var17];
       } else {
-         var19 = 0 - this.aframeY[var9];
+         int var20 = var9;
+         var19 = 0 - this.aframeY[var20];
       }
 
       this.paintFrameAt(var1, var11, var4 - var14, var5 - var19, var6 ^ this.aframeFlags[var9] & 15, var14, var19);
@@ -659,6 +665,7 @@ public final class Sprite {
       int var8 = this.frameModuleCount[var2] & 255;
 
       for (int var9 = 0; var9 < var8; var9++) {
+         int var10 = var7;
          int var19 = this.frameFirstModule[var2] + var9;
          int var20 = this.fmoduleFlags[var19] & 255;
          int var21 = this.fmoduleModule[var19] & 255;
@@ -670,32 +677,40 @@ public final class Sprite {
          int var29;
          if ((var20 & 16) != 0) {
             if ((var5 & 1) != 0) {
-               var24 = var3 - this.fmoduleX[var19];
+               int var22 = var19;
+               var24 = var3 - this.fmoduleX[var22];
             } else {
-               var24 = var3 + this.fmoduleX[var19];
+               int var25 = var19;
+               var24 = var3 + this.fmoduleX[var25];
             }
 
             if ((var5 & 2) != 0) {
-               var29 = var4 - this.fmoduleY[var19];
+               int var27 = var19;
+               var29 = var4 - this.fmoduleY[var27];
             } else {
-               var29 = var4 + this.fmoduleY[var19];
+               int var30 = var19;
+               var29 = var4 + this.fmoduleY[var30];
             }
          } else {
             if ((var5 & 1) != 0) {
-               var24 = var3 - (this.fmoduleX[var19] + this.getModuleWidth(var21));
+               int var32 = var19;
+               var24 = var3 - (this.fmoduleX[var32] + this.getModuleWidth(var21));
             } else {
-               var24 = var3 + this.fmoduleX[var19];
+               int var34 = var19;
+               var24 = var3 + this.fmoduleX[var34];
             }
 
             if ((var5 & 2) != 0) {
-               var29 = var4 - (this.fmoduleY[var19] + this.getModuleHeight(var21));
+               int var36 = var19;
+               var29 = var4 - (this.fmoduleY[var36] + this.getModuleHeight(var21));
             } else {
-               var29 = var4 + this.fmoduleY[var19];
+               int var38 = var19;
+               var29 = var4 + this.fmoduleY[var38];
             }
          }
 
          if ((var20 & 16) != 0) {
-            this.paintFrameAt(var1, var21, var24, var29, var5 ^ var20 & 15, var6, var7);
+            this.paintFrameAt(var1, var21, var24, var29, var5 ^ var20 & 15, var6, var10);
          } else {
             this.paintModule(var1, var21, var24, var29, var5 ^ var20 & 15);
          }
@@ -754,15 +769,14 @@ public final class Sprite {
    }
 
    private int findModuleShape(int var1) {
-      if (this.moduleShapeIndex != null) {
-         for (byte var2 = 0; var2 < this.moduleShapeIndex.length; var2 += 2) {
-            if (this.moduleShapeIndex[var2] == var1) {
-               return this.moduleShapeIndex[var2 + 1];
-            }
-         }
-      }
-
-      return -1;
+       if (this.moduleShapeIndex != null) {
+           for (int var2 = 0; var2 < this.moduleShapeIndex.length; var2 += 2) {
+               if (this.moduleShapeIndex[var2] == var1) {
+                   return this.moduleShapeIndex[var2 + 1];
+               }
+           }
+       }
+       return -1;
    }
 
    final void paintModule(Graphics var1, int var2, int var3, int var4, int var5) {
@@ -864,6 +878,7 @@ public final class Sprite {
 
                int var23 = var21.getWidth();
                int var24 = var21.getHeight();
+               Image var25 = var21;
                if (this.cachePool >= 0 && this.imageCache[this.currentPalette][var2] == null) {
                   int var28 = cacheNextSlot[this.cachePool];
                   short var29;
@@ -878,7 +893,7 @@ public final class Sprite {
                   cacheSlotKeys[this.cachePool][var28] = var33;
                   cacheSlotOwners[this.cachePool][var28] = this;
                   cacheNextSlot[this.cachePool] = (cacheNextSlot[this.cachePool] + 1) % cacheSlotCount[this.cachePool];
-                  this.imageCache[this.currentPalette][var2] = var21;
+                  this.imageCache[this.currentPalette][var2] = var25;
                }
 
                int var10006 = FLIP_TO_TRANSFORM[var5 & 7];
@@ -938,7 +953,9 @@ public final class Sprite {
       } else if (this.moduleData == null) {
          return null;
       } else {
-         this.decodePixels(this.moduleData, this.moduleDataOffset[var1], this.getModuleWidth(var1), this.getModuleHeight(var1));
+         byte[] var10001 = this.moduleData;
+         int var2 = var1;
+         this.decodePixels(var10001, this.moduleDataOffset[var2], this.getModuleWidth(var1), this.getModuleHeight(var1));
          return pixelBuffer;
       }
    }
@@ -1064,31 +1081,32 @@ public final class Sprite {
          this.charMap[var5] = var7;
       }
 
-      this.fontTop = -this.getFrame0ModuleY(0, 0);
-      this.fontBaseline = this.getFrame0ModuleY(0, 1);
-      this.lineSpacing = this.getFrame0ModuleY(0, 2) - this.getFrame0ModuleY(0, 1);
-      this.lineHeight = this.fontTop + this.fontBaseline;
-      this.spaceWidth = this.getFrameFirstModuleX(this.getCharFrame(32), 0);
+      Sprite var9;
+      (var9 = this).fontTop = -var9.getFrame0ModuleY(0, 0);
+      var9.fontBaseline = var9.getFrame0ModuleY(0, 1);
+      Sprite var10;
+      (var10 = var9).lineSpacing = var10.getFrame0ModuleY(0, 2) - var10.getFrame0ModuleY(0, 1);
+      var9.lineHeight = var9.fontTop + var9.fontBaseline;
+      Sprite var11;
+      (var11 = var9).spaceWidth = var11.getFrameFirstModuleX(var11.getCharFrame(32), 0);
    }
 
    private int getCharFrame(int var1) {
-      int var2 = var1 % this.charMapBuckets;
-      if (this.charMap[var2][0] == var1) {
-         return this.charMap[var2][1];
-      } else {
-         byte var3 = 2;
-         int var4 = this.charMap[var2].length;
-
-         while (var3 < var4 && this.charMap[var2][var3] != var1) {
-            var3 += 2;
-         }
-
-         if (var3 >= var4) {
-             return 1;
-         } else {
-             return this.charMap[var2][var3 + 1];
-         }
-      }
+       int var2 = var1 % this.charMapBuckets;
+       if (this.charMap[var2][0] == var1) {
+           return this.charMap[var2][1];
+       } else {
+           int var3 = 2;
+           int var4 = this.charMap[var2].length;
+           while (var3 < var4 && this.charMap[var2][var3] != var1) {
+               var3 += 2;
+           }
+           if (var3 >= var4) {
+               return 1;
+           } else {
+               return this.charMap[var2][var3 + 1];
+           }
+       }
    }
 
    final int getLineSpacing() {
@@ -1129,14 +1147,14 @@ public final class Sprite {
       for (int var17 = 0; var17 < var8; var17++) {
          char var18;
          if ((var18 = var6.charAt(var17)) == ' ') {
-            var9 = (short)(var9 + var7.spaceWidth);
+            var9 = (short)(var9 + (var7).spaceWidth);
             var11 = (short)var17;
             var12 = true;
             var13 = 0;
             if (var9 > var5) {
                var12 = false;
 
-               for (int var20 = var11; var20 >= 0 && var6.charAt(var20) == ' '; var9 = (short)(var9 - var7.spaceWidth)) {
+               for (int var20 = var11; var20 >= 0 && var6.charAt(var20) == ' '; var9 = (short)(var9 - (var7).spaceWidth)) {
                   var20--;
                }
 
@@ -1183,7 +1201,9 @@ public final class Sprite {
                var24 = 0;
             }
 
-            int var26 = var7.getFrameFirstModuleX(var24, 0);
+            int var10000 = var7.getFrameFirstModuleX(var24, 0);
+            Sprite var25 = var7;
+            int var26 = var10000;
             if (var14) {
                var26++;
             }
@@ -1192,7 +1212,7 @@ public final class Sprite {
             if ((var9 = (short)(var9 + var26)) > var5 && var12) {
                var12 = false;
 
-               for (int var27 = var11; var27 >= 0 && var6.charAt(var27) == ' '; var9 = (short)(var9 - var7.spaceWidth)) {
+               for (int var27 = var11; var27 >= 0 && var6.charAt(var27) == ' '; var9 = (short)(var9 - (var7).spaceWidth)) {
                   var27--;
                }
 
@@ -1235,7 +1255,7 @@ public final class Sprite {
    private void measureText(String var1, char[] var2) {
       if (var1 != null || var2 != null) {
          textWidth = 0;
-         textHeight = this.lineHeight;
+         textHeight = (this).lineHeight;
          int var4 = 0;
          boolean var5 = var1 != null;
          int var6 = substringStart >= 0 ? substringStart : 0;
@@ -1261,7 +1281,7 @@ public final class Sprite {
                   var10000 = this.getCharFrame(var10);
                } else {
                   if (var10 == ' ') {
-                     var4 += this.spaceWidth;
+                     var4 += (this).spaceWidth;
                      continue;
                   }
 
@@ -1271,7 +1291,7 @@ public final class Sprite {
                      }
 
                      var4 = 0;
-                     textHeight = textHeight + this.lineSpacing + this.lineHeight;
+                     textHeight = textHeight + (this).lineSpacing + (this).lineHeight;
                      continue;
                   }
 
@@ -1301,7 +1321,9 @@ public final class Sprite {
          }
 
          if (textWidth > 0) {
-            textWidth = textWidth;
+            int var16 = textWidth;
+            Sprite var15 = this;
+            textWidth = var16;
          }
       }
    }
@@ -1311,6 +1333,7 @@ public final class Sprite {
    }
 
    private void drawString(Graphics var1, String var2, int var3, int var4, int var5, boolean var6) {
+      boolean var7 = var6;
       int var10 = var3;
       Object var11 = null;
       String var12 = var2;
@@ -1336,7 +1359,7 @@ public final class Sprite {
 
          int var17 = var10;
          int var18 = var15;
-         if (var6) {
+         if (var7) {
             this.savedPalette = this.currentPalette;
          }
 
@@ -1369,17 +1392,17 @@ public final class Sprite {
                   if (var22 == ' ') {
                      if (var14.underlineMode) {
                         int var25 = var14.getCharFrame(95);
-                        int var27 = var17 + (var14.spaceWidth - var14.getFrameFirstModuleX(var25, 0) >> 1);
+                        int var27 = var17 + ((var14).spaceWidth - var14.getFrameFirstModuleX(var25, 0) >> 1);
                         var14.paintFrame(var13, var25, var27, var18, 0);
                      }
 
-                     var17 += var14.spaceWidth;
+                     var17 += (var14).spaceWidth;
                      continue;
                   }
 
                   if (var22 == '\n') {
                      var17 = var10;
-                     var18 += var14.lineSpacing + var14.lineHeight;
+                     var18 += (var14).lineSpacing + (var14).lineHeight;
                      continue;
                   }
 
@@ -1416,11 +1439,13 @@ public final class Sprite {
                   var14.paintFrame(var13, var32, ++var17, var18, 0);
                }
 
-               var17 += var14.getFrameFirstModuleX(var32, 0);
+               int var10001 = var14.getFrameFirstModuleX(var32, 0);
+               Sprite var35 = var14;
+               var17 += var10001;
             }
          }
 
-         if (var6) {
+         if (var7) {
             var14.currentPalette = var14.savedPalette;
          }
       }
@@ -1442,7 +1467,7 @@ public final class Sprite {
       byte var18 = 0;
       String var19 = var2;
       int var20 = 0;
-      var14[0] = var18 - 1;
+      var15[0] = var18 - 1;
 
       for (int var21 = var18; var21 < var17; var21++) {
          if (var19.charAt(var21) == '\n') {
@@ -1452,7 +1477,7 @@ public final class Sprite {
 
       var15[++var20] = var17;
       int var22 = var20;
-      int var25 = this.lineSpacing + this.lineHeight;
+      int var25 = (this).lineSpacing + (this).lineHeight;
       if ((var5 & 32) != 0) {
          var9 = var4 - var25 * (var20 - 1);
       } else if ((var5 & 2) != 0) {

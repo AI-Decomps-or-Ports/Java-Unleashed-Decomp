@@ -389,6 +389,27 @@ public final class MatchFix {
         return changed ? LexicalPreservingPrinter.print(cu) : source;
     }
 
+    /** Removes the {@code Keep.x(...)} markers left by {@link KeepCopies} (and their casts). */
+    public static String stripKeeps(String source) {
+        if (!source.contains(KeepCopies.OWNER + ".")) return source;
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        for (var call : cu.findAll(com.github.javaparser.ast.expr.MethodCallExpr.class)) {
+            if (call.getArguments().size() != 1 || call.getScope().isEmpty()
+                    || !call.getScope().get().toString().equals(KeepCopies.OWNER)) continue;
+            Expression arg = call.getArgument(0).clone();
+            Node target = call;
+            if (call.getParentNode().orElse(null) instanceof com.github.javaparser.ast.expr.CastExpr cast) target = cast;
+            if (target.getParentNode().orElse(null) instanceof EnclosedExpr enc
+                    && !(enc.getParentNode().orElse(null) instanceof com.github.javaparser.ast.expr.FieldAccessExpr)
+                    && !(enc.getParentNode().orElse(null) instanceof com.github.javaparser.ast.expr.MethodCallExpr)) target = enc;
+            target.replace(arg);
+        }
+        return LexicalPreservingPrinter.print(cu);
+    }
+
     /** Marker for "apply this rule to every method" (used by --try-all). */
     public static final java.util.Set<String> ALL = java.util.Collections.unmodifiableSet(new java.util.HashSet<>());
 
