@@ -1069,14 +1069,10 @@ final class Player extends Actor {
           case 0:
           case 10:
           case 11:
-              if (var1 == 0) {
-                  if (!var2 && var3 != this.getAnim()) {
-                      return this.updateSpeedAnimation(var1);
-                  } else {
-                      return var2;
-                  }
+              if (var1 != 0) {
+                  this.setAnim(2, 14);
+                  var2 = true;
               }
-              this.setAnim(2, 14);
               break;
           case 2:
               if (var1 >= 1792) {
@@ -1084,84 +1080,45 @@ final class Player extends Actor {
               } else {
                   var2 = true;
               }
-              if (!var2 && var3 != this.getAnim()) {
-                  return this.updateSpeedAnimation(var1);
-              } else {
-                  return var2;
-              }
+              break;
           case 3:
               if (var1 >= 4928) {
                   this.setAnim(4, 14);
-                  if (!var2 && var3 != this.getAnim()) {
-                      return this.updateSpeedAnimation(var1);
-                  } else {
-                      return var2;
-                  }
+              } else if (var1 < 1792 && !var5) {
+                  this.setAnim(2, 14);
               } else {
-                  if (var1 < 1792 && !var5) {
-                      this.setAnim(2, 14);
-                  } else {
-                      var2 = true;
-                  }
-                  if (!var2 && var3 != this.getAnim()) {
-                      return this.updateSpeedAnimation(var1);
-                  } else {
-                      return var2;
-                  }
+                  var2 = true;
               }
+              break;
           case 6:
               if (var1 < 392 && !var5) {
                   this.setAnim(2, 14);
               } else {
                   var2 = true;
               }
-              if (!var2 && var3 != this.getAnim()) {
-                  return this.updateSpeedAnimation(var1);
-              } else {
-                  return var2;
-              }
+              break;
           case 4:
               if (var1 < 4928 && !var5) {
                   this.setAnim(3, 14);
               } else {
                   var2 = true;
               }
-              if (!var2 && var3 != this.getAnim()) {
-                  return this.updateSpeedAnimation(var1);
-              } else {
-                  return var2;
-              }
+              break;
           case 68:
               var2 = true;
-              if (!var2 && var3 != this.getAnim()) {
-                  return this.updateSpeedAnimation(var1);
-              } else {
-                  return var2;
-              }
+              break;
           case 240:
               if (var1 != 0) {
                   this.setAnim(239, 10);
-                  break;
+                  var2 = true;
               }
-              if (!var2 && var3 != this.getAnim()) {
-                  return this.updateSpeedAnimation(var1);
-              } else {
-                  return var2;
-              }
+              break;
           case 239:
               var2 = true;
-              if (!var2 && var3 != this.getAnim()) {
-                  return this.updateSpeedAnimation(var1);
-              } else {
-                  return var2;
-              }
+              break;
           case 69:
-              if (var1 >= this.maxMoveSpeedFixed) {
-                  if (!var2 && var3 != this.getAnim()) {
-                      return this.updateSpeedAnimation(var1);
-                  } else {
-                      return var2;
-                  }
+              if (var1 < this.maxMoveSpeedFixed) {
+                  var2 = true;
               }
               break;
           case 82:
@@ -1171,19 +1128,20 @@ final class Player extends Actor {
           case 134:
           case 147:
               return false;
-          default:
-              if (!var2 && var3 != this.getAnim()) {
-                  return this.updateSpeedAnimation(var1);
-              } else {
-                  return var2;
-              }
-          }
+          case 12:
+          case 13:
+          case 199:
+          case 200:
+          case 201:
+          case 202:
+          case 203:
+              var2 = true;
+      }
 
-      var2 = true;
       if (!var2 && var3 != this.getAnim()) {
-          return this.updateSpeedAnimation(var1);
+         return this.updateSpeedAnimation(var1);
       } else {
-          return var2;
+         return var2;
       }
    }
 
