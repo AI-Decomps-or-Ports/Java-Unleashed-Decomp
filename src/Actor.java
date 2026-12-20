@@ -3570,8 +3570,10 @@ public class Actor extends Entity {
          if (var14 == 0 && var15 == 0) {
             return 0;
          } else {
+            int var16;
+            int var17;
             while (var8 != 0 || var9 != 0) {
-               int var16 = var14;
+               var16 = var14;
                if (var8 < 0) {
                   var16 = -var14;
                }
@@ -3583,7 +3585,7 @@ public class Actor extends Entity {
                var8 -= var16;
                this.xFixed += var16;
                this.pathXFixed += var16;
-               int var17 = var15;
+               var17 = var15;
                if (var9 < 0) {
                   var17 = -var15;
                }
@@ -3643,39 +3645,35 @@ public class Actor extends Entity {
                   }
                }
 
-               if (var10 == this.velX && var11 == this.velY) {
-                  if (this.type == 196608 && (this.state & -2147483648) == 0) {
-                     if (player.resolveMovementStep()) {
-                        continue;
-                     }
-                  } else {
-                     if (isWithinSegmentBounds(this.pathXFixed, this.pathYFixed, this.pathIndex, this.pathSegmentIndex)) {
-                        continue;
-                     }
-
-                     if ((var2 & 6) != 0) {
-                        boolean var21 = this.pathForward;
-                        this.attachToNearestPathEndpoint(this.pathIndex);
-                        this.xFixed = this.pathXFixed;
-                        this.yFixed = this.pathYFixed;
-                        if ((var2 & 4) != 0) {
-                           this.pathForward = var21;
-                        }
-
-                        var7 = var2;
-                     } else {
-                        this.clearPathOnModeOne(1);
-                     }
-                  }
+               if (var10 != this.velX || var11 != this.velY) {
+                  this.xFixed -= var16;
+                  this.pathXFixed -= var16;
+                  this.yFixed -= var17;
+                  this.pathYFixed -= var17;
+                  this.pathSpeedFixed = 0;
                   break;
                }
 
-               this.xFixed -= var16;
-               this.pathXFixed -= var16;
-               this.yFixed -= var17;
-               this.pathYFixed -= var17;
-               this.pathSpeedFixed = 0;
-               break;
+               if (this.type == 196608 && (this.state & -2147483648) == 0) {
+                  if (!player.resolveMovementStep()) {
+                     break;
+                  }
+               } else if (!isWithinSegmentBounds(this.pathXFixed, this.pathYFixed, this.pathIndex, this.pathSegmentIndex)) {
+                  if ((var2 & 6) != 0) {
+                     boolean var21 = this.pathForward;
+                     this.attachToNearestPathEndpoint(this.pathIndex);
+                     this.xFixed = this.pathXFixed;
+                     this.yFixed = this.pathYFixed;
+                     if ((var2 & 4) != 0) {
+                        this.pathForward = var21;
+                     }
+
+                     var7 = var2;
+                  } else {
+                     this.clearPathOnModeOne(1);
+                  }
+                  break;
+               }
             }
 
             if ((this.flags & 1024) != 0 && player.attachedActor == this) {
