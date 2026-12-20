@@ -4971,7 +4971,7 @@ public class Actor extends Entity {
    }
 
    private void Q() {
-      switch(this.state) {
+      outer: switch(this.state) {
           case 0:
               this.state = 1;
               return;
@@ -4990,7 +4990,7 @@ public class Actor extends Entity {
           case 3:
               switch(bossActor.state) {
                   case 23:
-                      this.xFixed = this.xFixed + this.velX;
+                      this.xFixed += this.velX;
                       if (this.xFixed < bossActor.xFixed - 12800) {
                           this.velX = 1280;
                       } else if (this.xFixed > bossActor.xFixed + 12800) {
@@ -4998,13 +4998,15 @@ public class Actor extends Entity {
                       } else {
                           this.velX = (bossActor.xFixed - this.xFixed) * 1280 / 12800;
                       }
+                      break outer;
                   case 24:
-                      break;
+                      break outer;
                   case 25:
+                      int var1;
                       if (bossActor.params[25] == 0) {
                           if (this.yFixed < 29696) {
                               this.yFixed += 512;
-                              this.xFixed = this.xFixed + this.velX;
+                              this.xFixed += this.velX;
                           } else {
                               this.yFixed = 29696;
                               if (this.getAnim() == 15 || this.getAnim() == 37) {
@@ -5013,7 +5015,7 @@ public class Actor extends Entity {
                               this.velY = 0;
                               this.velX = 0;
                           }
-                          int var1 = bossActor.params[1] > 3 ? 15 : 37;
+                          var1 = bossActor.params[1] > 3 ? 15 : 37;
                           if (movingActorsOverlap(this, player) && (this.getAnim() == var1 || this.getAnim() == 49)) {
                               bossActor.onActorInteraction(player, 0);
                               spawnAnimatedActor(1073741824, 7, 5, this.xFixed >> 8, (this.yFixed >> 8) + 4, this.layer + 1, 0);
@@ -5029,7 +5031,7 @@ public class Actor extends Entity {
                               bossActor.velX = 0;
                               bossActor.velY = -2048;
                               this.state = 4;
-                              break;
+                              break outer;
                           }
                       } else if (movingActorsOverlap(this, player)) {
                           if (player.xFixed + player.bbox[0] < this.xFixed + this.bbox[0] || player.xFixed + player.bbox[2] > this.xFixed + this.bbox[2]) {
@@ -5039,19 +5041,16 @@ public class Actor extends Entity {
                               }
                               if (player.xFixed + player.bbox[2] > this.xFixed + this.bbox[2]) {
                                   player.xFixed = this.xFixed + this.bbox[2] - player.bbox[0];
-                                  break;
+                                  break outer;
                               }
                           } else {
                               player.velY = -player.velY;
                               player.yFixed = this.yFixed + this.bbox[3] - player.bbox[1];
                           }
-                          return;
                       }
-                      return;
                   default:
                       return;
                   }
-              break;
           case 5:
               if (this.getAnim() == 57 && (this).animationCompleted) {
                   bossActor.state = 12;
