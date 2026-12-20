@@ -1201,986 +1201,1029 @@ public class Actor extends Entity {
    }
 
    void updateActor() {
-      if (Game.shouldUpdateActor(this)) {
-         if (!this.handleActorCollisions()) {
-            switch (this.type) {
-               case Integer.MIN_VALUE:
-                  this.setAnimationFromParams();
-                  return;
-               case 37:
-                  this.updateRegionActorTrigger(false);
-                  return;
-               case 38:
-                  this.updateRegionActorTrigger(true);
-                  return;
-               case 39:
-                  this.updateActorStateTrigger();
-                  return;
-               case 40:
-                  this.updateCameraBoundsTrigger();
-                  return;
-               case 41:
-                  this.updateProximityAnimation();
-                  return;
-               case 42:
-                  this.updateSwingingActor();
-                  return;
-               case 44:
-                  this.updateMovingPlatform();
-                  return;
-               case 45:
-                  this.ad();
-                  return;
-               case 48:
-                  this.updateEncounterZone();
-                  return;
-               case 49:
-               case 1073741824:
-                  Actor var34;
-                  if ((var34 = this).hasAnimationCompleted()) {
-                     Game.removeActorPermanently(var34);
+      if (!Game.shouldUpdateActor(this)) {
+         return;
+      }
+
+      if (this.handleActorCollisions()) {
+         return;
+      }
+
+      switch (this.type) {
+      case 65537:
+         this.updatePlayerLauncher();
+         return;
+      case 65539:
+         this.updateLaserBoss();
+         break;
+      case 55:
+         this.updateScrollingBoss();
+         return;
+      case 58:
+         this.N();
+         return;
+      case 59:
+         this.P();
+         return;
+      case 60:
+         this.Q();
+         return;
+      case 65542:
+         this.T();
+         return;
+      case 65543:
+         this.updateCollectibleState();
+         return;
+      case 37:
+         this.updateRegionActorTrigger(false);
+         return;
+      case 38:
+         this.updateRegionActorTrigger(true);
+         return;
+      case 39:
+         this.updateActorStateTrigger();
+         return;
+      case 40:
+         this.updateCameraBoundsTrigger();
+         return;
+      case Integer.MIN_VALUE:
+         this.setAnimationFromParams();
+         return;
+      case 61:
+         this.updateParallaxPosition();
+         return;
+      case 41:
+         this.updateProximityAnimation();
+         return;
+      case 49:
+      case 1073741824:
+         this.updateEffectActor();
+         return;
+      case 44:
+         this.updateMovingPlatform();
+         return;
+      case 45:
+         this.ad();
+         return;
+      case 65547:
+         this.updatePlayerLinkActor(null);
+         return;
+      case 48:
+         this.updateEncounterZone();
+         return;
+      case 52:
+         this.updateRingRewardPickup();
+         return;
+      case 54:
+         this.H();
+         return;
+      case 65545:
+         this.V();
+         return;
+      case 42:
+         this.updateSwingingActor();
+         return;
+      case 50:
+         this.updateRegionHazard();
+         return;
+      case 53:
+         this.updateCrushingPlatform();
+         return;
+      case 63:
+         this.ak();
+         return;
+      case 64:
+         this.updateFallingActor();
+         return;
+      case 65:
+         this.am();
+         return;
+      case 65538:
+         this.I();
+         return;
+      case 56:
+         return;
+      case 62:
+         this.J();
+         return;
+      case 51:
+         this.updateCheckpointTrigger();
+         break;
+      }
+   }
+
+   /** Type 65537: launches the player when it touches the actor and restores the idle animation. Inlined by the original's optimizer. */
+   private void updatePlayerLauncher() {
+      if (this.params[6] == 1) {
+         this.setAnim(this.params[0], 0);
+         this.params[6] = 0;
+         this.params[7] = 0;
+      }
+
+      this.loadLastFrameRectBounds();
+
+      int var3 = (this.bbox[0] + this.bbox[2]) / 2;
+      int var4 = (this.bbox[1] + this.bbox[3]) / 2;
+      int var5;
+      int var6;
+      int var7;
+      if (movingActorsOverlap(player, this)) {
+         if (this.params[7] == 1) {
+            var5 = super.sprite
+               .getFrameRectCount(
+                  super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.getClampedAFrame(), 0))
+               );
+
+            for (var6 = 0; var6 < var5; var6++) {
+               this.updateBoundingBoxFromRect(var6);
+               if (player.velY > 0 && (player.yFixed < this.yFixed + this.bbox[1] || player.yFixed - player.velY < this.yFixed + this.bbox[1])) {
+                  if (player.yFixed + player.velY > this.yFixed + this.bbox[3]) {
+                     player.yFixed = this.yFixed + (this.bbox[1] + this.bbox[3]) / 2;
                   }
+               } else if (player.velY < 0 && player.yFixed > this.yFixed + this.bbox[3] && player.yFixed + player.velY < this.yFixed + this.bbox[1]
+                  )
+                {
+                  player.yFixed = this.yFixed + (this.bbox[1] + this.bbox[3]) / 2;
+               }
 
-                  return;
-               case 50:
-                  this.updateRegionHazard();
-                  return;
-               case 51:
-                  this.updateCheckpointTrigger();
-                  break;
-               case 52:
-                  this.updateRingRewardPickup();
-                  return;
-               case 53:
-                  this.updateCrushingPlatform();
-                  return;
-               case 54:
-                  this.H();
-                  return;
-               case 55:
-                  Actor var24 = this;
-                  if (!Game.taskRunning) {
-                     Game.mapHeightTiles = 11;
-                     if (Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles > (Game.mapHeightTiles << 4) - Game.viewWidth) {
-                        var24.params[21] = 170 - ((Game.mapHeightTiles << 4) - Game.viewWidth) + Game.cameraX << 8;
-                        var24.params[22] = 261 - ((Game.mapHeightTiles << 4) - Game.viewWidth) + Game.cameraX << 8;
-                     } else {
-                        var24.params[21] = 170 - Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles + Game.cameraX << 8;
-                        var24.params[22] = 261 - Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles + Game.cameraX << 8;
-                     }
-
-                     switch(var24.state) {
-                         case 1:
-                             Actor var27;
-                             int var28 = (var27 = var24).params[1] > 1 ? 30 : 48;
-                             var27.xFixed = (var27.params[21] + var27.params[22]) / 2;
-                             if (var27.getAnim() == var28 && var27.hasAnimationCompleted()) {
-                                 var27.state = 13;
-                                 var27.params[10] = 2;
-                             }
-                             break;
-                         case 2:
-                         case 3:
-                         case 4:
-                         case 5:
-                         case 17:
-                             Actor var29;
-                             (var29 = var24).xFixed = (var29.params[21] + var29.params[22]) / 2;
-                             switch(var29.state) {
-                                 case 2:
-                                     int var30 = var29.params[1] > 1 ? 3 : 43;
-                                     var29.setAnim(var30, 128);
-                                     var29.state = 3;
-                                     break;
-                                 case 3:
-                                     int var31 = var29.params[1] > 1 ? 3 : 43;
-                                     int var32 = var29.params[1] > 1 ? 4 : 44;
-                                     if (var29.getAnim() == var31 && var29.hasAnimationCompleted()) {
-                                         var29.state = 17;
-                                         var29.setAnim(var32, 128);
-                                         var29.params[15] = 0;
-                                         ae = new int[9];
-                                     }
-                                 case 4:
-                                 default:
-                                     break;
-                                 case 5:
-                                     var29.state = 13;
-                                     var29.params[10] = 27;
-                                     break;
-                                 case 17:
-                                     if (var29.params[15] <= 24) {
-                                         var29.params[16] = player.xFixed - (Game.cameraX << 8) - (player.velX << 1) >> 8;
-                                         var29.params[17] = player.yFixed - 6400 >> 8;
-                                         if (var29.params[15] % 8 == 0 && var29.params[15] != 0) {
-                                             ae[(var29.params[15] / 8 - 1) * 3] = player.xFixed;
-                                             ae[(var29.params[15] / 8 - 1) * 3 + 1] = player.yFixed;
-                                             ae[(var29.params[15] / 8 - 1) * 3 + 2] = 9;
-                                         }
-                                         var29.params[15]++;
-                                     } else {
-                                         var29.state = 4;
-                                         var29.params[15] = 0;
-                                         spawnType58Actors();
-                                     }
-                                 }
-                             break;
-                         case 20:
-                         case 21:
-                         case 22:
-                         case 23:
-                         case 24:
-                         case 25:
-                         case 26:
-                         case 32:
-                         case 33:
-                         case 34:
-                             var24.M();
-                             break;
-                         case 19:
-                             if (var24.getClampedAFrame() != 1 && var24.getClampedAFrame() != 2 && var24.getClampedAFrame() != 3 && var24.getClampedAFrame() != 4) {
-                                 var24.velX += 512;
-                                 if (var24.velX > 2867) {
-                                     var24.velX = 2867;
-                                 }
-                             } else {
-                                 var24.velX = 0;
-                             }
-                             var24.yFixed = var24.yFixed + var24.velY;
-                             var24.xFixed = var24.xFixed + var24.velX;
-                             if (var24.xFixed < Game.updateRect[0]) {
-                                 var24.xFixed = Game.updateRect[0];
-                             }
-                             if (var24.getClampedAFrame() == 4) {
-                                 Game.startCameraShake(3, 3, 3);
-                             }
-                             if (movingActorsOverlap(var24, player)) {
-                                 player.onActorInteraction(var24, 5);
-                             }
-                             if (var24.xFixed >= 205824) {
-                                 var24.xFixed = 205824;
-                                 var24.velY = 0;
-                                 var24.velX = 0;
-                                 bossAuxiliaryActor.xFixed = 205824;
-                                 bossAuxiliaryActor.velX = 0;
-                                 if (Game.activeCameraRegionActor != null) {
-                                     var24.state = 13;
-                                     var24.params[10] = 1;
-                                 }
-                             }
-                             break;
-                         case 0:
-                             var24.setAnim(0, 128);
-                             if (var24.getAnim() == 0 && var24.hasAnimationCompleted()) {
-                                 var24.state = 13;
-                                 var24.params[10] = 19;
-                             }
-                             break;
-                         case 12:
-                             if (bossAuxiliaryActor.getAnim() == 57 && bossAuxiliaryActor.hasAnimationCompleted()) {
-                                 Game.onLevelCompleted();
-                             }
-                             break;
-                         case 13:
-                             var24.state = var24.params[10];
-                             var24.L();
-                             break;
-                         case 28:
-                             var24.xFixed = (var24.params[21] + var24.params[22]) / 2;
-                             var24.yFixed = 35840;
-                             if (Game.frameCounter % 5 == 0 && var24.params[24] < 512000) {
-                                 short[] var25;
-                                 (var25 = new short[2])[0] = 18;
-                                 var25[1] = -1;
-                                 Actor var26;
-                                 (var26 = createDynamicActor(58, 30, var24.params[24] >> 8, 0, var25)).activate();
-                                 var26.tileCollisionFlags = 82;
-                             }
-                             var24.params[24] = var24.params[24] + 1638;
-                             if (player.velX == 0 && var24.params[24] < Game.updateRect[0]) {
-                                 var24.params[24] = Game.updateRect[0];
-                             }
-                             if (Game.activeCameraRegionActor != null) {
-                                 var24.state = 13;
-                                 var24.params[10] = 1;
-                             }
-                         }
-
-                     (var24).layer = 19;
-                     bossAuxiliaryActor.layer = 19;
+               if (player.velX > 0 && player.xFixed < this.xFixed + this.bbox[0]) {
+                  if (player.xFixed + player.velX > this.xFixed + this.bbox[2]) {
+                     player.xFixed = this.xFixed + (this.bbox[0] + this.bbox[2]) / 2;
                   }
+               } else if (player.velX < 0 && player.xFixed > this.xFixed + this.bbox[2] && player.xFixed + player.velX < this.xFixed + this.bbox[0]
+                  )
+                {
+                  player.xFixed = this.xFixed + (this.bbox[0] + this.bbox[2]) / 2;
+               }
 
-                  return;
-               case 56:
-                  return;
-               case 58:
-                  this.N();
-                  return;
-               case 59:
-                  this.P();
-                  return;
-               case 60:
-                  this.Q();
-                  return;
-               case 61:
-                  this.updateParallaxPosition();
-                  return;
-               case 62:
-                  this.J();
-                  return;
-               case 63:
-                  this.ak();
-                  return;
-               case 64:
-                  this.updateFallingActor();
-                  return;
-               case 65:
-                  this.am();
-                  return;
-               case 65537:
-                  Actor var1;
-                  if ((var1 = this).params[6] == 1) {
-                     var1.setAnim(var1.params[0], 0);
-                     var1.params[6] = 0;
-                     var1.params[7] = 0;
-                  }
-
-                  Actor var2;
-                  if ((var2 = var1).sprite != null) {
-                     var2.sprite
-                        .getAFrameRect(
-                           GameLib.atLeastZero(var2.getAnim(), 0),
-                           GameLib.atLeastZero(var2.getClampedAFrame(), 0),
-                           var2.sprite
-                                 .getFrameRectCount(
-                                    var2.sprite.getAFrameFrame(GameLib.atLeastZero(var2.getAnim(), 0), GameLib.atLeastZero(var2.getClampedAFrame(), 0))
-                                 )
-                              - 1,
-                           var2.bbox,
-                           var2.drawFlags
-                        );
-                     var2.bbox[2] = var2.bbox[2] + var2.bbox[0];
-                     var2.bbox[3] = var2.bbox[3] + var2.bbox[1];
-                     var2.bbox[0] = var2.bbox[0] << 8;
-                     var2.bbox[2] = var2.bbox[2] << 8;
-                     var2.bbox[1] = var2.bbox[1] << 8;
-                     var2.bbox[3] = var2.bbox[3] << 8;
-                  }
-
-                  int var3 = (var1.bbox[0] + var1.bbox[2]) / 2;
-                  int var4 = (var1.bbox[1] + var1.bbox[3]) / 2;
-                  if (movingActorsOverlap(player, var1)) {
-                     if (var1.params[7] == 1) {
-                        int var5 = var1.sprite
-                           .getFrameRectCount(
-                              var1.sprite.getAFrameFrame(GameLib.atLeastZero(var1.getAnim(), 0), GameLib.atLeastZero(var1.getClampedAFrame(), 0))
-                           );
-
-                        for (int var6 = 0; var6 < var5; var6++) {
-                           var1.updateBoundingBoxFromRect(var6);
-                           if (player.velY > 0 && (player.yFixed < var1.yFixed + var1.bbox[1] || player.yFixed - player.velY < var1.yFixed + var1.bbox[1])) {
-                              if (player.yFixed + player.velY > var1.yFixed + var1.bbox[3]) {
-                                 player.yFixed = var1.yFixed + (var1.bbox[1] + var1.bbox[3]) / 2;
-                              }
-                           } else if (player.velY < 0 && player.yFixed > var1.yFixed + var1.bbox[3] && player.yFixed + player.velY < var1.yFixed + var1.bbox[1]
-                              )
-                            {
-                              player.yFixed = var1.yFixed + (var1.bbox[1] + var1.bbox[3]) / 2;
-                           }
-
-                           if (player.velX > 0 && player.xFixed < var1.xFixed + var1.bbox[0]) {
-                              if (player.xFixed + player.velX > var1.xFixed + var1.bbox[2]) {
-                                 player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
-                              }
-                           } else if (player.velX < 0 && player.xFixed > var1.xFixed + var1.bbox[2] && player.xFixed + player.velX < var1.xFixed + var1.bbox[0]
-                              )
-                            {
-                              player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
-                           }
-
-                           if (actorOriginInside(player, var1)) {
-                              switch(var1.params[0]) {
-                                  case 16:
-                                  case 20:
-                                  case 40:
-                                  case 44:
-                                  case 57:
-                                  case 61:
-                                      if ((player.drawFlags & 1) == 0 && var1.params[1] < 0 || (player.drawFlags & 1) != 0 && var1.params[1] > 0) {
-                                          player.reverseFacing();
-                                      }
-                                      if (Player.excludedPathSegmentKey == -1) {
-                                          player.dropUntilGroundContact(4096);
-                                      }
-                                      if (var1.params[1] > 0) {
-                                          player.xFixed = var1.xFixed + var1.bbox[2] + 2560;
-                                      } else if (var1.params[1] < 0) {
-                                          player.xFixed = var1.xFixed + var1.bbox[0] - 2560;
-                                      }
-                                      break;
-                                  case 1:
-                                  case 3:
-                                  case 5:
-                                  case 7:
-                                      player.xFixed = var1.xFixed + var3;
-                                      player.yFixed = var1.yFixed + var4;
-                                      break;
-                                  case 2:
-                                      player.yFixed = var1.yFixed + var1.bbox[1];
-                                      break;
-                                  case 17:
-                                  case 58:
-                                      player.xFixed = var1.xFixed + var1.bbox[2];
-                                      player.yFixed = var1.yFixed + var1.bbox[1];
-                                      break;
-                                  case 18:
-                                  case 59:
-                                      player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
-                                      player.yFixed = var1.yFixed + var1.bbox[1];
-                                      break;
-                                  case 19:
-                                  case 60:
-                                      player.xFixed = var1.xFixed + var1.bbox[0];
-                                      player.yFixed = var1.yFixed + var1.bbox[1];
-                                      break;
-                                  case 21:
-                                  case 62:
-                                      player.xFixed = var1.xFixed + var1.bbox[0];
-                                      player.yFixed = var1.yFixed + var1.bbox[3];
-                                      break;
-                                  case 22:
-                                  case 63:
-                                      player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
-                                      player.yFixed = var1.yFixed + var1.bbox[1];
-                                      break;
-                                  case 23:
-                                  case 64:
-                                      player.xFixed = var1.xFixed + var1.bbox[2];
-                                      player.yFixed = var1.yFixed + var1.bbox[3];
-                                      break;
-                                  case 32:
-                                  case 33:
-                                  case 34:
-                                  case 35:
-                                  case 36:
-                                  case 37:
-                                  case 38:
-                                  case 39:
-                                      player.xFixed = var1.xFixed + (var1.bbox[0] + var1.bbox[2]) / 2;
-                                      player.yFixed = var1.yFixed + (var1.bbox[1] + var1.bbox[3]) / 2;
-                                  }
-
-                              player.velX = var1.params[1] << 8;
-                              player.velY = var1.params[2] << 8;
-                              if (player.velY == 0) {
-                                 if (player.velX > 0) {
-                                    Game.clearKeyMask(4242);
-                                 } else if (player.velX < 0) {
-                                    Game.clearKeyMask(8776);
-                                 }
-                              }
-
-                              if (var1.params[5] == 16) {
-                                 short var7 = 0;
-                                 if (var1.params[8] == 1) {
-                                    var7 = 256;
-                                 }
-
-                                 if (var1.params[9] == 1) {
-                                    var7 |= 192;
-                                 }
-
-                                 player.setPlayerState(var1.params[5], var7);
-                                 if ((player.drawFlags & 1) != 0) {
-                                    player.drawFlags ^= 1;
-                                 }
-                              } else {
-                                 player.setPlayerState(var1.params[5], 0);
-                              }
-
-                              player.setAnim(var1.params[3], 6);
-                              var1.setAnim(var1.params[4], 4096);
-                              var1.params[7] = 0;
-                              Player.excludedPathSegmentKey = -1;
-                              Game.playGameSound(1, -1, false);
-                              if (player.attachedActor != null && player.attachedActor.type == 45) {
-                                 player.attachedActor.setAnim(2, 0);
-                                 player.attachedActor.state = 8;
-                                 Player.clearInputBlock();
-                                 player.attachedActor = null;
-                              }
-                              break;
-                           }
-                        }
-                     }
-                  } else {
-                     var1.params[7] = 1;
-                  }
-
-                  if (var1.animationCompleted && var1.getAnim() != var1.params[0]) {
-                     var1.setAnim(var1.params[0], 0);
-                  }
-
-                  return;
-               case 65538:
-                  this.I();
-                  return;
-               case 65539:
-                  Actor var8;
-                  switch((var8 = this).state) {
-                      case 2:
-                      case 3:
-                      case 4:
-                      case 5:
-                          Actor var12;
-                          switch((var12 = var8).state) {
-                              case 2:
-                                  Actor var13;
-                                  Actor var35 = var13 = var12;
-                                  var35.yFixed = var35.yFixed + var13.velY;
-                                  var13.xFixed = var13.xFixed + var13.velX;
-                                  if (var13.xFixed > var13.params[7] + 3840) {
-                                      if ((var13.drawFlags & 1) == 0) {
-                                          var13.drawFlags ^= 1;
-                                      }
-                                      var13.velX = -2560;
-                                  } else {
-                                      if (var13.xFixed >= var13.params[7] - 3840) {
-                                          var13.velX = 0;
-                                          var13.velY = 0;
-                                          var13.xFixed = var13.params[7];
-                                          var13.yFixed = var13.params[8];
-                                          var13.state = 3;
-                                          var13.setAnim(5, 128);
-                                          return;
-                                      }
-                                      if ((var13.drawFlags & 1) != 0) {
-                                          var13.drawFlags ^= 1;
-                                      }
-                                      var13.velX = 2560;
-                                  }
-                                  return;
-                              case 3:
-                                  if (var12.getAnim() == 5 && var12.hasAnimationCompleted()) {
-                                      var12.state = 4;
-                                      var12.setAnim(6, 0);
-                                      var12.params[20] = 1;
-                                      var12.params[5] = var12.params[7];
-                                      var12.params[6] = var12.params[8] + 13056;
-                                      if (player.xFixed < var12.xFixed) {
-                                          var12.params[29] = 0;
-                                      } else {
-                                          var12.params[29] = 1;
-                                      }
-                                      if (var12.params[29] == 0) {
-                                          var12.params[16] = Game.activeCameraRegionActor.bbox[0] >> 8;
-                                          var12.params[17] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 60;
-                                          if (var12.params[25] == 1) {
-                                              var12.params[17] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 48;
-                                          }
-                                          var12.params[18] = -1;
-                                          var12.params[19] = -1;
-                                      } else {
-                                          var12.params[16] = Game.activeCameraRegionActor.bbox[2] >> 8;
-                                          var12.params[17] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 60;
-                                          if (var12.params[25] == 1) {
-                                              var12.params[17] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 48;
-                                          }
-                                          var12.params[18] = -1;
-                                          var12.params[19] = -1;
-                                      }
-                                      return;
-                                  }
-                                  return;
-                              case 4:
-                                  Actor var14;
-                                  if ((var14 = var12).params[25] == 0) {
-                                      switch(var14.params[20]) {
-                                          case 1:
-                                              var14.params[17] = var14.params[17] + 6;
-                                              if (var14.params[17] == (Game.activeCameraRegionActor.bbox[1] >> 8) + 178) {
-                                                  var14.params[20] = 2;
-                                              }
-                                              break;
-                                          case 2:
-                                              if (var14.params[29] == 0) {
-                                                  var14.params[16] = var14.params[16] + 10;
-                                                  if (var14.params[16] >= (Game.activeCameraRegionActor.bbox[0] >> 8) + Game.activeCameraRegionActor.params[5] * 3 / 4) {
-                                                      var14.state = 5;
-                                                  }
-                                              } else {
-                                                  var14.params[16] = var14.params[16] - 10;
-                                                  if (var14.params[16] <= (Game.activeCameraRegionActor.bbox[0] >> 8) + Game.activeCameraRegionActor.params[5] / 4) {
-                                                      var14.state = 5;
-                                                  }
-                                              }
-                                          }
-                                  } else if (var14.params[25] == 1) {
-                                      switch(var14.params[20]) {
-                                          case 1:
-                                              if (var14.params[29] == 0) {
-                                                  var14.params[16] = var14.params[16] + 10;
-                                                  if (var14.params[16] >= (Game.activeCameraRegionActor.bbox[0] >> 8) + 48) {
-                                                      var14.params[20] = 2;
-                                                  }
-                                              } else if (var14.params[29] == 1) {
-                                                  var14.params[16] = var14.params[16] - 10;
-                                                  if (var14.params[16] <= (Game.activeCameraRegionActor.bbox[2] >> 8) - 42) {
-                                                      var14.params[20] = 2;
-                                                  }
-                                              }
-                                              break;
-                                          case 2:
-                                              var14.params[17] = var14.params[17] + 6;
-                                              if (var14.params[17] >= (Game.activeCameraRegionActor.bbox[1] >> 8) + 178) {
-                                                  var14.params[20] = 3;
-                                              }
-                                              break;
-                                          case 3:
-                                              if (var14.params[29] == 0) {
-                                                  var14.params[16] = var14.params[16] + 10;
-                                                  if (var14.params[16] >= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2) {
-                                                      var14.params[20] = 4;
-                                                      var14.params[18] = Game.activeCameraRegionActor.bbox[2] >> 8;
-                                                      var14.params[19] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 48;
-                                                  }
-                                              } else if (var14.params[29] == 1) {
-                                                  var14.params[16] = var14.params[16] - 10;
-                                                  if (var14.params[16] <= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2) {
-                                                      var14.params[20] = 4;
-                                                      var14.params[18] = Game.activeCameraRegionActor.bbox[0] >> 8;
-                                                      var14.params[19] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 48;
-                                                  }
-                                              }
-                                              break;
-                                          case 4:
-                                              if (var14.params[29] == 0) {
-                                                  var14.params[18] = var14.params[18] - 10;
-                                                  if (var14.params[18] <= (Game.activeCameraRegionActor.bbox[2] >> 8) - 48) {
-                                                      var14.params[20] = 5;
-                                                  }
-                                                  if (var14.params[16] <= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2 + 20) {
-                                                      if (var14.params[16] != -1) {
-                                                          var14.params[16] = var14.params[16] + 10;
-                                                      }
-                                                  } else {
-                                                      var14.params[16] = -1;
-                                                  }
-                                              } else if (var14.params[29] == 1) {
-                                                  var14.params[18] = var14.params[18] + 10;
-                                                  if (var14.params[18] >= (Game.activeCameraRegionActor.bbox[0] >> 8) + 42) {
-                                                      var14.params[20] = 5;
-                                                  }
-                                                  if (var14.params[16] >= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2 - 20) {
-                                                      if (var14.params[16] != -1) {
-                                                          var14.params[16] = var14.params[16] - 10;
-                                                      }
-                                                  } else {
-                                                      var14.params[16] = -1;
-                                                  }
-                                              }
-                                              break;
-                                          case 5:
-                                              var14.params[19] = var14.params[19] + 6;
-                                              if (var14.params[19] >= (Game.activeCameraRegionActor.bbox[1] >> 8) + 178) {
-                                                  var14.params[20] = 6;
-                                              }
-                                              break;
-                                          case 6:
-                                              if (var14.params[29] == 0) {
-                                                  var14.params[18] = var14.params[18] - 10;
-                                                  if (var14.params[18] <= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2 - 48) {
-                                                      var14.state = 5;
-                                                  }
-                                              } else if (var14.params[29] == 1) {
-                                                  var14.params[18] = var14.params[18] + 10;
-                                                  if (var14.params[18] >= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2 + 42) {
-                                                      var14.state = 5;
-                                                  }
-                                              }
-                                          }
-                                  }
-                                  if (var12.params[16] != -1 && intersectLineWithRect(var12.params[5], var12.params[6], var12.params[16] << 8, var12.params[17] << 8, player.xFixed + player.bbox[0], player.yFixed + player.bbox[1], player.bbox[2] - player.bbox[0], player.bbox[3] - player.bbox[1]) != 0) {
-                                      player.onActorInteraction(var12, 0);
-                                      return;
-                                  }
-                                  if (var12.params[18] != -1 && intersectLineWithRect(var12.params[5], var12.params[6], var12.params[18] << 8, var12.params[19] << 8, player.xFixed + player.bbox[0], player.yFixed + player.bbox[1], player.bbox[2] - player.bbox[0], player.bbox[3] - player.bbox[1]) != 0) {
-                                      player.onActorInteraction(var12, 0);
-                                      return;
-                                  }
-                                  return;
-                              case 5:
-                                  var12.state = 13;
-                                  var12.params[10] = 27;
-                                  return;
-                              default:
-                                  return;
-                              }
-                      case 6:
-                          Actor var15;
-                          if ((var15 = var8).params[9] >= 40) {
-                              var15.setAnim(7, 128);
-                              var15.state = 7;
-                          } else {
-                              var15.yFixed = var15.yFixed + var15.velY;
-                              var15.xFixed = var15.xFixed + var15.velX;
-                              int var16 = player.xFixed - var15.xFixed;
-                              int var17 = player.yFixed - var15.yFixed;
-                              if (var16 > 0 && (var15.drawFlags & 1) != 0 || var16 < 0 && (var15.drawFlags & 1) == 0) {
-                                  var15.drawFlags ^= 1;
-                              }
-                              if (var16 != 0 || var17 != 0) {
-                                  var15.velX = var16 * 1536 / approxDistance(var16, var17);
-                                  var15.velY = var17 * 1536 / approxDistance(var16, var17);
-                              }
-                              if (var15.yFixed > Game.activeCameraRegionActor.bbox[1] + 12800) {
-                                  var15.velY = 0;
-                              }
-                          }
-                          var15.params[9]++;
-                          return;
-                      case 0:
-                          var8.setAnim(4, 128);
-                          if (var8.getAnim() != 4 || !var8.hasAnimationCompleted()) {
-                              return;
-                          }
-                          var8.params[1] = 8;
-                          var8.state = 13;
-                          var8.params[10] = 1;
-                          var8.xFixed = 62464;
-                          var8.yFixed = 11520;
-                          var8.drawFlags |= 1073741824;
-                          var8.drawFlags |= Integer.MIN_VALUE;
-                          return;
+               if (actorOriginInside(player, this)) {
+                  switch(this.params[0]) {
                       case 1:
-                          Actor var11;
-                          if ((var11 = var8).params[2] < 60) {
-                              var11.yFixed = var11.yFixed - var11.velY;
-                              var11.xFixed = var11.xFixed + var11.velX;
-                              if (player.velX == 0) {
-                                  var11.velX = 2560;
-                              } else {
-                                  var11.velX = 4096;
-                              }
-                              label571: {
-                                  if ((var11.drawFlags & 1) == 0) {
-                                      if (var11.xFixed <= Game.updateRect[2]) {
-                                          break label571;
-                                      }
-                                      var11.drawFlags ^= 1;
-                                  } else if (var11.xFixed < Game.updateRect[0]) {
-                                      var11.drawFlags ^= 1;
-                                      break label571;
-                                  }
-                                  var11.velX = -var11.velX;
-                              }
-                              var11.params[2]++;
-                              return;
-                          }
-                          var11.params[2] = 0;
-                          var11.state = 13;
-                          var11.params[10] = 2;
-                          return;
+                      case 3:
+                      case 5:
                       case 7:
-                      case 8:
-                      case 9:
-                      case 10:
-                      case 11:
-                          Actor var18;
-                          switch((var18 = var8).state) {
-                              case 7:
-                                  if (var18.getAnim() == 7 && var18.hasAnimationCompleted()) {
-                                      var18.state = 8;
-                                      var18.setAnim(8, 128);
-                                      var18.velX = 0;
-                                      var18.velY = 2048;
-                                      return;
-                                  }
-                                  return;
-                              case 8:
-                                  var18.yFixed = var18.yFixed + var18.velY;
-                                  var18.xFixed = var18.xFixed + var18.velX;
-                                  var18.updateBoundingBox();
-                                  if (movingActorsOverlap(var18, player)) {
-                                      player.onActorInteraction(var18, 0);
-                                  }
-                                  var18.sampleTileCollisions();
-                                  if (var18.resolveTileCollisions()) {
-                                      var18.state = 10;
-                                      var18.setAnim(9, 128);
-                                      var18.velX = 0;
-                                      var18.velY = 0;
-                                      return;
-                                  }
-                                  return;
-                              case 9:
-                                  if (movingActorsOverlap(var18, player) && player.getAnim() != 6 && var18.getAnim() == 26) {
-                                      player.onActorInteraction(var18, 0);
-                                  }
-                                  if (var18.getAnim() == 26 && var18.params[1] >= 0 && movingActorsOverlap(var18, player) && player.getAnim() == 6) {
-                                      var18.onActorInteraction(player, 0);
-                                  }
-                                  if ((var18.getAnim() == 26 && var18.params[13] <= 0 || var18.getAnim() == 12 && var18.hasAnimationCompleted()) && var18.params[1] >= 0) {
-                                      var18.state = 11;
-                                      var18.setAnim(2, 128);
-                                      var18.velX = 0;
-                                      var18.velY = -2048;
-                                  }
-                                  if (var18.params[1] <= 0) {
-                                      var18.state = 12;
-                                      var18.setAnim(13, 128);
-                                  }
-                                  if (var18.getAnim() == 26) {
-                                      var18.params[13]--;
-                                      return;
-                                  }
-                                  return;
-                              case 10:
-                                  if (movingActorsOverlap(var18, player)) {
-                                      player.onActorInteraction(var18, 0);
-                                  }
-                                  if (var18.getAnim() == 9 && var18.hasAnimationCompleted()) {
-                                      var18.state = 9;
-                                      var18.setAnim(26, 0);
-                                      var18.params[13] = 80;
-                                      return;
-                                  }
-                                  return;
-                              case 11:
-                                  var18.yFixed = var18.yFixed + var18.velY;
-                                  var18.xFixed = var18.xFixed + var18.velX;
-                                  if (movingActorsOverlap(var18, player)) {
-                                      player.velX = -player.velX;
-                                  }
-                                  if (var18.yFixed <= Game.activeCameraRegionActor.bbox[1] + 11520) {
-                                      var18.state = 13;
-                                      var18.params[10] = 27;
-                                  }
-                                  return;
-                              default:
-                                  return;
-                              }
-                      case 12:
-                          if (var8.getAnim() == 13 && var8.hasAnimationCompleted()) {
-                              Game.onLevelCompleted();
-                          }
-                          return;
-                      case 13:
-                          var8.state = var8.params[10];
-                          var8.prepareBossState();
-                          return;
-                      case 14:
-                      case 15:
+                          player.xFixed = this.xFixed + var3;
+                          player.yFixed = this.yFixed + var4;
+                          break;
+                      case 2:
+                          player.yFixed = this.yFixed + this.bbox[1];
+                          break;
                       case 16:
-                          Actor var9;
-                          switch((var9 = var8).state) {
-                              case 13:
-                                  var9.state = var9.params[10];
-                                  var9.prepareBossState();
-                                  break;
-                              case 14:
-                                  var9.yFixed = var9.yFixed + var9.velY;
-                                  var9.xFixed = var9.xFixed + var9.velX;
-                                  int var10 = var9.velX;
-                                  if (var9.xFixed + var9.bbox[2] < 0) {
-                                      var9.yFixed = 66048;
-                                      var9.xFixed = -25600;
-                                      var9.state = 16;
-                                      var9.params[12] = 15;
-                                      var9.setAnim(11, 0);
-                                      var9.velX = -(var10 - 512);
-                                      if ((var9.drawFlags & 1) != 0) {
-                                          var9.drawFlags ^= 1;
-                                      }
-                                      var9.velY = 0;
-                                  } else if (var9.xFixed > 204800) {
-                                      var9.yFixed = 66048;
-                                      var9.xFixed = 230400;
-                                      var9.state = 16;
-                                      var9.params[12] = 15;
-                                      var9.setAnim(11, 0);
-                                      var9.velX = -(var10 + 512);
-                                      if ((var9.drawFlags & 1) == 0) {
-                                          var9.drawFlags ^= 1;
-                                      }
-                                      var9.velY = 0;
-                                  }
-                                  break;
-                              case 15:
-                                  var9.yFixed = var9.yFixed + var9.velY;
-                                  var9.xFixed = var9.xFixed + var9.velX;
-                                  var9.updateBoundingBox();
-                                  if (movingActorsOverlap(var9, player)) {
-                                      player.onActorInteraction(var9, 0);
-                                  }
-                                  if (var9.xFixed + var9.bbox[0] < 0 && var9.velX < 0) {
-                                      var9.state = 14;
-                                  } else if (var9.xFixed > 204800 && var9.velX > 0) {
-                                      var9.state = 14;
-                                  }
-                                  break;
-                              case 16:
-                                  if (var9.params[12] >= 0) {
-                                      var9.params[12]--;
-                                  } else {
-                                      var9.state = 15;
-                                  }
-                              }
-                          if (Game.activeCameraRegionActor != null) {
-                              var8.state = 13;
-                              var8.params[10] = 1;
-                              return;
-                          }
-                          return;
-                      case 17:
-                      case 18:
-                      case 19:
                       case 20:
+                      case 40:
+                      case 44:
+                      case 57:
+                      case 61:
+                          if ((player.drawFlags & 1) == 0 && this.params[1] < 0 || (player.drawFlags & 1) != 0 && this.params[1] > 0) {
+                              player.reverseFacing();
+                          }
+                          if (Player.excludedPathSegmentKey == -1) {
+                              player.dropUntilGroundContact(4096);
+                          }
+                          if (this.params[1] > 0) {
+                              player.xFixed = this.xFixed + this.bbox[2] + 2560;
+                          } else if (this.params[1] < 0) {
+                              player.xFixed = this.xFixed + this.bbox[0] - 2560;
+                          }
+                          break;
+                      case 17:
+                      case 58:
+                          player.xFixed = this.xFixed + this.bbox[2];
+                          player.yFixed = this.yFixed + this.bbox[1];
+                          break;
+                      case 18:
+                      case 59:
+                          player.xFixed = this.xFixed + (this.bbox[0] + this.bbox[2]) / 2;
+                          player.yFixed = this.yFixed + this.bbox[1];
+                          break;
+                      case 19:
+                      case 60:
+                          player.xFixed = this.xFixed + this.bbox[0];
+                          player.yFixed = this.yFixed + this.bbox[1];
+                          break;
                       case 21:
+                      case 62:
+                          player.xFixed = this.xFixed + this.bbox[0];
+                          player.yFixed = this.yFixed + this.bbox[3];
+                          break;
                       case 22:
+                      case 63:
+                          player.xFixed = this.xFixed + (this.bbox[0] + this.bbox[2]) / 2;
+                          player.yFixed = this.yFixed + this.bbox[1];
+                          break;
                       case 23:
-                      case 24:
-                      case 25:
-                      case 26:
-                      case 27:
-                      case 28:
-                      case 29:
-                      case 30:
-                      case 31:
+                      case 64:
+                          player.xFixed = this.xFixed + this.bbox[2];
+                          player.yFixed = this.yFixed + this.bbox[3];
+                          break;
                       case 32:
                       case 33:
                       case 34:
-                      default:
-                          return;
                       case 35:
                       case 36:
                       case 37:
                       case 38:
                       case 39:
-                          Actor var19;
-                          switch((var19 = var8).state) {
-                              case 35:
-                                  Actor var20;
-                                  Actor var10000 = var20 = var19;
-                                  var10000.yFixed = var10000.yFixed + var20.velY;
-                                  var20.xFixed = var20.xFixed + var20.velX;
-                                  if (var20.xFixed > player.xFixed + 3840) {
-                                      if ((var20.drawFlags & 1) == 0) {
-                                          var20.drawFlags ^= 1;
-                                      }
-                                      var20.velX = -2560;
-                                  } else if (var20.xFixed < player.xFixed - 3840) {
-                                      if ((var20.drawFlags & 1) != 0) {
-                                          var20.drawFlags ^= 1;
-                                      }
-                                      var20.velX = 2560;
-                                  } else {
-                                      var20.xFixed = player.xFixed;
-                                      var20.setAnim(5, 128);
-                                  }
-                                  if (var20.getAnim() == 5) {
-                                      var20.xFixed = player.xFixed;
-                                      if (var20.hasAnimationCompleted()) {
-                                          var20.state = 36;
-                                          ae = new int[8];
-                                          (encounterPositionEnabled = new boolean[7])[0] = true;
-                                          encounterPositionEnabled[6] = true;
-                                          for (int var21 = 0; var21 < 8; var21++) {
-                                              ae[var21] = var20.xFixed;
-                                          }
-                                          var20.params[28] = 0;
-                                          ae[7] = var20.yFixed + 3840;
-                                          var20.setAnim(31, 0);
-                                          var20.params[12] = 0;
-                                          return;
-                                      }
-                                  }
-                                  return;
-                              case 36:
-                                  var19.params[28] = var19.params[28] + 512;
-                                  ae[7] = ae[7] + 768;
-                                  ae[0] = player.xFixed - var19.params[28] * 3;
-                                  ae[1] = player.xFixed - (var19.params[28] << 1);
-                                  ae[2] = player.xFixed - var19.params[28];
-                                  ae[3] = player.xFixed;
-                                  ae[4] = player.xFixed + var19.params[28];
-                                  ae[5] = player.xFixed + (var19.params[28] << 1);
-                                  ae[6] = player.xFixed + var19.params[28] * 3;
-                                  if (var19.params[28] >= 7680) {
-                                      var19.state = 37;
-                                      var19.params[11] = 0;
-                                      System.arraycopy(encounterPositionPatterns[0], 0, encounterPositionEnabled, 1, 5);
-                                      return;
-                                  }
-                                  return;
-                              case 37:
-                                  if (var19.params[11] < 190) {
-                                      if (var19.params[11] % 38 == 0) {
-                                          System.arraycopy(encounterPositionPatterns[var19.params[11] / 38], 0, encounterPositionEnabled, 1, 5);
-                                      }
-                                      var19.params[11]++;
-                                  } else {
-                                      var19.state = 39;
-                                  }
-                                  for (int var22 = 0; var22 < 7; var22++) {
-                                      if (encounterPositionEnabled[var22]) {
-                                          if (var22 != 0 && var22 != 6 && var19.params[11] % 38 >= 0 && var19.params[11] % 38 <= 18) {
-                                              return;
-                                          }
-                                          if (ae[var22] > player.xFixed + player.bbox[0] && ae[var22] < player.xFixed + player.bbox[2]) {
-                                              player.onActorInteraction(var19, 0);
-                                              var19.state = 38;
-                                          }
-                                      }
-                                  }
-                                  return;
-                              case 38:
-                                  if (player.params[17] > 0) {
-                                      ae[0] = player.xFixed - var19.params[28] * 3;
-                                      ae[1] = player.xFixed - (var19.params[28] << 1);
-                                      ae[2] = player.xFixed - var19.params[28];
-                                      ae[3] = player.xFixed;
-                                      ae[4] = player.xFixed + var19.params[28];
-                                      ae[5] = player.xFixed + (var19.params[28] << 1);
-                                      ae[6] = player.xFixed + var19.params[28] * 3;
-                                      return;
-                                  }
-                                  var19.state = 37;
-                                  var19.params[11] = 0;
-                                  for (int var23 = 1; var23 < 6; var23++) {
-                                      if (var23 % 2 == 0) {
-                                          encounterPositionEnabled[var23] = true;
-                                      } else {
-                                          encounterPositionEnabled[var23] = false;
-                                      }
-                                  }
-                                  return;
-                              case 39:
-                                  if (var19.params[12] < 20) {
-                                      var19.params[12]++;
-                                      return;
-                                  }
-                                  var19.state = 13;
-                                  var19.params[10] = 27;
-                                  return;
-                              default:
-                                  return;
-                              }
+                          player.xFixed = this.xFixed + (this.bbox[0] + this.bbox[2]) / 2;
+                          player.yFixed = this.yFixed + (this.bbox[1] + this.bbox[3]) / 2;
                       }
-               case 65542:
-                  this.T();
-                  return;
-               case 65543:
-                  this.updateCollectibleState();
-                  return;
-               case 65545:
-                  this.V();
-                  return;
-               case 65547:
-                  this.updatePlayerLinkActor(null);
-                  return;
+
+                  player.velX = this.params[1] << 8;
+                  player.velY = this.params[2] << 8;
+                  if (player.velY == 0) {
+                     if (player.velX > 0) {
+                        Game.clearKeyMask(4242);
+                     } else if (player.velX < 0) {
+                        Game.clearKeyMask(8776);
+                     }
+                  }
+
+                  if (this.params[5] == 16) {
+                     var7 = 0;
+                     if (this.params[8] == 1) {
+                        var7 = 256;
+                     }
+
+                     if (this.params[9] == 1) {
+                        var7 |= 192;
+                     }
+
+                     player.setPlayerState(this.params[5], var7);
+                     if ((player.drawFlags & 1) != 0) {
+                        player.drawFlags ^= 1;
+                     }
+                  } else {
+                     player.setPlayerState(this.params[5], 0);
+                  }
+
+                  player.setAnim(this.params[3], 6);
+                  this.setAnim(this.params[4], 4096);
+                  this.params[7] = 0;
+                  Player.excludedPathSegmentKey = -1;
+                  Game.playGameSound(1, -1, false);
+                  if (player.attachedActor != null && player.attachedActor.type == 45) {
+                     player.attachedActor.setAnim(2, 0);
+                     player.attachedActor.state = 8;
+                     Player.clearInputBlock();
+                     player.attachedActor = null;
+                  }
+                  break;
+               }
             }
          }
+      } else {
+         this.params[7] = 1;
+      }
+
+      if (this.animationCompleted && this.getAnim() != this.params[0]) {
+         this.setAnim(this.params[0], 0);
+      }
+   }
+
+   /** Loads the bounding box from the last collision rect of the current frame. Inlined by the original's optimizer. */
+   private void loadLastFrameRectBounds() {
+      if (super.sprite != null) {
+         super.sprite
+            .getAFrameRect(
+               GameLib.atLeastZero(this.getAnim(), 0),
+               GameLib.atLeastZero(this.getClampedAFrame(), 0),
+               super.sprite
+                     .getFrameRectCount(
+                        super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.getClampedAFrame(), 0))
+                     )
+                  - 1,
+               this.bbox,
+               super.drawFlags
+            );
+         this.bbox[2] += this.bbox[0];
+         this.bbox[3] += this.bbox[1];
+         this.bbox[0] <<= 8;
+         this.bbox[2] <<= 8;
+         this.bbox[1] <<= 8;
+         this.bbox[3] <<= 8;
+      }
+   }
+
+   /** Type 65539: runs the laser boss's state machine. Inlined by the original's optimizer. */
+   private void updateLaserBoss() {
+      switch (this.state) {
+      case 13:
+         this.state = this.params[10];
+         this.prepareBossState();
+         break;
+      case 14:
+      case 15:
+      case 16:
+         this.updateBossSweep();
+         if (Game.activeCameraRegionActor != null) {
+            this.state = 13;
+            this.params[10] = 1;
+         }
+         break;
+      case 0:
+         this.setAnim(4, 128);
+         if (this.getAnim() == 4 && this.hasAnimationCompleted()) {
+            this.params[1] = 8;
+            this.state = 13;
+            this.params[10] = 1;
+            this.xFixed = 62464;
+            this.yFixed = 11520;
+            super.drawFlags |= 1073741824;
+            super.drawFlags |= Integer.MIN_VALUE;
+         }
+         break;
+      case 1:
+         this.updateBossFlyBy();
+         break;
+      case 2:
+      case 3:
+      case 4:
+      case 5:
+         this.updateBossLaser();
+         break;
+      case 6:
+         this.updateBossChase();
+         break;
+      case 7:
+      case 8:
+      case 9:
+      case 10:
+      case 11:
+         this.updateBossDrop();
+         break;
+      case 35:
+      case 36:
+      case 37:
+      case 38:
+      case 39:
+         this.updateBossBeams();
+         break;
+      case 12:
+         if (this.getAnim() == 13 && this.hasAnimationCompleted()) {
+            Game.onLevelCompleted();
+         }
+      }
+   }
+
+   /** Walks the boss toward its laser spot. Inlined by the original's optimizer. */
+   private void updateBossApproach() {
+      this.yFixed += this.velY;
+      this.xFixed += this.velX;
+      if (this.xFixed > this.params[7] + 3840) {
+          if ((super.drawFlags & 1) == 0) {
+              super.drawFlags ^= 1;
+          }
+          this.velX = -2560;
+      } else if (this.xFixed < this.params[7] - 3840) {
+          if ((super.drawFlags & 1) != 0) {
+              super.drawFlags ^= 1;
+          }
+          this.velX = 2560;
+      } else {
+          this.velX = 0;
+          this.velY = 0;
+          this.xFixed = this.params[7];
+          this.yFixed = this.params[8];
+          this.state = 3;
+          this.setAnim(5, 128);
+      }
+   }
+
+   /** Moves the boss's laser end points. Inlined by the original's optimizer. */
+   private void updateBossLaserSweep() {
+      if (this.params[25] == 0) {
+          switch(this.params[20]) {
+              case 1:
+                  this.params[17] += 6;
+                  if (this.params[17] == (Game.activeCameraRegionActor.bbox[1] >> 8) + 178) {
+                      this.params[20] = 2;
+                  }
+                  break;
+              case 2:
+                  if (this.params[29] == 0) {
+                      this.params[16] += 10;
+                      if (this.params[16] >= (Game.activeCameraRegionActor.bbox[0] >> 8) + Game.activeCameraRegionActor.params[5] * 3 / 4) {
+                          this.state = 5;
+                      }
+                  } else {
+                      this.params[16] -= 10;
+                      if (this.params[16] <= (Game.activeCameraRegionActor.bbox[0] >> 8) + Game.activeCameraRegionActor.params[5] / 4) {
+                          this.state = 5;
+                      }
+                  }
+              }
+      } else if (this.params[25] == 1) {
+          switch(this.params[20]) {
+              case 1:
+                  if (this.params[29] == 0) {
+                      this.params[16] += 10;
+                      if (this.params[16] >= (Game.activeCameraRegionActor.bbox[0] >> 8) + 48) {
+                          this.params[20] = 2;
+                      }
+                  } else if (this.params[29] == 1) {
+                      this.params[16] -= 10;
+                      if (this.params[16] <= (Game.activeCameraRegionActor.bbox[2] >> 8) - 42) {
+                          this.params[20] = 2;
+                      }
+                  }
+                  break;
+              case 2:
+                  this.params[17] += 6;
+                  if (this.params[17] >= (Game.activeCameraRegionActor.bbox[1] >> 8) + 178) {
+                      this.params[20] = 3;
+                  }
+                  break;
+              case 3:
+                  if (this.params[29] == 0) {
+                      this.params[16] += 10;
+                      if (this.params[16] >= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2) {
+                          this.params[20] = 4;
+                          this.params[18] = Game.activeCameraRegionActor.bbox[2] >> 8;
+                          this.params[19] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 48;
+                      }
+                  } else if (this.params[29] == 1) {
+                      this.params[16] -= 10;
+                      if (this.params[16] <= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2) {
+                          this.params[20] = 4;
+                          this.params[18] = Game.activeCameraRegionActor.bbox[0] >> 8;
+                          this.params[19] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 48;
+                      }
+                  }
+                  break;
+              case 4:
+                  if (this.params[29] == 0) {
+                      this.params[18] -= 10;
+                      if (this.params[18] <= (Game.activeCameraRegionActor.bbox[2] >> 8) - 48) {
+                          this.params[20] = 5;
+                      }
+                      if (this.params[16] <= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2 + 20) {
+                          if (this.params[16] != -1) {
+                              this.params[16] += 10;
+                          }
+                      } else {
+                          this.params[16] = -1;
+                      }
+                  } else if (this.params[29] == 1) {
+                      this.params[18] += 10;
+                      if (this.params[18] >= (Game.activeCameraRegionActor.bbox[0] >> 8) + 42) {
+                          this.params[20] = 5;
+                      }
+                      if (this.params[16] >= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2 - 20) {
+                          if (this.params[16] != -1) {
+                              this.params[16] -= 10;
+                          }
+                      } else {
+                          this.params[16] = -1;
+                      }
+                  }
+                  break;
+              case 5:
+                  this.params[19] += 6;
+                  if (this.params[19] >= (Game.activeCameraRegionActor.bbox[1] >> 8) + 178) {
+                      this.params[20] = 6;
+                  }
+                  break;
+              case 6:
+                  if (this.params[29] == 0) {
+                      this.params[18] -= 10;
+                      if (this.params[18] <= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2 - 48) {
+                          this.state = 5;
+                      }
+                  } else if (this.params[29] == 1) {
+                      this.params[18] += 10;
+                      if (this.params[18] >= (Game.activeCameraRegionActor.bbox[0] + Game.activeCameraRegionActor.bbox[2] >> 8) / 2 + 42) {
+                          this.state = 5;
+                      }
+                  }
+              }
+      }
+   }
+
+   /** Runs the boss's laser phase (states 2 to 5). Inlined by the original's optimizer. */
+   private void updateBossLaser() {
+      switch(this.state) {
+          case 2:
+              this.updateBossApproach();
+              break;
+          case 3:
+              if (this.getAnim() == 5 && this.hasAnimationCompleted()) {
+                  this.state = 4;
+                  this.setAnim(6, 0);
+                  this.params[20] = 1;
+                  this.params[5] = this.params[7];
+                  this.params[6] = this.params[8] + 13056;
+                  if (player.xFixed < this.xFixed) {
+                      this.params[29] = 0;
+                  } else {
+                      this.params[29] = 1;
+                  }
+                  if (this.params[29] == 0) {
+                      this.params[16] = Game.activeCameraRegionActor.bbox[0] >> 8;
+                      this.params[17] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 60;
+                      if (this.params[25] == 1) {
+                          this.params[17] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 48;
+                      }
+                      this.params[18] = -1;
+                      this.params[19] = -1;
+                  } else {
+                      this.params[16] = Game.activeCameraRegionActor.bbox[2] >> 8;
+                      this.params[17] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 60;
+                      if (this.params[25] == 1) {
+                          this.params[17] = (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - 48;
+                      }
+                      this.params[18] = -1;
+                      this.params[19] = -1;
+                  }
+              }
+              break;
+          case 4:
+              this.updateBossLaserSweep();
+              if (this.params[16] != -1 && intersectLineWithRect(this.params[5], this.params[6], this.params[16] << 8, this.params[17] << 8, player.xFixed + player.bbox[0], player.yFixed + player.bbox[1], player.bbox[2] - player.bbox[0], player.bbox[3] - player.bbox[1]) != 0) {
+                  player.onActorInteraction(this, 0);
+                  break;
+              }
+              if (this.params[18] != -1 && intersectLineWithRect(this.params[5], this.params[6], this.params[18] << 8, this.params[19] << 8, player.xFixed + player.bbox[0], player.yFixed + player.bbox[1], player.bbox[2] - player.bbox[0], player.bbox[3] - player.bbox[1]) != 0) {
+                  player.onActorInteraction(this, 0);
+                  break;
+              }
+              break;
+          case 5:
+              this.state = 13;
+              this.params[10] = 27;
+          }
+   }
+
+   /** Follows the player, then sets up the beam pattern. Inlined by the original's optimizer. */
+   private void updateBossTrackPlayer() {
+      this.yFixed += this.velY;
+      this.xFixed += this.velX;
+      if (this.xFixed > player.xFixed + 3840) {
+          if ((super.drawFlags & 1) == 0) {
+              super.drawFlags ^= 1;
+          }
+          this.velX = -2560;
+      } else if (this.xFixed < player.xFixed - 3840) {
+          if ((super.drawFlags & 1) != 0) {
+              super.drawFlags ^= 1;
+          }
+          this.velX = 2560;
+      } else {
+          this.xFixed = player.xFixed;
+          this.setAnim(5, 128);
+      }
+      if (this.getAnim() == 5) {
+          this.xFixed = player.xFixed;
+          if (this.hasAnimationCompleted()) {
+              this.state = 36;
+              ae = new int[8];
+              (encounterPositionEnabled = new boolean[7])[0] = true;
+              encounterPositionEnabled[6] = true;
+              for (int var21 = 0; var21 < 8; var21++) {
+                  ae[var21] = this.xFixed;
+              }
+              this.params[28] = 0;
+              ae[7] = this.yFixed + 3840;
+              this.setAnim(31, 0);
+              this.params[12] = 0;
+              return;
+          }
+      }
+   }
+
+   /** Runs the boss's beam phase (states 35 to 39). Inlined by the original's optimizer. */
+   private void updateBossBeams() {
+      int var22;
+      int var23;
+      switch(this.state) {
+          case 35:
+              this.updateBossTrackPlayer();
+              break;
+          case 36:
+              this.params[28] += 512;
+              ae[7] += 768;
+              ae[0] = player.xFixed - this.params[28] * 3;
+              ae[1] = player.xFixed - (this.params[28] << 1);
+              ae[2] = player.xFixed - this.params[28];
+              ae[3] = player.xFixed;
+              ae[4] = player.xFixed + this.params[28];
+              ae[5] = player.xFixed + (this.params[28] << 1);
+              ae[6] = player.xFixed + this.params[28] * 3;
+              if (this.params[28] >= 7680) {
+                  this.state = 37;
+                  this.params[11] = 0;
+                  System.arraycopy(encounterPositionPatterns[0], 0, encounterPositionEnabled, 1, 5);
+              }
+              break;
+          case 37:
+              if (this.params[11] < 190) {
+                  if (this.params[11] % 38 == 0) {
+                      System.arraycopy(encounterPositionPatterns[this.params[11] / 38], 0, encounterPositionEnabled, 1, 5);
+                  }
+                  this.params[11]++;
+              } else {
+                  this.state = 39;
+              }
+              for (var22 = 0; var22 < 7; var22++) {
+                  if (encounterPositionEnabled[var22]) {
+                      if (var22 != 0 && var22 != 6 && this.params[11] % 38 >= 0 && this.params[11] % 38 <= 18) {
+                          break;
+                      }
+                      if (ae[var22] > player.xFixed + player.bbox[0] && ae[var22] < player.xFixed + player.bbox[2]) {
+                          player.onActorInteraction(this, 0);
+                          this.state = 38;
+                      }
+                  }
+              }
+              break;
+          case 38:
+              if (player.params[17] > 0) {
+                  ae[0] = player.xFixed - this.params[28] * 3;
+                  ae[1] = player.xFixed - (this.params[28] << 1);
+                  ae[2] = player.xFixed - this.params[28];
+                  ae[3] = player.xFixed;
+                  ae[4] = player.xFixed + this.params[28];
+                  ae[5] = player.xFixed + (this.params[28] << 1);
+                  ae[6] = player.xFixed + this.params[28] * 3;
+                  break;
+              }
+              this.state = 37;
+              this.params[11] = 0;
+              for (var23 = 1; var23 < 6; var23++) {
+                  if (var23 % 2 == 0) {
+                      encounterPositionEnabled[var23] = true;
+                  } else {
+                      encounterPositionEnabled[var23] = false;
+                  }
+              }
+              break;
+          case 39:
+              if (this.params[12] < 20) {
+                  this.params[12]++;
+                  break;
+              }
+              this.state = 13;
+              this.params[10] = 27;
+              break;
+          }
+   }
+
+   /** Runs the boss's sweep phase (states 13 to 16). Inlined by the original's optimizer. */
+   private void updateBossSweep() {
+      switch(this.state) {
+          case 13:
+              this.state = this.params[10];
+              this.prepareBossState();
+              break;
+          case 14:
+              this.yFixed += this.velY;
+              this.xFixed += this.velX;
+              int var10 = this.velX;
+              if (this.xFixed + this.bbox[2] < 0) {
+                  this.yFixed = 66048;
+                  this.xFixed = -25600;
+                  this.state = 16;
+                  this.params[12] = 15;
+                  this.setAnim(11, 0);
+                  this.velX = -(var10 - 512);
+                  if ((super.drawFlags & 1) != 0) {
+                      super.drawFlags ^= 1;
+                  }
+                  this.velY = 0;
+              } else if (this.xFixed > 204800) {
+                  this.yFixed = 66048;
+                  this.xFixed = 230400;
+                  this.state = 16;
+                  this.params[12] = 15;
+                  this.setAnim(11, 0);
+                  this.velX = -(var10 + 512);
+                  if ((super.drawFlags & 1) == 0) {
+                      super.drawFlags ^= 1;
+                  }
+                  this.velY = 0;
+              }
+              break;
+          case 16:
+              if (this.params[12] >= 0) {
+                  this.params[12]--;
+              } else {
+                  this.state = 15;
+              }
+              break;
+          case 15:
+              this.yFixed += this.velY;
+              this.xFixed += this.velX;
+              this.updateBoundingBox();
+              if (movingActorsOverlap(this, player)) {
+                  player.onActorInteraction(this, 0);
+              }
+              if (this.xFixed + this.bbox[0] < 0 && this.velX < 0) {
+                  this.state = 14;
+              } else if (this.xFixed > 204800 && this.velX > 0) {
+                  this.state = 14;
+              }
+              break;
+          }
+   }
+
+   /** Runs the boss's drop phase (states 7 to 11). Inlined by the original's optimizer. */
+   private void updateBossDrop() {
+      switch(this.state) {
+          case 7:
+              if (this.getAnim() == 7 && this.hasAnimationCompleted()) {
+                  this.state = 8;
+                  this.setAnim(8, 128);
+                  this.velX = 0;
+                  this.velY = 2048;
+              }
+              break;
+          case 8:
+              this.yFixed += this.velY;
+              this.xFixed += this.velX;
+              this.updateBoundingBox();
+              if (movingActorsOverlap(this, player)) {
+                  player.onActorInteraction(this, 0);
+              }
+              this.sampleTileCollisions();
+              if (this.resolveTileCollisions()) {
+                  this.state = 10;
+                  this.setAnim(9, 128);
+                  this.velX = 0;
+                  this.velY = 0;
+              }
+              break;
+          case 10:
+              if (movingActorsOverlap(this, player)) {
+                  player.onActorInteraction(this, 0);
+              }
+              if (this.getAnim() == 9 && this.hasAnimationCompleted()) {
+                  this.state = 9;
+                  this.setAnim(26, 0);
+                  this.params[13] = 80;
+              }
+              break;
+          case 9:
+              if (movingActorsOverlap(this, player) && player.getAnim() != 6 && this.getAnim() == 26) {
+                  player.onActorInteraction(this, 0);
+              }
+              if (this.getAnim() == 26 && this.params[1] >= 0 && movingActorsOverlap(this, player) && player.getAnim() == 6) {
+                  this.onActorInteraction(player, 0);
+              }
+              if ((this.getAnim() == 26 && this.params[13] <= 0 || this.getAnim() == 12 && this.hasAnimationCompleted()) && this.params[1] >= 0) {
+                  this.state = 11;
+                  this.setAnim(2, 128);
+                  this.velX = 0;
+                  this.velY = -2048;
+              }
+              if (this.params[1] <= 0) {
+                  this.state = 12;
+                  this.setAnim(13, 128);
+              }
+              if (this.getAnim() == 26) {
+                  this.params[13]--;
+              }
+              break;
+          case 11:
+              this.yFixed += this.velY;
+              this.xFixed += this.velX;
+              if (movingActorsOverlap(this, player)) {
+                  player.velX = -player.velX;
+              }
+              if (this.yFixed <= Game.activeCameraRegionActor.bbox[1] + 11520) {
+                  this.state = 13;
+                  this.params[10] = 27;
+              }
+              break;
+          }
+   }
+
+   /** Chases the player until the timer runs out (state 6). Inlined by the original's optimizer. */
+   private void updateBossChase() {
+      int var16;
+      int var17;
+      if (this.params[9] < 40) {
+          this.yFixed += this.velY;
+          this.xFixed += this.velX;
+          var16 = player.xFixed - this.xFixed;
+          var17 = player.yFixed - this.yFixed;
+          if (var16 > 0 && (super.drawFlags & 1) != 0 || var16 < 0 && (super.drawFlags & 1) == 0) {
+              super.drawFlags ^= 1;
+          }
+          if (var16 != 0 || var17 != 0) {
+              this.velX = var16 * 1536 / approxDistance(var16, var17);
+              this.velY = var17 * 1536 / approxDistance(var16, var17);
+          }
+          if (this.yFixed > Game.activeCameraRegionActor.bbox[1] + 12800) {
+              this.velY = 0;
+          }
+      } else {
+          this.setAnim(7, 128);
+          this.state = 7;
+      }
+      this.params[9]++;
+   }
+
+   /** Flies the boss back and forth (state 1). Inlined by the original's optimizer. */
+   private void updateBossFlyBy() {
+      if (this.params[2] < 60) {
+          this.yFixed -= this.velY;
+          this.xFixed += this.velX;
+          if (player.velX == 0) {
+              this.velX = 2560;
+          } else {
+              this.velX = 4096;
+          }
+          label571: {
+              if ((super.drawFlags & 1) == 0) {
+                  if (this.xFixed > Game.updateRect[2]) {
+                      super.drawFlags ^= 1;
+                  } else {
+                      // The do/while (false) makes javac emit its own goto here, as the original has.
+                      do {
+                          break label571;
+                      } while (false);
+                  }
+              } else if (this.xFixed < Game.updateRect[0]) {
+                  super.drawFlags ^= 1;
+                  break label571;
+              }
+              this.velX = -this.velX;
+          }
+          this.params[2]++;
+          return;
+      }
+      this.params[2] = 0;
+      this.state = 13;
+      this.params[10] = 2;
+   }
+
+   /** Type 55: keeps the boss in view and runs its state machine. Inlined by the original's optimizer. */
+   private void updateScrollingBoss() {
+      if (!Game.taskRunning) {
+         Game.mapHeightTiles = 11;
+         if (Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles > (Game.mapHeightTiles << 4) - Game.viewWidth) {
+            this.params[21] = 170 - ((Game.mapHeightTiles << 4) - Game.viewWidth) + Game.cameraX << 8;
+            this.params[22] = 261 - ((Game.mapHeightTiles << 4) - Game.viewWidth) + Game.cameraX << 8;
+         } else {
+            this.params[21] = 170 - Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles + Game.cameraX << 8;
+            this.params[22] = 261 - Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles + Game.cameraX << 8;
+         }
+
+         switch(this.state) {
+          case 13:
+              this.state = this.params[10];
+              this.L();
+              break;
+          case 0:
+              this.setAnim(0, 128);
+              if (this.getAnim() == 0 && this.hasAnimationCompleted()) {
+                  this.state = 13;
+                  this.params[10] = 19;
+              }
+              break;
+          case 19:
+              if (this.getClampedAFrame() == 1 || this.getClampedAFrame() == 2 || this.getClampedAFrame() == 3 || this.getClampedAFrame() == 4) {
+                  this.velX = 0;
+              } else {
+                  this.velX += 512;
+                  if (this.velX > 2867) {
+                      this.velX = 2867;
+                  }
+              }
+              this.yFixed += this.velY;
+              this.xFixed += this.velX;
+              if (this.xFixed < Game.updateRect[0]) {
+                  this.xFixed = Game.updateRect[0];
+              }
+              if (this.getClampedAFrame() == 4) {
+                  Game.startCameraShake(3, 3, 3);
+              }
+              if (movingActorsOverlap(this, player)) {
+                  player.onActorInteraction(this, 5);
+              }
+              if (this.xFixed >= 205824) {
+                  this.xFixed = 205824;
+                  this.velY = 0;
+                  this.velX = 0;
+                  bossAuxiliaryActor.xFixed = 205824;
+                  bossAuxiliaryActor.velX = 0;
+                  if (Game.activeCameraRegionActor != null) {
+                      this.state = 13;
+                      this.params[10] = 1;
+                  }
+              }
+              break;
+          case 28:
+              this.xFixed = (this.params[21] + this.params[22]) / 2;
+              this.yFixed = 35840;
+              if (Game.frameCounter % 5 == 0 && this.params[24] < 512000) {
+                  short[] var25;
+                  (var25 = new short[2])[0] = 18;
+                  var25[1] = -1;
+                  Actor var26;
+                  (var26 = createDynamicActor(58, 30, this.params[24] >> 8, 0, var25)).activate();
+                  var26.tileCollisionFlags = 82;
+              }
+              this.params[24] += 1638;
+              if (player.velX == 0 && this.params[24] < Game.updateRect[0]) {
+                  this.params[24] = Game.updateRect[0];
+              }
+              if (Game.activeCameraRegionActor != null) {
+                  this.state = 13;
+                  this.params[10] = 1;
+              }
+              break;
+          case 12:
+              if (bossAuxiliaryActor.getAnim() == 57 && bossAuxiliaryActor.hasAnimationCompleted()) {
+                  Game.onLevelCompleted();
+              }
+              break;
+         case 1:
+            this.updateBossRiseState();
+            break;
+         case 2:
+         case 3:
+         case 4:
+         case 5:
+         case 17:
+            this.updateBossGrabStates();
+            break;
+          case 20:
+          case 21:
+          case 22:
+          case 23:
+          case 24:
+          case 25:
+          case 26:
+          case 32:
+          case 33:
+          case 34:
+              this.M();
+              break;
+         }
+
+         this.layer = 19;
+         bossAuxiliaryActor.layer = 19;
+      }
+   }
+
+   /** Centers the boss and waits for its rise animation (state 1). Inlined by the original's optimizer. */
+   private void updateBossRiseState() {
+   int var28 = this.params[1] > 1 ? 30 : 48;
+   this.xFixed = (this.params[21] + this.params[22]) / 2;
+   if (this.getAnim() == var28 && this.hasAnimationCompleted()) {
+       this.state = 13;
+       this.params[10] = 2;
+   }
+   }
+
+   /** Runs the boss's grab attack (states 2 to 5 and 17). Inlined by the original's optimizer. */
+   private void updateBossGrabStates() {
+      this.xFixed = (this.params[21] + this.params[22]) / 2;
+      switch (this.state) {
+      case 2:
+         int var30 = this.params[1] > 1 ? 3 : 43;
+         this.setAnim(var30, 128);
+         this.state = 3;
+         break;
+      case 3:
+         int var31 = this.params[1] > 1 ? 3 : 43;
+         int var32 = this.params[1] > 1 ? 4 : 44;
+         if (this.getAnim() == var31 && this.hasAnimationCompleted()) {
+            this.state = 17;
+            this.setAnim(var32, 128);
+            this.params[15] = 0;
+            ae = new int[9];
+         }
+         break;
+      case 17:
+         if (this.params[15] <= 24) {
+            this.params[16] = player.xFixed - (Game.cameraX << 8) - (player.velX << 1) >> 8;
+            this.params[17] = player.yFixed - 6400 >> 8;
+            if (this.params[15] % 8 == 0 && this.params[15] != 0) {
+               ae[(this.params[15] / 8 - 1) * 3] = player.xFixed;
+               ae[(this.params[15] / 8 - 1) * 3 + 1] = player.yFixed;
+               ae[(this.params[15] / 8 - 1) * 3 + 2] = 9;
+            }
+
+            this.params[15]++;
+         } else {
+            this.state = 4;
+            this.params[15] = 0;
+            spawnType58Actors();
+         }
+         break;
+      case 4:
+         break;
+      case 5:
+         this.state = 13;
+         this.params[10] = 27;
+      }
+   }
+
+   /** Removes a one-shot effect actor once its animation has finished. Inlined by the original's optimizer. */
+   private void updateEffectActor() {
+      if (this.hasAnimationCompleted()) {
+         Game.removeActorPermanently(this);
       }
    }
 
