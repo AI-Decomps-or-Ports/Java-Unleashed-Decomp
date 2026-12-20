@@ -1132,14 +1132,27 @@ public final class Sprite {
    final String wrapText(String var1, int var2) {
       String var3 = "";
       short var4 = 0;
-      int var5 = var2;
-      String var6 = var1;
-      Sprite var7 = this;
+      short[] var31 = this.computeLineBreaks(var1, var2);
+
+      for (int var32 = 0; var32 < var31[0]; var32++) {
+         if (var4 != 0 && var1.charAt(var4) != '\n') {
+            var3 = var3 + "\n";
+         }
+
+         var3 = var3 + var1.substring(var4, var31[(var32 << 1) + 1]);
+         var4 = var31[(var32 << 1) + 1];
+      }
+
+      return var3;
+   }
+
+   /** Fills {@code lineBreaks} with the line breaks of {@code text} and returns it. Inlined by the original's optimizer. */
+   private short[] computeLineBreaks(String text, int maxWidth) {
       if (lineBreaks == null) {
          lineBreaks = new short[100];
       }
 
-      int var8 = var1.length();
+      int var8 = text.length();
       short var9 = 0;
       short var10 = 1;
       short var11 = 0;
@@ -1148,43 +1161,41 @@ public final class Sprite {
       boolean var14 = this.caretMode;
 
       for (int var15 = 0; var15 < var8; var15++) {
-         var6.charAt(var15);
+         text.charAt(var15);
+         int var16 = 0;
       }
 
       for (int var17 = 0; var17 < var8; var17++) {
          char var18;
-         if ((var18 = var6.charAt(var17)) == ' ') {
-            var9 = (short)(var9 + (var7).spaceWidth);
+         if ((var18 = text.charAt(var17)) == ' ') {
+            var9 = (short)(var9 + this.spaceWidth);
             var11 = (short)var17;
             var12 = true;
             var13 = 0;
-            if (var9 > var5) {
+            if (var9 > maxWidth) {
                var12 = false;
 
-               for (int var20 = var11; var20 >= 0 && var6.charAt(var20) == ' '; var9 = (short)(var9 - (var7).spaceWidth)) {
+               for (int var20 = var11; var20 >= 0 && text.charAt(var20) == ' '; var9 = (short)(var9 - this.spaceWidth)) {
                   var20--;
                }
 
-               while (var11 < var8 && var6.charAt(var11) == ' ') {
+               while (var11 < var8 && text.charAt(var11) == ' ') {
                   var11++;
                }
 
                var17 = --var11;
-               short var22 = (short)(var10 + 1);
-               lineBreaks[var10] = (short)(var11 + 1);
-               var10 = (short)(var22 + 1);
-               lineBreaks[var22] = (short)var9;
+               lineBreaks[var10++] = (short)(var11 + 1);
+               lineBreaks[var10++] = (short)(var9 - var13);
                var9 = 0;
             }
          } else if (var18 == '\\') {
-            if (var6.charAt(++var17) == '^') {
+            var17++;
+            if (text.charAt(var17) == '^') {
                var14 = !var14;
             }
          } else if (var18 == '\n') {
-            short var23 = (short)(var10 + 1);
-            lineBreaks[var10] = (short)var17;
-            var10 = (short)(var23 + 1);
-            lineBreaks[var23] = var9;
+            lineBreaks[var10++] = (short)var17;
+            lineBreaks[var10++] = var9;
             var9 = 0;
             var13 = 0;
          } else {
@@ -1199,33 +1210,31 @@ public final class Sprite {
                   continue;
                }
 
-               var24 = var6.charAt(++var17);
+               var17++;
+               var24 = text.charAt(var17);
             } else {
-               var24 = var7.getCharFrame((short)var18);
+               var24 = this.getCharFrame((short)var18);
             }
 
-            if (var24 > var7.getFrameCount()) {
+            if (var24 > this.getFrameCount()) {
                var24 = 0;
             }
 
-            int var10000 = var7.getFrameFirstModuleX(var24, 0);
-            int var26 = var10000;
+            int var26 = adjustWidth(this.getFrameFirstModuleX(var24, 0), this);
             if (var14) {
                var26++;
             }
 
             var13 = (short)(var13 + var26);
-            if ((var9 = (short)(var9 + var26)) > var5 && var12) {
+            if ((var9 = (short)(var9 + var26)) > maxWidth && var12) {
                var12 = false;
 
-               for (int var27 = var11; var27 >= 0 && var6.charAt(var27) == ' '; var9 = (short)(var9 - (var7).spaceWidth)) {
+               for (int var27 = var11; var27 >= 0 && text.charAt(var27) == ' '; var9 = (short)(var9 - this.spaceWidth)) {
                   var27--;
                }
 
-               short var29 = (short)(var10 + 1);
-               lineBreaks[var10] = (short)(var11 + 1);
-               var10 = (short)(var29 + 1);
-               lineBreaks[var29] = (short)(var9 - var13);
+               lineBreaks[var10++] = (short)(var11 + 1);
+               lineBreaks[var10++] = (short)(var9 - var13);
                var9 = 0;
                var17 = var11;
             }
@@ -1233,25 +1242,12 @@ public final class Sprite {
       }
 
       if (var9 != 0) {
-         short var30 = (short)(var10 + 1);
-         lineBreaks[var10] = (short)var8;
-         var10 = (short)(var30 + 1);
-         lineBreaks[var30] = var9;
+         lineBreaks[var10++] = (short)var8;
+         lineBreaks[var10++] = var9;
       }
 
       lineBreaks[0] = (short)(var10 / 2);
-      short[] var31 = lineBreaks;
-
-      for (int var32 = 0; var32 < var31[0]; var32++) {
-         if (var4 != 0 && var1.charAt(var4) != '\n') {
-            var3 = var3 + "\n";
-         }
-
-         var3 = var3 + var1.substring(var4, var31[(var32 << 1) + 1]);
-         var4 = var31[(var32 << 1) + 1];
-      }
-
-      return var3;
+      return lineBreaks;
    }
 
    final void measureText(String var1) {
@@ -1259,7 +1255,10 @@ public final class Sprite {
    }
 
    private void measureText(String var1, char[] var2) {
-      if (var1 != null || var2 != null) {
+      if (var1 == null && var2 == null) {
+         return;
+      }
+      {
          textWidth = 0;
          textHeight = (this).lineHeight;
          int var4 = 0;
@@ -1282,9 +1281,9 @@ public final class Sprite {
                   var8 = !var8;
                }
             } else {
-               int var10000;
+               int var14;
                if (var10 > ' ') {
-                  var10000 = this.getCharFrame(var10);
+                  var14 = this.getCharFrame(var10);
                } else {
                   if (var10 == ' ') {
                      var4 += (this).spaceWidth;
@@ -1297,7 +1296,7 @@ public final class Sprite {
                      }
 
                      var4 = 0;
-                     textHeight = textHeight + (this).lineSpacing + (this).lineHeight;
+                     textHeight = textHeight + ((this).lineSpacing + (this).lineHeight);
                      continue;
                   }
 
@@ -1311,10 +1310,9 @@ public final class Sprite {
                   }
 
                   var9++;
-                  var10000 = var5 ? var1.charAt(var9) : var2[var9];
+                  var14 = var5 ? var1.charAt(var9) : var2[var9];
                }
 
-               int var14 = var10000;
                var4 += this.getFrameFirstModuleX(var14, 0);
                if (var8) {
                   var4++;
@@ -1327,11 +1325,19 @@ public final class Sprite {
          }
 
          if (textWidth > 0) {
-            int var16 = textWidth;
-            Sprite var15 = this;
-            textWidth = var16;
+            textWidth = adjustWidth(textWidth, this);
          }
       }
+   }
+
+   /** Returns a text width for {@code font}; the width is unchanged. Inlined by the original's optimizer. */
+   private static int adjustWidth(int width, Sprite font) {
+      return adjustWidthForFont(font, width);
+   }
+
+   /** Returns {@code width} unchanged; {@code font} adds no extra spacing. Inlined by the original's optimizer. */
+   private static int adjustWidthForFont(Sprite font, int width) {
+      return width;
    }
 
    final void drawString(Graphics var1, String var2, int var3, int var4, int var5) {
