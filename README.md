@@ -2,7 +2,7 @@
 
 ![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
 
-> **🚧 Nearly done.** The code decompiles, compiles back to Java 1.1 bytecode, and the rebuilt
+> **✅ Done (v1.0 candidate).** The code decompiles, compiles back to Java 1.1 bytecode, and the rebuilt
 > game boots in an emulator. **447 of 451 methods (99.11%) compile to the same instructions as
 > the original** (see [How correctness is checked](#how-correctness-is-checked) for exactly what
 > that means). The other 4 each differ by one instruction pattern left by Gameloft's build tools
@@ -220,7 +220,34 @@ edit is recorded in `mappings/matchfix-*.txt` and `mappings/permuter.txt`; `scri
 searches for new ones and keeps only edits that make a method match under the verifier's rules. `src/` is now
 maintained by hand (see CONTRIBUTING.md).
 
-<!-- verification statement added in Task 11 -->
+### Verified and works
+
+- **Matching:** 447 of 451 methods (99.11%) compile to the same instructions as the retail
+  game, checked method by method by `unleashed-tools verify` (365 straight from javac, 82 after
+  the ProGuard 4.2 replay of Gameloft's optimizer). Class headers and fields match too. Every
+  push is re-checked on GitHub against the retail jar. The other 4 are listed in
+  [docs/NONMATCHING.md](docs/NONMATCHING.md): each differs by one instruction pattern left by
+  Gameloft's build tools that no compiler or ProGuard version we tried (javac 8, ProGuard 4.0
+  to 4.4) reproduces; on inspection each behaves the same.
+- **Runs:** in the FreeJ2ME emulator the rebuilt game boots and shows the same screen as the
+  original (`scripts/smoke.sh`, on every push). In a side-by-side play-test with the same
+  inputs (boot, sound prompt, title, main menu, New Game, the story screen and the first
+  stretch of Lv1 Chun-nan), every menu screen was pixel-identical and gameplay followed the
+  same path and ring count; the only differences were the emulators' frame timing and a
+  randomly chosen loading tip. Not yet tested on real phones or a full playthrough.
+- **Extractor:** run on the retail jar, it read every pack with 0 errors (sprites, tile layers,
+  collision grids, text and sounds); a spot check of the output (the Lv1 Chun-nan tile layer,
+  the title logo, the font) looked right. The format docs are still code-inferred.
+- **Bugs found by matching:** at least one decompiler mistake (an inverted loop condition in
+  `Game.showTaskDialog`) was caught because the method didn't match, and fixed.
+- **Reviewed independently:** the verifier, the docs and the repository history were reviewed
+  by a separate Claude instance and by ChatGPT; their findings were fixed (stricter checks,
+  wider game-file guard, exact wording).
+- **What this does not prove:** that our ProGuard replay preserves behavior (that is what
+  ProGuard is for, but the verifier doesn't prove it), or that the 4 methods in
+  `docs/NONMATCHING.md` behave exactly like the original. A few clearly labeled matching aids
+  (code marked `MATCHING AID (not original code)`) exist only so the optimizer replay produces
+  the retail instructions.
 
 ## Credits
 
