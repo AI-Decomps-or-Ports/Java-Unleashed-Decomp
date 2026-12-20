@@ -595,394 +595,405 @@ public class Actor extends Entity {
                Player.allocateCollisionResultsForNextActor = 0;
             }
 
-            int[] var4 = var2;
-            Actor var5 = this;
-            switch (this.type) {
-               case Integer.MIN_VALUE:
-               case 41:
-               case 51:
-               case 62:
-                  this.setFacingFlag(var4[0]);
-                  this.params = var4;
-                  this.layer = (byte)this.params[2];
-                  if (this.type != 51) {
-                     return;
-                  }
-
-                  if (this.params[1] != 0) {
-                     this.state = 2;
-                     return;
-                  }
-
-                  this.state = 0;
-                  break;
-               case 37:
-               case 38:
-               case 39:
-               case 40:
-                  this.params = var4;
-                  this.updateBoundingBox();
-                  return;
-               case 42:
-                  int[] var10 = var4;
-                  Actor var11 = this;
-                  this.params = new int[11];
-
-                  for (int var12 = 0; var12 < var10.length; var12++) {
-                     var11.params[var12] = var10[var12];
-                  }
-
-                  var11.layer = (byte)var10[2];
-                  var11.params[9] = var10[5];
-                  var11.params[7] = var11.params[3] - 1;
-                  this.flags |= 270336;
-                  return;
-               case 44:
-                  this.params = new int[10];
-
-                  for (int var13 = 0; var13 < var4.length; var13++) {
-                     var5.params[var13] = var4[var13];
-                  }
-
-                  var5.params[4] = var5.params[4] << 8;
-                  var5.params[6] = var5.params[6] << 8;
-                  var5.params[7] = var5.xFixed;
-                  var5.params[8] = var5.yFixed;
-                  var5.layer = 9;
-                  var5.flags |= 1;
-                  if (var5.params[0] == 15) {
-                     var5.drawFlags |= 1073741824;
-                  }
-
-                  return;
-               case 45:
-                  this.state = 1;
-                  this.params = new int[4];
-                  this.params[0] = var4[1];
-                  this.params[1] = this.xFixed;
-                  this.params[2] = this.yFixed;
-                  this.params[3] = 0;
-                  this.layer = (byte)var4[2];
-                  this.flags |= 1;
-                  return;
-               case 48:
-                  this.state = 0;
-                  this.params = new int[16];
-                  this.params[0] = this.xFixed - ((var4[1] << 8) + (var4[3] << 8)) / 2;
-                  this.params[1] = this.yFixed - ((var4[2] << 8) + (var4[4] << 8)) / 2;
-                  this.params[2] = this.params[0] + (var4[3] << 8);
-                  this.params[3] = this.params[1] + (var4[4] << 8);
-                  this.params[4] = 1;
-                  this.params[6] = 0;
-                  this.params[5] = var4[5];
-                  this.params[8] = 88;
-                  this.params[9] = 39;
-                  this.params[10] = 0;
-                  this.params[11] = 0;
-                  this.params[12] = 88;
-                  this.params[13] = 0;
-                  this.params[14] = 0;
-                  this.params[15] = 0;
-                  this.layer = (byte)var4[6];
-                  encounterZoneActor = this;
-                  return;
-               case 50:
-                  this.state = 0;
-                  this.params = new int[4];
-                  this.params[0] = this.xFixed + (var4[1] << 8);
-                  this.params[1] = this.yFixed + (var4[2] << 8);
-                  this.params[2] = this.params[0] + (var4[3] << 8);
-                  this.params[3] = this.params[1] + (var4[4] << 8);
-                  this.layer = (byte)var4[5];
-                  this.tileCollisionFlags = 115;
-                  super.drawFlags |= 1073741824;
-                  return;
-               case 52:
-                  this.state = 0;
-                  this.setFacingFlag(var4[0]);
-                  this.params = var4;
-                  this.layer = (byte)this.params[2];
-                  return;
-               case 53:
-                  this.state = 0;
-                  this.params = new int[7];
-                  this.params[0] = this.xFixed + (var4[1] << 8);
-                  this.params[1] = this.yFixed + (var4[2] << 8);
-                  this.params[2] = this.params[0] + (var4[3] << 8);
-                  this.params[3] = this.params[1] + (var4[4] << 8);
-                  this.params[4] = var4[5];
-                  this.params[5] = var4[6];
-                  if (this.params[5] == 0) {
-                     this.params[6] = -(var4[7] << 8);
-                  } else {
-                     this.params[6] = var4[7] << 8;
-                  }
-
-                  this.layer = (byte)var4[8];
-                  return;
-               case 54:
-                  this.setFacingFlag(var4[0]);
-                  this.params = new int[var4.length];
-                  System.arraycopy(var4, 0, this.params, 0, var4.length);
-                  this.state = 0;
-                  return;
-               case 55:
-                  this.state = 0;
-                  this.params = new int[30];
-                  this.params[0] = var4[1];
-                  this.layer = 19;
-                  this.tileCollisionFlags = 82;
-                  super.drawFlags |= 1073741824;
-                  super.drawFlags |= Integer.MIN_VALUE;
-                  this.params[1] = 6;
-                  this.params[25] = 0;
-                  return;
-               case 56:
-                  this.setFacingFlag(var4[0]);
-                  this.params = new int[var4.length];
-                  System.arraycopy(var4, 0, this.params, 0, var4.length);
-                  this.layer = (byte)var4[2];
-                  this.state = 0;
-                  super.drawFlags |= 1073741824;
-                  return;
-               case 58:
-               case 59:
-               case 65540:
-                  this.state = 1;
-                  this.params = new int[var4.length];
-                  System.arraycopy(var4, 0, this.params, 0, var4.length);
-                  return;
-               case 60:
-                  this.state = 0;
-                  this.params = new int[var4.length];
-                  System.arraycopy(var4, 0, this.params, 0, var4.length);
-                  return;
-               case 61:
-                  this.setFacingFlag(var4[0]);
-                  this.params = new int[4];
-                  System.arraycopy(var4, 0, this.params, 0, var4.length);
-                  this.layer = -10;
-                  this.params[2] = this.xFixed >> 8;
-                  this.params[3] = this.yFixed >> 8;
-                  return;
-               case 63:
-                  this.state = 0;
-                  this.params = new int[1];
-                  this.params[0] = var4[0];
-                  this.layer = 30;
-                  return;
-               case 64:
-                  this.state = 0;
-                  this.params = new int[1];
-                  this.params[0] = var4[0];
-                  this.layer = 30;
-                  return;
-               case 65:
-                  this.tileCollisionFlags = 115;
-                  break;
-               case 65537:
-                  this.params = new int[10];
-                  this.params[0] = var4[1];
-                  this.params[1] = var4[2] * 95 / 100;
-                  this.params[2] = var4[3] * 95 / 100;
-                  this.params[8] = var4[5];
-                  this.params[9] = var4[6];
-                  this.setFacingFlag(var4[0]);
-                  if ((this.params[0] < 0 || this.params[0] > 7)
-                     && (this.params[0] < 16 || this.params[0] > 23)
-                     && (this.params[0] < 57 || this.params[0] > 64)
-                     && this.params[0] != 54
-                     && this.params[0] != 55) {
-                     if (this.params[0] >= 32 && this.params[0] <= 39) {
-                        this.params[3] = 60 + (this.params[0] - 32);
-                        if (this.params[2] > 0) {
-                           this.params[3] = 66;
-                        }
-
-                        if (this.params[1] < 0) {
-                           this.params[3] = 64;
-                        }
-
-                        this.params[4] = this.params[0];
-                        this.params[5] = 16;
-                     } else if (this.params[0] >= 40 && this.params[0] <= 47) {
-                        this.params[3] = 4;
-                        this.params[4] = this.params[0];
-                        this.params[5] = 0;
-                     }
-                  } else {
-                     if (this.params[0] >= 0 && this.params[0] <= 7) {
-                        this.params[3] = 52 + this.params[0];
-                     } else if (this.params[0] >= 16 && this.params[0] <= 23) {
-                        this.params[3] = 52 + (this.params[0] - 16);
-                     } else if (this.params[0] >= 57 && this.params[0] <= 64) {
-                        this.params[3] = 52 + (this.params[0] - 57);
-                     } else if (this.params[0] == 54 || this.params[0] == 55) {
-                        this.params[3] = 54;
-                     }
-
-                     if (this.params[0] != 54 && this.params[0] != 55) {
-                        this.params[4] = this.params[0] + 8;
-                     } else {
-                        this.params[4] = this.params[0];
-                     }
-
-                     this.params[5] = 16;
-                     if (this.params[0] == 16 || this.params[0] == 20) {
-                        this.params[3] = 4;
-                        this.params[5] = 0;
-                     }
-                  }
-
-                  this.params[6] = 1;
-                  this.layer = (byte)var4[4];
-                  return;
-               case 65538:
-                  this.setFacingFlag(var4[0]);
-                  this.params = new int[var4.length];
-                  System.arraycopy(var4, 0, this.params, 0, var4.length);
-                  this.state = 0;
-                  super.drawFlags |= 1073741824;
-                  this.flags |= 262144;
-                  return;
-               case 65539:
-                  this.state = 0;
-                  this.params = new int[30];
-                  this.params[0] = var4[1];
-                  this.layer = 19;
-                  this.tileCollisionFlags = 82;
-                  this.params[25] = 0;
-                  return;
-               case 65542:
-                  this.state = 1024;
-                  this.setFacingFlag(var4[0]);
-                  this.params = new int[25];
-                  this.params[0] = this.xFixed + (var4[2] << 8);
-                  this.params[1] = this.yFixed + (var4[3] << 8);
-                  this.params[2] = this.params[0] + (var4[4] << 8);
-                  this.params[3] = this.params[1] + (var4[5] << 8);
-                  int var8 = this.params[0] + 12288;
-                  int var9 = this.params[2] - 12288;
-                  if (var8 < var9) {
-                     this.params[4] = var8;
-                     this.params[5] = var9;
-                  } else {
-                     this.params[4] = this.params[0];
-                     this.params[5] = this.params[2];
-                  }
-
-                  this.params[6] = 0;
-                  this.params[7] = this.yFixed;
-                  this.params[16] = var4[7];
-                  this.params[17] = var4[8];
-                  this.params[18] = var4[9];
-                  this.params[21] = 0;
-                  switch (var4[1]) {
-                     case 0:
-                        this.params[8] = 0;
-                        this.params[9] = 1;
-                        this.params[10] = 2;
-                        this.params[11] = 3;
-                        this.params[12] = 4;
-                        this.params[13] = 5;
-                        this.params[14] = 6;
-                        this.params[15] = 8;
-                        this.params[22] = 13;
-                        this.params[23] = 14;
-                        this.params[24] = 15;
-                     default:
-                        if (this.params[18] > 3) {
-                           this.tileCollisionFlags |= 128;
-                        }
-
-                        this.layer = (byte)var4[6];
-                        this.flags |= 2359296;
-                        return;
-                  }
-               case 65543:
-                  this.state = 1;
-                  this.setFacingFlag(var4[0]);
-                  this.params = new int[10];
-                  this.params[0] = var4[1];
-                  this.params[1] = 0;
-                  this.params[2] = 0;
-                  this.params[3] = 0;
-                  this.params[4] = 256;
-                  this.params[5] = 0;
-                  this.params[6] = 0;
-                  if (var4.length > 3) {
-                     this.params[7] = var4[3];
-                     this.params[8] = var4[4];
-                     this.params[9] = var4[5];
-                  }
-
-                  this.layer = (byte)var4[2];
-                  return;
-               case 65545:
-                  this.state = 1;
-                  this.setFacingFlag(var4[0]);
-                  this.params = new int[5];
-                  this.params[0] = this.xFixed + (var4[2] << 8);
-                  this.params[1] = this.yFixed + (var4[3] << 8);
-                  this.params[2] = this.params[0] + (var4[4] << 8);
-                  this.params[3] = this.params[1] + (var4[5] << 8);
-                  this.params[4] = 0;
-                  this.layer = (byte)var4[6];
-                  return;
-               case 65547:
-                  super.drawFlags |= 1082130432;
-                  playerLinkActor = this;
-                  this.params = new int[5];
-                  System.arraycopy(var4, 0, this.params, 0, var4.length);
-                  this.layer = 21;
-                  return;
-               case 65548:
-                  this.state = 1024;
-                  this.setFacingFlag(var4[0]);
-                  this.params = new int[25];
-                  this.params[0] = this.xFixed + (var4[2] << 8);
-                  this.params[1] = this.yFixed + (var4[3] << 8);
-                  this.params[2] = this.params[0] + (var4[4] << 8);
-                  this.params[3] = this.params[1] + (var4[5] << 8);
-                  int var6 = this.params[0] + 12288;
-                  int var7 = this.params[2] - 12288;
-                  if (var6 < var7) {
-                     this.params[4] = var6;
-                     this.params[5] = var7;
-                  } else {
-                     this.params[4] = this.params[0];
-                     this.params[5] = this.params[2];
-                  }
-
-                  this.params[6] = 0;
-                  this.params[7] = this.yFixed;
-                  this.params[16] = var4[7];
-                  this.params[17] = var4[8];
-                  this.params[18] = var4[9];
-                  this.params[21] = 0;
-                  switch (var4[1]) {
-                     case 0:
-                        this.params[8] = 0;
-                        this.params[9] = 1;
-                        this.params[10] = 2;
-                        this.params[11] = 3;
-                        this.params[12] = 4;
-                        this.params[13] = 5;
-                        this.params[14] = 8;
-                        this.params[15] = 10;
-                     default:
-                        if (this.params[18] > 3) {
-                           this.tileCollisionFlags |= 128;
-                        }
-
-                        this.layer = (byte)var4[6];
-                        this.flags |= 2359296;
-                        this.type = 65542;
-                        return;
-                  }
-            }
+            this.initTypeParams(var2);
       }
    }
+
+   /** Copies a type-42 chain's level data into a fresh params array. Inlined by the original's optimizer. */
+   private void initChainParams(int[] var1) {
+      this.params = new int[11];
+
+      for (int var2 = 0; var2 < var1.length; var2++) {
+         this.params[var2] = var1[var2];
+      }
+
+      this.layer = (byte)var1[2];
+      this.params[9] = var1[5];
+      this.params[7] = this.params[3] - 1;
+   }
+
+   /** Sets up params and state for this actor's type from its level data. Inlined by the original's optimizer. */
+   private void initTypeParams(int[] var4) {
+      switch (this.type) {
+      case 65537:
+         this.params = new int[10];
+         this.params[0] = var4[1];
+         this.params[1] = var4[2] * 95 / 100;
+         this.params[2] = var4[3] * 95 / 100;
+         this.params[8] = var4[5];
+         this.params[9] = var4[6];
+         this.setFacingFlag(var4[0]);
+         if (this.params[0] >= 0 && this.params[0] <= 7
+            || this.params[0] >= 16 && this.params[0] <= 23
+            || this.params[0] >= 57 && this.params[0] <= 64
+            || this.params[0] == 54
+            || this.params[0] == 55) {
+            if (this.params[0] >= 0 && this.params[0] <= 7) {
+               this.params[3] = 52 + this.params[0];
+            } else if (this.params[0] >= 16 && this.params[0] <= 23) {
+               this.params[3] = 52 + (this.params[0] - 16);
+            } else if (this.params[0] >= 57 && this.params[0] <= 64) {
+               this.params[3] = 52 + (this.params[0] - 57);
+            } else if (this.params[0] == 54 || this.params[0] == 55) {
+               this.params[3] = 54;
+            }
+
+            if (this.params[0] == 54 || this.params[0] == 55) {
+               this.params[4] = this.params[0];
+            } else {
+               this.params[4] = this.params[0] + 8;
+            }
+
+            this.params[5] = 16;
+            if (this.params[0] == 16 || this.params[0] == 20) {
+               this.params[3] = 4;
+               this.params[5] = 0;
+            }
+         } else {
+            if (this.params[0] >= 32 && this.params[0] <= 39) {
+               this.params[3] = 60 + (this.params[0] - 32);
+               if (this.params[2] > 0) {
+                  this.params[3] = 66;
+               }
+
+               if (this.params[1] < 0) {
+                  this.params[3] = 64;
+               }
+
+               this.params[4] = this.params[0];
+               this.params[5] = 16;
+            } else if (this.params[0] >= 40 && this.params[0] <= 47) {
+               this.params[3] = 4;
+               this.params[4] = this.params[0];
+               this.params[5] = 0;
+            }
+         }
+
+         this.params[6] = 1;
+         this.layer = (byte)var4[4];
+         return;
+      case 54:
+         this.setFacingFlag(var4[0]);
+         this.params = new int[var4.length];
+         System.arraycopy(var4, 0, this.params, 0, var4.length);
+         this.state = 0;
+         return;
+      case 65545:
+         this.state = 1;
+         this.setFacingFlag(var4[0]);
+         this.params = new int[5];
+         this.params[0] = this.xFixed + (var4[2] << 8);
+         this.params[1] = this.yFixed + (var4[3] << 8);
+         this.params[2] = this.params[0] + (var4[4] << 8);
+         this.params[3] = this.params[1] + (var4[5] << 8);
+         this.params[4] = 0;
+         this.layer = (byte)var4[6];
+         return;
+      case 65548:
+         this.state = 1024;
+         this.setFacingFlag(var4[0]);
+         this.params = new int[25];
+         this.params[0] = this.xFixed + (var4[2] << 8);
+         this.params[1] = this.yFixed + (var4[3] << 8);
+         this.params[2] = this.params[0] + (var4[4] << 8);
+         this.params[3] = this.params[1] + (var4[5] << 8);
+         int var6 = this.params[0] + 12288;
+         int var7 = this.params[2] - 12288;
+         if (var6 < var7) {
+            this.params[4] = var6;
+            this.params[5] = var7;
+         } else {
+            this.params[4] = this.params[0];
+            this.params[5] = this.params[2];
+         }
+
+         this.params[6] = 0;
+         this.params[7] = this.yFixed;
+         this.params[16] = var4[7];
+         this.params[17] = var4[8];
+         this.params[18] = var4[9];
+         this.params[21] = 0;
+         switch (var4[1]) {
+            case 0:
+               this.params[8] = 0;
+               this.params[9] = 1;
+               this.params[10] = 2;
+               this.params[11] = 3;
+               this.params[12] = 4;
+               this.params[13] = 5;
+               this.params[14] = 8;
+               this.params[15] = 10;
+            default:
+               if (this.params[18] > 3) {
+                  this.tileCollisionFlags |= 128;
+               }
+
+               this.layer = (byte)var4[6];
+               this.flags |= 2359296;
+               this.type = 65542;
+               return;
+         }
+      case 65542:
+         this.state = 1024;
+         this.setFacingFlag(var4[0]);
+         this.params = new int[25];
+         this.params[0] = this.xFixed + (var4[2] << 8);
+         this.params[1] = this.yFixed + (var4[3] << 8);
+         this.params[2] = this.params[0] + (var4[4] << 8);
+         this.params[3] = this.params[1] + (var4[5] << 8);
+         int var8 = this.params[0] + 12288;
+         int var9 = this.params[2] - 12288;
+         if (var8 < var9) {
+            this.params[4] = var8;
+            this.params[5] = var9;
+         } else {
+            this.params[4] = this.params[0];
+            this.params[5] = this.params[2];
+         }
+
+         this.params[6] = 0;
+         this.params[7] = this.yFixed;
+         this.params[16] = var4[7];
+         this.params[17] = var4[8];
+         this.params[18] = var4[9];
+         this.params[21] = 0;
+         switch (var4[1]) {
+            case 0:
+               this.params[8] = 0;
+               this.params[9] = 1;
+               this.params[10] = 2;
+               this.params[11] = 3;
+               this.params[12] = 4;
+               this.params[13] = 5;
+               this.params[14] = 6;
+               this.params[15] = 8;
+               this.params[22] = 13;
+               this.params[23] = 14;
+               this.params[24] = 15;
+            default:
+               if (this.params[18] > 3) {
+                  this.tileCollisionFlags |= 128;
+               }
+
+               this.layer = (byte)var4[6];
+               this.flags |= 2359296;
+               return;
+         }
+      case 65543:
+         this.state = 1;
+         this.setFacingFlag(var4[0]);
+         this.params = new int[10];
+         this.params[0] = var4[1];
+         this.params[1] = 0;
+         this.params[2] = 0;
+         this.params[3] = 0;
+         this.params[4] = 256;
+         this.params[5] = 0;
+         this.params[6] = 0;
+         if (var4.length > 3) {
+            this.params[7] = var4[3];
+            this.params[8] = var4[4];
+            this.params[9] = var4[5];
+         }
+
+         this.layer = (byte)var4[2];
+         return;
+      case 65538:
+         this.setFacingFlag(var4[0]);
+         this.params = new int[var4.length];
+         System.arraycopy(var4, 0, this.params, 0, var4.length);
+         this.state = 0;
+         super.drawFlags |= 1073741824;
+         this.flags |= 262144;
+         return;
+      case 56:
+         this.setFacingFlag(var4[0]);
+         this.params = new int[var4.length];
+         System.arraycopy(var4, 0, this.params, 0, var4.length);
+         this.layer = (byte)var4[2];
+         this.state = 0;
+         super.drawFlags |= 1073741824;
+         return;
+      case 61:
+         this.setFacingFlag(var4[0]);
+         this.params = new int[4];
+         System.arraycopy(var4, 0, this.params, 0, var4.length);
+         this.layer = -10;
+         this.params[2] = this.xFixed >> 8;
+         this.params[3] = this.yFixed >> 8;
+         return;
+      case Integer.MIN_VALUE:
+      case 41:
+      case 51:
+      case 62:
+         this.setFacingFlag(var4[0]);
+         this.params = var4;
+         this.layer = (byte)this.params[2];
+         // The labeled block and the second return reproduce the original's jump layout.
+         setState: {
+            if (this.type == 51) {
+               if (this.params[1] == 0) {
+                  this.state = 0;
+                  break setState;
+               }
+
+               this.state = 2;
+            }
+
+            return;
+         }
+
+         return;
+      case 37:
+      case 38:
+      case 39:
+      case 40:
+         this.params = var4;
+         this.updateBoundingBox();
+         return;
+      case 42:
+         this.initChainParams(var4);
+         this.flags |= 270336;
+         return;
+      case 44:
+         this.params = new int[10];
+
+         for (int var13 = 0; var13 < var4.length; var13++) {
+            this.params[var13] = var4[var13];
+         }
+
+         this.params[4] = this.params[4] << 8;
+         this.params[6] = this.params[6] << 8;
+         this.params[7] = this.xFixed;
+         this.params[8] = this.yFixed;
+         this.layer = 9;
+         this.flags |= 1;
+         if (this.params[0] == 15) {
+            this.drawFlags |= 1073741824;
+         }
+
+         return;
+      case 45:
+         this.state = 1;
+         this.params = new int[4];
+         this.params[0] = var4[1];
+         this.params[1] = this.xFixed;
+         this.params[2] = this.yFixed;
+         this.params[3] = 0;
+         this.layer = (byte)var4[2];
+         this.flags |= 1;
+         return;
+      case 65539:
+         this.state = 0;
+         this.params = new int[30];
+         this.params[0] = var4[1];
+         this.layer = 19;
+         this.tileCollisionFlags = 82;
+         this.params[25] = 0;
+         return;
+      case 58:
+      case 59:
+      case 65540:
+         this.state = 1;
+         this.params = new int[var4.length];
+         System.arraycopy(var4, 0, this.params, 0, var4.length);
+         return;
+      case 55:
+         this.state = 0;
+         this.params = new int[30];
+         this.params[0] = var4[1];
+         this.layer = 19;
+         this.tileCollisionFlags = 82;
+         super.drawFlags |= 1073741824;
+         super.drawFlags |= Integer.MIN_VALUE;
+         this.params[1] = 6;
+         this.params[25] = 0;
+         return;
+      case 60:
+         this.state = 0;
+         this.params = new int[var4.length];
+         System.arraycopy(var4, 0, this.params, 0, var4.length);
+         return;
+      case 65547:
+         super.drawFlags |= 1082130432;
+         playerLinkActor = this;
+         this.params = new int[5];
+         System.arraycopy(var4, 0, this.params, 0, var4.length);
+         this.layer = 21;
+         return;
+      case 48:
+         this.state = 0;
+         this.params = new int[16];
+         this.params[0] = this.xFixed - ((var4[1] << 8) + (var4[3] << 8)) / 2;
+         this.params[1] = this.yFixed - ((var4[2] << 8) + (var4[4] << 8)) / 2;
+         this.params[2] = this.params[0] + (var4[3] << 8);
+         this.params[3] = this.params[1] + (var4[4] << 8);
+         this.params[4] = 1;
+         this.params[6] = 0;
+         this.params[5] = var4[5];
+         this.params[8] = 88;
+         this.params[9] = 39;
+         this.params[10] = 0;
+         this.params[11] = 0;
+         this.params[12] = 88;
+         this.params[13] = 0;
+         this.params[14] = 0;
+         this.params[15] = 0;
+         this.layer = (byte)var4[6];
+         encounterZoneActor = this;
+         return;
+      case 50:
+         this.state = 0;
+         this.params = new int[4];
+         this.params[0] = this.xFixed + (var4[1] << 8);
+         this.params[1] = this.yFixed + (var4[2] << 8);
+         this.params[2] = this.params[0] + (var4[3] << 8);
+         this.params[3] = this.params[1] + (var4[4] << 8);
+         this.layer = (byte)var4[5];
+         this.tileCollisionFlags = 115;
+         super.drawFlags |= 1073741824;
+         return;
+      case 52:
+         this.state = 0;
+         this.setFacingFlag(var4[0]);
+         this.params = var4;
+         this.layer = (byte)this.params[2];
+         return;
+      case 53:
+         this.state = 0;
+         this.params = new int[7];
+         this.params[0] = this.xFixed + (var4[1] << 8);
+         this.params[1] = this.yFixed + (var4[2] << 8);
+         this.params[2] = this.params[0] + (var4[3] << 8);
+         this.params[3] = this.params[1] + (var4[4] << 8);
+         this.params[4] = var4[5];
+         this.params[5] = var4[6];
+         if (this.params[5] == 0) {
+            this.params[6] = -(var4[7] << 8);
+         } else {
+            this.params[6] = var4[7] << 8;
+         }
+
+         this.layer = (byte)var4[8];
+         return;
+      case 63:
+         this.state = 0;
+         this.params = new int[1];
+         this.params[0] = var4[0];
+         this.layer = 30;
+         return;
+      case 64:
+         this.state = 0;
+         this.params = new int[1];
+         this.params[0] = var4[0];
+         this.layer = 30;
+         return;
+      case 65:
+         this.tileCollisionFlags = 115;
+         break;
+      }
+   }
+
 
    final void setActivationFlags(int var1) {
       if (var1 >= 10) {
