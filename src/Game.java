@@ -229,6 +229,11 @@ public final class Game extends GameLib implements Constants {
    private static final int STAGE_FLAG_BOSS = 512;
    /** Index of the last stage. */
    private static final int LAST_LEVEL_INDEX = 7;
+   /**
+    * Number of best times kept per stage for time attack (bestLevelTimesMs holds 8 stages of
+    * 5).
+    */
+   private static final int BEST_TIMES_PER_STAGE = 5;
 
    // ---- Emerald reward screen (rewardDisplayState) ----
 
@@ -545,6 +550,7 @@ public final class Game extends GameLib implements Constants {
    static Actor activeCameraRegionActor;
    static int[] updateRect = new int[4];
    static int[] nearRect = new int[4];
+   /** CAMERA_FOLLOW or CAMERA_TASK. */
    private static int cameraMode;
    public static int levelIndex = -1;
    private static int timeTrialLevelIndex = -1;
@@ -559,11 +565,19 @@ public final class Game extends GameLib implements Constants {
    private static int interruptedSoundId = -1;
    private static int currentSoundId = -1;
    private static boolean resumeSoundLoop;
+   /** The load running in STATE_LOADING (a LOAD_ value). */
    private static int activeLoadKind;
+   /**
+    * Step number of the running load (STATE_LOADING), or the scroll position of the stage intro
+    * and about texts.
+    */
    private static int screenStepOrScrollY;
    private static int loadStepCount;
+   /** The load the next STATE_LOADING will run (a LOAD_ value). */
    private static int requestedLoadKind;
+   /** The state to go to after a menu transition or a load. */
    private static int deferredGameState;
+   /** The state the options and help screens return to (main menu or pause menu). */
    private static int menuReturnState;
    private static boolean loadTransitionPending;
    private static boolean loadComplete;
@@ -580,6 +594,7 @@ public final class Game extends GameLib implements Constants {
    private static int menuFirstVisibleIndex;
    private static int menuItemCount;
    private static int menuVisibleItemLimit;
+   /** Action to run when the menu's close transition ends (a MENU_ACTION_ value). */
    private static int pendingMenuAction;
    private static boolean hasEnabledMenuItems = false;
    private static boolean showMenuScrollArrows = false;
@@ -618,6 +633,7 @@ public final class Game extends GameLib implements Constants {
    public static int scoreCounter300 = 0;
    public static int scoreCounter200 = 0;
    private static boolean soundEnabled;
+   /** One bit per emerald unlocked (bit 0 also unlocks time attack). */
    private static int unlockedRewardBits;
    private static boolean bu;
    private static boolean bv;
@@ -637,6 +653,7 @@ public final class Game extends GameLib implements Constants {
    private static int helpPageIndex = 0;
    private static int helpSectionIndex = 0;
    private static int resultsDismissedState = 0;
+   /** Where to go after the level results (a ROUTE_ value). */
    private static int nextStageRoute = ROUTE_ENDING;
    private static boolean timeTrialMode = false;
    private int newTimeRankIndex;
@@ -644,6 +661,7 @@ public final class Game extends GameLib implements Constants {
    private static Actor rewardDisplayActor;
    private static int[][] levelRewardAnimationIds = new int[][]{{-1}, {17}, {19}, {-1}, {21}, {23}, {25}, {27, 29}};
    private static int[] rewardSlotAnimationIds = new int[]{18, 20, 22, 24, 26, 28, 30};
+   /** State of the emerald reward screen (a REWARD_ value). */
    private static int rewardDisplayState;
    private static int rewardRevealAnimationId;
    private static int rewardSlotX;
@@ -668,6 +686,10 @@ public final class Game extends GameLib implements Constants {
    private static int spriteLoadIndex;
    private static int levelPackBaseId = Integer.parseInt("/12".substring("/12".indexOf(47) + 1, "/12".length()));
    private static int tilesetPackBaseId = Integer.parseInt("/8".substring("/8".indexOf(47) + 1, "/8".length()));
+   /**
+    * Type of each stage: the tileset index in the low byte, plus STAGE_FLAG_WEREHOG and
+    * STAGE_FLAG_BOSS.
+    */
    private static int[] stageTypeFlags = new int[]{0, STAGE_FLAG_WEREHOG, 1, 1, STAGE_FLAG_BOSS | 1, 2, STAGE_FLAG_WEREHOG | 2, STAGE_FLAG_BOSS | 2};
    private static byte[][] layerEntryPayloads;
    public static Actor[] levelActors;
@@ -704,9 +726,25 @@ public final class Game extends GameLib implements Constants {
    private static int cameraShakeDurationMs = 0;
    private static int cameraShakeAmplitudeX = 0;
    private static int cameraShakeAmplitudeY = 0;
+   /**
+    * Keys down this frame (KEYMASK_ bits). Despite the name, these are the held keys:
+    * isKeyMaskActive(mask, true) reads them.
+    */
    static int keysPressed;
+   /**
+    * Keys that went down this frame (pressed now, not last frame). Despite the name, these are
+    * the new presses: isKeyMaskActive(mask, false) reads them.
+    */
    static int keysHeld;
+   /**
+    * Keys down as reported by keyPressed and keyReleased, copied into keysPressed at the start
+    * of each frame.
+    */
    private static int rawKeyMask;
+   /**
+    * Keys released before the frame saw them; rawKeyMask is cleared at the end of the frame so
+    * the press still counts once.
+    */
    private static int releasedBeforeFrameMask;
    private static int[][] rawPathSegmentRecords = new int[600][];
    private static int rawPathSegmentCount = 0;
@@ -716,6 +754,7 @@ public final class Game extends GameLib implements Constants {
    private static String debugCodeInput = "";
    private static int[] debugKeyHistory = new int[32];
    private static boolean debugCodeSubmitPending = false;
+   /** DEBUG_ flag bits. */
    private static int debugFlags;
    private static int debugKeyHistoryIndex;
    private static String[] debugCodeStrings = new String[]{"00", "11", "99", "98", "33", "77"};
@@ -755,8 +794,13 @@ public final class Game extends GameLib implements Constants {
    private static int taskDialogActorFrames = 0;
    private static boolean taskDialogActorLeaving = false;
    private static int letterboxBarHeight;
+   /**
+    * Cutscene letterbox bars: 0 none, 1 and 4 shown, 3 and 6 growing, 2 and 5 shrinking (see
+    * drawLevelAndHud).
+    */
    private static int letterboxState;
    private static int letterboxTargetHeight;
+   /** An OVERLAY_ value. */
    private static int screenOverlayState;
    private static int screenOverlayAmount;
    static boolean pausePlayerMeterDrain = false;
@@ -1045,6 +1089,7 @@ public final class Game extends GameLib implements Constants {
             case STATE_ENDING:
                runEndingPhase(phase);
                break;
+            // States 5, 8, 9, 12, 16, 17 and 20 are not used by this build.
             case 5:
             case 8:
             case 9:
@@ -1968,11 +2013,11 @@ public final class Game extends GameLib implements Constants {
          fontSprites[0].setPalette(4);
          int characterTextId;
          fontSprites[0]
-            .drawString(GameLib.graphics, GameLib.getText(characterTextId = 183 + helpSectionIndex).toUpperCase(), GameLib.getScreenWidth() >> 1, 24, 3);
+            .drawString(GameLib.graphics, GameLib.getText(characterTextId = TEXT_FIRST_HELP_CHARACTER + helpSectionIndex).toUpperCase(), GameLib.getScreenWidth() >> 1, 24, 3);
          fontSprites[0].setPalette(0);
          int pageTextId;
          fontSprites[0]
-            .drawMultilineString(GameLib.graphics, GameLib.getText(pageTextId = 185 + helpPageIndex).toUpperCase(), GameLib.getScreenWidth() >> 1, 54, 17);
+            .drawMultilineString(GameLib.graphics, GameLib.getText(pageTextId = TEXT_FIRST_HELP_PAGE + helpPageIndex).toUpperCase(), GameLib.getScreenWidth() >> 1, 54, 17);
          String pageLabel = "( " + (helpPageIndex + 1) + " / " + 4 + " )";
          fontSprites[0].setPalette(4);
          fontSprites[0].drawString(GameLib.graphics, pageLabel, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 20, 17);
@@ -1985,6 +2030,9 @@ public final class Game extends GameLib implements Constants {
          setSoftKeyLabels(-1, TEXT_NEXT, false);
          menuTransitionDirection = 1;
          menuTransitionElapsedMs = 0L;
+         // Time bonus: 10000 under 2.5 minutes, 5000 at 5 minutes or more. In between it is 5000 plus
+         // 500 per full 15 s over 2.5 minutes, so a slower run scores more there (probably a bug in
+         // the original; 10000 minus that was likely meant).
          if (levelElapsedMs >= slowerTimeScoreThresholdMs) {
             elapsedTimeScore = 5000;
          } else if (levelElapsedMs < fasterTimeScoreThresholdMs) {
@@ -1995,6 +2043,7 @@ public final class Game extends GameLib implements Constants {
             );
          }
 
+         // Ring bonus from the ring count (player params[13]).
          if (Actor.player.params[13] > 120) {
             collectedItemScore = 5000;
          } else if (Actor.player.params[13] > 100 && Actor.player.params[13] <= 120) {
@@ -2009,6 +2058,7 @@ public final class Game extends GameLib implements Constants {
             collectedItemScore = 0;
          }
 
+         // Trick bonus (capped at 10000), total and rank: 4 = S, 3 = A, 2 = B, 1 = C.
          if ((actorInteractionScore = scoreCounter300 * 300 + scoreCounter200 * 200) > 10000) {
             actorInteractionScore = 10000;
          }
@@ -2195,9 +2245,9 @@ public final class Game extends GameLib implements Constants {
          if (!dialogVisible) {
             drawMenuBackground();
             menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
-            short titleTextId = 204;
+            short titleTextId = TEXT_TIME_ATTACK_SUCCESS;
             if (timeTrialFailed) {
-               titleTextId = 205;
+               titleTextId = TEXT_TIME_ATTACK_FAILED;
             }
 
             fontSprites[0].drawString(GameLib.graphics, GameLib.getText(titleTextId).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
@@ -2211,7 +2261,7 @@ public final class Game extends GameLib implements Constants {
                int placeTextId;
                rankLine = buffer.append(GameLib.getText(TEXT_YOUR_RANK).toUpperCase())
                   .append("    ")
-                  .append(GameLib.getText(placeTextId = 209 + this.newTimeRankIndex).toUpperCase())
+                  .append(GameLib.getText(placeTextId = TEXT_FIRST_PLACE + this.newTimeRankIndex).toUpperCase())
                   .toString();
             } else {
                rankLine = GameLib.getText(TEXT_RANK_NOT_REACHED).toUpperCase();
@@ -2229,7 +2279,7 @@ public final class Game extends GameLib implements Constants {
    /** Runs one phase of the stage intro text (state 24). Inlined by the original's optimizer. */
    private void runStageIntroPhase(int phase) {
       if (phase == PHASE_ENTER) {
-         currentWrappedText = getUpperCaseText(171 + levelIndex);
+         currentWrappedText = getUpperCaseText(TEXT_FIRST_STAGE_STORY + levelIndex);
          currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 10);
          fontSprites[0].measureText(currentWrappedText);
          currentTextHeight = Sprite.getTextHeight();
@@ -2661,7 +2711,7 @@ public final class Game extends GameLib implements Constants {
                fontSprites[0]
                   .drawString(
                      g,
-                     formatRecordTime(bestLevelTimesMs[getLevelIndexForGroupRow(row + menuFirstVisibleIndex) * 5]),
+                     formatRecordTime(bestLevelTimesMs[getLevelIndexForGroupRow(row + menuFirstVisibleIndex) * BEST_TIMES_PER_STAGE]),
                      (GameLib.getScreenWidth() >> 1) + 15,
                      rowY - 5,
                      3
@@ -2762,7 +2812,7 @@ public final class Game extends GameLib implements Constants {
       fontSprites[0]
          .drawString(
             GameLib.graphics,
-            GameLib.getText(zoneTextId = 166 + selectedStageGroup).toUpperCase(),
+            GameLib.getText(zoneTextId = TEXT_FIRST_ZONE_NAME + selectedStageGroup).toUpperCase(),
             GameLib.getScreenWidth() >> 1,
             (GameLib.getScreenHeight() >> 1) - 46,
             3
@@ -2969,6 +3019,8 @@ public final class Game extends GameLib implements Constants {
          return;
       }
 
+      // Level: the back tile layer, then actors in draw order with the front layer drawn before the first
+      // actor above layer -10.
       levelDrawWarmupCounter = -1;
       GameLib.setClip(0, viewOffsetY, viewWidth, viewHeight);
 
@@ -3000,6 +3052,7 @@ public final class Game extends GameLib implements Constants {
       }
 
       GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+      // HUD (only redrawn where a value changed, unless hudValuesDirty).
       if (!taskDialogVisible && gameState == STATE_LEVEL) {
          hudSprites.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
          if (hudBackgroundDirty) {
@@ -3023,6 +3076,7 @@ public final class Game extends GameLib implements Constants {
             levelElapsedMs = 599000L;
          }
 
+         // Timer (capped at 9:59) and lives.
          levelTimerText = formatElapsedTime(levelElapsedMs);
          GameLib.setColor(5524879);
          GameLib.fillRect(70, 7, 45, 8);
@@ -3034,6 +3088,7 @@ public final class Game extends GameLib implements Constants {
             lastHudParam14 = Actor.player.params[14];
          }
 
+         // Speed meter.
          int speedX = Math.abs(Actor.player.velX >> 8);
          int speedY = Math.abs(Actor.player.velY >> 8);
          int speedSquared = speedX * speedX + speedY * speedY;
@@ -3052,6 +3107,7 @@ public final class Game extends GameLib implements Constants {
             lastSpeedMeterWidth = hudBarWidthScratch;
          }
 
+         // Ring counter (player params[13]), three digits.
          if (Actor.player.params[13] >= 999) {
             Actor.player.params[13] = 999;
          }
@@ -3069,6 +3125,7 @@ public final class Game extends GameLib implements Constants {
             lastHudCounterText = ringText;
          }
 
+         // Boss fight: boss health and player boost meters; otherwise the long boost meter (params[15]).
          if (Actor.bossActor != null) {
             hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 8;
             if (levelIndex == LAST_LEVEL_INDEX && hasStageFlag512(levelIndex)) {
@@ -3100,6 +3157,7 @@ public final class Game extends GameLib implements Constants {
             hudValuesDirty = false;
          }
 
+         // Countdown gauge (player params[20], 20000 = full), shown while it runs down.
          int countdownBarWidth = 53 * Actor.player.params[20] / 20000;
          if (Actor.player.params[20] < 20000) {
             GameLib.graphics.setClip(0, 18, 55, 31);
@@ -3109,6 +3167,7 @@ public final class Game extends GameLib implements Constants {
          }
       }
 
+      // Camera shake: flip the offsets every frame.
       if (cameraShakeElapsedMs < cameraShakeDurationMs) {
          cameraShakeOffsetX = cameraShakeOffsetX == cameraShakeAmplitudeX ? -cameraShakeAmplitudeX : cameraShakeAmplitudeX;
          cameraShakeOffsetY = cameraShakeOffsetY == cameraShakeAmplitudeY ? -cameraShakeAmplitudeY : cameraShakeAmplitudeY;
@@ -3123,6 +3182,7 @@ public final class Game extends GameLib implements Constants {
          drawScreenOverlay(GameLib.graphics, screenOverlayAmount);
       }
 
+      // Cutscene letterbox bars.
       switch (letterboxState) {
          case 0:
             break;
@@ -3161,6 +3221,7 @@ public final class Game extends GameLib implements Constants {
             GameLib.graphics.fillRect(0, viewOffsetY + viewHeight - letterboxBarHeight, viewWidth, letterboxBarHeight);
       }
 
+      // Cutscene dialog box: grows out of the speaker, or Chip flies in or out first.
       if (taskDialogVisible) {
          if (taskRunning && taskDialogVisible && (taskDialogActorFrames >= 16 || dialogSpeakerSlot < 3) && !taskDialogActorLeaving) {
             if (taskDialogX > 0 && taskDialogY > 0 && taskDialogPage == 0) {
@@ -3704,12 +3765,12 @@ public final class Game extends GameLib implements Constants {
          fontSprites[0].drawString(GameLib.graphics, GameLib.getText(TEXT_BEST_TIME).toUpperCase(), GameLib.getScreenWidth() >> 1, 48, 3);
          y += 30;
 
-         for (int place = 0; place < 5; place++) {
+         for (int place = 0; place < BEST_TIMES_PER_STAGE; place++) {
             fontSprites[0].setPalette(1);
             int placeTextId;
-            fontSprites[0].drawString(GameLib.graphics, GameLib.getText(placeTextId = place + 209).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 38, y, 3);
+            fontSprites[0].drawString(GameLib.graphics, GameLib.getText(placeTextId = place + TEXT_FIRST_PLACE).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 38, y, 3);
             fontSprites[0]
-               .drawString(GameLib.graphics, formatRecordTime(bestLevelTimesMs[timeTrialLevelIndex * 5 + place]), (GameLib.getScreenWidth() >> 1) + 30, y, 3);
+               .drawString(GameLib.graphics, formatRecordTime(bestLevelTimesMs[timeTrialLevelIndex * BEST_TIMES_PER_STAGE + place]), (GameLib.getScreenWidth() >> 1) + 30, y, 3);
             y += 20;
          }
 
@@ -3725,22 +3786,22 @@ public final class Game extends GameLib implements Constants {
       if (timeMs <= 0L) {
          return -1;
       } else {
-         int[] newTimes = new int[5];
+         int[] newTimes = new int[BEST_TIMES_PER_STAGE];
          int newPlace = -1;
          int oldPlace = 0;
 
-         for (int place = 0; place < 5; place++) {
-            if ((bestLevelTimesMs[timeTrialLevelIndex * 5 + oldPlace] > timeMs || bestLevelTimesMs[timeTrialLevelIndex * 5 + oldPlace] <= 0) && newPlace < 0) {
+         for (int place = 0; place < BEST_TIMES_PER_STAGE; place++) {
+            if ((bestLevelTimesMs[timeTrialLevelIndex * BEST_TIMES_PER_STAGE + oldPlace] > timeMs || bestLevelTimesMs[timeTrialLevelIndex * BEST_TIMES_PER_STAGE + oldPlace] <= 0) && newPlace < 0) {
                newTimes[place] = (int)timeMs;
                newPlace = place;
             } else {
-               newTimes[place] = bestLevelTimesMs[timeTrialLevelIndex * 5 + oldPlace];
+               newTimes[place] = bestLevelTimesMs[timeTrialLevelIndex * BEST_TIMES_PER_STAGE + oldPlace];
                oldPlace++;
             }
          }
 
-         for (int i = 0; i < 5; i++) {
-            bestLevelTimesMs[timeTrialLevelIndex * 5 + i] = newTimes[i];
+         for (int i = 0; i < BEST_TIMES_PER_STAGE; i++) {
+            bestLevelTimesMs[timeTrialLevelIndex * BEST_TIMES_PER_STAGE + i] = newTimes[i];
          }
 
          return newPlace;
@@ -3951,8 +4012,10 @@ public final class Game extends GameLib implements Constants {
     * original's optimizer.
     */
    private void runFrame() {
+      // Key snapshot: new presses since last frame, then everything held.
       keysHeld = ~keysPressed & rawKeyMask;
       keysPressed = rawKeyMask;
+      // Level play: the action key turns the cutscene dialog's page; a task may block keys.
       if (gameState == STATE_LEVEL) {
          if (taskDialogWaiting && taskRunning && (taskDialogActorFrames >= 16 || taskDialogActor == null) && isKeyMaskActive(KEYS_ACTION, false)) {
             if (++taskDialogPage >= taskDialogPageCount) {
@@ -3974,6 +4037,7 @@ public final class Game extends GameLib implements Constants {
          }
       }
 
+      // First frame of a new state.
       if (stateEntryPending) {
          stateEntryPending = false;
          frameCounter = 0;
@@ -3981,6 +4045,7 @@ public final class Game extends GameLib implements Constants {
          this.runStatePhase(PHASE_ENTER);
       }
 
+      // A dialog is open: it takes the keys, and is drawn over the state's own drawing.
       if (dialogVisible) {
          if (dialogKind == 1 && !dialogResultPending && (isKeyMaskActive(KEYS_DOWN, false) || isKeyMaskActive(KEYS_UP, false))) {
             dialogSelection = (dialogSelection + 1) % 2;
@@ -4010,6 +4075,7 @@ public final class Game extends GameLib implements Constants {
             if (dialogVisible) {
                Graphics g = GameLib.graphics;
                clipToCenteredWidth(GameLib.getScreenWidth());
+               // Dialog panel: kind 0 is a message, kind 1 a yes/no question.
                int panelHeight = dialogTextHeight + 32;
                if (dialogKind == 0) {
                   setRgbColor(COLOR_PANEL);
@@ -4055,6 +4121,7 @@ public final class Game extends GameLib implements Constants {
                   GameLib.fillRect(0, 0, GameLib.getScreenWidth(), 16);
                }
 
+               // Draw the dialog's soft keys, then restore the state's own labels.
                Graphics g2 = GameLib.graphics;
                int savedLeftTextId = leftSoftKeyTextId;
                int savedRightTextId = rightSoftKeyTextId;
@@ -4088,6 +4155,7 @@ public final class Game extends GameLib implements Constants {
          }
       }
 
+      // Requested state change: run the old state's exit phase, enter the new state next frame.
       if (stateChangePending) {
          this.runStatePhase(PHASE_EXIT);
          stateChangePending = false;
@@ -4100,6 +4168,7 @@ public final class Game extends GameLib implements Constants {
       stateElapsedMs = stateElapsedMs + GameLib.frameDeltaMs;
 
       try {
+         // Restart looping music once its length has passed.
          Entity.updateSound();
          if (musicLoopStartMs != -1L && System.currentTimeMillis() - musicLoopStartMs > musicDurationSeconds[currentSoundId] * 1000) {
             releasePrimarySound(CHANNEL_MUSIC);
@@ -5357,6 +5426,7 @@ public final class Game extends GameLib implements Constants {
             }
          }
 
+         // Spawn camera regions the player is inside, then level and dynamic records near the player.
          if (GameLib.frameCount % actorScanFrameInterval == 0) {
             if (regionActorCount > 0) {
                for (int i = 0; i < regionActorCount; i++) {
@@ -5397,6 +5467,7 @@ public final class Game extends GameLib implements Constants {
                }
             }
 
+            // Build the draw and update lists from the level actors.
             insertActorInDrawOrder(Actor.player);
             addActiveActor(Actor.player);
 
@@ -5438,6 +5509,7 @@ public final class Game extends GameLib implements Constants {
             }
          }
 
+         // Update the actors (generic sprites last), then advance the animations.
          for (int i3 = 0; i3 < activeActorCount; i3++) {
             Actor activeActor;
             if ((activeActor = activeActors[i3]).type != Integer.MIN_VALUE) {
@@ -5462,6 +5534,7 @@ public final class Game extends GameLib implements Constants {
             }
          }
 
+         // Fade the screen overlay.
          switch (screenOverlayState) {
             case OVERLAY_FADING_OUT:
                if (screenOverlayAmount > 0) {
@@ -6142,6 +6215,7 @@ public final class Game extends GameLib implements Constants {
                Actor.player.tileCollisionResults = new byte[3][8];
             }
 
+            // Bring back the actors removed since the checkpoint, and reset the camera regions.
             if (Actor.updatedDynamicSlot != -1) {
                levelActorParams[Actor.updatedDynamicSlot][8] = 0;
             }
@@ -6455,6 +6529,7 @@ public final class Game extends GameLib implements Constants {
             }
          }
 
+         // Read instructions until one waits (returns) or the task ends.
          endOfScript: {
             do {
                if (taskDialogWaiting && taskWaitFrames <= 0 && taskDialogVisible && !taskFastForward) {
