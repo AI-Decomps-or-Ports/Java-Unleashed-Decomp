@@ -344,6 +344,12 @@ public class Actor extends Entity {
    /** tileCollisionFlags bit: on a floor or ceiling hit, snap the actor to the tile edge. */
    private static final int TILE_SNAP_TO_FLOOR = 64;
 
+   /** tileCollisionFlags bit reused by enemies: tough enemy (more than 3 hits, own hit animations). */
+   private static final int ENEMY_TOUGH = 128;
+   /** tileCollisionFlags preset: walls and floors, stop and snap on both axes (the default). */
+   private static final int TILES_SOLID_BODY = TILE_TEST_WALLS | TILE_TEST_VERTICAL | TILE_STOP_AT_WALL
+         | TILE_STOP_AT_FLOOR | TILE_SNAP_TO_WALL | TILE_SNAP_TO_FLOOR;
+
    /** tileCollisionResults row: tiles at the leading side (walls). */
    private static final int TILE_ROW_WALL = 0;
    /** tileCollisionResults row: tiles below (falling) or above (rising). */
@@ -799,13 +805,13 @@ public class Actor extends Entity {
 
    /**
     * Creates a pooled actor. type is still 0 here, so the type test always passes: the actor
-    * starts with draw flag 0x2000000, tile collision flags 123 and the top bit of flags set.
+    * starts with DRAW_MOVE_WITH_ANIM, TILES_SOLID_BODY and the top bit of flags set.
     */
    Actor() {
       this.bbox = new int[4];
       if ((this.type & 2097152) == 0) {
-         super.drawFlags = 33554432;
-         this.tileCollisionFlags = 123;
+         super.drawFlags = DRAW_MOVE_WITH_ANIM;
+         this.tileCollisionFlags = TILES_SOLID_BODY;
          this.flags |= Integer.MIN_VALUE;
       }
    }
@@ -901,7 +907,7 @@ public class Actor extends Entity {
       this.layer = (byte)layerValue;
       this.type = TYPE_DISPLAY;
       super.sprite = getSprite(spriteIndex);
-      super.drawFlags = -2147483616;
+      super.drawFlags = DRAW_ALWAYS_DRAW | 32;
    }
 
    /**
@@ -1070,7 +1076,7 @@ public class Actor extends Entity {
                this.params[15] = 10;
             default:
                if (this.params[18] > 3) {
-                  this.tileCollisionFlags |= 128;
+                  this.tileCollisionFlags |= ENEMY_TOUGH;
                }
 
                this.layer = (byte)levelParams[6];
@@ -1117,7 +1123,7 @@ public class Actor extends Entity {
                this.params[24] = 15;
             default:
                if (this.params[18] > 3) {
-                  this.tileCollisionFlags |= 128;
+                  this.tileCollisionFlags |= ENEMY_TOUGH;
                }
 
                this.layer = (byte)levelParams[6];
@@ -1233,7 +1239,7 @@ public class Actor extends Entity {
          this.params = new int[30];
          this.params[0] = levelParams[1];
          this.layer = 19;
-         this.tileCollisionFlags = 82;
+         this.tileCollisionFlags = TILE_TEST_VERTICAL | TILE_STOP_AT_FLOOR | TILE_SNAP_TO_FLOOR;
          this.params[25] = 0;
          return;
       case TYPE_BOSS_FALLING_HAZARD:
@@ -1248,7 +1254,7 @@ public class Actor extends Entity {
          this.params = new int[30];
          this.params[0] = levelParams[1];
          this.layer = 19;
-         this.tileCollisionFlags = 82;
+         this.tileCollisionFlags = TILE_TEST_VERTICAL | TILE_STOP_AT_FLOOR | TILE_SNAP_TO_FLOOR;
          super.drawFlags |= DRAW_ALWAYS_UPDATE;
          super.drawFlags |= DRAW_ALWAYS_DRAW;
          this.params[1] = 6;
@@ -1295,7 +1301,7 @@ public class Actor extends Entity {
          this.params[2] = this.params[0] + (levelParams[3] << 8);
          this.params[3] = this.params[1] + (levelParams[4] << 8);
          this.layer = (byte)levelParams[5];
-         this.tileCollisionFlags = 115;
+         this.tileCollisionFlags = TILE_TEST_WALLS | TILE_TEST_VERTICAL | TILE_STOP_AT_FLOOR | TILE_SNAP_TO_WALL | TILE_SNAP_TO_FLOOR;
          super.drawFlags |= DRAW_ALWAYS_UPDATE;
          return;
       case TYPE_RING_REWARD:
@@ -1334,7 +1340,7 @@ public class Actor extends Entity {
          this.layer = 30;
          return;
       case TYPE_PROJECTILE:
-         this.tileCollisionFlags = 115;
+         this.tileCollisionFlags = TILE_TEST_WALLS | TILE_TEST_VERTICAL | TILE_STOP_AT_FLOOR | TILE_SNAP_TO_WALL | TILE_SNAP_TO_FLOOR;
          break;
       }
    }
@@ -2520,7 +2526,7 @@ public class Actor extends Entity {
                   hazardParams[1] = -1;
                   Actor hazard;
                   (hazard = createDynamicActor(TYPE_BOSS_FALLING_HAZARD, 30, this.params[24] >> 8, 0, hazardParams)).activate();
-                  hazard.tileCollisionFlags = 82;
+                  hazard.tileCollisionFlags = TILE_TEST_VERTICAL | TILE_STOP_AT_FLOOR | TILE_SNAP_TO_FLOOR;
               }
               this.params[24] += 1638;
               if (player.velX == 0 && this.params[24] < Game.updateRect[0]) {
@@ -3398,7 +3404,7 @@ public class Actor extends Entity {
 
                   if (targetX != 2139062143) {
                      collisionProbeActor.copyCollisionStateFrom(player);
-                     collisionProbeActor.tileCollisionFlags = 33;
+                     collisionProbeActor.tileCollisionFlags = TILE_TEST_WALLS | TILE_SNAP_TO_WALL;
                      collisionProbeActor.velX = targetX - collisionProbeActor.xFixed;
                      collisionProbeActor.velY = 0;
                      collisionProbeActor.pathIndex = -1;
@@ -4087,7 +4093,7 @@ public class Actor extends Entity {
 
       if (this.xFixed != startX && this.type == TYPE_PLAYER) {
          collisionProbeActor.copyCollisionStateFrom(this);
-         collisionProbeActor.tileCollisionFlags = 33;
+         collisionProbeActor.tileCollisionFlags = TILE_TEST_WALLS | TILE_SNAP_TO_WALL;
          collisionProbeActor.velX = collisionProbeActor.xFixed - startX;
          int nudge = 256;
          if (256 > Math.abs(collisionProbeActor.velX)) {
@@ -4113,9 +4119,10 @@ public class Actor extends Entity {
    /**
     * Moves the actor distance (8.8 fixed point) along its current path, in small steps. When it
     * passes the end of a segment it moves to the next one, recalculating speed for the slope,
-    * and recurses with the leftover distance. When it leaves the path: endMode 0 or 1 lets it
-    * drop off the path; with bits 2 or 4 it snaps to the nearest endpoint (bit 4 keeps the
-    * direction) and endMode is returned. Returns 0 otherwise.
+    * and recurses with the leftover distance. endMode bit 1 lets it wrap from one end of the path
+    * to the other. When it runs off the path, it drops off unless endMode has bit 2 or 4: then it
+    * snaps to the nearest endpoint (bit 4 keeps the direction) and endMode is returned. Returns 0
+    * otherwise.
     */
    public final int advanceAlongPath(int distance, int endMode) {
       int startPathX = this.pathXFixed;
@@ -4135,6 +4142,7 @@ public class Actor extends Entity {
          int expectedVelY = this.velY;
          byte stepDivisor = 2;
          int maxPixels;
+         // ORIGINAL BEHAVIOR: the > 32 and > 64 branches can never run (> 16 is tested first).
          if ((maxPixels = Math.max(Math.abs(remainingX), Math.abs(remainingY)) >> 8) > 16) {
             stepDivisor = 8;
          } else if (maxPixels > 32) {
@@ -4222,7 +4230,7 @@ public class Actor extends Entity {
                   return nestedResult;
                }
 
-               if ((this.tileCollisionFlags & 3) != 0) {
+               if ((this.tileCollisionFlags & (TILE_TEST_WALLS | TILE_TEST_VERTICAL)) != 0) {
                   this.bbox[3] -= 512;
                   this.sampleTileCollisions();
                   this.bbox[3] += 512;
@@ -5369,6 +5377,8 @@ public class Actor extends Entity {
                   this.velY = 0;
                   Game.startCameraShake(3, 3, 3);
                   Game.playGameSound(1, -1, false);
+                  // ORIGINAL BEHAVIOR: "a ? 29696 : 25600 - y" binds as "a ? 29696 : (25600 - y)",
+                  // so with params[1] > 1 the companion's y is not subtracted.
                   if (this.params[1] > 1) {
                       if (bossAuxiliaryActor.xFixed < this.xFixed - 17920) {
                           bossAuxiliaryActor.velX = (this.xFixed - 17920 - bossAuxiliaryActor.xFixed << 9) / (this.params[1] > 1 ? 29696 : 25600 - bossAuxiliaryActor.yFixed);
@@ -5633,7 +5643,7 @@ public class Actor extends Entity {
          hazardParams[1] = (short)i;
          int targetX = ae[i * 3];
          Actor hazard;
-         (hazard = createDynamicActor(TYPE_BOSS_FALLING_HAZARD, 30, targetX >> 8, -10, hazardParams)).tileCollisionFlags = 4;
+         (hazard = createDynamicActor(TYPE_BOSS_FALLING_HAZARD, 30, targetX >> 8, -10, hazardParams)).tileCollisionFlags = TILE_TEST_GROUND;
          hazard.activate();
          hazard.drawFlags |= DRAW_ALWAYS_UPDATE;
          spawnedType58Actors[i] = hazard;
@@ -7401,7 +7411,7 @@ public class Actor extends Entity {
                       // out of the player's way without entering a wall.
                       if (hitKind == HIT_SPIN_ATTACK) {
                           this.setFacingFlipped((player.drawFlags & DRAW_FLIP_X) == 0);
-                          if ((this.tileCollisionFlags & 128) != 0 && this.params[18] >= 1) {
+                          if ((this.tileCollisionFlags & ENEMY_TOUGH) != 0 && this.params[18] >= 1) {
                               if (player.getAnim() == 230 && this.getAnim() != this.params[22]) {
                                   this.setAnim(this.params[22], ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
