@@ -5542,17 +5542,13 @@ public final class Game extends GameLib implements Constants {
       taskDialogWidth = 48;
       taskDialogHeight = 7;
       int var2 = dialogMessageTextId;
-      StringBuffer var10000 = new StringBuffer().append("\\4");
-      String var5 = var10000.append(GameLib.getText(217).toUpperCase()).append(" \\1").append(GameLib.getText(var2).toUpperCase()).toString();
+      String var5 = "\\4" + GameLib.getText(217).toUpperCase() + " \\1" + GameLib.getText(var2).toUpperCase();
       if (dialogSpeakerSlot == 1 && (Player.abilityFlags & 1) != 0) {
-         var10000 = new StringBuffer().append("\\4");
-         var5 = var10000.append(GameLib.getText(218).toUpperCase()).append(" \\1").append(GameLib.getText(var2).toUpperCase()).toString();
+         var5 = "\\4" + GameLib.getText(218).toUpperCase() + " \\1" + GameLib.getText(var2).toUpperCase();
       } else if (dialogSpeakerSlot == 2) {
-         var10000 = new StringBuffer().append("\\4");
-         var5 = var10000.append(GameLib.getText(220).toUpperCase()).append(" \\1").append(GameLib.getText(var2).toUpperCase()).toString();
+         var5 = "\\4" + GameLib.getText(220).toUpperCase() + " \\1" + GameLib.getText(var2).toUpperCase();
       } else if (dialogSpeakerSlot == 3) {
-         var10000 = new StringBuffer().append("\\4");
-         var5 = var10000.append(GameLib.getText(219).toUpperCase()).append(" \\1").append(GameLib.getText(var2).toUpperCase()).toString();
+         var5 = "\\4" + GameLib.getText(219).toUpperCase() + " \\1" + GameLib.getText(var2).toUpperCase();
       }
 
       currentWrappedText = var5;
@@ -5563,10 +5559,10 @@ public final class Game extends GameLib implements Constants {
 
       do {
          var14++;
-         if ((var21 = currentWrappedText.indexOf(10, var21)) >= 0 && var21 != currentWrappedText.length() - 1) {
-            var21++;
-         } else {
+         if ((var21 = currentWrappedText.indexOf(10, var21)) < 0 || var21 == currentWrappedText.length() - 1) {
             var21 = -1;
+         } else {
+            var21++;
          }
       } while (var21 >= 0);
 
@@ -5584,15 +5580,15 @@ public final class Game extends GameLib implements Constants {
 
          do {
             var20++;
-            if ((var22 = currentWrappedText.indexOf(10, var22)) >= 0 && var22 != currentWrappedText.length() - 1) {
-               var16[var19] = var16[var19] + currentWrappedText.substring(var12, var22) + '\n';
-               var12 = ++var22;
-            } else {
+            if ((var22 = currentWrappedText.indexOf(10, var22)) < 0 || var22 == currentWrappedText.length() - 1) {
                var22 = currentWrappedText.length();
-               var16[var19] = var16[var19] + currentWrappedText.substring(var12, var22);
+               var16[var19] += currentWrappedText.substring(var12, var22);
                var20 = 2;
+            } else {
+               var16[var19] += currentWrappedText.substring(var12, var22) + '\n';
+               var12 = ++var22;
             }
-         } while (var20 >= 2);
+         } while (var20 < 2);
       }
 
       taskDialogPages = var16;
