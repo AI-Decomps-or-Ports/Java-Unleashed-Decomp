@@ -2593,63 +2593,71 @@ public class Actor extends Entity {
 
    final void advanceAnimation(int var1) {
       this.animationCompleted = false;
-      if (super.sprite != null) {
-         if (super.aframeTimer >= 0) {
-            if ((super.drawFlags & 536870912) == 0) {
-               if (this.getAnim() >= 0) {
-                  super.aframeTimer += var1;
-                  int var2;
-                  if ((var2 = this.getAFrameDurationMs()) > super.aframeTimer && (super.drawFlags & 33554432) != 0) {
-                     this.moveWithCollisionChecks();
-                  }
+      if (super.sprite == null) {
+         return;
+      }
 
-                  while (super.aframeTimer >= var2) {
-                     super.aframeTimer -= var2;
-                     int var3 = this.getAFrame();
-                     if ((super.drawFlags & 8192) == 0) {
-                        var3++;
-                     } else {
-                        var3--;
-                     }
+      if (super.aframeTimer < 0) {
+         return;
+      }
 
-                     if (var3 < this.getAFrameCount() && var3 >= 0) {
-                        this.setAFrame(var3);
-                        this.updateBoundingBox();
-                        if ((super.drawFlags & 33554432) != 0) {
-                           this.moveWithCollisionChecks();
-                        }
-                     } else {
-                        this.animationCompleted = true;
-                        if ((super.drawFlags & 4096) != 0) {
-                           if ((super.drawFlags & 8192) == 0) {
-                              this.setAFrame(var3 - 1);
-                           } else {
-                              this.setAFrame(0);
-                           }
-                        } else {
-                           if ((super.drawFlags & 8192) == 0) {
-                              this.setAFrame(0);
-                           } else {
-                              this.setAFrame(var3 - 1);
-                           }
+      if ((super.drawFlags & 536870912) != 0) {
+         return;
+      }
 
-                           this.aframeOffsetXFixed = 0;
-                           this.aframeOffsetYFixed = 0;
-                           this.updateBoundingBox();
-                        }
+      if (this.getAnim() < 0) {
+         return;
+      }
 
-                        if ((super.drawFlags & 33554432) != 0) {
-                           this.moveWithCollisionChecks();
-                        }
-                     }
-                  }
+      super.aframeTimer += var1;
+      int var2;
+      if ((var2 = this.getAFrameDurationMs()) > super.aframeTimer && (super.drawFlags & 33554432) != 0) {
+         this.moveWithCollisionChecks();
+      }
 
-                  if ((this.flags & 16384) != 0 && player.attachedActor == this && player.state == 3) {
-                     player.yFixed = this.yFixed + this.bbox[1] - 256;
-                  }
+      while (super.aframeTimer >= var2) {
+         super.aframeTimer -= var2;
+         int var3 = this.getAFrame();
+         if ((super.drawFlags & 8192) == 0) {
+            var3++;
+         } else {
+            var3--;
+         }
+
+         if (var3 < this.getAFrameCount() && var3 >= 0) {
+            this.setAFrame(var3);
+            this.updateBoundingBox();
+            if ((super.drawFlags & 33554432) != 0) {
+               this.moveWithCollisionChecks();
+            }
+         } else {
+            this.animationCompleted = true;
+            if ((super.drawFlags & 4096) != 0) {
+               if ((super.drawFlags & 8192) == 0) {
+                  this.setAFrame(var3 - 1);
+               } else {
+                  this.setAFrame(0);
                }
+            } else {
+               if ((super.drawFlags & 8192) == 0) {
+                  this.setAFrame(0);
+               } else {
+                  this.setAFrame(var3 - 1);
+               }
+
+               this.aframeOffsetXFixed = 0;
+               this.aframeOffsetYFixed = 0;
+               this.updateBoundingBox();
+            }
+
+            if ((super.drawFlags & 33554432) != 0) {
+               this.moveWithCollisionChecks();
             }
          }
+      }
+
+      if ((this.flags & 16384) != 0 && player.attachedActor == this && player.state == 3) {
+         player.yFixed = this.yFixed + this.bbox[1] - 256;
       }
    }
 
@@ -2672,7 +2680,7 @@ public class Actor extends Entity {
             if (var1 != super.getAnim() || (var2 & 1) != 0) {
                this.animationCompleted = false;
                if ((var2 & 32) != 0) {
-                  this.yFixed = this.yFixed + this.bbox[3];
+                  this.yFixed += this.bbox[3];
                }
 
                super.setAnim(var1, -1);
@@ -2706,7 +2714,7 @@ public class Actor extends Entity {
 
             this.updateBoundingBox();
             if ((var2 & 32) != 0) {
-               this.yFixed = this.yFixed + this.bbox[3];
+               this.yFixed += this.bbox[3];
             }
 
             if ((this.flags & 16384) != 0 && player.attachedActor == this && player.state == 3) {
@@ -3969,14 +3977,15 @@ public class Actor extends Entity {
    }
 
    public static void loadSegmentEndpoints(int var0, int var1) {
-      if (var0 >= 0 && var1 >= 0) {
-         int var2 = var1 + var1 + 6;
-         int[] var3;
-         segmentStartXFixed = (var3 = pathData[var0])[var2];
-         segmentStartYFixed = var3[var2 + 1];
-         segmentEndXFixed = var3[var2 + 2];
-         segmentEndYFixed = var3[var2 + 3];
+      if (var0 < 0 || var1 < 0) {
+         return;
       }
+      int var2 = var1 + (var1 + 6);
+      int[] var3;
+      segmentStartXFixed = (var3 = pathData[var0])[var2];
+      segmentStartYFixed = var3[var2 + 1];
+      segmentEndXFixed = var3[var2 + 2];
+      segmentEndYFixed = var3[var2 + 3];
    }
 
    public static boolean findMovementSegmentIntersection(int var0, int var1, int var2, int var3, int var4, int var5) {
@@ -4070,7 +4079,7 @@ public class Actor extends Entity {
    }
 
    public static boolean isWithinSegmentBounds(int var0, int var1, int var2, int var3) {
-      int var4 = var3 + var3 + 6;
+      int var4 = var3 + (var3 + 6);
       int var5 = pathData[var2][var4];
       int var6 = pathData[var2][var4 + 1];
       int var7 = pathData[var2][var4 + 2];
@@ -4835,8 +4844,8 @@ public class Actor extends Entity {
             Game.playGameSound(1, -1, false);
             return;
          case 8:
-            this.yFixed = this.yFixed + this.velY;
-            this.xFixed = this.xFixed + this.velX;
+            this.yFixed += this.velY;
+            this.xFixed += this.velX;
             if (this.params[1] != -1) {
                if (this.yFixed >= ae[3 * this.params[1] + 1]) {
                   this.state = 16;
@@ -4935,8 +4944,8 @@ public class Actor extends Entity {
             this.state = 8;
             return;
          case 8:
-            this.yFixed = this.yFixed + this.velY;
-            this.xFixed = this.xFixed + this.velX;
+            this.yFixed += this.velY;
+            this.xFixed += this.velX;
             if (movingActorsOverlap(this, player)) {
                player.onActorInteraction(this, 0);
             }
@@ -6082,7 +6091,7 @@ public class Actor extends Entity {
       this.velX = this.velY = 0;
       this.xFixed = var1.xFixed;
       this.yFixed = var1.yFixed;
-      player.yFixed += -7168;
+      player.yFixed = player.yFixed + -7168;
       player.xFixed = player.xFixed + (((super.drawFlags & 1) == 0 ? 1 : -1) * 10 << 8);
       this.setAnim(10, 0);
       player.params[23] = this.params[3];
@@ -6762,8 +6771,8 @@ public class Actor extends Entity {
             this.state = 1;
             break;
          case 1:
-            this.xFixed = this.xFixed + this.velX;
-            this.yFixed = this.yFixed + this.velY;
+            this.xFixed += this.velX;
+            this.yFixed += this.velY;
             int var4 = this.xFixed;
             int var5 = this.yFixed;
             var1[0] = this.xFixed + this.bbox[0];
@@ -6892,7 +6901,7 @@ public class Actor extends Entity {
       this.sampleTileCollisions();
       switch(this.state) {
           case 3:
-              this.xFixed = this.xFixed + this.velX;
+              this.xFixed += this.velX;
               if (!pointInRect(this.xFixed, this.yFixed, Game.updateRect) || this.resolveTileCollisions()) {
                   this.state = 4;
                   return;
@@ -6907,8 +6916,8 @@ public class Actor extends Entity {
               }
               break;
           case 1:
-              this.xFixed = this.xFixed + this.velX;
-              this.yFixed = this.yFixed - this.velY;
+              this.xFixed += this.velX;
+              this.yFixed -= this.velY;
               this.velY -= 768;
               if (this.resolveTileCollisions()) {
                   this.setAnim(10, 0);
