@@ -223,6 +223,15 @@ public class Actor extends Entity {
    /** Key mask (Game key bits): right d-pad plus the 3, 6 and 9 keys. */
    private static final int KEYS_RIGHT = 8776;
 
+   /** Camera region limit bit (params[2] of TYPE_CAMERA_REGION): limit the camera's left edge. */
+   private static final int CAMERA_LIMIT_LEFT = 1;
+   /** Camera region limit bit: limit the camera's top edge. */
+   private static final int CAMERA_LIMIT_TOP = 2;
+   /** Camera region limit bit: limit the camera's right edge. */
+   private static final int CAMERA_LIMIT_RIGHT = 4;
+   /** Camera region limit bit: limit the camera's bottom edge. */
+   private static final int CAMERA_LIMIT_BOTTOM = 8;
+
    /** setAnim option: restart the animation even if it is already playing. */
    private static final int ANIM_RESTART = 1;
    /** setAnim option: keep velX (otherwise it is set to 0). */
@@ -1763,7 +1772,8 @@ public class Actor extends Entity {
                      player.setPlayerState(this.params[5], 0);
                   }
 
-                  player.setAnim(this.params[3], 6);
+                  player.setAnim(this.params[3], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
+                  // ORIGINAL BEHAVIOR: 4096 is no setAnim option (it is the DRAW_PLAY_ONCE draw bit), so it acts as 0.
                   this.setAnim(this.params[4], 4096);
                   this.params[7] = 0;
                   Player.excludedPathSegmentKey = -1;
@@ -1828,7 +1838,7 @@ public class Actor extends Entity {
          }
          break;
       case 0:
-         this.setAnim(4, 128);
+         this.setAnim(4, ANIM_ONCE);
          if (this.getAnim() == 4 && this.hasAnimationCompleted()) {
             this.params[1] = 8;
             this.state = BOSS_STATE_GOTO_PENDING;
@@ -1892,7 +1902,7 @@ public class Actor extends Entity {
           this.xFixed = this.params[7];
           this.yFixed = this.params[8];
           this.state = 3;
-          this.setAnim(5, 128);
+          this.setAnim(5, ANIM_ONCE);
       }
    }
 
@@ -2076,7 +2086,7 @@ public class Actor extends Entity {
           this.velX = 2560;
       } else {
           this.xFixed = player.xFixed;
-          this.setAnim(5, 128);
+          this.setAnim(5, ANIM_ONCE);
       }
       if (this.getAnim() == 5) {
           this.xFixed = player.xFixed;
@@ -2238,7 +2248,7 @@ public class Actor extends Entity {
           case 7:
               if (this.getAnim() == 7 && this.hasAnimationCompleted()) {
                   this.state = 8;
-                  this.setAnim(8, 128);
+                  this.setAnim(8, ANIM_ONCE);
                   this.velX = 0;
                   this.velY = 2048;
               }
@@ -2253,7 +2263,7 @@ public class Actor extends Entity {
               this.sampleTileCollisions();
               if (this.resolveTileCollisions()) {
                   this.state = 10;
-                  this.setAnim(9, 128);
+                  this.setAnim(9, ANIM_ONCE);
                   this.velX = 0;
                   this.velY = 0;
               }
@@ -2277,13 +2287,13 @@ public class Actor extends Entity {
               }
               if ((this.getAnim() == 26 && this.params[13] <= 0 || this.getAnim() == 12 && this.hasAnimationCompleted()) && this.params[1] >= 0) {
                   this.state = 11;
-                  this.setAnim(2, 128);
+                  this.setAnim(2, ANIM_ONCE);
                   this.velX = 0;
                   this.velY = -2048;
               }
               if (this.params[1] <= 0) {
                   this.state = 12;
-                  this.setAnim(13, 128);
+                  this.setAnim(13, ANIM_ONCE);
               }
               if (this.getAnim() == 26) {
                   this.params[13]--;
@@ -2323,7 +2333,7 @@ public class Actor extends Entity {
               this.velY = 0;
           }
       } else {
-          this.setAnim(7, 128);
+          this.setAnim(7, ANIM_ONCE);
           this.state = 7;
       }
       this.params[9]++;
@@ -2382,7 +2392,7 @@ public class Actor extends Entity {
               this.L();
               break;
           case 0:
-              this.setAnim(0, 128);
+              this.setAnim(0, ANIM_ONCE);
               if (this.getAnim() == 0 && this.hasAnimationCompleted()) {
                   this.state = BOSS_STATE_GOTO_PENDING;
                   this.params[10] = 19;
@@ -2491,7 +2501,7 @@ public class Actor extends Entity {
       switch (this.state) {
       case 2:
          int windupAnim = this.params[1] > 1 ? 3 : 43;
-         this.setAnim(windupAnim, 128);
+         this.setAnim(windupAnim, ANIM_ONCE);
          this.state = 3;
          break;
       case 3:
@@ -2499,7 +2509,7 @@ public class Actor extends Entity {
          int grabAnim = this.params[1] > 1 ? 4 : 44;
          if (this.getAnim() == windupAnimToo && this.hasAnimationCompleted()) {
             this.state = 17;
-            this.setAnim(grabAnim, 128);
+            this.setAnim(grabAnim, ANIM_ONCE);
             this.params[15] = 0;
             ae = new int[9];
          }
@@ -4110,7 +4120,7 @@ public class Actor extends Entity {
                      }
 
                      player.updatePathSlopeAcceleration();
-                     this.setAnim(player.selectPathAnimation(this.getAnim()), 14);
+                     this.setAnim(player.selectPathAnimation(this.getAnim()), ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y | ANIM_KEEP_PATH_SPEED);
                      super.drawFlags = scratchInts[0];
                   }
 
@@ -4895,7 +4905,7 @@ public class Actor extends Entity {
                case 1:
                   if (movingActorsOverlap(this, player) && this.getAnim() == 1 && bossActor.state == 25) {
                      bossActor.state = 32;
-                     this.setAnim(2, 128);
+                     this.setAnim(2, ANIM_ONCE);
                      this.state = 2;
                      bossActor.setAnim(10, 0);
                   }
@@ -4908,7 +4918,7 @@ public class Actor extends Entity {
                      bossActor.velX = 0;
                      bossActor.velY = 0;
                      Game.removeActorPermanently(Game.activeCameraRegionActor);
-                     bossActor.setAnim(12, 128);
+                     bossActor.setAnim(12, ANIM_ONCE);
                   }
 
                   if (bossActor.state == 33) {
@@ -4966,7 +4976,7 @@ public class Actor extends Entity {
             this.velY = 0;
             return;
          case 7:
-            this.setAnim(7, 128);
+            this.setAnim(7, ANIM_ONCE);
             this.params[9] = 0;
             return;
          case 35:
@@ -5163,7 +5173,7 @@ public class Actor extends Entity {
          case 20:
             this.params[23] = 2;
             int prepAnim = this.params[1] > 1 ? 7 : 45;
-            this.setAnim(prepAnim, 128);
+            this.setAnim(prepAnim, ANIM_ONCE);
             this.yFixed = 35840;
             this.xFixed = (this.params[21] + this.params[22]) / 2;
       }
@@ -5193,7 +5203,7 @@ public class Actor extends Entity {
               if (this.getAnim() != secondPrepAnim) {
                   this.params[7] -= 12;
                   if (this.params[7] < (Game.updateRect[0] >> 8) - 30) {
-                      this.setAnim(secondPrepAnim, 128);
+                      this.setAnim(secondPrepAnim, ANIM_ONCE);
                   }
               }
               if (this.getAnim() == secondPrepAnim && (this).animationCompleted) {
@@ -5252,7 +5262,7 @@ public class Actor extends Entity {
                   this.params[9]++;
                   return;
               }
-              this.setAnim(36, 128);
+              this.setAnim(36, ANIM_ONCE);
               if (this.getAnim() == 36 && (this).animationCompleted) {
                   this.params[9] = 0;
                   this.state = 24;
@@ -5271,7 +5281,7 @@ public class Actor extends Entity {
               this.sampleTileCollisions();
               if (this.resolveTileCollisions()) {
                   this.state = 25;
-                  this.setAnim(11, 128);
+                  this.setAnim(11, ANIM_ONCE);
                   this.velX = 0;
                   this.velY = 0;
                   Game.startCameraShake(3, 3, 3);
@@ -5304,7 +5314,7 @@ public class Actor extends Entity {
                       hazard.drawFlags |= DRAW_ALWAYS_UPDATE;
                       spawnedType58Actors[i] = hazard;
                   }
-                  this.setAnim(12, 128);
+                  this.setAnim(12, ANIM_ONCE);
               }
               if (this.getAnim() == 12 && (this).animationCompleted) {
                   this.state = 26;
@@ -5356,7 +5366,7 @@ public class Actor extends Entity {
               this.xFixed += this.velX;
               this.yFixed += this.velY;
               if (movingActorsOverlap(this, bossAuxiliaryActor) && bossAuxiliaryActor.getAnim() == 38) {
-                  bossAuxiliaryActor.setAnim(56, 128);
+                  bossAuxiliaryActor.setAnim(56, ANIM_ONCE);
                   spawnAnimatedActor(TYPE_EFFECT, 7, 5, this.xFixed >> 8, this.yFixed >> 8, this.layer + 1, 0);
               }
               if (bossAuxiliaryActor.getAnim() == 56) {
@@ -5376,7 +5386,7 @@ public class Actor extends Entity {
                       return;
                   }
                   if (movingActorsOverlap(this, player) && player.getAnim() == 6) {
-                      this.setAnim(36, 128);
+                      this.setAnim(36, ANIM_ONCE);
                       spawnAnimatedActor(TYPE_EFFECT, 7, 5, this.xFixed >> 8, this.yFixed >> 8, this.layer + 1, 0);
                   }
                   if (this.getAnim() == 36 && (this).animationCompleted) {
@@ -5415,7 +5425,7 @@ public class Actor extends Entity {
               this.velY += 1024;
               if (movingActorsOverlap(this, bossAuxiliaryActor)) {
                   bossAuxiliaryActor.state = 5;
-                  bossAuxiliaryActor.setAnim(57, 128);
+                  bossAuxiliaryActor.setAnim(57, ANIM_ONCE);
                   spawnAnimatedActor(TYPE_HAZARD_EFFECT, 21, 0, bossAuxiliaryActor.xFixed >> 8, bossAuxiliaryActor.yFixed >> 8, 30, 0);
               }
               this.sampleTileCollisions();
@@ -5467,7 +5477,7 @@ public class Actor extends Entity {
             if (this.params[1] != -1) {
                if (this.yFixed >= ae[3 * this.params[1] + 1]) {
                   this.state = 16;
-                  this.setAnim(24, 128);
+                  this.setAnim(24, ANIM_ONCE);
                   this.yFixed = ae[3 * this.params[1] + 1];
                   spawnAnimatedActor(TYPE_HAZARD_EFFECT, 21, 0, this.xFixed >> 8, this.yFixed >> 8, 30, 0);
                   return;
@@ -5476,7 +5486,7 @@ public class Actor extends Entity {
                this.sampleTileCollisions();
                if (this.resolveTileCollisions()) {
                   this.state = 16;
-                  this.setAnim(24, 128);
+                  this.setAnim(24, ANIM_ONCE);
                   this.velX = 0;
                   this.velY = 0;
                   spawnAnimatedActor(TYPE_HAZARD_EFFECT, 21, 0, this.xFixed >> 8, this.yFixed >> 8, 30, 0);
@@ -5826,7 +5836,7 @@ public class Actor extends Entity {
               }
               break;
           case 1:
-              this.setAnim(this.params[8], 6);
+              this.setAnim(this.params[8], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
               this.flags |= 262144;
               if (facingRight) {
                   this.velX = 512;
@@ -5860,7 +5870,7 @@ public class Actor extends Entity {
               if (this.yFixed != this.params[7]) {
                   this.velX = this.params[6] - this.xFixed >> 4;
                   this.velY = this.params[7] - this.yFixed >> 4;
-                  this.setAnim(this.params[8], 6);
+                  this.setAnim(this.params[8], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                   this.state = 64;
                   return;
               }
@@ -5870,7 +5880,7 @@ public class Actor extends Entity {
               if (this.getClampedAFrame() < this.getAFrameCount() - 1) {
                   return;
               }
-              this.setAnim(this.params[11], 134);
+              this.setAnim(this.params[11], ANIM_ONCE | ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
               this.state = 8;
               this.params[6] = this.xFixed;
               return;
@@ -5942,7 +5952,7 @@ public class Actor extends Entity {
                       } else if (this.params[15] == 8) {
                           this.params[15] = 7;
                       }
-                      this.setAnim(this.params[15], 6);
+                      this.setAnim(this.params[15], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                       return;
                   }
                   this.flags |= 262144;
@@ -6007,7 +6017,7 @@ public class Actor extends Entity {
 
       switch(this.state) {
           case 1:
-              this.setAnim(this.params[0], 6);
+              this.setAnim(this.params[0], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
               switch(this.params[0]) {
                   case 8:
                       this.params[1] = 1;
@@ -6164,14 +6174,14 @@ public class Actor extends Entity {
                   self.state = 1;
                   break;
               } else if (self.params[4] == 1) {
-                  self.setAnim(3, 6);
+                  self.setAnim(3, ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                   break;
               } else if (self.velY > 0) {
-                  self.setAnim(1, 4);
+                  self.setAnim(1, ANIM_KEEP_VEL_Y);
                   break;
               } else {
                   if (self.velY < 0) {
-                      self.setAnim(2, 4);
+                      self.setAnim(2, ANIM_KEEP_VEL_Y);
                   }
                   return;
               }
@@ -6342,38 +6352,51 @@ public class Actor extends Entity {
       }
    }
 
+   /**
+    * Camera region: gives back the edges this region limited (CAMERA_LIMIT_* bits in params[2])
+    * to the whole map. Called when the player leaves the region or it is deactivated.
+    */
    public final void resetCameraBounds() {
-      int var1;
-      if (((var1 = this.params[2]) & 1) != 0) {
+      int limits;
+      if (((limits = this.params[2]) & CAMERA_LIMIT_LEFT) != 0) {
          Game.cameraMinX = 0;
       }
 
-      if ((var1 & 4) != 0) {
+      if ((limits & CAMERA_LIMIT_RIGHT) != 0) {
          Game.cameraMaxX = (Game.mapWidthTiles << 4) - Game.viewWidth;
       }
 
-      if ((var1 & 2) != 0) {
+      if ((limits & CAMERA_LIMIT_TOP) != 0) {
          Game.cameraMinY = 0;
       }
 
-      if ((var1 & 8) != 0) {
+      if ((limits & CAMERA_LIMIT_BOTTOM) != 0) {
          Game.cameraMaxY = (Game.layerHeightTiles << 4) - Game.viewHeight;
       }
    }
 
-   public final void enforceHorizontalCameraBounds(Actor var1) {
-      int var2;
-      if (((var2 = this.params[2]) & 1) != 0 && var1.xFixed < (Game.cameraMinX << 8) + 6144) {
-         var1.xFixed = (Game.cameraMinX << 8) + 6144;
-         var1.velX = 0;
+   /**
+    * Camera region: keeps actor (the player) at least 24 pixels inside the camera's left and
+    * right limits, stopping it at the edge.
+    */
+   public final void enforceHorizontalCameraBounds(Actor actor) {
+      int limits;
+      if (((limits = this.params[2]) & CAMERA_LIMIT_LEFT) != 0 && actor.xFixed < (Game.cameraMinX << 8) + 6144) {
+         actor.xFixed = (Game.cameraMinX << 8) + 6144;
+         actor.velX = 0;
       }
 
-      if ((var2 & 4) != 0 && var1.xFixed > (Game.cameraMaxX + Game.viewWidth << 8) - 6144) {
-         var1.xFixed = (Game.cameraMaxX + Game.viewWidth << 8) - 6144;
-         var1.velX = 0;
+      if ((limits & CAMERA_LIMIT_RIGHT) != 0 && actor.xFixed > (Game.cameraMaxX + Game.viewWidth << 8) - 6144) {
+         actor.xFixed = (Game.cameraMaxX + Game.viewWidth << 8) - 6144;
+         actor.velX = 0;
       }
    }
 
+   /**
+    * Type TYPE_CAMERA_REGION: while the player is inside the region, it becomes
+    * Game.activeCameraRegionActor and limits the camera edges chosen by params[2] to the region
+    * (size params[0] x params[1] pixels); on exit the limits are reset.
+    */
    private void updateCameraBoundsTrigger() {
       if (this.state == 0) {
          if (this.containsPlayer()) {
@@ -6383,22 +6406,22 @@ public class Actor extends Entity {
             }
 
             Game.activeCameraRegionActor = this;
-            Actor var1;
-            int var2;
-            if (((var2 = (var1 = this).params[2]) & 1) != 0) {
-               Game.cameraMinX = var1.xFixed >> 8;
+            Actor region;
+            int limits;
+            if (((limits = (region = this).params[2]) & CAMERA_LIMIT_LEFT) != 0) {
+               Game.cameraMinX = region.xFixed >> 8;
             }
 
-            if ((var2 & 4) != 0) {
-               Game.cameraMaxX = (var1.xFixed >> 8) + var1.params[0] - Game.viewWidth;
+            if ((limits & CAMERA_LIMIT_RIGHT) != 0) {
+               Game.cameraMaxX = (region.xFixed >> 8) + region.params[0] - Game.viewWidth;
             }
 
-            if ((var2 & 2) != 0) {
-               Game.cameraMinY = var1.yFixed >> 8;
+            if ((limits & CAMERA_LIMIT_TOP) != 0) {
+               Game.cameraMinY = region.yFixed >> 8;
             }
 
-            if ((var2 & 8) != 0) {
-               Game.cameraMaxY = (var1.yFixed >> 8) + var1.params[1] - Game.viewHeight;
+            if ((limits & CAMERA_LIMIT_BOTTOM) != 0) {
+               Game.cameraMaxY = (region.yFixed >> 8) + region.params[1] - Game.viewHeight;
             }
 
             return;
@@ -6413,10 +6436,16 @@ public class Actor extends Entity {
       }
    }
 
+   /** Type TYPE_GENERIC: keeps playing the animation given in params[1]. */
    private void setAnimationFromParams() {
       this.setAnim(this.params[1], 0);
    }
 
+   /**
+    * Type TYPE_PARALLAX_SPRITE: positions the sprite relative to the camera so it scrolls more
+    * slowly than the level (horizontal factor mapHeightTiles / mapWidthTiles); params[2..3]
+    * hold its pixel position.
+    */
    private void updateParallaxPosition() {
       // The vertical parallax factor is 0 in the original (cameraY * 0).
       this.setAnimationFromParams();
@@ -6430,14 +6459,23 @@ public class Actor extends Entity {
       }
    }
 
-   public static Actor spawnAnimatedActor(int var0, int var1, int var2, int var3, int var4, int var5, int var6) {
-      Actor var7;
-      (var7 = createDynamicActor(var0, var1, var3, var4, null)).layer = (byte)var5;
-      var7.drawFlags |= -1073741824 | var6;
-      var7.setAnim(var2, 128);
-      return var7;
+   /**
+    * Creates an always-updated, always-drawn actor at pixel position (x, y) playing animId
+    * once; used for effects (TYPE_EFFECT, TYPE_HAZARD_EFFECT). extraDrawFlags are added to its
+    * drawFlags (for example DRAW_FLIP_X).
+    */
+   public static Actor spawnAnimatedActor(int actorType, int spriteIndex, int animId, int x, int y, int layerValue, int extraDrawFlags) {
+      Actor effect;
+      (effect = createDynamicActor(actorType, spriteIndex, x, y, null)).layer = (byte)layerValue;
+      effect.drawFlags |= DRAW_ALWAYS_DRAW | DRAW_ALWAYS_UPDATE | extraDrawFlags;
+      effect.setAnim(animId, ANIM_ONCE);
+      return effect;
    }
 
+   /**
+    * Moves the actor by (params[0], params[1]) if either is non-zero. Probably used by scripted
+    * tasks.
+    */
    public final void applyParamDisplacement() {
        if (this.params != null && (this.params[0] != 0 || this.params[1] != 0)) {
            this.xFixed += this.params[0];
@@ -6446,26 +6484,30 @@ public class Actor extends Entity {
        }
    }
 
+   /**
+    * Type TYPE_PROXIMITY_ANIMATED: plays animation params[1]+1 when the player touches it, then
+    * holds params[1]+2 until it scrolls off screen, then resets.
+    */
    private void updateProximityAnimation() {
       switch (this.state) {
          case 0:
             this.setAnim(this.params[1], 0);
             if (movingActorsOverlap(this, player)) {
-               this.setAnim(this.params[1] + 1, 128);
+               this.setAnim(this.params[1] + 1, ANIM_ONCE);
                this.state = 1;
                return;
             }
             break;
          case 1:
             if ((this).animationCompleted) {
-               this.setAnim(this.params[1] + 2, 128);
+               this.setAnim(this.params[1] + 2, ANIM_ONCE);
                this.state = 2;
                return;
             }
             break;
          case 2:
             if (!actorOverlapsRect(this, Game.updateRect)) {
-               this.setAnim(this.params[1], 128);
+               this.setAnim(this.params[1], ANIM_ONCE);
                this.state = 0;
             }
       }
@@ -6537,8 +6579,14 @@ public class Actor extends Entity {
       return link & 65534;
    }
 
+   /**
+    * Type TYPE_SWING_CHAIN: swings the chain back and forth (angle params[6], direction
+    * params[9], limits set by the player's swing animation 81). In state 0 the player (with
+    * ability flag 2) grabs it when touching a link; in state 1 the player slides to the bottom
+    * link and swings with it; state 2 waits a few frames before it can be grabbed again.
+    */
    private void updateSwingingActor() {
-      int var1 = player.sprite.getAFrameCount(81);
+      int swingFrameCount = player.sprite.getAFrameCount(81);
       if (this.params[9] == 0) {
          this.params[8] = 2275;
       } else {
@@ -6546,23 +6594,23 @@ public class Actor extends Entity {
       }
 
       this.params[6] += this.params[8];
-      if (this.params[6] < -2275 * (var1 / 2)) {
+      if (this.params[6] < -2275 * (swingFrameCount / 2)) {
          this.params[9] = 0;
-         this.params[6] = -2275 * (var1 / 2);
-      } else if (this.params[6] > 2275 * (var1 / 2)) {
+         this.params[6] = -2275 * (swingFrameCount / 2);
+      } else if (this.params[6] > 2275 * (swingFrameCount / 2)) {
          this.params[9] = 1;
-         this.params[6] = 2275 * (var1 / 2);
+         this.params[6] = 2275 * (swingFrameCount / 2);
       }
 
       grab: {
          if (this.state == 0 && player.attachedActor != this && player.state != 7 && Player.hasAbilityFlag(2) && player.state != 20) {
             this.params[7] = this.params[3] - 1;
-            int var11;
-            if ((var11 = this.getGrabbedLinkIndex(player)) < 0) {
+            int link;
+            if ((link = this.getGrabbedLinkIndex(player)) < 0) {
                break grab;
             }
 
-            this.params[7] = var11;
+            this.params[7] = link;
             player.attachedActor = this;
             this.state = 1;
             this.positionActorAtAngle(player);
@@ -6592,36 +6640,44 @@ public class Actor extends Entity {
       }
    }
 
+   /**
+    * Swing chain: shows the frame of the player's swing animation (81) that matches the chain's
+    * current angle.
+    */
    final void updateAttachedPlayerFrame() {
-      int var1 = player.sprite.getAFrameCount(81);
-      int var3 = this.params[6] / 2275 + var1 / 2;
+      int frameCount = player.sprite.getAFrameCount(81);
+      int frame = this.params[6] / 2275 + frameCount / 2;
       if (this.params[9] == 0) {
          player.setFacingFlipped(false);
       } else {
          player.setFacingFlipped(true);
-         var3 = var1 - var3;
+         frame = frameCount - frame;
       }
 
-      if (var3 < 0) {
-         var3 = 0;
-      } else if (var3 >= var1) {
-         var3 = var1 - 1;
+      if (frame < 0) {
+         frame = 0;
+      } else if (frame >= frameCount) {
+         frame = frameCount - 1;
       }
 
       player.setAnim(81, 0);
-      player.setAFrame(var3);
+      player.setAFrame(frame);
    }
 
-   public final void positionActorAtAngle(Actor var1) {
+   /**
+    * Swing chain: puts actor at the chain link params[7] (9 pixels per link) along the chain's
+    * current angle. Skipped when debug flag 0 is set.
+    */
+   public final void positionActorAtAngle(Actor actor) {
       if (Game.isDebugFlagSet(0)) {
           return;
       }
-      int var2 = this.params[7] * 2304;
-      int var3 = this.params[6] >> 8;
-      int var4 = var2 * GameLib.cos(var3) >> 8;
-      int var5 = var2 * GameLib.sin(var3) >> 8;
-      var1.xFixed = this.xFixed + var4;
-      var1.yFixed = this.yFixed + var5;
+      int radius = this.params[7] * 2304;
+      int angle = this.params[6] >> 8;
+      int offsetX = radius * GameLib.cos(angle) >> 8;
+      int offsetY = radius * GameLib.sin(angle) >> 8;
+      actor.xFixed = this.xFixed + offsetX;
+      actor.yFixed = this.yFixed + offsetY;
    }
 
    private void updateMovingPlatform() {
@@ -6708,7 +6764,7 @@ public class Actor extends Entity {
    private void ad() {
       switch (this.state) {
          case 1:
-            this.setAnim(1, 6);
+            this.setAnim(1, ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
             this.state = 2;
             return;
          case 2:
@@ -6721,7 +6777,7 @@ public class Actor extends Entity {
                player.velY = 0;
                player.xFixed = this.xFixed;
                player.yFixed = this.yFixed + 4608;
-               player.setAnim(160, 6);
+               player.setAnim(160, ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                return;
             }
             break;
@@ -6859,7 +6915,7 @@ public class Actor extends Entity {
             if (player.moveTowardPosition(this.xFixed, this.yFixed, player.velX)) {
                this.state = 0;
                super.drawFlags |= DRAW_HIDDEN;
-               player.setAnim(176, 128);
+               player.setAnim(176, ANIM_ONCE);
                return;
             }
 
@@ -7020,7 +7076,7 @@ public class Actor extends Entity {
          case 1:
          case 2:
             if (movingActorsOverlap(player, this)) {
-               player.setAnim(80, 128);
+               player.setAnim(80, ANIM_ONCE);
                player.setPlayerState(20, 0);
                player.attachedActor = null;
             }
@@ -7037,7 +7093,7 @@ public class Actor extends Entity {
             break;
          case 1:
             if ((this).animationCompleted) {
-               this.setAnim(3, 6);
+               this.setAnim(3, ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                this.state = 2;
                super.drawFlags |= DRAW_ALWAYS_DRAW;
                return;
@@ -7068,7 +7124,7 @@ public class Actor extends Entity {
             }
 
             if (GameLib.abs(this.velX) > 620) {
-               this.setAnim(4, 6);
+               this.setAnim(4, ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
             }
 
             this.tryAttachToPath();
@@ -7176,11 +7232,11 @@ public class Actor extends Entity {
                   if (var1.type == TYPE_PLAYER && var1.getAnim() == 6 || var2 == 4) {
                       this.velX = 0;
                       this.velY = 0;
-                      this.setAnim(this.params[12], 134);
+                      this.setAnim(this.params[12], ANIM_ONCE | ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                   } else {
                       this.velX = (var1.velX * 6 / 5 << 3) / 10;
                       this.velY = 1280;
-                      this.setAnim(this.params[14], 6);
+                      this.setAnim(this.params[14], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                   }
               } else {
                   if (var2 == 1 || ag() || this.params[8] == 33) {
@@ -7209,36 +7265,36 @@ public class Actor extends Entity {
                       } else if (this.params[15] == 8) {
                           this.params[15] = 7;
                       }
-                      this.setAnim(this.params[15], 6);
+                      this.setAnim(this.params[15], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                   } else {
                       if (var2 == 2) {
                           this.setFacingFlipped((player.drawFlags & DRAW_FLIP_X) == 0);
                           if ((this.tileCollisionFlags & 128) != 0 && this.params[18] >= 1) {
                               if (player.getAnim() == 230 && this.getAnim() != this.params[22]) {
-                                  this.setAnim(this.params[22], 130);
+                                  this.setAnim(this.params[22], ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
                               } else if (player.getAnim() == 231 && this.getAnim() != this.params[23]) {
-                                  this.setAnim(this.params[23], 130);
+                                  this.setAnim(this.params[23], ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
                               } else if (player.getAnim() == 232 && this.getAnim() != this.params[24]) {
-                                  this.setAnim(this.params[24], 130);
+                                  this.setAnim(this.params[24], ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
                               } else if (this.getAnim() != this.params[15] && (player.getAnim() == 226 || player.getAnim() == 227 || player.getAnim() == 228 || player.getAnim() == 229)) {
-                                  this.setAnim(this.params[15], 130);
+                                  this.setAnim(this.params[15], ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
                               }
                           } else if (this.params[18] >= 1) {
                               if (player.getAnim() == 226 && this.getAnim() != 9) {
-                                  this.setAnim(9, 130);
+                                  this.setAnim(9, ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
                               } else if (player.getAnim() == 227 && this.getAnim() != 10) {
-                                  this.setAnim(10, 130);
+                                  this.setAnim(10, ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
                               } else if (player.getAnim() == 228 && this.getAnim() != 11) {
-                                  this.setAnim(11, 130);
+                                  this.setAnim(11, ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
                               } else if (player.getAnim() == 229 && this.getAnim() != 12) {
-                                  this.setAnim(12, 130);
+                                  this.setAnim(12, ANIM_ONCE | ANIM_KEEP_VEL_X);
                                   this.params[18]--;
                               } else if (player.getAnim() == 232) {
                                   this.params[18] = 0;
@@ -7298,7 +7354,7 @@ public class Actor extends Entity {
               return;
           case TYPE_BREAKABLE:
               if (var2 == 1 || var2 == 0) {
-                  this.setAnim(this.params[1] + 1, 128);
+                  this.setAnim(this.params[1] + 1, ANIM_ONCE);
                   Game.startCameraShake(3, 3, 7);
                   Game.m(300);
                   this.flags &= -262145;
@@ -7315,7 +7371,7 @@ public class Actor extends Entity {
                   player.velY = -player.velY;
               }
               this.params[1]--;
-              this.setAnim(12, 128);
+              this.setAnim(12, ANIM_ONCE);
               this.spawnContactEffect(var2);
               break;
           case TYPE_SCROLLING_BOSS:
@@ -7337,10 +7393,10 @@ public class Actor extends Entity {
               }
               int var8 = this.params[1] > 3 ? 19 : 39;
               if (this.state == 30) {
-                  this.setAnim(32, 128);
+                  this.setAnim(32, ANIM_ONCE);
                   return;
               }
-              bossAuxiliaryActor.setAnim(var8, 128);
+              bossAuxiliaryActor.setAnim(var8, ANIM_ONCE);
               return;
           case 47:
               this.params[12]--;
@@ -7418,7 +7474,7 @@ public class Actor extends Entity {
          case 0:
             this.setAnim(this.params[1], 0);
             if (movingActorsOverlap(this, player)) {
-               this.setAnim(this.params[1] + 1, 128);
+               this.setAnim(this.params[1] + 1, ANIM_ONCE);
                this.state = 1;
                Game.saveCheckpointState();
                return;
@@ -7426,7 +7482,7 @@ public class Actor extends Entity {
             break;
          case 1:
             if ((this).animationCompleted) {
-               this.setAnim(this.params[1] + 2, 128);
+               this.setAnim(this.params[1] + 2, ANIM_ONCE);
                this.state = 2;
                Game.levelActorParams[this.dynamicSlot][8] = (short)(this.params[1] + 2);
                updatedDynamicSlot = this.dynamicSlot;
@@ -7453,7 +7509,7 @@ public class Actor extends Entity {
                this.velY = this.params[6];
             }
 
-            this.setAnim(0, 6);
+            this.setAnim(0, ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
             this.state = 1;
             break;
          case 1:
@@ -7506,7 +7562,7 @@ public class Actor extends Entity {
          var8[3] = var6.params[3];
          if (pointInRect(player.xFixed, player.yFixed - 3840, var7) && var7[2] - var7[0] <= 2560
             || pointInRect(player.xFixed, player.yFixed - 3840, var8) && var8[2] - var8[0] <= 2560) {
-            player.setAnim(80, 128);
+            player.setAnim(80, ANIM_ONCE);
             Game.playGameSound(1, -1, false);
             player.setPlayerState(20, 0);
             player.attachedActor = null;
@@ -7522,7 +7578,7 @@ public class Actor extends Entity {
          var8[2] = var6.params[2];
          var8[3] = var6.params[3];
          if (actorOverlapsRect(player, var7) && var7[3] - var7[1] <= 7680 || actorOverlapsRect(player, var8) && var8[3] - var8[1] <= 7680) {
-            player.setAnim(80, 128);
+            player.setAnim(80, ANIM_ONCE);
             Game.playGameSound(1, -1, false);
             player.setPlayerState(20, 0);
             player.attachedActor = null;
@@ -7567,7 +7623,7 @@ public class Actor extends Entity {
    private void updateFallingActor() {
       switch (this.state) {
          case 0:
-            this.setAnim(99, 14);
+            this.setAnim(99, ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y | ANIM_KEEP_PATH_SPEED);
             this.state = 1;
             return;
          case 1:
@@ -7595,7 +7651,7 @@ public class Actor extends Entity {
               break;
           case 0:
               if ((this).animationCompleted) {
-                  this.setAnim(9, 6);
+                  this.setAnim(9, ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                   this.state = 1;
                   this.velY = 3840;
                   return;
