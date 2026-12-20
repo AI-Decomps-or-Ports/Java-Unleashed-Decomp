@@ -5339,7 +5339,7 @@ public class Actor extends Entity {
 
    private void updateCollectibleState() {
       if (this.params[2] == 1) {
-         this.params[3] = this.params[3] + GameLib.frameDeltaMs;
+         this.params[3] += GameLib.frameDeltaMs;
       }
 
       switch(this.state) {
@@ -5388,10 +5388,10 @@ public class Actor extends Entity {
           case 2:
               this.updateBoundingBoxFromRect(0);
               if (this.params[2] == 1) {
-                  this.xFixed = this.xFixed + this.velX;
-                  this.yFixed = this.yFixed + this.velY;
-                  this.velY = this.velY + this.params[4];
-                  this.velX = this.velX - (this.velX >> 4);
+                  this.xFixed += this.velX;
+                  this.yFixed += this.velY;
+                  this.velY += this.params[4];
+                  this.velX -= (this.velX >> 4);
                   this.tryAttachToPath();
                   this.sampleTileCollisions();
                   this.resolveTileCollisions();
@@ -5442,8 +5442,8 @@ public class Actor extends Entity {
                       Game.removeActorPermanently(this);
                       return;
                   }
-                  super.posX = super.posX - this.velX;
-                  super.posY = super.posY - this.velY;
+                  super.posX -= this.velX;
+                  super.posY -= this.velY;
               }
           }
    }
@@ -5954,16 +5954,18 @@ public class Actor extends Entity {
             this.state = 1;
             break;
          case 1:
-            if (this.params[0] != 15 && this.params[0] != 21) {
+            if (this.params[0] == 15 || this.params[0] == 21) {
+               if (player.attachedActor == this) {
+                  this.setAnim(16, 0);
+                  this.state = 3;
+                  this.params[9] = 0;
+               }
+            } else {
                this.params[9]++;
                if (this.params[9] > this.params[5]) {
                   this.state = 2;
                   this.params[9] = 0;
                }
-            } else if (player.attachedActor == this) {
-               this.setAnim(16, 0);
-               this.state = 3;
-               this.params[9] = 0;
             }
 
             this.velX = this.velY = 0;
@@ -5978,7 +5980,7 @@ public class Actor extends Entity {
                   this.params[7] = this.xFixed;
                   this.params[6] = -this.params[6];
                } else {
-                  this.xFixed = this.xFixed + (this.params[6] > 0 ? this.params[4] : -this.params[4]);
+                  this.xFixed += (this.params[6] > 0 ? this.params[4] : -this.params[4]);
                }
 
                this.velX = this.xFixed - var2;
@@ -5991,7 +5993,7 @@ public class Actor extends Entity {
                   this.params[8] = this.yFixed;
                   this.params[6] = -this.params[6];
                } else {
-                  this.yFixed = this.yFixed + (this.params[6] > 0 ? this.params[4] : -this.params[4]);
+                  this.yFixed += (this.params[6] > 0 ? this.params[4] : -this.params[4]);
                }
 
                this.velY = this.yFixed - var3;
@@ -6009,8 +6011,8 @@ public class Actor extends Entity {
       }
 
       if (player.attachedActor == this) {
-         player.xFixed = player.xFixed + this.velX;
-         player.yFixed = player.yFixed + this.velY;
+         player.xFixed += this.velX;
+         player.yFixed += this.velY;
          player.updateBoundingBox();
       }
    }
@@ -6226,46 +6228,46 @@ public class Actor extends Entity {
       switch (this.state) {
          case 0:
             this.setAnim(0, 0);
-            if (!actorOverlapsRect(player, this.params)) {
-               this.params[11] = 0;
-               return;
-            }
+            if (actorOverlapsRect(player, this.params)) {
+               this.params[11] = 1;
+               this.params[6] = 0;
+               if (this.params[13] != 100 && this.params[15] == 1) {
+                  return;
+               }
 
-            this.params[11] = 1;
-            this.params[6] = 0;
-            if (this.params[13] != 100 && this.params[15] == 1) {
-               return;
-            }
-
-            for (int var3 = 0; var3 < Game.levelActorCount; var3++) {
-               Actor var4;
-               if ((var4 = Game.levelActors[var3]).type == 65542 && var4.params[16] == this.actorId && var4.params[17] == this.params[4]) {
-                  if (var4.params[17] == this.params[4]) {
-                     this.params[6] = 1;
-                  }
-
-                  if (!var4.isActivated()) {
-                     if (var4.params[21] > 0 && this.params[15] == 0) {
-                        this.params[15] = 1;
-                        return;
+               for (int var3 = 0; var3 < Game.levelActorCount; var3++) {
+                  Actor var4;
+                  if ((var4 = Game.levelActors[var3]).type == 65542 && var4.params[16] == this.actorId && var4.params[17] == this.params[4]) {
+                     if (var4.params[17] == this.params[4]) {
+                        this.params[6] = 1;
                      }
 
-                     encounterTargetActor = var4;
-                     this.xFixed = encounterTargetActor.xFixed;
-                     this.yFixed = encounterTargetActor.yFixed - 5120;
-                     this.setAnim(0, 0);
-                     this.state = 1;
-                     return;
+                     if (!var4.isActivated()) {
+                        if (var4.params[21] > 0 && this.params[15] == 0) {
+                           this.params[15] = 1;
+                           return;
+                        }
+
+                        encounterTargetActor = var4;
+                        this.xFixed = encounterTargetActor.xFixed;
+                        this.yFixed = encounterTargetActor.yFixed - 5120;
+                        this.setAnim(0, 0);
+                        this.state = 1;
+                        return;
+                     }
                   }
                }
-            }
 
-            if (this.params[6] == 0) {
-               this.params[4]++;
-            }
+               if (this.params[6] == 0) {
+                  this.params[4]++;
+               }
 
-            if (this.params[4] > this.params[5]) {
-               this.state = 3;
+               if (this.params[4] > this.params[5]) {
+                  this.state = 3;
+                  return;
+               }
+            } else {
+               this.params[11] = 0;
                return;
             }
             break;
@@ -6290,7 +6292,7 @@ public class Actor extends Entity {
             }
             break;
          case 3:
-            this.params[13] = this.params[13] - 8;
+            this.params[13] -= 8;
             if (this.params[13] <= 0 || this.params[15] != 1) {
                Game.removeActorPermanently(this);
                encounterTargetActor = null;
