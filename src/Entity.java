@@ -182,8 +182,7 @@ class Entity implements Runnable {
          soundQueueLength[var1] = 0;
       }
 
-      soundSlotCount = 10;
-      soundData = new byte[10][];
+      soundData = new byte[soundSlotCount = 10][];
       soundFormat = new int[soundSlotCount];
       soundVolume = 100;
       soundEnabled = true;
