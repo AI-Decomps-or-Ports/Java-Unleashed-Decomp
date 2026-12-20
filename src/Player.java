@@ -399,6 +399,12 @@ final class Player extends Actor {
    private static final int APPROACH_SPEED = 5120;
    /** Range of a combo on a patrolling enemy; beyond CLOSE_RANGE the player first moves to it (about 85 pixels). */
    private static final int COMBO_APPROACH_RANGE = 21845;
+   /** Highest power of an arm throw (the charge counter is capped here). */
+   private static final int ARM_MAX_POWER = 6;
+   /** Speed of an arm throw at power 0. */
+   private static final int ARM_THROW_SPEED = 14336;
+   /** Extra arm-throw speed per unit of power. */
+   private static final int ARM_THROW_SPEED_PER_POWER = 768;
    /** Horizontal and vertical speed of the hurt knockback. */
    private static final int KNOCKBACK_SPEED = 2688;
    /** Frames of damage protection after a hit. */
@@ -413,6 +419,10 @@ final class Player extends Actor {
    private static final int TYPE_PLAYER = 196608;
    /** Actor type of the patrolling enemy. */
    private static final int TYPE_PATROL_ENEMY = 65542;
+   /** Actor type of rings and other collectibles. */
+   private static final int TYPE_COLLECTIBLE = 65543;
+   /** onActorInteraction hit kind that kills at once, whatever the rings or protection. */
+   private static final int HIT_LETHAL = 5;
    /** Actor type of the swinging attachment. */
    private static final int TYPE_SWING = 42;
    /** Actor type of the lifting object. */
@@ -2180,7 +2190,7 @@ final class Player extends Actor {
 
    /** False while sliding back down a slope (stateArg 2). Inlined by the original's optimizer. */
    private boolean isNotSlidingBack() {
-      return super.stateArg != 2;
+      return super.stateArg != PATH_SLIDING_BACK;
    }
 
    /**
@@ -3222,8 +3232,8 @@ final class Player extends Actor {
 
    /**
     * Unless already on the ground or a path, moves the player straight down, running whole updates,
-    * until it lands; then restores its animation. The argument is not used. Called by Actor (probably to
-    * place the player after a teleport).
+    * until it lands; then restores its animation. The argument is not used. Called by Actor's launcher
+    * contact code before it repositions the player.
     */
    public final void dropUntilGroundContact(int unusedDistance) {
       if (!(super.state != STATE_GROUND && !this.isFollowingPath())) {
@@ -3260,11 +3270,18 @@ final class Player extends Actor {
       Actor.player.yFixed = Game.taskActors[taskIndex].yFixed;
    }
 
-   final void onActorInteraction(Actor var1, int var2) {
+   /**
+    * Called when another actor hurts the player (overrides Actor's). While invincible, touching a
+    * patrolling enemy hits the enemy instead; hit kind 5 kills at once; otherwise, unless still
+    * protected after a previous hit, the player loses its shield or rings (dying with none) and is
+    * knocked back into the hurt state.
+    */
+   final void onActorInteraction(Actor source, int hitKind) {
       if (Game.isDebugFlagSet(4)) {
          return;
       }
 
+      // Knocked off a lifting object
       if (super.attachedActor != null && super.attachedActor.type == TYPE_LIFT) {
          super.attachedActor.setAnim(2, 0);
          super.attachedActor.state = 8;
@@ -3272,8 +3289,8 @@ final class Player extends Actor {
          Actor.player.attachedActor = null;
       }
 
-      if (super.params[P_INVINCIBLE] > 0 && var1.type == TYPE_PATROL_ENEMY) {
-         var1.onActorInteraction(Actor.player, 0);
+      if (super.params[P_INVINCIBLE] > 0 && source.type == TYPE_PATROL_ENEMY) {
+         source.onActorInteraction(Actor.player, 0);
          return;
       }
 
@@ -3281,7 +3298,7 @@ final class Player extends Actor {
          return;
       }
 
-      if (var2 == 5) {
+      if (hitKind == HIT_LETHAL) {
          this.startDeathSequence();
          return;
       }
@@ -3290,7 +3307,8 @@ final class Player extends Actor {
          return;
       }
 
-      super.params[P_HURT_COOLDOWN] = 25;
+      // Hurt: lose the shield or the rings (no rings: die), then get knocked back
+      super.params[P_HURT_COOLDOWN] = HURT_COOLDOWN_FRAMES;
       if (!this.scatterRingsOrUseProtection(super.xFixed, super.yFixed, 0)) {
          super.params[P_KILLED] = 1;
          super.params[P_HURT_COOLDOWN] = 0;
@@ -3300,17 +3318,21 @@ final class Player extends Actor {
       }
 
       super.params[P_SCATTERED_RING_LIFETIME] -= super.params[P_SCATTERED_RING_LIFETIME] - 2000 >> 2;
-      if (Math.abs(this.getSignedSpeed()) < 2688) {
-         this.setFacingRelativeSpeed(2688, false);
+      if (Math.abs(this.getSignedSpeed()) < KNOCKBACK_SPEED) {
+         this.setFacingRelativeSpeed(KNOCKBACK_SPEED, false);
       } else {
-         this.setFacingRelativeSpeed(2688, true);
+         this.setFacingRelativeSpeed(KNOCKBACK_SPEED, true);
       }
 
       this.setAnim(ANIM_HURT, ANIM_PLAY_ONCE | ANIM_KEEP_MOTION);
-      super.velY = -2688;
+      super.velY = -KNOCKBACK_SPEED;
       this.setPlayerState(STATE_HURT, 0);
    }
 
+   /**
+    * If params[P_KILLED] is set, starts the death (animation 80, state 20) and returns true; otherwise
+    * false.
+    */
    final boolean z() {
       if (super.params[P_KILLED] != 0) {
          this.setAnim(ANIM_DEATH, ANIM_PLAY_ONCE);
@@ -3323,6 +3345,7 @@ final class Player extends Actor {
       }
    }
 
+   /** Starts the death if the ground probe reports a lethal tile (bit 32); returns whether it did. */
    private boolean checkLethalTileContact() {
       if ((super.tileCollisionResults[2][0] & 32) != 0) {
          this.startDeathSequence();
@@ -3332,6 +3355,7 @@ final class Player extends Actor {
       }
    }
 
+   /** Starts the death animation and state 20, and drops any attached actor. */
    private void startDeathSequence() {
       Game.actorScanFrameInterval = 1;
       this.setAnim(ANIM_DEATH, ANIM_PLAY_ONCE);
@@ -3340,77 +3364,90 @@ final class Player extends Actor {
       Game.playGameSound(1, -1, false);
    }
 
-   public final boolean scatterRingsOrUseProtection(int var1, int var2, int var3) {
-       if (super.params[P_SHIELD] == 1 && var3 <= 0) {
+   /**
+    * With {@code rewardRings} == 0 (a hit): uses up the shield if there is one, otherwise drops the held
+    * rings as one bouncing ring actor at ({@code x}, {@code y}) (collecting it gives back
+    * scatteredRingRecoveryCount) and sets the count to 0; returns false if there was nothing to lose.
+    * With {@code rewardRings} > 0 (a ring-reward object): spawns 1 to 3 ring actors (one per 5 rings)
+    * without taking any. Returns true when rings were spawned or the shield was used.
+    */
+   public final boolean scatterRingsOrUseProtection(int x, int y, int rewardRings) {
+       if (super.params[P_SHIELD] == 1 && rewardRings <= 0) {
            super.params[P_SHIELD] = 0;
            return true;
-       } else if (super.params[P_RINGS] == 0 && var3 <= 0) {
+       } else if (super.params[P_RINGS] == 0 && rewardRings <= 0) {
            return false;
        } else {
            if (super.params[P_RINGS] > 0 && Actor.suppressRingSpawnSoundFlag != 1) {
                Game.playGameSound(1, -1, false);
                Actor.suppressRingSpawnSoundFlag = 0;
            }
-           int var4;
-           if (var3 <= 0) {
-               var4 = super.params[P_RINGS];
+           int ringCount;
+           if (rewardRings <= 0) {
+               ringCount = super.params[P_RINGS];
            } else {
-               var4 = var3;
+               ringCount = rewardRings;
            }
-           int var5 = var4 / 5;
-           if (var4 % 5 > 5) {
-               var5++;
+           int ringActorCount = ringCount / 5;
+           // ORIGINAL BEHAVIOR: never true (probably meant "> 0").
+           if (ringCount % 5 > 5) {
+               ringActorCount++;
            }
-           if (var5 == 0) {
-               var5 = 1;
+           if (ringActorCount == 0) {
+               ringActorCount = 1;
            }
-           if (var5 > 3) {
-               var5 = 3;
+           if (ringActorCount > 3) {
+               ringActorCount = 3;
            }
-           if (var3 == 0) {
-               var5 = 1;
+           if (rewardRings == 0) {
+               ringActorCount = 1;
            }
-           int var6 = 0;
-           for (int var7 = 0; var7 < var5; var7++) {
-               short[] var8;
-               (var8 = new short[3])[0] = 0;
-               var8[1] = 8;
-               var8[2] = 10;
-               int var9 = 10 * GameLib.sin((var6 << 8) / 360);
-               int var10 = 10 * GameLib.cos((var6 << 8) / 360);
-               int var11;
-               if (var3 <= 0) {
-                   var11 = var2 - 5120;
+           // Spawn the ring actors 120 degrees apart; they bounce away and can be collected again
+           int angleDegrees = 0;
+           for (int i = 0; i < ringActorCount; i++) {
+               short[] ringParams;
+               (ringParams = new short[3])[0] = 0;
+               ringParams[1] = 8;
+               ringParams[2] = 10;
+               int ringVelX = 10 * GameLib.sin((angleDegrees << 8) / 360);
+               int ringVelY = 10 * GameLib.cos((angleDegrees << 8) / 360);
+               int spawnY;
+               if (rewardRings <= 0) {
+                   spawnY = y - 5120;
                } else {
-                   var11 = var2;
+                   spawnY = y;
                }
                allocateCollisionResultsForNextActor = 1;
-               Actor var12 = Actor.createDynamicActor(65543, 6, var1 >> 8, var11 >> 8, var8);
-               if (var3 != 0) {
-                   var12.uniqueId = 29998;
+               Actor ring = Actor.createDynamicActor(TYPE_COLLECTIBLE, 6, x >> 8, spawnY >> 8, ringParams);
+               if (rewardRings != 0) {
+                   ring.uniqueId = 29998;
                } else {
-                   var12.uniqueId = 29999;
+                   ring.uniqueId = 29999;
                }
                scatteredRingRecoveryCount = super.params[P_RINGS];
-               var12.params[2] = 1;
-               var12.tileCollisionFlags = 123;
-               var12.drawFlags |= 1073741824;
-               var12.velX = var9;
-               if (var5 == 1) {
-                   var12.velY = -var10;
+               ring.params[2] = 1;
+               ring.tileCollisionFlags = 123;
+               ring.drawFlags |= 1073741824;
+               ring.velX = ringVelX;
+               if (ringActorCount == 1) {
+                   ring.velY = -ringVelY;
                } else {
-                   var12.velY = var10;
+                   ring.velY = ringVelY;
                }
-               var12.activate();
-               var6 += 120;
+               ring.activate();
+               angleDegrees += 120;
            }
-           if (var3 <= 0) {
+           if (rewardRings <= 0) {
                super.params[P_RINGS] = 0;
            }
            return true;
        }
    }
 
+   /**
+    * Draws the player (overrides Actor's): hidden with DRAW_HIDDEN, second palette while invincible,
+    * blinking during the hurt cooldown, and the boost effect (sprite 3) while boosting.
+    */
    final void drawActor() {
       if ((super.drawFlags & DRAW_HIDDEN) != 0) {
           return;
@@ -3423,15 +3460,15 @@ final class Player extends Actor {
       if (super.params[P_HURT_COOLDOWN] % 2 == 0) {
             super.drawActor();
             if (hasAbilityFlag(ABILITY_BOOST) && Game.cameraCatchupLatched && Game.isKeyMaskActive(KEYS_FIRE, true)) {
-               Player var1 = Actor.player;
+               Player self = Actor.player;
                Game.sprites[3]
                   .paintAFrame(
                      GameLib.graphics,
                      0,
-                     Game.frameCounter % var1.sprite.getAFrameCount(0),
-                     (var1.xFixed >> 8) - Game.cameraX,
-                     (var1.yFixed >> 8) - Game.cameraY,
-                     var1.drawFlags,
+                     Game.frameCounter % self.sprite.getAFrameCount(0),
+                     (self.xFixed >> 8) - Game.cameraX,
+                     (self.yFixed >> 8) - Game.cameraY,
+                     self.drawFlags,
                      0,
                      0
                   );
@@ -3439,15 +3476,19 @@ final class Player extends Actor {
          }
    }
 
-   public final void handleActorContactMode(Actor var1, int var2, int var3) {
-      switch (var2) {
-         case 1:
+   /**
+    * Called by other actors on contact. Mode 1: stand on {@code actor} (state 3). Mode 4: move toward
+    * {@code actor}, then play {@code animAfterApproach} (state 11).
+    */
+   public final void handleActorContactMode(Actor actor, int mode, int animAfterApproach) {
+      switch (mode) {
+         case CONTACT_STAND_ON:
             Actor.player.updateLandingAnimation();
-            super.attachedActor = var1;
-            if (var1.type == 47) {
-               super.yFixed = var1.bbox[1] - 256;
+            super.attachedActor = actor;
+            if (actor.type == 47) {
+               super.yFixed = actor.bbox[1] - 256;
             } else {
-               super.yFixed = var1.yFixed + var1.bbox[1] - 256;
+               super.yFixed = actor.yFixed + actor.bbox[1] - 256;
             }
 
             if (super.state == STATE_HURT) {
@@ -3457,24 +3498,33 @@ final class Player extends Actor {
             this.setPlayerState(STATE_ON_ACTOR, 0);
             super.velY = 0;
             return;
-         case 4:
-            this.setPlayerState(STATE_APPROACH_TARGET, var3);
+         case CONTACT_APPROACH:
+            this.setPlayerState(STATE_APPROACH_TARGET, animAfterApproach);
             this.setAnim(ANIM_APPROACH_TARGET, 0);
             this.setFacingRelativeSpeed(1, true);
-            pendingInteractionActor = var1;
+            pendingInteractionActor = actor;
       }
    }
 
-   public static void blockInputKeys(int var0, int var1) {
-      disabledKeyMask = var0;
+   /**
+    * Blocks the keys in {@code keyMask} until clearInputBlock (Game.onFrame masks them out); the second
+    * argument is not used.
+    */
+   public static void blockInputKeys(int keyMask, int unusedFrames) {
+      disabledKeyMask = keyMask;
       disabledKeyFramesRemaining = -1;
    }
 
+   /** Ends a key block started by blockInputKeys. */
    public static void clearInputBlock() {
       disabledKeyMask = 0;
       disabledKeyFramesRemaining = 0;
    }
 
+   /**
+    * Inside a region (probably water): runs the air meter params[P_AIR_LEFT] down by two thirds of the
+    * frame time, and starts the death when it runs out. Paused while Game.pausePlayerMeterDrain.
+    */
    private void updateTimedRegionCountdown() {
        if (Game.pausePlayerMeterDrain) {
            return;
@@ -3489,29 +3539,34 @@ final class Player extends Actor {
        }
    }
 
+   /**
+    * Werehog arm throw on fire release: aims at the nearest target ahead (or straight ahead) and throws
+    * the arm actor with the charged power. Returns the throw angle, or -1 without throwing when the
+    * target is within CLOSE_RANGE.
+    */
    private int launchAimedActor() {
       aimTarget = this.findNearestDirectionalTarget(true, false);
-      int var1 = (super.drawFlags & DRAW_FLIP_X) == 0 ? 0 : GameLib.ANGLE_180;
+      int angle = (super.drawFlags & DRAW_FLIP_X) == 0 ? 0 : GameLib.ANGLE_180;
       if (aimTarget != null) {
-         if (Actor.approxDistance(super.xFixed - aimTarget.xFixed, super.yFixed - aimTarget.yFixed) <= 12288) {
+         if (Actor.approxDistance(super.xFixed - aimTarget.xFixed, super.yFixed - aimTarget.yFixed) <= CLOSE_RANGE) {
             return -1;
          }
 
-         var1 = GameLib.atan2(aimTarget.xFixed - super.xFixed, super.yFixed - aimTarget.yFixed);
+         angle = GameLib.atan2(aimTarget.xFixed - super.xFixed, super.yFixed - aimTarget.yFixed);
       }
 
-      this.launchLinkActor(Actor.playerLinkActor.params[4], 0, var1);
-      return var1;
+      this.launchLinkActor(Actor.playerLinkActor.params[4], 0, angle);
+      return angle;
    }
 
    /** Throws the link actor at {@code angle} with a speed from {@code power}. Inlined by the original's optimizer. */
    private void launchLinkActor(int power, int baseAnim, int angle) {
-      if (power > 6) {
-         power = 6;
+      if (power > ARM_MAX_POWER) {
+         power = ARM_MAX_POWER;
       }
 
       Actor.playerLinkActor.setAnim(baseAnim + Actor.getLinkAngleIndex(angle), 0);
-      int speed = 14336 + power * 768;
+      int speed = ARM_THROW_SPEED + power * ARM_THROW_SPEED_PER_POWER;
       Actor.playerLinkActor.drawFlags &= ~DRAW_FLIP_X;
       Actor.playerLinkActor.drawFlags |= super.drawFlags & DRAW_FLIP_X;
       Actor.playerLinkActor.velX = speed * GameLib.sin(angle) >> 8;
@@ -3525,68 +3580,80 @@ final class Player extends Actor {
       Actor.playerLinkActor.updateBoundingBox();
    }
 
-   private Actor findNearestDirectionalTarget(boolean var1, boolean var2) {
-      Actor var3 = null;
-      int var4 = 32768;
-      Actor.scratchInts[0] = 32768;
-      int var9 = 0;
-      boolean var6 = (super.drawFlags & DRAW_FLIP_X) == 0;
-      if (!var1) {
-         var6 = !var6;
+   /**
+    * The nearest targetable actor (ACTOR_TARGETABLE) within TARGET_RANGE, in front of the player ({@code
+    * ahead}) or behind it, and below it ({@code below}, for the homing attack) or not below it; also not
+    * beyond the active camera region's edge. Leaves its distance in Actor.scratchInts[0]. Null if none.
+    */
+   private Actor findNearestDirectionalTarget(boolean ahead, boolean below) {
+      Actor nearest = null;
+      int nearestDistance = TARGET_RANGE;
+      Actor.scratchInts[0] = TARGET_RANGE;
+      int distance = 0;
+      boolean searchRight = (super.drawFlags & DRAW_FLIP_X) == 0;
+      if (!ahead) {
+         searchRight = !searchRight;
       }
 
-      for (int var7 = 0; var7 < Game.activeActorCount; var7++) {
-         Actor var8;
-         if (((var8 = Game.activeActors[var7]).flags & 262144) == 0) {
+      for (int i = 0; i < Game.activeActorCount; i++) {
+         Actor actor;
+         if (((actor = Game.activeActors[i]).flags & ACTOR_TARGETABLE) == 0) {
             continue;
          }
 
-         if (var2) {
-            if (var8.yFixed - super.yFixed < 512) {
+         if (below) {
+            if (actor.yFixed - super.yFixed < 512) {
                continue;
             }
-         } else if (var8.yFixed - super.yFixed > 512) {
+         } else if (actor.yFixed - super.yFixed > 512) {
             continue;
          }
 
-         if (var6) {
-            if (var8.xFixed < super.xFixed) {
+         if (searchRight) {
+            if (actor.xFixed < super.xFixed) {
                continue;
             }
-         } else if (var8.xFixed > super.xFixed) {
+         } else if (actor.xFixed > super.xFixed) {
             continue;
          }
 
-         var9 = Actor.approxDistance(super.xFixed - var8.xFixed, super.yFixed - var8.yFixed);
-         int var10 = -9999;
+         distance = Actor.approxDistance(super.xFixed - actor.xFixed, super.yFixed - actor.yFixed);
+         int cameraBoundDistance = -9999;
          if (Game.activeCameraRegionActor != null) {
-            if (var6) {
-               var10 = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[2], 0);
+            if (searchRight) {
+               cameraBoundDistance = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[2], 0);
             } else {
-               var10 = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[0], 0);
+               cameraBoundDistance = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[0], 0);
             }
          }
 
-         if (var9 <= 32768 && (var10 == -9999 || var9 <= var10) && (var3 == null || var3 != null && var9 < var4)) {
-            var4 = var9;
-            var3 = var8;
-            Actor.scratchInts[0] = var9;
+         if (distance <= TARGET_RANGE && (cameraBoundDistance == -9999 || distance <= cameraBoundDistance) && (nearest == null || nearest != null && distance < nearestDistance)) {
+            nearestDistance = distance;
+            nearest = actor;
+            Actor.scratchInts[0] = distance;
          }
       }
 
-      return var3;
+      return nearest;
    }
 
-   private void updateComboAnimation(boolean var1) {
+   /**
+    * State 10: runs the werehog's melee combo. A fire press within the timing window moves on to the next
+    * hit when the current one ends; otherwise the combo ends and the previous state comes back. With
+    * {@code reset} it only clears the press timing (called when a combo starts). Falls if the actor it
+    * stands on is gone.
+    */
+   private void updateComboAnimation(boolean reset) {
       if (super.attachedActor != null && !super.attachedActor.overlapsActorWithVerticalAdjustment(this, false)) {
          super.attachedActor = null;
          this.setPlayerState(STATE_AIRBORNE, 0);
          return;
-      } else if (var1) {
+      } else if (reset) {
          lastComboPressFrame = 0;
          comboPressWithinWindow = false;
          return;
       } else {
+         // Fire pressed again soon enough (within 6 frames of the last press, or 3 frames ago) queues the next hit
          if (Game.isKeyMaskActive(KEYS_FIRE, false)) {
             comboPressWithinWindow = Game.frameCounter - lastComboPressFrame < 6;
             lastComboPressFrame = Game.frameCounter;
@@ -3598,51 +3665,52 @@ final class Player extends Actor {
             comboPressWithinWindow = false;
          }
 
-         boolean var2 = false;
-         boolean var3 = comboPressWithinWindow || Game.frameCounter - lastComboPressFrame < 3;
+         boolean comboEnded = false;
+         boolean nextHitQueued = comboPressWithinWindow || Game.frameCounter - lastComboPressFrame < 3;
          switch (this.getAnim()) {
-            case 226:
+            case ANIM_COMBO_1:
                this.setFacingRelativeSpeed(512, true);
                super.params[27] = 2;
                if (this.hasAnimationCompleted()) {
-                  if (var3) {
+                  if (nextHitQueued) {
                      this.setAnim(ANIM_COMBO_2, 0);
                   } else {
-                     var2 = true;
+                     comboEnded = true;
                   }
                }
                break;
-            case 227:
+            case ANIM_COMBO_2:
                this.setFacingRelativeSpeed(512, true);
                super.params[27] = 2;
                if (this.hasAnimationCompleted()) {
-                  if (var3) {
+                  if (nextHitQueued) {
                      if (this.findNearestDirectionalTarget(true, false) != null && GameLib.randomInt() % 2 == 0) {
                         this.setAnim(ANIM_COMBO_FINISH_B, 0);
                      } else {
                         this.setAnim(ANIM_COMBO_FINISH_A, 0);
                      }
                   } else {
-                     var2 = true;
+                     comboEnded = true;
                   }
                }
                break;
-            case 228:
-            case 229:
+            case ANIM_COMBO_FINISH_A:
+            case ANIM_COMBO_FINISH_B:
                this.setFacingRelativeSpeed(512, true);
                super.params[27] = 5;
                if (this.hasAnimationCompleted()) {
-                  var2 = true;
+                  comboEnded = true;
                }
                break;
             case 230:
+               // 230 to 232: a second combo string; nothing in this class starts it
                if (this.hasAnimationCompleted()) {
                   this.previousState = STATE_GROUND;
                   this.previousStateArg = 0;
-                  if (var3) {
+                  if (nextHitQueued) {
                      this.setAnim(231, 0);
                   } else {
-                     var2 = true;
+                     comboEnded = true;
                   }
                }
                break;
@@ -3650,10 +3718,10 @@ final class Player extends Actor {
                if (this.hasAnimationCompleted()) {
                   this.previousState = STATE_GROUND;
                   this.previousStateArg = 0;
-                  if (var3) {
+                  if (nextHitQueued) {
                      this.setAnim(232, 0);
                   } else {
-                     var2 = true;
+                     comboEnded = true;
                   }
                }
                break;
@@ -3661,16 +3729,17 @@ final class Player extends Actor {
                if (this.hasAnimationCompleted()) {
                   this.previousState = STATE_GROUND;
                   this.previousStateArg = 0;
-                  var2 = true;
+                  comboEnded = true;
                }
          }
 
-         if (var2) {
+         if (comboEnded) {
             lastComboPressFrame = 0;
             comboPressWithinWindow = false;
          }
 
-         if (var2) {
+         // Combo over: return to the state before it (state 11 becomes the ground state)
+         if (comboEnded) {
             if (this.previousState == STATE_APPROACH_TARGET) {
                this.previousState = STATE_GROUND;
                this.previousStateArg = 0;
