@@ -1,7 +1,85 @@
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 
+/**
+ * A sprite file: modules (rectangles of palette-indexed pixels, or simple shapes), frames (lists
+ * of placed modules, or of other frames), and animations (timed lists of frames). Decodes module
+ * pixels with the current palette into images, optionally cached, and draws frames and
+ * animation frames with flips. A sprite can also be a bitmap font: one frame per character, with
+ * text measuring, wrapping and drawing.
+ */
 public final class Sprite {
+   /** Sprite flag: the module table stores image x, y positions. */
+   private static final int FLAG_MODULE_POSITIONS = 32;
+   /** Sprite flag: module widths and heights are shorts, not bytes. */
+   private static final int FLAG_MODULE_SIZE_SHORT = 16;
+   /** Sprite flag: each frame module has a palette byte. */
+   private static final int FLAG_FMODULE_PALETTE = 16384;
+   /** Sprite flag: frames have collision / bounding rectangles. */
+   private static final int FLAG_FRAME_RECTS = 32768;
+   /** Sprite flag: frame rectangles and frame bounds are shorts, not bytes. */
+   private static final int FLAG_RECTS_SHORT = 1024;
+   /** Sprite flag: module pixel data sizes are ints, not shorts. */
+   private static final int FLAG_MODULE_DATA_INT_SIZE = 128;
+   /** Sprite flag: palettes and module pixel data follow the tables. */
+   private static final int FLAG_HAS_IMAGE_DATA = 16777216;
+   /** Module type: palette-indexed pixels. */
+   private static final int MODULE_IMAGE = 0;
+   /** Module type: rectangle outline in the module color. */
+   private static final int MODULE_RECT = 1;
+   /** Module type: filled rectangle in the module color. */
+   private static final int MODULE_FILL_RECT = 2;
+   /** Module type: arc outline (start angle and arc angle stored as shape data). */
+   private static final int MODULE_ARC = 3;
+   /** Module type: filled arc. */
+   private static final int MODULE_FILL_ARC = 4;
+   /** Module type: a size with nothing to draw. */
+   private static final int MODULE_SIZE_ONLY = 5;
+   /** Module type: triangle outline (two corner offsets stored as shape data). */
+   private static final int MODULE_TRIANGLE = 6;
+   /** Module type: filled triangle. */
+   private static final int MODULE_FILL_TRIANGLE = 7;
+   /** Flip flag: mirrored horizontally. */
+   private static final int FLIP_X = 1;
+   /** Flip flag: mirrored vertically. */
+   private static final int FLIP_Y = 2;
+   /** Flip flag: rotated 90 degrees (width and height swap). */
+   private static final int ROTATE_90 = 4;
+   /** The flip bits of a frame module's or animation frame's flags. */
+   private static final int FLIP_BITS = 15;
+   /** Frame module flag: the entry places a whole frame, not a module. */
+   private static final int FMODULE_IS_FRAME = 16;
+   /** Animation frame flags: bits 8 and 9 of the frame index (shifted left by 2). */
+   private static final int AFRAME_FRAME_HIGH_BITS = 192;
+   /** Palette format: 32-bit ARGB 8888. */
+   private static final short PALETTE_ARGB8888 = (short) 0x8888;
+   /** Palette format: 16-bit ARGB 4444. */
+   private static final short PALETTE_ARGB4444 = 0x4444;
+   /** Palette format: 16-bit ARGB 1555. */
+   private static final short PALETTE_ARGB1555 = 0x5515;
+   /** Palette format: 16-bit RGB 565 (magenta meant to be transparent; see loadImageData). */
+   private static final short PALETTE_RGB565 = 0x6505;
+   /** Pixel encoding: run-length bytes, color index in the low bits and run length above them. */
+   private static final short PIXELS_RLE_PACKED = 0x64F0;
+   /** Pixel encoding: a byte over 127 is a run of (byte - 128) pixels of the next byte's color; else one pixel. */
+   private static final short PIXELS_RLE = 0x27F1;
+   /** Pixel encoding: a byte over 127 is followed by (byte - 128) single pixels; else the next color repeats byte times. */
+   private static final short PIXELS_RLE_LITERALS = 0x56F2;
+   /** Pixel encoding: 4 bits per pixel. */
+   private static final short PIXELS_4BPP = 0x1600;
+   /** Pixel encoding: 2 bits per pixel. */
+   private static final short PIXELS_2BPP = 0x0400;
+   /** Pixel encoding: 1 bit per pixel. */
+   private static final short PIXELS_1BPP = 0x0200;
+   /** Pixel encoding: 8 bits per pixel. */
+   private static final short PIXELS_8BPP = 0x5602;
+   /** {@code boundsMode}: paintModule only grows the bounds box, drawing nothing. */
+   private static final int BOUNDS_MEASURE = 1;
+   /** Text control character: the next character selects a palette (255 = back to the saved one). */
+   private static final int TEXT_SET_PALETTE = 1;
+   /** Text control character: the next character is a raw frame index. */
+   private static final int TEXT_RAW_FRAME = 2;
+
    private static byte[] PNG_SIGNATURE = new byte[]{-119, 80, 78, 71, 13, 10, 26, 10};
    private static byte[] PNG_IHDR = new byte[]{73, 72, 68, 82};
    private static byte[] PNG_PLTE = new byte[]{80, 76, 84, 69};
@@ -88,8 +166,9 @@ public final class Sprite {
    private static int boundsMaxY;
    private static int[] tempRect = new int[4];
 
-   final void load(byte[] var1, int var2) {
-      this.loadFromBytes(var1, getDataStart(), getDefaultPaletteMask(), true, null);
+   /** Loads the sprite from sprite file {@code data} (a pack entry). {@code unused} is ignored (the game passes 0). */
+   final void load(byte[] data, int unused) {
+      this.loadFromBytes(data, getDataStart(), getDefaultPaletteMask(), true, null);
    }
 
    /** Parses a whole sprite file starting at {@code offset}. Inlined by the original's optimizer. */
@@ -101,6 +180,7 @@ public final class Sprite {
          }
 
          System.gc();
+         // Skip the 2-byte version, then read the FLAG_* bits
          offset++;
          offset++;
          this.flags = (data[offset++] & 255) + ((data[offset++] & 255) << 8) + ((data[offset++] & 255) << 16) + ((data[offset++] & 255) << 24);
@@ -114,14 +194,14 @@ public final class Sprite {
             return;
          }
 
-         if ((this.flags & 16777216) != 0) {
+         if ((this.flags & FLAG_HAS_IMAGE_DATA) != 0) {
             offset = this.loadImageData(offset, data, paletteMask, loadImages);
          }
 
          this.moduleRemaps = new short[16][];
          this.currentRemap = -1;
          System.gc();
-      } catch (Exception var7) {
+      } catch (Exception e) {
       }
    }
 
@@ -164,6 +244,7 @@ public final class Sprite {
    private int loadModules(int offset, byte[] data) {
       this.moduleCount = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
       if (this.moduleCount > 0) {
+         // 34 = FLAG_MODULE_POSITIONS (32) or 2 (meaning unknown)
          if ((this.flags & 34) != 0) {
             this.moduleImageX = new short[this.moduleCount];
             this.moduleImageY = new short[this.moduleCount];
@@ -179,64 +260,65 @@ public final class Sprite {
          boolean hasColor = false;
          boolean hasImagePos = false;
          boolean hasSize = false;
-         boolean hasLine = false;
-         boolean hasQuad = false;
+         boolean hasArc = false;
+         boolean hasTriangle = false;
 
          for (int i = 0; i < this.moduleCount; i++) {
-            hasLine = false;
-            hasQuad = false;
+            hasArc = false;
+            hasTriangle = false;
+            // A leading marker byte gives the module type and which fields follow
             if ((data[offset] & 255) == 0) {
                offset++;
-               this.moduleType[i] = 0;
+               this.moduleType[i] = MODULE_IMAGE;
                hasColor = false;
                hasImagePos = true;
                hasSize = true;
             } else if ((data[offset] & 255) == 255) {
                offset++;
-               this.moduleType[i] = 1;
+               this.moduleType[i] = MODULE_RECT;
                hasColor = true;
                hasImagePos = false;
                hasSize = true;
             } else if ((data[offset] & 255) == 254) {
                offset++;
-               this.moduleType[i] = 2;
+               this.moduleType[i] = MODULE_FILL_RECT;
                hasColor = true;
                hasImagePos = false;
                hasSize = true;
             } else if ((data[offset] & 255) == 253) {
                offset++;
-               this.moduleType[i] = 5;
+               this.moduleType[i] = MODULE_SIZE_ONLY;
                hasColor = false;
                hasImagePos = false;
                hasSize = true;
             } else if ((data[offset] & 255) == 252) {
                offset++;
-               this.moduleType[i] = 3;
+               this.moduleType[i] = MODULE_ARC;
                hasColor = true;
                hasImagePos = false;
                hasSize = true;
-               hasLine = true;
+               hasArc = true;
             } else if ((data[offset] & 255) == 251) {
                offset++;
-               this.moduleType[i] = 4;
+               this.moduleType[i] = MODULE_FILL_ARC;
                hasColor = true;
                hasImagePos = false;
                hasSize = true;
-               hasLine = true;
+               hasArc = true;
             } else if ((data[offset] & 255) == 250) {
                offset++;
-               this.moduleType[i] = 6;
+               this.moduleType[i] = MODULE_TRIANGLE;
                hasColor = true;
                hasImagePos = false;
                hasSize = false;
-               hasQuad = true;
+               hasTriangle = true;
             } else if ((data[offset] & 255) == 249) {
                offset++;
-               this.moduleType[i] = 7;
+               this.moduleType[i] = MODULE_FILL_TRIANGLE;
                hasColor = true;
                hasImagePos = false;
                hasSize = false;
-               hasQuad = true;
+               hasTriangle = true;
             }
 
             if (hasColor) {
@@ -246,13 +328,13 @@ public final class Sprite {
                   + ((data[offset++] & 255) << 24);
             }
 
-            if (hasImagePos && (this.flags & 32) != 0) {
+            if (hasImagePos && (this.flags & FLAG_MODULE_POSITIONS) != 0) {
                this.moduleImageX[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
                this.moduleImageY[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
             }
 
             if (hasSize) {
-               if ((this.flags & 16) == 0) {
+               if ((this.flags & FLAG_MODULE_SIZE_SHORT) == 0) {
                   this.moduleWidth[i] = (short)(data[offset++] & 255);
                   this.moduleHeight[i] = (short)(data[offset++] & 255);
                } else {
@@ -261,35 +343,38 @@ public final class Sprite {
                }
             }
 
-            if (hasLine) {
+            if (hasArc) {
                if (shapes == null) {
                   shapes = new short[this.moduleCount][];
                }
 
-               short[] line;
-               (line = new short[2])[0] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-               line[1] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-               shapes[i] = line;
+               // Start angle, arc angle
+               short[] arc;
+               (arc = new short[2])[0] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               arc[1] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               shapes[i] = arc;
                shapeCount++;
                shapeDataLength += 2;
             }
 
-            if (hasQuad) {
+            if (hasTriangle) {
                if (shapes == null) {
                   shapes = new short[this.moduleCount][];
                }
 
-               short[] quad;
-               (quad = new short[4])[0] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-               quad[1] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-               quad[2] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-               quad[3] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-               shapes[i] = quad;
+               // Offsets of the second and third corners from the first
+               short[] triangle;
+               (triangle = new short[4])[0] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               triangle[1] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               triangle[2] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               triangle[3] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
+               shapes[i] = triangle;
                shapeCount++;
                shapeDataLength += 4;
             }
          }
 
+         // Pack the shape data into one array, indexed by (module, data start) pairs
          if (shapeCount > 0) {
             this.moduleShapeData = new short[shapeDataLength];
             this.moduleShapeIndex = new short[shapeCount << 1];
@@ -298,9 +383,9 @@ public final class Sprite {
 
             for (short m = 0; m < this.moduleCount; m++) {
                byte length;
-               if (this.moduleType[m] == 3 || this.moduleType[m] == 4) {
+               if (this.moduleType[m] == MODULE_ARC || this.moduleType[m] == MODULE_FILL_ARC) {
                   length = 2;
-               } else if (this.moduleType[m] == 6 || this.moduleType[m] == 7) {
+               } else if (this.moduleType[m] == MODULE_TRIANGLE || this.moduleType[m] == MODULE_FILL_TRIANGLE) {
                   length = 4;
                } else {
                   length = -1;
@@ -333,7 +418,7 @@ public final class Sprite {
          this.fmoduleX = new byte[count];
          this.fmoduleY = new byte[count];
          this.fmoduleFlags = new byte[count];
-         if ((this.flags & 16384) != 0) {
+         if ((this.flags & FLAG_FMODULE_PALETTE) != 0) {
             this.fmodulePalette = new byte[count];
          }
 
@@ -341,7 +426,7 @@ public final class Sprite {
             this.fmoduleModule[i] = data[offset++];
             this.fmoduleX[i] = data[offset++];
             this.fmoduleY[i] = data[offset++];
-            if ((this.flags & 16384) != 0) {
+            if ((this.flags & FLAG_FMODULE_PALETTE) != 0) {
                this.fmodulePalette[i] = data[offset++];
             }
 
@@ -354,9 +439,9 @@ public final class Sprite {
 
    /** Reads the frame rectangles and the frame table. Inlined by the original's optimizer. */
    private int loadFrames(int offset, byte[] data) {
-      if ((this.flags & 32768) != 0) {
+      if ((this.flags & FLAG_FRAME_RECTS) != 0) {
          short rectCount = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-         if ((this.flags & 1024) == 0) {
+         if ((this.flags & FLAG_RECTS_SHORT) == 0) {
             this.frameRects = new byte[rectCount << 2];
             System.arraycopy(data, offset, this.frameRects, 0, rectCount << 2);
             offset += rectCount << 2;
@@ -370,7 +455,7 @@ public final class Sprite {
       if ((count = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8))) > 0) {
          this.frameModuleCount = new byte[count];
          this.frameFirstModule = new short[count];
-         if ((this.flags & 32768) != 0) {
+         if ((this.flags & FLAG_FRAME_RECTS) != 0) {
             this.frameFirstRect = new short[count + 1];
          }
 
@@ -380,17 +465,18 @@ public final class Sprite {
             this.frameModuleCount[i] = data[offset++];
             offset++;
             this.frameFirstModule[i] = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-            if ((this.flags & 32768) != 0 && (this.flags & 32768) != 0) {
+            if ((this.flags & FLAG_FRAME_RECTS) != 0 && (this.flags & FLAG_FRAME_RECTS) != 0) {
                this.frameFirstRect[i] = rectIndex;
                rectIndex = (short)(rectIndex + data[offset++]);
             }
          }
 
-         if ((this.flags & 32768) != 0) {
+         if ((this.flags & FLAG_FRAME_RECTS) != 0) {
             this.frameFirstRect[this.frameFirstRect.length - 1] = rectIndex;
          }
 
-         if ((this.flags & 1024) == 0) {
+         // Skip the stored frame bounds (4 bytes or 4 shorts per frame)
+         if ((this.flags & FLAG_RECTS_SHORT) == 0) {
             offset += count << 2;
          } else {
             offset += count << 3;
@@ -442,7 +528,8 @@ public final class Sprite {
    /** Reads the palettes and the module pixel data. Inlined by the original's optimizer. */
    private int loadImageData(int offset, byte[] data, int paletteMask, boolean loadImages) {
       ignoreImageOptions(paletteMask, loadImages);
-      if ((this.flags & 16777216) != 0 && offset < data.length) {
+      if ((this.flags & FLAG_HAS_IMAGE_DATA) != 0 && offset < data.length) {
+         // Palettes, converted to ARGB 8888
          short format = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
          this.paletteCount = data[offset++] & 255;
          this.colorsPerPalette = data[offset++] & 255;
@@ -457,7 +544,7 @@ public final class Sprite {
          paletteLoop:
          for (int p = 0; p < this.paletteCount; p++) {
             this.palettes[p] = new int[this.colorsPerPalette];
-            if (format == -30584) {
+            if (format == PALETTE_ARGB8888) {
                for (int c = 0; ; c++) {
                   if (c >= this.colorsPerPalette) {
                      continue paletteLoop;
@@ -473,63 +560,66 @@ public final class Sprite {
                            )
                            & 0xFF000000
                      )
-                     != -16777216) {
+                     != 0xFF000000) {
                      this.hasTransparency = true;
                   }
 
                   this.palettes[p][c] = color;
                }
-            } else if (format == 17476) {
+            } else if (format == PALETTE_ARGB4444) {
                for (int c = 0; ; c++) {
                   if (c >= this.colorsPerPalette) {
                      continue paletteLoop;
                   }
 
                   short color;
-                  if (((color = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8))) & '\uf000') != 61440) {
+                  if (((color = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8))) & 0xF000) != 0xF000) {
                      this.hasTransparency = true;
                   }
 
-                  this.palettes[p][c] = (color & '\uf000') << 16
-                     | (color & '\uf000') << 12
-                     | (color & 3840) << 12
-                     | (color & 3840) << 8
-                     | (color & 240) << 8
-                     | (color & 240) << 4
-                     | (color & 15) << 4
-                     | color & 15;
+                  this.palettes[p][c] = (color & 0xF000) << 16
+                     | (color & 0xF000) << 12
+                     | (color & 0x0F00) << 12
+                     | (color & 0x0F00) << 8
+                     | (color & 0x00F0) << 8
+                     | (color & 0x00F0) << 4
+                     | (color & 0x000F) << 4
+                     | color & 0x000F;
                }
-            } else if (format == 21781) {
+            } else if (format == PALETTE_ARGB1555) {
                for (int c = 0; ; c++) {
                   if (c >= this.colorsPerPalette) {
                      continue paletteLoop;
                   }
 
                   short color = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-                  int alpha = -16777216;
-                  if ((color & '耀') != 32768) {
+                  int alpha = 0xFF000000;
+                  if ((color & 0x8000) != 0x8000) {
                      alpha = 0;
                      this.hasTransparency = true;
                   }
 
-                  this.palettes[p][c] = alpha | (color & 31744) << 9 | (color & 992) << 6 | (color & 31) << 3;
+                  this.palettes[p][c] = alpha | (color & 0x7C00) << 9 | (color & 0x03E0) << 6 | (color & 0x001F) << 3;
                }
-            } else if (format == 25861) {
+            } else if (format == PALETTE_RGB565) {
                for (int c = 0; c < this.colorsPerPalette; c++) {
                   short color = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-                  int alpha = -16777216;
-                  if (color == '\uf81f') {
+                  int alpha = 0xFF000000;
+                  // Note (bug in the original): never true. color is a sign-extended short and
+                  // 0xF81F (magenta) is the int 63519, so magenta stays opaque.
+                  if (color == 0xF81F) {
                      alpha = 0;
                      this.hasTransparency = true;
                   }
 
-                  this.palettes[p][c] = alpha | (color & '\uf800') << 8 | (color & 2016) << 5 | (color & 31) << 3;
+                  this.palettes[p][c] = alpha | (color & 0xF800) << 8 | (color & 0x07E0) << 5 | (color & 0x001F) << 3;
                }
             }
          }
 
+         // Pixel encoding; the packed run-length one needs the bits per color index
          this.pixelFormat = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
-         if (this.pixelFormat == 25840) {
+         if (this.pixelFormat == PIXELS_RLE_PACKED) {
             int rest = this.colorsPerPalette - 1;
             this.pixelMask = 1;
 
@@ -541,6 +631,7 @@ public final class Sprite {
             this.pixelMask--;
          }
 
+         // Module pixel data: one pass for the offsets and total size, one to copy
          if (this.moduleCount > 0) {
             this.moduleDataOffset = new int[this.moduleCount];
             int total = 0;
@@ -548,7 +639,7 @@ public final class Sprite {
 
             for (int m = 0; m < this.moduleCount; m++) {
                int size;
-               if ((this.flags & 128) != 0) {
+               if ((this.flags & FLAG_MODULE_DATA_INT_SIZE) != 0) {
                   size = (data[offset++] & 255) + ((data[offset++] & 255) << 8) + ((data[offset++] & 255) << 16) + ((data[offset++] & 255) << 24);
                } else {
                   size = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
@@ -564,7 +655,7 @@ public final class Sprite {
 
             for (int m = 0; m < this.moduleCount; m++) {
                int size;
-               if ((this.flags & 128) != 0) {
+               if ((this.flags & FLAG_MODULE_DATA_INT_SIZE) != 0) {
                   size = (data[offset++] & 255) + ((data[offset++] & 255) << 8) + ((data[offset++] & 255) << 16) + ((data[offset++] & 255) << 24);
                } else {
                   size = (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
@@ -579,38 +670,52 @@ public final class Sprite {
       return offset;
    }
 
-   final int getAFrameTime(int var1, int var2) {
-      return this.aframeTime[this.animFirstAFrame[var1] + var2] & 0xFF;
+   /** Returns how long frame {@code aframe} of animation {@code anim} lasts, in frame-time units. */
+   final int getAFrameTime(int anim, int aframe) {
+      return this.aframeTime[this.animFirstAFrame[anim] + aframe] & 0xFF;
    }
 
-   final int getAFrameCount(int var1) {
-      return this.animFrameCount[var1] & 0xFF;
+   /** Returns the number of frames in animation {@code anim}. */
+   final int getAFrameCount(int anim) {
+      return this.animFrameCount[anim] & 0xFF;
    }
 
-   private int getModuleWidth(int var1) {
-      return this.moduleWidth[var1] & 65535;
+   /** Returns the width of module {@code module}. */
+   private int getModuleWidth(int module) {
+      return this.moduleWidth[module] & 65535;
    }
 
-   private int getModuleHeight(int var1) {
-      return this.moduleHeight[var1] & 65535;
+   /** Returns the height of module {@code module}. */
+   private int getModuleHeight(int module) {
+      return this.moduleHeight[module] & 65535;
    }
 
-   final int getFrameWidth(int var1) {
-      this.getFrameBounds(tempRect, var1, 0, 0, 0);
+   /** Returns the width of the area frame {@code frame} covers. */
+   final int getFrameWidth(int frame) {
+      this.getFrameBounds(tempRect, frame, 0, 0, 0);
       return tempRect[2] - tempRect[0];
    }
 
-   final int getFrameHeight(int var1) {
-      this.getFrameBounds(tempRect, var1, 0, 0, 0);
+   /** Returns the height of the area frame {@code frame} covers. */
+   final int getFrameHeight(int frame) {
+      this.getFrameBounds(tempRect, frame, 0, 0, 0);
       return tempRect[3] - tempRect[1];
    }
 
-   private int getFrameFirstModuleX(int var1, int var2) {
-      return this.getModuleX(this.frameFirstModule[var1]);
+   /**
+    * Returns the x offset of the first module of frame {@code frame}. Fonts store each
+    * character's advance width there. {@code unused} is ignored.
+    */
+   private int getFrameFirstModuleX(int frame, int unused) {
+      return this.getModuleX(this.frameFirstModule[frame]);
    }
 
-   private int getFrame0ModuleY(int var1, int var2) {
-      return this.getModuleY(this.frameFirstModule[0] + var2);
+   /**
+    * Returns the y offset of module {@code index} of frame 0. Fonts store their metrics there.
+    * {@code unused} is ignored (callers pass 0).
+    */
+   private int getFrame0ModuleY(int unused, int index) {
+      return this.getModuleY(this.frameFirstModule[0] + index);
    }
 
    /** X offset of frame module {@code index}. Inlined by the original's optimizer. */
@@ -623,28 +728,34 @@ public final class Sprite {
       return this.fmoduleY[index];
    }
 
-   final int getAFrameFrame(int var1, int var2) {
-      int var3 = this.animFirstAFrame[var1] + var2;
-      return this.aframeFrame[var3] & 0xFF | (this.aframeFlags[var3] & 192) << 2;
+   /** Returns the frame shown by frame {@code aframe} of animation {@code anim}. */
+   final int getAFrameFrame(int anim, int aframe) {
+      int index = this.animFirstAFrame[anim] + aframe;
+      return this.aframeFrame[index] & 0xFF | (this.aframeFlags[index] & AFRAME_FRAME_HIGH_BITS) << 2;
    }
 
-   final void getAFrameBounds(int[] var1, int var2, int var3, int var4, int var5, int var6) {
+   /**
+    * Stores in {@code out} the box (min x, min y, max x, max y) that frame {@code aframe} of
+    * animation {@code anim} covers when drawn at 0, 0 with {@code flipFlags}, by "drawing" it in
+    * measuring mode. {@code unusedX} and {@code unusedY} are ignored.
+    */
+   final void getAFrameBounds(int[] out, int anim, int aframe, int unusedX, int unusedY, int flipFlags) {
       boundsMinX = Integer.MAX_VALUE;
       boundsMinY = Integer.MAX_VALUE;
       boundsMaxX = Integer.MIN_VALUE;
       boundsMaxY = Integer.MIN_VALUE;
-      boundsMode = 1;
-      this.paintAFrameAt(null, var2, var3, getBoundsOrigin(), getBoundsOrigin(), var6);
+      boundsMode = BOUNDS_MEASURE;
+      this.paintAFrameAt(null, anim, aframe, getBoundsOrigin(), getBoundsOrigin(), flipFlags);
       boundsMode = 0;
-      var1[0] = boundsMinX;
-      var1[1] = boundsMinY;
-      var1[2] = boundsMaxX;
-      var1[3] = boundsMaxY;
+      out[0] = boundsMinX;
+      out[1] = boundsMinY;
+      out[2] = boundsMaxX;
+      out[3] = boundsMaxY;
    }
 
    /** Paints frame {@code frame} of animation {@code anim} at x, y. Inlined by the original's optimizer. */
-   private void paintAFrameAt(Graphics g, int anim, int frame, int x, int y, int flags) {
-      this.paintAFrame(g, anim, frame, x, y, flags, 0, 0);
+   private void paintAFrameAt(Graphics g, int anim, int frame, int x, int y, int flipFlags) {
+      this.paintAFrame(g, anim, frame, x, y, flipFlags, 0, 0);
    }
 
    /**
@@ -656,20 +767,25 @@ public final class Sprite {
       return 0;
    }
 
-   private void getFrameBounds(int[] var1, int var2, int var3, int var4, int var5) {
+   /**
+    * Stores in {@code out} the box (min x, min y, max x, max y) that frame {@code frame} covers
+    * when drawn unflipped at 0, 0. The other arguments are ignored.
+    */
+   private void getFrameBounds(int[] out, int frame, int unusedX, int unusedY, int unusedFlags) {
       boundsMinX = Integer.MAX_VALUE;
       boundsMinY = Integer.MAX_VALUE;
       boundsMaxX = Integer.MIN_VALUE;
       boundsMaxY = Integer.MIN_VALUE;
-      boundsMode = 1;
-      this.paintFrame((Graphics)null, var2, 0, 0, 0);
+      boundsMode = BOUNDS_MEASURE;
+      this.paintFrame((Graphics)null, frame, 0, 0, 0);
       boundsMode = 0;
-      var1[0] = boundsMinX;
-      var1[1] = boundsMinY;
-      var1[2] = boundsMaxX;
-      var1[3] = boundsMaxY;
+      out[0] = boundsMinX;
+      out[1] = boundsMinY;
+      out[2] = boundsMaxX;
+      out[3] = boundsMaxY;
    }
 
+   /** Returns the number of frames. */
    final int getFrameCount() {
       if (this.frameModuleCount == null) {
           return 0;
@@ -678,22 +794,28 @@ public final class Sprite {
       }
    }
 
-   final int getFrameRectCount(int var1) {
+   /** Returns the number of rectangles of frame {@code frame} (0 if the sprite has none). */
+   final int getFrameRectCount(int frame) {
       if (this.frameFirstRect != null) {
-          return this.frameFirstRect[var1 + 1] - this.frameFirstRect[var1];
+          return this.frameFirstRect[frame + 1] - this.frameFirstRect[frame];
       } else {
           return 0;
       }
    }
 
-   final void getAFrameRect(int var1, int var2, int var3, int[] var4, int var5) {
-      int var6 = this.animFirstAFrame[var1] + var2;
-      int var8 = this.aframeFrame[var6] & 255 | (this.aframeFlags[var6] & 192) << 2;
-      this.getFrameRect(var8, var3, var4, var5 ^ this.aframeFlags[var6] & 15);
+   /**
+    * Stores in {@code out} (x, y, width, height) rectangle {@code rect} of the frame shown by
+    * frame {@code aframe} of animation {@code anim}, flipped by {@code flipFlags} and the
+    * animation frame's own flips. Used for actor collision boxes.
+    */
+   final void getAFrameRect(int anim, int aframe, int rect, int[] out, int flipFlags) {
+      int index = this.animFirstAFrame[anim] + aframe;
+      int frame = this.aframeFrame[index] & 255 | (this.aframeFlags[index] & AFRAME_FRAME_HIGH_BITS) << 2;
+      this.getFrameRect(frame, rect, out, flipFlags ^ this.aframeFlags[index] & FLIP_BITS);
    }
 
-   /** Copies rectangle {@code rect} of frame {@code frame}, flipped by {@code flags}, into {@code out}. Inlined by the original's optimizer. */
-   private void getFrameRect(int frame, int rect, int[] out, int flags) {
+   /** Copies rectangle {@code rect} of frame {@code frame}, flipped by {@code flipFlags}, into {@code out}. Inlined by the original's optimizer. */
+   private void getFrameRect(int frame, int rect, int[] out, int flipFlags) {
       if (this.frameFirstRect != null && out != null) {
          short first = this.frameFirstRect[frame];
          short end;
@@ -701,6 +823,7 @@ public final class Sprite {
          int offset;
          if ((count = (end = this.frameFirstRect[frame + 1]) - first) > 0 && rect < count) {
             offset = first + rect << 2;
+            // Note: with FLAG_RECTS_SHORT (frameRectsShort) out is left as it was
             if (this.frameRects != null) {
                out[0] = this.frameRects[offset];
                out[1] = this.frameRects[offset + 1];
@@ -708,11 +831,11 @@ public final class Sprite {
                out[3] = this.frameRects[offset + 3] & 255;
             }
 
-            if ((flags & 1) != 0) {
+            if ((flipFlags & FLIP_X) != 0) {
                out[0] = -out[0] - out[2];
             }
 
-            if ((flags & 2) != 0) {
+            if ((flipFlags & FLIP_Y) != 0) {
                out[1] = -out[1] - out[3];
             }
          } else {
@@ -724,24 +847,29 @@ public final class Sprite {
       }
    }
 
-   final void paintAFrame(Graphics var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8) {
-      int var9 = this.animFirstAFrame[var2] + var3;
-      int var11 = this.aframeFrame[var9] & 255 | (this.aframeFlags[var9] & 192) << 2;
-      int var14;
-      if ((var6 & 1) != 0) {
-         var14 = 0 + this.getAFrameX(var9);
+   /**
+    * Draws frame {@code aframe} of animation {@code anim} at ({@code x}, {@code y}) with
+    * {@code flipFlags}, applying the animation frame's offset (mirrored by the flips) and its
+    * own flips. {@code unusedX} and {@code unusedY} are ignored (callers pass 0).
+    */
+   final void paintAFrame(Graphics g, int anim, int aframe, int x, int y, int flipFlags, int unusedX, int unusedY) {
+      int index = this.animFirstAFrame[anim] + aframe;
+      int frame = this.aframeFrame[index] & 255 | (this.aframeFlags[index] & AFRAME_FRAME_HIGH_BITS) << 2;
+      int offsetX;
+      if ((flipFlags & FLIP_X) != 0) {
+         offsetX = 0 + this.getAFrameX(index);
       } else {
-         var14 = 0 - this.getAFrameX(var9);
+         offsetX = 0 - this.getAFrameX(index);
       }
 
-      int var19;
-      if ((var6 & 2) != 0) {
-         var19 = 0 + this.getAFrameY(var9);
+      int offsetY;
+      if ((flipFlags & FLIP_Y) != 0) {
+         offsetY = 0 + this.getAFrameY(index);
       } else {
-         var19 = 0 - this.getAFrameY(var9);
+         offsetY = 0 - this.getAFrameY(index);
       }
 
-      this.paintFrameAt(var1, var11, var4 - var14, var5 - var19, var6 ^ this.aframeFlags[var9] & 15, var14, var19);
+      this.paintFrameAt(g, frame, x - offsetX, y - offsetY, flipFlags ^ this.aframeFlags[index] & FLIP_BITS, offsetX, offsetY);
    }
 
    /** X offset of animation frame {@code index}. Inlined by the original's optimizer. */
@@ -754,61 +882,72 @@ public final class Sprite {
       return this.aframeY[index];
    }
 
-   final void paintFrame(Graphics var1, int var2, int var3, int var4, int var5) {
-      this.paintFrameAt(var1, var2, var3, var4, var5, 0, 0);
+   /** Draws frame {@code frame} at ({@code x}, {@code y}) with {@code flipFlags}. */
+   final void paintFrame(Graphics g, int frame, int x, int y, int flipFlags) {
+      this.paintFrameAt(g, frame, x, y, flipFlags, 0, 0);
    }
 
-   private void paintFrameAt(Graphics var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-      int var8 = this.frameModuleCount[var2] & 255;
+   /**
+    * Draws every module of frame {@code frame} at ({@code x}, {@code y}) with {@code flipFlags}.
+    * {@code offsetX} and {@code offsetY} are only passed along, never used.
+    */
+   private void paintFrameAt(Graphics g, int frame, int x, int y, int flipFlags, int offsetX, int offsetY) {
+      int count = this.frameModuleCount[frame] & 255;
 
-      for (int var9 = 0; var9 < var8; var9++) {
-         this.paintFrameModule(var1, var2, var9, var3, var4, var5, var6, var7);
+      for (int i = 0; i < count; i++) {
+         this.paintFrameModule(g, frame, i, x, y, flipFlags, offsetX, offsetY);
       }
    }
 
    /** Paints module {@code index} of frame {@code frame}. Inlined by the original's optimizer. */
-   private void paintFrameModule(Graphics g, int frame, int index, int x, int y, int flags, int offsetX, int offsetY) {
+   private void paintFrameModule(Graphics g, int frame, int index, int x, int y, int flipFlags, int offsetX, int offsetY) {
       int fmodule = this.frameFirstModule[frame] + index;
-      int fmoduleFlags = this.fmoduleFlags[fmodule] & 255;
+      int moduleFlags = this.fmoduleFlags[fmodule] & 255;
       int module = this.fmoduleModule[fmodule] & 255;
-      if ((this.flags & 16384) != 0) {
+      if ((this.flags & FLAG_FMODULE_PALETTE) != 0) {
          this.currentPalette = this.fmodulePalette[fmodule] & 255;
       }
 
-      if ((fmoduleFlags & 16) != 0) {
-         if ((flags & 1) != 0) {
+      // Position: a flipped module is placed from its far edge (a nested frame flips itself)
+      if ((moduleFlags & FMODULE_IS_FRAME) != 0) {
+         if ((flipFlags & FLIP_X) != 0) {
             x -= this.getModuleX(fmodule);
          } else {
             x += this.getModuleX(fmodule);
          }
 
-         if ((flags & 2) != 0) {
+         if ((flipFlags & FLIP_Y) != 0) {
             y -= this.getModuleY(fmodule);
          } else {
             y += this.getModuleY(fmodule);
          }
       } else {
-         if ((flags & 1) != 0) {
+         if ((flipFlags & FLIP_X) != 0) {
             x -= this.getModuleX(fmodule) + this.getModuleWidth(module);
          } else {
             x += this.getModuleX(fmodule);
          }
 
-         if ((flags & 2) != 0) {
+         if ((flipFlags & FLIP_Y) != 0) {
             y -= this.getModuleY(fmodule) + this.getModuleHeight(module);
          } else {
             y += this.getModuleY(fmodule);
          }
       }
 
-      if ((fmoduleFlags & 16) != 0) {
-         this.paintFrameAt(g, module, x, y, flags ^ fmoduleFlags & 15, offsetX, offsetY);
+      if ((moduleFlags & FMODULE_IS_FRAME) != 0) {
+         this.paintFrameAt(g, module, x, y, flipFlags ^ moduleFlags & FLIP_BITS, offsetX, offsetY);
       } else {
-         this.paintModule(g, module, x, y, flags ^ fmoduleFlags & 15);
+         this.paintModule(g, module, x, y, flipFlags ^ moduleFlags & FLIP_BITS);
       }
    }
 
-   final void buildImageCache(int var1, int var2, int var3, int var4) {
+   /**
+    * Decodes every image module with palette {@code palette} into images and keeps them in the
+    * image cache, so drawing does not decode them again. The other arguments are ignored (the
+    * game passes 0, -1, -1).
+    */
+   final void buildImageCache(int palette, int unusedA, int unusedB, int unusedC) {
       if (this.imageCache == null) {
          this.imageCache = new Image[this.paletteCount][];
       }
@@ -816,173 +955,184 @@ public final class Sprite {
       if (this.moduleCount == 0) {
           return;
       }
-      int var5 = this.moduleCount - 1;
-      if ((this.flags & 16777216) != 0) {
-            if (this.imageCache[var1] == null) {
-               this.imageCache[var1] = new Image[this.moduleCount];
+      int lastModule = this.moduleCount - 1;
+      if ((this.flags & FLAG_HAS_IMAGE_DATA) != 0) {
+            if (this.imageCache[palette] == null) {
+               this.imageCache[palette] = new Image[this.moduleCount];
             }
 
-            int var6 = this.currentPalette;
-            this.currentPalette = var1;
+            int oldPalette = this.currentPalette;
+            this.currentPalette = palette;
             System.gc();
 
-            for (int var7 = 0; var7 <= var5; var7++) {
-               if (this.moduleType[var7] == 0) {
-                  int var8 = this.getModuleWidth(var7);
-                  int var9 = this.getModuleHeight(var7);
-                  int[] var10;
-                  if (var8 > 0 && var9 > 0 && (var10 = this.decodeModule(var7)) != null) {
-                     boolean var11 = false;
-                     int var12 = var8 * var9;
+            for (int module = 0; module <= lastModule; module++) {
+               if (this.moduleType[module] == MODULE_IMAGE) {
+                  int width = this.getModuleWidth(module);
+                  int height = this.getModuleHeight(module);
+                  int[] pixels;
+                  if (width > 0 && height > 0 && (pixels = this.decodeModule(module)) != null) {
+                     // Use alpha only if some pixel is not fully opaque
+                     boolean hasAlpha = false;
+                     int pixelCount = width * height;
 
-                     for (int var13 = 0; var13 < var12; var13++) {
-                        if ((var10[var13] & 0xFF000000) != -16777216) {
-                           var11 = true;
+                     for (int i = 0; i < pixelCount; i++) {
+                        if ((pixels[i] & 0xFF000000) != 0xFF000000) {
+                           hasAlpha = true;
                            break;
                         }
                      }
 
-                     this.imageCache[var1][var7] = Image.createRGBImage(var10, var8, var9, var11);
+                     this.imageCache[palette][module] = Image.createRGBImage(pixels, width, height, hasAlpha);
                   }
                }
             }
 
             System.gc();
-            this.currentPalette = var6;
+            this.currentPalette = oldPalette;
          }
       System.gc();
    }
 
+   /** Drops the encoded module pixel data (after the image cache is built). */
    final void freeModuleData() {
       this.moduleData = null;
       this.moduleDataOffset = null;
       System.gc();
    }
 
-   private int findModuleShape(int var1) {
+   /** Returns where module {@code module}'s shape data starts in {@code moduleShapeData}, or -1. */
+   private int findModuleShape(int module) {
        if (this.moduleShapeIndex != null) {
-           for (int var2 = 0; var2 < this.moduleShapeIndex.length; var2 += 2) {
-               if (this.moduleShapeIndex[var2] == var1) {
-                   return this.moduleShapeIndex[var2 + 1];
+           for (int i = 0; i < this.moduleShapeIndex.length; i += 2) {
+               if (this.moduleShapeIndex[i] == module) {
+                   return this.moduleShapeIndex[i + 1];
                }
            }
        }
        return -1;
    }
 
-   final void paintModule(Graphics var1, int var2, int var3, int var4, int var5) {
+   /**
+    * Draws module {@code module} at ({@code x}, {@code y}) with {@code flipFlags}: a shape in
+    * its color, or its pixels as an image (from the image cache, else decoded now). In
+    * measuring mode ({@code boundsMode}) it only grows the bounds box.
+    */
+   final void paintModule(Graphics g, int module, int x, int y, int flipFlags) {
       if (this.currentRemap >= 0) {
-         var2 = this.moduleRemaps[this.currentRemap][var2];
+         module = this.moduleRemaps[this.currentRemap][module];
       }
 
-      if (this.moduleType[var2] != 0 && var1 != null) {
-         var1.setColor(this.moduleColor[var2]);
-         switch(this.moduleType[var2]) {
-             case 2:
-                 var1.fillRect(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2));
+      if (this.moduleType[module] != MODULE_IMAGE && g != null) {
+         // Shape modules
+         g.setColor(this.moduleColor[module]);
+         switch(this.moduleType[module]) {
+             case MODULE_FILL_RECT:
+                 g.fillRect(x, y, this.getModuleWidth(module), this.getModuleHeight(module));
                  return;
-             case 1:
-                 var1.drawRect(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2));
+             case MODULE_RECT:
+                 g.drawRect(x, y, this.getModuleWidth(module), this.getModuleHeight(module));
                  return;
-             case 3:
-             case 4:
-                 int var6;
-                 if ((var6 = this.findModuleShape(var2)) != -1) {
-                     short var7 = this.moduleShapeData[var6];
-                     short var8 = this.moduleShapeData[var6 + 1];
-                     if (this.moduleType[var2] == 3) {
-                         var1.drawArc(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2), var7, var8);
+             case MODULE_ARC:
+             case MODULE_FILL_ARC:
+                 int arcShape;
+                 if ((arcShape = this.findModuleShape(module)) != -1) {
+                     short startAngle = this.moduleShapeData[arcShape];
+                     short arcAngle = this.moduleShapeData[arcShape + 1];
+                     if (this.moduleType[module] == MODULE_ARC) {
+                         g.drawArc(x, y, this.getModuleWidth(module), this.getModuleHeight(module), startAngle, arcAngle);
                          return;
                      }
-                     var1.fillArc(var3, var4, this.getModuleWidth(var2), this.getModuleHeight(var2), var7, var8);
+                     g.fillArc(x, y, this.getModuleWidth(module), this.getModuleHeight(module), startAngle, arcAngle);
                      return;
                  }
                  break;
-             case 6:
-             case 7:
-                 int var9;
-                 if ((var9 = this.findModuleShape(var2)) != -1) {
-                     short var10 = this.moduleShapeData[var9];
-                     short var11 = this.moduleShapeData[var9 + 1];
-                     short var12 = this.moduleShapeData[var9 + 2];
-                     short var13 = this.moduleShapeData[var9 + 3];
-                     if (this.moduleType[var2] == 6) {
-                         var1.drawLine(var3, var4, var3 + var10, var4 + var11);
-                         var1.drawLine(var3 + var10, var4 + var11, var3 + var12, var4 + var13);
-                         var1.drawLine(var3, var4, var3 + var12, var4 + var13);
+             case MODULE_TRIANGLE:
+             case MODULE_FILL_TRIANGLE:
+                 int triangleShape;
+                 if ((triangleShape = this.findModuleShape(module)) != -1) {
+                     short dx2 = this.moduleShapeData[triangleShape];
+                     short dy2 = this.moduleShapeData[triangleShape + 1];
+                     short dx3 = this.moduleShapeData[triangleShape + 2];
+                     short dy3 = this.moduleShapeData[triangleShape + 3];
+                     if (this.moduleType[module] == MODULE_TRIANGLE) {
+                         g.drawLine(x, y, x + dx2, y + dy2);
+                         g.drawLine(x + dx2, y + dy2, x + dx3, y + dy3);
+                         g.drawLine(x, y, x + dx3, y + dy3);
                          return;
                      }
-                     var1.fillTriangle(var3, var4, var3 + var10, var4 + var11, var3 + var12, var4 + var13);
+                     g.fillTriangle(x, y, x + dx2, y + dy2, x + dx3, y + dy3);
                  }
              }
          return;
       } else {
-         int var14 = this.getModuleWidth(var2);
-         int var15 = this.getModuleHeight(var2);
-         if (boundsMode == 1) {
-            if (var3 < boundsMinX) {
-               boundsMinX = var3;
+         // Image modules (and any module when measuring)
+         int width = this.getModuleWidth(module);
+         int height = this.getModuleHeight(module);
+         if (boundsMode == BOUNDS_MEASURE) {
+            if (x < boundsMinX) {
+               boundsMinX = x;
             }
 
-            if (var4 < boundsMinY) {
-               boundsMinY = var4;
+            if (y < boundsMinY) {
+               boundsMinY = y;
             }
 
-            if (var3 + var14 > boundsMaxX) {
-               boundsMaxX = var3 + var14;
+            if (x + width > boundsMaxX) {
+               boundsMaxX = x + width;
             }
 
-            if (var4 + var15 > boundsMaxY) {
-               boundsMaxY = var4 + var15;
+            if (y + height > boundsMaxY) {
+               boundsMaxY = y + height;
             }
             return;
          }
 
-         if (var14 <= 0 || var15 <= 0) {
+         if (width <= 0 || height <= 0) {
             return;
          }
 
-         if (var1 != null) {
-            int var16 = var1.getClipX();
-            int var17 = var1.getClipY();
-            int var18 = var1.getClipWidth();
-            int var19 = var1.getClipHeight();
-            if ((var5 & 4) != 0) {
-               int var20 = var14;
-               var14 = var15;
-               var15 = var20;
+         // Skip modules outside the clip
+         if (g != null) {
+            int clipX = g.getClipX();
+            int clipY = g.getClipY();
+            int clipWidth = g.getClipWidth();
+            int clipHeight = g.getClipHeight();
+            if ((flipFlags & ROTATE_90) != 0) {
+               int swap = width;
+               width = height;
+               height = swap;
             }
 
-            if (var3 + var14 < var16 || var4 + var15 < var17 || var3 >= var16 + var18 || var4 >= var17 + var19) {
+            if (x + width < clipX || y + height < clipY || x >= clipX + clipWidth || y >= clipY + clipHeight) {
                return;
             }
          }
 
-         Image var21 = null;
-         if ((this.flags & 16777216) != 0 && (this.flags & 16777216) != 0) {
+         Image image = null;
+         if ((this.flags & FLAG_HAS_IMAGE_DATA) != 0 && (this.flags & FLAG_HAS_IMAGE_DATA) != 0) {
             if (this.imageCache != null && this.imageCache[this.currentPalette] != null) {
-               var21 = this.imageCache[this.currentPalette][var2];
+               image = this.imageCache[this.currentPalette][module];
             }
 
-            if (var21 == null) {
-               int[] var22;
-               if ((var22 = this.decodeModule(var2)) == null) {
+            if (image == null) {
+               int[] pixels;
+               if ((pixels = this.decodeModule(module)) == null) {
                   return;
                }
 
-               var21 = Image.createRGBImage(var22, var14, var15, this.hasTransparency);
+               image = Image.createRGBImage(pixels, width, height, this.hasTransparency);
             }
 
-            int var23 = var21.getWidth();
-            int var24 = var21.getHeight();
-            this.cacheModuleImage(var2, var21);
-            if (isDrawable(this, var21, var3, var4, var23, var24, FLIP_TO_TRANSFORM[var5 & 7], 0, 0)) {
-               if (FLIP_TO_TRANSFORM[var5 & 7] == 0) {
-                  var1.drawImage(var21, var3, var4, 0);
+            int imageWidth = image.getWidth();
+            int imageHeight = image.getHeight();
+            this.cacheModuleImage(module, image);
+            if (isDrawable(this, image, x, y, imageWidth, imageHeight, FLIP_TO_TRANSFORM[flipFlags & 7], 0, 0)) {
+               if (FLIP_TO_TRANSFORM[flipFlags & 7] == 0) {
+                  g.drawImage(image, x, y, 0);
                   return;
                }
 
-               var1.drawRegion(var21, 0, 0, var23, var24, FLIP_TO_TRANSFORM[var5 & 7], var3, var4, 0);
+               g.drawRegion(image, 0, 0, imageWidth, imageHeight, FLIP_TO_TRANSFORM[flipFlags & 7], x, y, 0);
             }
          }
       }
@@ -991,18 +1141,20 @@ public final class Sprite {
    /** Stores {@code image} as the cached image of {@code module} when an image cache pool is in use. Inlined by the original's optimizer. */
    private void cacheModuleImage(int module, Object image) {
       if (this.cachePool >= 0 && this.imageCache[this.currentPalette][module] == null) {
-         int var28 = cacheNextSlot[this.cachePool];
-         short var29;
-         int var30 = (var29 = cacheSlotKeys[this.cachePool][var28]) >> 10;
-         int var31 = var29 & 1023;
-         Sprite var32;
-         if (var29 >= 0 && (var32 = cacheSlotOwners[this.cachePool][var28]) != null) {
-            var32.imageCache[var30][var31] = null;
+         // Evict the image in the pool's next slot (round robin) from its owner
+         int slot = cacheNextSlot[this.cachePool];
+         short oldKey;
+         int oldPalette = (oldKey = cacheSlotKeys[this.cachePool][slot]) >> 10;
+         int oldModule = oldKey & 1023;
+         Sprite owner;
+         if (oldKey >= 0 && (owner = cacheSlotOwners[this.cachePool][slot]) != null) {
+            owner.imageCache[oldPalette][oldModule] = null;
          }
 
-         short var33 = (short)((module & 1023) + (this.currentPalette << 10));
-         cacheSlotKeys[this.cachePool][var28] = var33;
-         cacheSlotOwners[this.cachePool][var28] = this;
+         // Key: palette in the high bits, module in the low 10
+         short key = (short)((module & 1023) + (this.currentPalette << 10));
+         cacheSlotKeys[this.cachePool][slot] = key;
+         cacheSlotOwners[this.cachePool][slot] = this;
          cacheNextSlot[this.cachePool] = (cacheNextSlot[this.cachePool] + 1) % cacheSlotCount[this.cachePool];
          this.imageCache[this.currentPalette][module] = (Image)image;
       }
@@ -1025,48 +1177,56 @@ public final class Sprite {
    private static void ignoreRegion(Sprite sprite, int x, int y, int width, int height, int transform, int anchorX, int anchorY) {
    }
 
-   public static void initImageCachePools(int var0) {
+   /**
+    * Creates the tables for two image cache pools (shared, size-limited sets of decoded module
+    * images). {@code unused} is ignored (the game passes 2).
+    */
+   public static void initImageCachePools(int unused) {
       cacheSlotKeys = new short[2][];
       cacheSlotOwners = new Sprite[2][];
       cacheNextSlot = new int[2];
       cacheSlotCount = new int[2];
    }
 
-   public static void createImageCachePool(int var0, int var1) {
-      cacheSlotCount[var0] = var1;
-      cacheSlotKeys[var0] = new short[var1];
-      cacheSlotOwners[var0] = new Sprite[var1];
+   /** Gives image cache pool {@code pool} room for {@code size} images, all empty. */
+   public static void createImageCachePool(int pool, int size) {
+      cacheSlotCount[pool] = size;
+      cacheSlotKeys[pool] = new short[size];
+      cacheSlotOwners[pool] = new Sprite[size];
 
-      for (int var2 = 0; var2 < cacheSlotKeys[var0].length; var2++) {
-         cacheSlotKeys[var0][var2] = -1;
+      for (int i = 0; i < cacheSlotKeys[pool].length; i++) {
+         cacheSlotKeys[pool][i] = -1;
       }
    }
 
-   public static void clearImageCachePool1(int var0) {
+   /** Empties image cache pool 1 (its tables are dropped). {@code unused} is ignored. */
+   public static void clearImageCachePool1(int unused) {
       cacheSlotKeys[1] = null;
       cacheSlotOwners[1] = null;
       cacheNextSlot[1] = 0;
       cacheSlotCount[1] = 0;
    }
 
-   public final void useImageCachePool(int var1) {
-      this.cachePool = var1;
+   /** Makes this sprite keep the images it decodes in image cache pool {@code pool}. */
+   public final void useImageCachePool(int pool) {
+      this.cachePool = pool;
       if (this.imageCache == null) {
          this.imageCache = new Image[this.paletteCount][];
 
-         for (int var2 = 0; var2 < this.paletteCount; var2++) {
-            this.imageCache[var2] = new Image[this.moduleCount];
+         for (int palette = 0; palette < this.paletteCount; palette++) {
+            this.imageCache[palette] = new Image[this.moduleCount];
          }
       }
    }
 
-   private int[] decodeModule(int var1) {
+   /** Decodes module {@code module} with the current palette into {@code pixelBuffer} (ARGB), or returns null without pixel data. */
+   private int[] decodeModule(int module) {
       if (this.moduleDataOffset == null) {
          return null;
       } else if (this.moduleData == null) {
          return null;
       } else {
-         this.decodePixels(this.moduleData, this.getModuleDataOffset(var1), this.getModuleWidth(var1), this.getModuleHeight(var1));
+         this.decodePixels(this.moduleData, this.getModuleDataOffset(module), this.getModuleWidth(module), this.getModuleHeight(module));
          return pixelBuffer;
       }
    }
@@ -1076,362 +1236,392 @@ public final class Sprite {
       return this.moduleDataOffset[index];
    }
 
+   /**
+    * Decodes {@code width} x {@code height} pixels at {@code offset} of {@code data}, in the
+    * sprite's pixel encoding, through the current palette into {@code pixelBuffer} (3000 pixels;
+    * larger modules would overflow it).
+    */
    // ORIGINAL BEHAVIOR (not byte-identical): The retail bytecode decrements counters as 'ILOAD;
    //   DUP; ICONST_1; ISUB; ISTORE' (no IINC), which no compiler or ProGuard setting tried
    //   produces (javac 8, ProGuard 4.0 to 4.4); a dead 'int color = 0' store also remains.
    //   Behavior is identical.
-   private void decodePixels(byte[] var1, int var2, int var3, int var4) {
-      int var5 = 0;
-      int var6 = var3 * var4;
+   private void decodePixels(byte[] data, int offset, int width, int height) {
+      int pos = 0;
+      int pixelCount = width * height;
       if (pixelBuffer == null) {
          pixelBuffer = new int[3000];
       }
 
       if (this.palettes != null) {
-         int[] var8 = this.palettes[this.currentPalette];
-         if (this.pixelFormat != 25840) {
-            if (this.pixelFormat == 10225) {
-               while (var5 < var6) {
-                  int var13;
-                  if ((var13 = var1[var2++] & 255) > 127) {
-                     int var14 = var1[var2++] & 255;
-                     int var15 = var8[var14];
-                     var13 -= 128;
+         int[] palette = this.palettes[this.currentPalette];
+         if (this.pixelFormat != PIXELS_RLE_PACKED) {
+            if (this.pixelFormat == PIXELS_RLE) {
+               while (pos < pixelCount) {
+                  int code;
+                  if ((code = data[offset++] & 255) > 127) {
+                     int colorIndex = data[offset++] & 255;
+                     int color = palette[colorIndex];
+                     code -= 128;
 
-                     while (var13-- > 0) {
-                        pixelBuffer[var5++] = var15;
+                     while (code-- > 0) {
+                        pixelBuffer[pos++] = color;
                      }
                   } else {
-                     pixelBuffer[var5++] = var8[var13];
+                     pixelBuffer[pos++] = palette[code];
                   }
                }
-            } else if (this.pixelFormat == 22258) {
-               while (var5 < var6) {
-                  int var16;
-                  if ((var16 = var1[var2++] & 255) > 127) {
-                     var16 -= 128;
+            } else if (this.pixelFormat == PIXELS_RLE_LITERALS) {
+               while (pos < pixelCount) {
+                  int code;
+                  if ((code = data[offset++] & 255) > 127) {
+                     code -= 128;
 
-                     while (var16-- > 0) {
-                        pixelBuffer[var5++] = var8[var1[var2++] & 255];
+                     while (code-- > 0) {
+                        pixelBuffer[pos++] = palette[data[offset++] & 255];
                      }
                   } else {
-                     int var17 = var8[var1[var2++] & 255];
+                     int color = palette[data[offset++] & 255];
 
-                     while (var16-- > 0) {
-                        pixelBuffer[var5++] = var17;
+                     while (code-- > 0) {
+                        pixelBuffer[pos++] = color;
                      }
                   }
                }
-            } else if (this.pixelFormat == 5632) {
-               while (var5 < var6) {
-                  byte var18 = var1[var2++];
-                  pixelBuffer[var5++] = var8[var18 >> 4 & 15];
-                  pixelBuffer[var5++] = var8[var18 & 15];
+            } else if (this.pixelFormat == PIXELS_4BPP) {
+               while (pos < pixelCount) {
+                  byte packed = data[offset++];
+                  pixelBuffer[pos++] = palette[packed >> 4 & 15];
+                  pixelBuffer[pos++] = palette[packed & 15];
                }
-            } else if (this.pixelFormat == 1024) {
-               while (var5 < var6) {
-                  byte var19 = var1[var2++];
-                  pixelBuffer[var5++] = var8[var19 >> 6 & 3];
-                  pixelBuffer[var5++] = var8[var19 >> 4 & 3];
-                  pixelBuffer[var5++] = var8[var19 >> 2 & 3];
-                  pixelBuffer[var5++] = var8[var19 & 3];
+            } else if (this.pixelFormat == PIXELS_2BPP) {
+               while (pos < pixelCount) {
+                  byte packed = data[offset++];
+                  pixelBuffer[pos++] = palette[packed >> 6 & 3];
+                  pixelBuffer[pos++] = palette[packed >> 4 & 3];
+                  pixelBuffer[pos++] = palette[packed >> 2 & 3];
+                  pixelBuffer[pos++] = palette[packed & 3];
                }
-            } else if (this.pixelFormat == 512) {
-               while (var5 < var6) {
-                  byte var20 = var1[var2++];
-                  pixelBuffer[var5++] = var8[var20 >> 7 & 1];
-                  pixelBuffer[var5++] = var8[var20 >> 6 & 1];
-                  pixelBuffer[var5++] = var8[var20 >> 5 & 1];
-                  pixelBuffer[var5++] = var8[var20 >> 4 & 1];
-                  pixelBuffer[var5++] = var8[var20 >> 3 & 1];
-                  pixelBuffer[var5++] = var8[var20 >> 2 & 1];
-                  pixelBuffer[var5++] = var8[var20 >> 1 & 1];
-                  pixelBuffer[var5++] = var8[var20 & 1];
+            } else if (this.pixelFormat == PIXELS_1BPP) {
+               while (pos < pixelCount) {
+                  byte packed = data[offset++];
+                  pixelBuffer[pos++] = palette[packed >> 7 & 1];
+                  pixelBuffer[pos++] = palette[packed >> 6 & 1];
+                  pixelBuffer[pos++] = palette[packed >> 5 & 1];
+                  pixelBuffer[pos++] = palette[packed >> 4 & 1];
+                  pixelBuffer[pos++] = palette[packed >> 3 & 1];
+                  pixelBuffer[pos++] = palette[packed >> 2 & 1];
+                  pixelBuffer[pos++] = palette[packed >> 1 & 1];
+                  pixelBuffer[pos++] = palette[packed & 1];
                }
-            } else if (this.pixelFormat == 22018) {
-               while (var5 < var6) {
-                  pixelBuffer[var5++] = var8[var1[var2++] & 255];
+            } else if (this.pixelFormat == PIXELS_8BPP) {
+               while (pos < pixelCount) {
+                  pixelBuffer[pos++] = palette[data[offset++] & 255];
                }
             }
          } else {
-            while (var5 < var6) {
-               int var10 = var1[var2++] & 255;
-               int var11 = var8[var10 & this.pixelMask];
-               int var12 = var10 >> this.bitsPerPixel;
+            // PIXELS_RLE_PACKED: color index in the low bits, (run length - 1) above them
+            while (pos < pixelCount) {
+               int code = data[offset++] & 255;
+               int color = palette[code & this.pixelMask];
+               int run = code >> this.bitsPerPixel;
 
-               while (var12-- >= 0) {
-                  pixelBuffer[var5++] = var11;
+               while (run-- >= 0) {
+                  pixelBuffer[pos++] = color;
                }
             }
          }
       }
    }
 
+   /** Returns the height of the text last measured by measureText (or drawn). */
    static int getTextHeight() {
       return textHeight;
    }
 
-   final void setCharMap(short[] var1) {
-      this.charMapBuckets = var1[0];
+   /**
+    * Makes this sprite a font: loads the character-to-frame hash table from {@code table}
+    * (bucket count, then a (char, frame) pair per bucket, then for each bucket with collisions
+    * its index, the number of extra pairs and the pairs), and reads the font metrics from
+    * frame 0's module offsets and the space width from the frame of ' '.
+    */
+   final void setCharMap(short[] table) {
+      this.charMapBuckets = table[0];
       this.charMap = new short[this.charMapBuckets][];
-      int var2 = 1;
+      int index = 1;
 
-      for (int var3 = 0; var3 < this.charMapBuckets; var3++) {
-         this.charMap[var3] = new short[2];
-         this.charMap[var3][0] = var1[var2++];
-         this.charMap[var3][1] = var1[var2++];
+      for (int bucket = 0; bucket < this.charMapBuckets; bucket++) {
+         this.charMap[bucket] = new short[2];
+         this.charMap[bucket][0] = table[index++];
+         this.charMap[bucket][1] = table[index++];
       }
 
-      int var4 = var2;
+      int pos = index;
 
-      while (var4 < var1.length) {
-         short var5 = var1[var4++];
-         short var6;
-         short[] var7;
-         (var7 = new short[((var6 = var1[var4++]) << 1) + 2])[0] = this.charMap[var5][0];
-         var7[1] = this.charMap[var5][1];
+      while (pos < table.length) {
+         short bucket = table[pos++];
+         short extraCount;
+         short[] pairs;
+         (pairs = new short[((extraCount = table[pos++]) << 1) + 2])[0] = this.charMap[bucket][0];
+         pairs[1] = this.charMap[bucket][1];
 
-         for (int var8 = 0; var8 < var6; var8++) {
-            var7[(var8 << 1) + 2] = var1[var4++];
-            var7[(var8 << 1) + 3] = var1[var4++];
+         for (int i = 0; i < extraCount; i++) {
+            pairs[(i << 1) + 2] = table[pos++];
+            pairs[(i << 1) + 3] = table[pos++];
          }
 
-         this.charMap[var5] = var7;
+         this.charMap[bucket] = pairs;
       }
 
-      Sprite var9;
-      (var9 = this).fontTop = -var9.getFrame0ModuleY(0, 0);
-      var9.fontBaseline = var9.getFrame0ModuleY(0, 1);
-      Sprite var10;
-      (var10 = var9).lineSpacing = var10.getFrame0ModuleY(0, 2) - var10.getFrame0ModuleY(0, 1);
-      var9.lineHeight = var9.fontTop + var9.fontBaseline;
-      Sprite var11;
-      (var11 = var9).spaceWidth = var11.getFrameFirstModuleX(var11.getCharFrame(32), 0);
+      // (font, font2 and font3 are copies of this left by the original's inlining)
+      Sprite font;
+      (font = this).fontTop = -font.getFrame0ModuleY(0, 0);
+      font.fontBaseline = font.getFrame0ModuleY(0, 1);
+      Sprite font2;
+      (font2 = font).lineSpacing = font2.getFrame0ModuleY(0, 2) - font2.getFrame0ModuleY(0, 1);
+      font.lineHeight = font.fontTop + font.fontBaseline;
+      Sprite font3;
+      (font3 = font).spaceWidth = font3.getFrameFirstModuleX(font3.getCharFrame(32), 0);
    }
 
-   private int getCharFrame(int var1) {
-       int var2 = var1 % this.charMapBuckets;
-       if (this.charMap[var2][0] == var1) {
-           return this.charMap[var2][1];
+   /** Returns the font frame for character {@code ch}, or frame 1 if it has none. */
+   private int getCharFrame(int ch) {
+       int bucket = ch % this.charMapBuckets;
+       if (this.charMap[bucket][0] == ch) {
+           return this.charMap[bucket][1];
        } else {
-           int var3 = 2;
-           int var4 = this.charMap[var2].length;
-           while (var3 < var4 && this.charMap[var2][var3] != var1) {
-               var3 += 2;
+           int i = 2;
+           int length = this.charMap[bucket].length;
+           while (i < length && this.charMap[bucket][i] != ch) {
+               i += 2;
            }
-           if (var3 >= var4) {
+           if (i >= length) {
                return 1;
            } else {
-               return this.charMap[var2][var3 + 1];
+               return this.charMap[bucket][i + 1];
            }
        }
    }
 
+   /** Returns the extra space between lines. */
    final int getLineSpacing() {
       return this.lineSpacing;
    }
 
-   final void setLineSpacing(int var1) {
-      this.lineSpacing = var1;
+   /** Sets the extra space between lines. */
+   final void setLineSpacing(int spacing) {
+      this.lineSpacing = spacing;
    }
 
+   /** Returns the height of one line of text. */
    final int getLineHeight() {
       return this.lineHeight;
    }
 
-   final String wrapText(String var1, int var2) {
-      String var3 = "";
-      short var4 = 0;
-      short[] var31 = this.computeLineBreaks(var1, var2);
+   /** Returns {@code text} with line breaks inserted so no line is wider than {@code maxWidth}. */
+   final String wrapText(String text, int maxWidth) {
+      String result = "";
+      short lineStart = 0;
+      short[] breaks = this.computeLineBreaks(text, maxWidth);
 
-      for (int var32 = 0; var32 < var31[0]; var32++) {
-         if (var4 != 0 && var1.charAt(var4) != '\n') {
-            var3 = var3 + "\n";
+      for (int line = 0; line < breaks[0]; line++) {
+         if (lineStart != 0 && text.charAt(lineStart) != '\n') {
+            result = result + "\n";
          }
 
-         var3 = var3 + var1.substring(var4, var31[(var32 << 1) + 1]);
-         var4 = var31[(var32 << 1) + 1];
+         result = result + text.substring(lineStart, breaks[(line << 1) + 1]);
+         lineStart = breaks[(line << 1) + 1];
       }
 
-      return var3;
+      return result;
    }
 
    /** Fills {@code lineBreaks} with the line breaks of {@code text} and returns it. Inlined by the original's optimizer. */
    private short[] computeLineBreaks(String text, int maxWidth) {
+      // lineBreaks[0] = line count, then per line: end index, width
       if (lineBreaks == null) {
          lineBreaks = new short[100];
       }
 
-      int var8 = text.length();
-      short var9 = 0;
-      short var10 = 1;
-      short var11 = 0;
-      boolean var12 = false;
-      short var13 = 0;
-      boolean var14 = this.caretMode;
+      int length = text.length();
+      short lineWidth = 0;
+      short out = 1;
+      short lastSpace = 0;
+      boolean canBreak = false;
+      short wordWidth = 0;
+      boolean bold = this.caretMode;
 
-      for (int var15 = 0; var15 < var8; var15++) {
-         text.charAt(var15);
-         int var16 = 0;
+      // (A loop that does nothing, kept from the original.)
+      for (int i = 0; i < length; i++) {
+         text.charAt(i);
+         int unused = 0;
       }
 
-      for (int var17 = 0; var17 < var8; var17++) {
-         char var18;
-         if ((var18 = text.charAt(var17)) == ' ') {
-            var9 = (short)(var9 + this.spaceWidth);
-            var11 = (short)var17;
-            var12 = true;
-            var13 = 0;
-            if (var9 > maxWidth) {
-               var12 = false;
+      for (int i = 0; i < length; i++) {
+         char ch;
+         if ((ch = text.charAt(i)) == ' ') {
+            lineWidth = (short)(lineWidth + this.spaceWidth);
+            lastSpace = (short)i;
+            canBreak = true;
+            wordWidth = 0;
+            if (lineWidth > maxWidth) {
+               // A space overflows: break here, dropping the run of spaces
+               canBreak = false;
 
-               for (int var20 = var11; var20 >= 0 && text.charAt(var20) == ' '; var9 = (short)(var9 - this.spaceWidth)) {
-                  var20--;
+               for (int back = lastSpace; back >= 0 && text.charAt(back) == ' '; lineWidth = (short)(lineWidth - this.spaceWidth)) {
+                  back--;
                }
 
-               while (var11 < var8 && text.charAt(var11) == ' ') {
-                  var11++;
+               while (lastSpace < length && text.charAt(lastSpace) == ' ') {
+                  lastSpace++;
                }
 
-               var17 = --var11;
-               lineBreaks[var10++] = (short)(var11 + 1);
-               lineBreaks[var10++] = (short)(var9 - var13);
-               var9 = 0;
+               i = --lastSpace;
+               lineBreaks[out++] = (short)(lastSpace + 1);
+               lineBreaks[out++] = (short)(lineWidth - wordWidth);
+               lineWidth = 0;
             }
-         } else if (var18 == '\\') {
-            var17++;
-            if (text.charAt(var17) == '^') {
-               var14 = !var14;
+         } else if (ch == '\\') {
+            // Escape: "\^" toggles bold (one pixel wider per character)
+            i++;
+            if (text.charAt(i) == '^') {
+               bold = !bold;
             }
-         } else if (var18 == '\n') {
-            lineBreaks[var10++] = (short)var17;
-            lineBreaks[var10++] = var9;
-            var9 = 0;
-            var13 = 0;
+         } else if (ch == '\n') {
+            lineBreaks[out++] = (short)i;
+            lineBreaks[out++] = lineWidth;
+            lineWidth = 0;
+            wordWidth = 0;
          } else {
-            int var24;
-            if (var18 < ' ') {
-               if (var18 == 1) {
-                  var17++;
+            int frame;
+            if (ch < ' ') {
+               if (ch == TEXT_SET_PALETTE) {
+                  i++;
                   continue;
                }
 
-               if (var18 != 2) {
+               if (ch != TEXT_RAW_FRAME) {
                   continue;
                }
 
-               var17++;
-               var24 = text.charAt(var17);
+               i++;
+               frame = text.charAt(i);
             } else {
-               var24 = this.getCharFrame((short)var18);
+               frame = this.getCharFrame((short)ch);
             }
 
-            if (var24 > this.getFrameCount()) {
-               var24 = 0;
+            if (frame > this.getFrameCount()) {
+               frame = 0;
             }
 
-            int var26 = adjustWidth(this.getFrameFirstModuleX(var24, 0), this);
-            if (var14) {
-               var26++;
+            int charWidth = adjustWidth(this.getFrameFirstModuleX(frame, 0), this);
+            if (bold) {
+               charWidth++;
             }
 
-            var13 = (short)(var13 + var26);
-            if ((var9 = (short)(var9 + var26)) > maxWidth && var12) {
-               var12 = false;
+            wordWidth = (short)(wordWidth + charWidth);
+            if ((lineWidth = (short)(lineWidth + charWidth)) > maxWidth && canBreak) {
+               // The word overflows: break at the last space and lay the word out again
+               canBreak = false;
 
-               for (int var27 = var11; var27 >= 0 && text.charAt(var27) == ' '; var9 = (short)(var9 - this.spaceWidth)) {
-                  var27--;
+               for (int back = lastSpace; back >= 0 && text.charAt(back) == ' '; lineWidth = (short)(lineWidth - this.spaceWidth)) {
+                  back--;
                }
 
-               lineBreaks[var10++] = (short)(var11 + 1);
-               lineBreaks[var10++] = (short)(var9 - var13);
-               var9 = 0;
-               var17 = var11;
+               lineBreaks[out++] = (short)(lastSpace + 1);
+               lineBreaks[out++] = (short)(lineWidth - wordWidth);
+               lineWidth = 0;
+               i = lastSpace;
             }
          }
       }
 
-      if (var9 != 0) {
-         lineBreaks[var10++] = (short)var8;
-         lineBreaks[var10++] = var9;
+      if (lineWidth != 0) {
+         lineBreaks[out++] = (short)length;
+         lineBreaks[out++] = lineWidth;
       }
 
-      lineBreaks[0] = (short)(var10 / 2);
+      lineBreaks[0] = (short)(out / 2);
       return lineBreaks;
    }
 
-   final void measureText(String var1) {
-      this.measureText(var1, null);
+   /** Measures {@code text} into {@code textWidth} and {@code textHeight}. */
+   final void measureText(String text) {
+      this.measureText(text, null);
    }
 
-   private void measureText(String var1, char[] var2) {
-      if (var1 == null && var2 == null) {
+   /**
+    * Measures {@code text} (or {@code chars} when it is null), limited to
+    * [substringStart, substringEnd) when those are set, into {@code textWidth} (widest line) and
+    * {@code textHeight}.
+    */
+   private void measureText(String text, char[] chars) {
+      if (text == null && chars == null) {
          return;
       }
       {
          textWidth = 0;
          textHeight = (this).lineHeight;
-         int var4 = 0;
-         boolean var5 = var1 != null;
-         int var6 = substringStart >= 0 ? substringStart : 0;
-         int var7;
-         if (var5) {
-            var7 = substringEnd >= 0 ? substringEnd : var1.length();
+         int lineWidth = 0;
+         boolean isString = text != null;
+         int start = substringStart >= 0 ? substringStart : 0;
+         int end;
+         if (isString) {
+            end = substringEnd >= 0 ? substringEnd : text.length();
          } else {
-            var7 = substringEnd >= 0 ? substringEnd : var2.length;
+            end = substringEnd >= 0 ? substringEnd : chars.length;
          }
 
-         boolean var8 = this.caretMode;
+         boolean bold = this.caretMode;
 
-         for (int var9 = var6; var9 < var7; var9++) {
-            char var10;
-            if ((var10 = var5 ? var1.charAt(var9) : var2[var9]) == '\\') {
-               var9++;
-               if ((var5 ? var1.charAt(var9) : var2[var9]) == '^') {
-                  var8 = !var8;
+         for (int i = start; i < end; i++) {
+            char ch;
+            if ((ch = isString ? text.charAt(i) : chars[i]) == '\\') {
+               i++;
+               if ((isString ? text.charAt(i) : chars[i]) == '^') {
+                  bold = !bold;
                }
             } else {
-               int var14;
-               if (var10 > ' ') {
-                  var14 = this.getCharFrame(var10);
+               int frame;
+               if (ch > ' ') {
+                  frame = this.getCharFrame(ch);
                } else {
-                  if (var10 == ' ') {
-                     var4 += (this).spaceWidth;
+                  if (ch == ' ') {
+                     lineWidth += (this).spaceWidth;
                      continue;
                   }
 
-                  if (var10 == '\n') {
-                     if (var4 > textWidth) {
-                        textWidth = var4;
+                  if (ch == '\n') {
+                     if (lineWidth > textWidth) {
+                        textWidth = lineWidth;
                      }
 
-                     var4 = 0;
+                     lineWidth = 0;
                      textHeight = textHeight + ((this).lineSpacing + (this).lineHeight);
                      continue;
                   }
 
-                  if (var10 == 1) {
-                     var9++;
+                  if (ch == TEXT_SET_PALETTE) {
+                     i++;
                      continue;
                   }
 
-                  if (var10 != 2) {
+                  if (ch != TEXT_RAW_FRAME) {
                      continue;
                   }
 
-                  var9++;
-                  var14 = var5 ? var1.charAt(var9) : var2[var9];
+                  i++;
+                  frame = isString ? text.charAt(i) : chars[i];
                }
 
-               var4 += this.getFrameFirstModuleX(var14, 0);
-               if (var8) {
-                  var4++;
+               lineWidth += this.getFrameFirstModuleX(frame, 0);
+               if (bold) {
+                  lineWidth++;
                }
             }
          }
 
-         if (var4 > textWidth) {
-            textWidth = var4;
+         if (lineWidth > textWidth) {
+            textWidth = lineWidth;
          }
 
          if (textWidth > 0) {
@@ -1454,12 +1644,17 @@ public final class Sprite {
       return width;
    }
 
-   final void drawString(Graphics var1, String var2, int var3, int var4, int var5) {
-      this.drawString(var1, var2, var3, var4, var5, true);
+   /**
+    * Draws {@code text} at ({@code x}, {@code y}) with a {@link Graphics} anchor (HCENTER,
+    * VCENTER, RIGHT and BOTTOM are honored), restoring the palette afterwards.
+    */
+   final void drawString(Graphics g, String text, int x, int y, int anchor) {
+      this.drawString(g, text, x, y, anchor, true);
    }
 
-   private void drawString(Graphics var1, String var2, int var3, int var4, int var5, boolean var6) {
-      this.drawText(var1, var2, null, var3, var4, var5, var6);
+   /** Draws {@code text} like drawString; restores the palette afterwards only when {@code keepPalette}. */
+   private void drawString(Graphics g, String text, int x, int y, int anchor, boolean keepPalette) {
+      this.drawText(g, text, null, x, y, anchor, keepPalette);
    }
 
    /** Draws {@code text} (or {@code chars} when it is null) at x, y with the given anchor. Inlined by the original's optimizer. */
@@ -1468,103 +1663,105 @@ public final class Sprite {
          y += this.fontTop;
          boolean isString = text != null;
          this.measureText(text, chars);
-         if ((anchor & 43) != 0) {
-            if ((anchor & 8) != 0) {
+         if ((anchor & (Graphics.HCENTER | Graphics.VCENTER | Graphics.RIGHT | Graphics.BOTTOM)) != 0) {
+            if ((anchor & Graphics.RIGHT) != 0) {
                x -= textWidth;
-            } else if ((anchor & 1) != 0) {
+            } else if ((anchor & Graphics.HCENTER) != 0) {
                x -= textWidth >> 1;
             }
 
-            if ((anchor & 32) != 0) {
+            if ((anchor & Graphics.BOTTOM) != 0) {
                y -= textHeight;
-            } else if ((anchor & 2) != 0) {
+            } else if ((anchor & Graphics.VCENTER) != 0) {
                y -= textHeight >> 1;
             }
          }
 
-         int var17 = x;
-         int var18 = y;
+         int penX = x;
+         int penY = y;
          if (keepPalette) {
             this.savedPalette = this.currentPalette;
          }
 
-         int var19 = substringStart >= 0 ? substringStart : 0;
-         int var20;
+         int start = substringStart >= 0 ? substringStart : 0;
+         int end;
          if (isString) {
-            var20 = substringEnd >= 0 ? substringEnd : text.length();
+            end = substringEnd >= 0 ? substringEnd : text.length();
          } else {
-            var20 = substringEnd >= 0 ? substringEnd : chars.length;
+            end = substringEnd >= 0 ? substringEnd : chars.length;
          }
 
-         for (int var21 = var19; var21 < var20; var21++) {
-            char var22;
-            if ((var22 = isString ? text.charAt(var21) : chars[var21]) == '\\') {
-               var21++;
-               char var23;
-               if ((var23 = isString ? text.charAt(var21) : chars[var21]) == '_') {
+         for (int i = start; i < end; i++) {
+            char ch;
+            if ((ch = isString ? text.charAt(i) : chars[i]) == '\\') {
+               // Escapes: "\_" underline, "\^" bold, "\<digit>" palette
+               i++;
+               char escaped;
+               if ((escaped = isString ? text.charAt(i) : chars[i]) == '_') {
                   this.underlineMode = !this.underlineMode;
-               } else if (var23 == '^') {
+               } else if (escaped == '^') {
                   this.caretMode = !this.caretMode;
                } else {
-                  int var24 = var23 & 255;
-                  this.setPalette(var24 - 48);
+                  int digit = escaped & 255;
+                  this.setPalette(digit - 48);
                }
             } else {
-               int var32;
-               if (var22 > ' ') {
-                  var32 = this.getCharFrame(var22);
+               int frame;
+               if (ch > ' ') {
+                  frame = this.getCharFrame(ch);
                } else {
-                  if (var22 == ' ') {
+                  if (ch == ' ') {
                      if (this.underlineMode) {
-                        int var25 = this.getCharFrame(95);
-                        int var27 = var17 + ((this).spaceWidth - this.getFrameFirstModuleX(var25, 0) >> 1);
-                        this.paintFrame(g, var25, var27, var18, 0);
+                        int underscoreFrame = this.getCharFrame(95);
+                        int underscoreX = penX + ((this).spaceWidth - this.getFrameFirstModuleX(underscoreFrame, 0) >> 1);
+                        this.paintFrame(g, underscoreFrame, underscoreX, penY, 0);
                      }
 
-                     var17 += (this).spaceWidth;
+                     penX += (this).spaceWidth;
                      continue;
                   }
 
-                  if (var22 == '\n') {
-                     var17 = x;
-                     var18 += (this).lineSpacing + (this).lineHeight;
+                  if (ch == '\n') {
+                     penX = x;
+                     penY += (this).lineSpacing + (this).lineHeight;
                      continue;
                   }
 
-                  if (var22 == 1) {
-                     var21++;
-                     char var31;
-                     if ((var31 = isString ? text.charAt(var21) : chars[var21]) < this.paletteCount) {
-                        this.currentPalette = var31;
+                  if (ch == TEXT_SET_PALETTE) {
+                     i++;
+                     char palette;
+                     if ((palette = isString ? text.charAt(i) : chars[i]) < this.paletteCount) {
+                        this.currentPalette = palette;
                      }
 
-                     if (var31 == 255) {
+                     if (palette == 255) {
                         this.currentPalette = this.savedPalette;
                      }
                      continue;
                   }
 
-                  if (var22 != 2) {
+                  if (ch != TEXT_RAW_FRAME) {
                      continue;
                   }
 
-                  var21++;
-                  var32 = isString ? text.charAt(var21) : chars[var21];
+                  i++;
+                  frame = isString ? text.charAt(i) : chars[i];
                }
 
-               this.paintFrame(g, var32, var17, var18, 0);
+               this.paintFrame(g, frame, penX, penY, 0);
                if (this.underlineMode) {
-                  int var33 = this.getCharFrame(95);
-                  int var34 = var17 + (this.getFrameFirstModuleX(var32, 0) - this.getFrameFirstModuleX(var33, 0) >> 1);
-                  this.paintFrame(g, var33, var34, var18, 0);
+                  int underscoreFrame = this.getCharFrame(95);
+                  int underscoreX = penX + (this.getFrameFirstModuleX(frame, 0) - this.getFrameFirstModuleX(underscoreFrame, 0) >> 1);
+                  this.paintFrame(g, underscoreFrame, underscoreX, penY, 0);
                }
 
+               // Bold: draw the character again one pixel to the right
                if (this.caretMode) {
-                  var17++;
-                  this.paintFrame(g, var32, var17, var18, 0);
+                  penX++;
+                  this.paintFrame(g, frame, penX, penY, 0);
                }
 
-               var17 += adjustWidth(this.getFrameFirstModuleX(var32, 0), this);
+               penX += adjustWidth(this.getFrameFirstModuleX(frame, 0), this);
             }
          }
 
@@ -1574,8 +1771,9 @@ public final class Sprite {
       }
    }
 
-   final void drawMultilineString(Graphics var1, String var2, int var3, int var4, int var5) {
-      this.drawLines(var1, var2, var3, var4, var5, 0, var2.length());
+   /** Draws {@code text}, which may hold '\n', line by line; the anchor applies to the whole block. */
+   final void drawMultilineString(Graphics g, String text, int x, int y, int anchor) {
+      this.drawLines(g, text, x, y, anchor, 0, text.length());
    }
 
    /** Draws the lines of {@code text[start, end)} one below the other. Inlined by the original's optimizer. */
@@ -1583,9 +1781,9 @@ public final class Sprite {
       int[] lineBounds = new int[100];
       int lineCount = findSeparators(text, start, end, '\n', lineBounds);
       int lineStep = (this).lineSpacing + (this).lineHeight;
-      if ((anchor & 32) != 0) {
+      if ((anchor & Graphics.BOTTOM) != 0) {
          y -= lineStep * (lineCount - 1);
-      } else if ((anchor & 2) != 0) {
+      } else if ((anchor & Graphics.VCENTER) != 0) {
          y -= lineStep * (lineCount - 1) >> 1;
       }
 
@@ -1614,20 +1812,27 @@ public final class Sprite {
       return count;
    }
 
-   final void setPalette(int var1) {
-      if (var1 < this.paletteCount) {
-         this.currentPalette = var1;
+   /** Selects palette {@code palette} for drawing, if the sprite has it. */
+   final void setPalette(int palette) {
+      if (palette < this.paletteCount) {
+         this.currentPalette = palette;
       }
    }
 
-   private static int readShorts(byte[] var0, int var1, short[] var2, int var3, int var4, boolean var5) {
-      for (int var6 = 0; var6 < var4; var6++) {
-         var2[var6] = var5 ? var0[var1++] : (short)((var0[var1++] & 255) + ((var0[var1++] & 255) << 8));
+   /**
+    * Reads {@code count} values from {@code data} at {@code offset} into the start of
+    * {@code out}: signed bytes when {@code bytes}, else little-endian shorts. Returns the offset
+    * after them. Note: {@code unusedOutOffset} is ignored.
+    */
+   private static int readShorts(byte[] data, int offset, short[] out, int unusedOutOffset, int count, boolean bytes) {
+      for (int i = 0; i < count; i++) {
+         out[i] = bytes ? data[offset++] : (short)((data[offset++] & 255) + ((data[offset++] & 255) << 8));
       }
 
-      return var1;
+      return offset;
    }
 
+   /** Creates an empty sprite; call {@link #load} to fill it. */
    Sprite() {
    }
 }
