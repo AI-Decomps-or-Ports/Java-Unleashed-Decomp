@@ -62,7 +62,7 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 
 ## `GameLib`
 
-14 methods, 20 J2ME API uses.
+15 methods, 20 J2ME API uses.
 
 | Method | J2ME APIs used |
 | --- | --- |
@@ -76,10 +76,11 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 | `getClipX` | `lcdui.Graphics.getClipX` |
 | `getClipY` | `lcdui.Graphics.getClipY` |
 | `resume` | `lcdui.Canvas.repaint` |
-| `run` | `lcdui.Canvas.repaint`, `lcdui.Canvas.serviceRepaints`, `midlet.MIDlet.notifyDestroyed` |
+| `run` | `lcdui.Canvas.repaint`, `lcdui.Canvas.serviceRepaints` |
 | `setClip` | `lcdui.Graphics.setClip` |
 | `setColor` | `lcdui.Graphics.setColor` |
 | `showFullScreen` | `lcdui.Canvas.setFullScreenMode`, `lcdui.Display.getCurrent`, `lcdui.Display.setCurrent` |
+| `shutdown` | `midlet.MIDlet.notifyDestroyed` |
 
 ## `GloftSOUN`
 
@@ -92,11 +93,12 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 
 ## `Sprite`
 
-4 methods, 20 J2ME API uses.
+5 methods, 21 J2ME API uses.
 
 | Method | J2ME APIs used |
 | --- | --- |
 | `buildImageCache` | `lcdui.Image`, `lcdui.Image.createRGBImage` |
+| `cacheModuleImage` | `lcdui.Image` |
 | `getFrameBounds` | `lcdui.Graphics` |
 | `paintModule` | `lcdui.Graphics.drawArc`, `lcdui.Graphics.drawImage`, `lcdui.Graphics.drawLine`, `lcdui.Graphics.drawRect`, `lcdui.Graphics.drawRegion`, `lcdui.Graphics.fillArc`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.fillTriangle`, `lcdui.Graphics.getClipHeight`, `lcdui.Graphics.getClipWidth`, `lcdui.Graphics.getClipX`, `lcdui.Graphics.getClipY`, `lcdui.Graphics.setColor`, `lcdui.Image.createRGBImage`, `lcdui.Image.getHeight`, `lcdui.Image.getWidth` |
 | `useImageCachePool` | `lcdui.Image` |
