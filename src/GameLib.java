@@ -7,7 +7,71 @@ import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 import javax.microedition.midlet.MIDlet;
 
+/**
+ * The game's library base class: the full-screen canvas and its game loop thread, key state,
+ * fixed-point trigonometry, resource packs (the numbered files in the jar), the string table and
+ * the localized texts, plus thin wrappers over {@link Graphics}. {@link Game} extends it.
+ */
 public abstract class GameLib extends Canvas implements Runnable {
+   /** {@code runState}: the game loop is stopped or must stop. */
+   private static final int RUN_STOPPED = -1;
+   /** {@code runState}: the game loop is running. */
+   private static final int RUN_RUNNING = 0;
+   /** Number of game keys (the size of the key state arrays). */
+   private static final int GAME_KEY_COUNT = 20;
+   /** Largest held-frame count stored for a key. */
+   private static final int KEY_HELD_MAX = 126;
+   /** Game key: up (also the 2 key). */
+   private static final int GAME_KEY_UP = 1;
+   /** Game key: down (also the 8 key). */
+   private static final int GAME_KEY_DOWN = 2;
+   /** Game key: left (also the 4 key). */
+   private static final int GAME_KEY_LEFT = 3;
+   /** Game key: right (also the 6 key). */
+   private static final int GAME_KEY_RIGHT = 4;
+   /** Game key: fire / select (also the 5 key). */
+   private static final int GAME_KEY_FIRE = 5;
+   /** Game key: the 0 key. The digit keys are 6 + digit; 2, 4, 5, 6 and 8 map to the directions. */
+   private static final int GAME_KEY_NUM0 = 6;
+   /** Game key: the 1 key. */
+   private static final int GAME_KEY_NUM1 = 7;
+   /** Game key: the 3 key. */
+   private static final int GAME_KEY_NUM3 = 9;
+   /** Game key: the 7 key. */
+   private static final int GAME_KEY_NUM7 = 13;
+   /** Game key: the 9 key. */
+   private static final int GAME_KEY_NUM9 = 15;
+   /** Game key: the * key. */
+   private static final int GAME_KEY_STAR = 16;
+   /** Game key: the # key. */
+   private static final int GAME_KEY_POUND = 17;
+   /** Game key: the left soft key. Keys from here on are released automatically after one frame. */
+   private static final int GAME_KEY_SOFT_LEFT = 18;
+   /** Game key: the right soft key. */
+   private static final int GAME_KEY_SOFT_RIGHT = 19;
+   /** Key code -1, sign dropped: up on Motorola phones. */
+   private static final int KEYCODE_UP = 1;
+   /** Key code -6, sign dropped: down on Motorola phones. */
+   private static final int KEYCODE_DOWN = 6;
+   /** Key code -2, sign dropped: left on Motorola phones. */
+   private static final int KEYCODE_LEFT = 2;
+   /** Key code -5, sign dropped: right on Motorola phones. */
+   private static final int KEYCODE_RIGHT = 5;
+   /** Key code -20, sign dropped: select on Motorola phones. */
+   private static final int KEYCODE_SELECT = 20;
+   /** Key code -21, sign dropped: left soft key on Motorola phones. */
+   private static final int KEYCODE_SOFT_LEFT = 21;
+   /** Key code -22, sign dropped: right soft key on Motorola phones. */
+   private static final int KEYCODE_SOFT_RIGHT = 22;
+   /** Packed array type: byte elements. */
+   private static final int ARRAY_BYTE = 0;
+   /** Packed array type: short elements. */
+   private static final int ARRAY_SHORT = 1;
+   /** Packed array type: int elements. */
+   private static final int ARRAY_INT = 2;
+   /** Packed array header bit: the length is a short, not a byte. */
+   private static final int ARRAY_LONG_LENGTH = 8;
+
    public static Graphics graphics = null;
    private static Graphics paintGraphics = null;
    static boolean paused;
@@ -44,13 +108,13 @@ public abstract class GameLib extends Canvas implements Runnable {
    static {
        ANGLE_90 = degreesToAngle(90);
    }
-   
+
    // ORIGINAL BEHAVIOR: set in the static initializer, not a compile-time constant, so reads stay field reads.
    static final int ANGLE_180;
    static {
        ANGLE_180 = degreesToAngle(180);
    }
-   
+
    private static int ANGLE_270 = degreesToAngle(270);
    private static int ANGLE_360 = degreesToAngle(360);
    private static int FIXED_PI = 804;
@@ -87,93 +151,112 @@ public abstract class GameLib extends Canvas implements Runnable {
    private static String LANG_PL = "PL";
    private static String LANG_CZ = "CZ";
 
+   /** Runs one frame of the game: update and draw into {@link #graphics}. Called from {@link #paint}. */
    abstract void onFrame();
 
-   public GameLib(Object var1, Object var2) {
+   /**
+    * Makes the canvas current and full screen and sets up the default key-code-to-game-key
+    * tables. {@code midletObject} is the {@link MIDlet}, {@code displayObject} its
+    * {@link Display}.
+    */
+   public GameLib(Object midletObject, Object displayObject) {
       instance = this;
-      runState = -1;
+      runState = RUN_STOPPED;
       frameInProgress = true;
-      midlet = (MIDlet)var1;
-      display = (Display)var2;
+      midlet = (MIDlet)midletObject;
+      display = (Display)displayObject;
       this.showFullScreen();
       softKeyCodeToKey = new Hashtable();
-      (keyCodeToKey = new Hashtable()).put(new Integer(48), new Integer(6));
-      keyCodeToKey.put(new Integer(49), new Integer(7));
-      keyCodeToKey.put(new Integer(50), new Integer(1));
-      keyCodeToKey.put(new Integer(51), new Integer(9));
-      keyCodeToKey.put(new Integer(52), new Integer(3));
-      keyCodeToKey.put(new Integer(53), new Integer(5));
-      keyCodeToKey.put(new Integer(54), new Integer(4));
-      keyCodeToKey.put(new Integer(55), new Integer(13));
-      keyCodeToKey.put(new Integer(56), new Integer(2));
-      keyCodeToKey.put(new Integer(57), new Integer(15));
-      keyCodeToKey.put(new Integer(35), new Integer(17));
-      keyCodeToKey.put(new Integer(42), new Integer(16));
-      keyCodeToKey.put(new Integer(21), new Integer(18));
-      keyCodeToKey.put(new Integer(22), new Integer(19));
-      softKeyCodeToKey.put(new Integer(20), new Integer(5));
-      softKeyCodeToKey.put(new Integer(1), new Integer(1));
-      softKeyCodeToKey.put(new Integer(6), new Integer(2));
-      softKeyCodeToKey.put(new Integer(2), new Integer(3));
-      softKeyCodeToKey.put(new Integer(5), new Integer(4));
+      (keyCodeToKey = new Hashtable()).put(new Integer(KEY_NUM0), new Integer(GAME_KEY_NUM0));
+      keyCodeToKey.put(new Integer(KEY_NUM1), new Integer(GAME_KEY_NUM1));
+      keyCodeToKey.put(new Integer(KEY_NUM2), new Integer(GAME_KEY_UP));
+      keyCodeToKey.put(new Integer(KEY_NUM3), new Integer(GAME_KEY_NUM3));
+      keyCodeToKey.put(new Integer(KEY_NUM4), new Integer(GAME_KEY_LEFT));
+      keyCodeToKey.put(new Integer(KEY_NUM5), new Integer(GAME_KEY_FIRE));
+      keyCodeToKey.put(new Integer(KEY_NUM6), new Integer(GAME_KEY_RIGHT));
+      keyCodeToKey.put(new Integer(KEY_NUM7), new Integer(GAME_KEY_NUM7));
+      keyCodeToKey.put(new Integer(KEY_NUM8), new Integer(GAME_KEY_DOWN));
+      keyCodeToKey.put(new Integer(KEY_NUM9), new Integer(GAME_KEY_NUM9));
+      keyCodeToKey.put(new Integer(KEY_POUND), new Integer(GAME_KEY_POUND));
+      keyCodeToKey.put(new Integer(KEY_STAR), new Integer(GAME_KEY_STAR));
+      keyCodeToKey.put(new Integer(KEYCODE_SOFT_LEFT), new Integer(GAME_KEY_SOFT_LEFT));
+      keyCodeToKey.put(new Integer(KEYCODE_SOFT_RIGHT), new Integer(GAME_KEY_SOFT_RIGHT));
+      softKeyCodeToKey.put(new Integer(KEYCODE_SELECT), new Integer(GAME_KEY_FIRE));
+      softKeyCodeToKey.put(new Integer(KEYCODE_UP), new Integer(GAME_KEY_UP));
+      softKeyCodeToKey.put(new Integer(KEYCODE_DOWN), new Integer(GAME_KEY_DOWN));
+      softKeyCodeToKey.put(new Integer(KEYCODE_LEFT), new Integer(GAME_KEY_LEFT));
+      softKeyCodeToKey.put(new Integer(KEYCODE_RIGHT), new Integer(GAME_KEY_RIGHT));
       lastUpdateTime = System.currentTimeMillis();
       this.lastFrameTime = lastUpdateTime;
    }
 
+   /**
+    * Starts the game loop thread (once): fixes the screen size at 176 x 220, makes the key
+    * arrays and seeds the random generator with the time.
+    */
    protected final void startGameLoop() {
-      if (runState >= 0) {
+      if (runState >= RUN_RUNNING) {
           return;
       }
       screenWidth = 176;
       screenHeight = 220;
-      keysThisFrame = new byte[20];
-      keysLive = new byte[20];
-      long var1 = System.currentTimeMillis();
+      keysThisFrame = new byte[GAME_KEY_COUNT];
+      keysLive = new byte[GAME_KEY_COUNT];
+      long now = System.currentTimeMillis();
       if (random == null) {
-            random = new Random(var1);
+            random = new Random(now);
          } else {
-            random.setSeed(var1);
+            random.setSeed(now);
          }
-      runState = 0;
+      runState = RUN_RUNNING;
       new Thread(this).start();
    }
 
+   /** Pauses the game loop (frames stop running until {@link #resume()}). */
    protected static void pause() {
       paused = true;
    }
 
+   /**
+    * Leaves the paused state: resets the frame timers, makes the canvas current again, clears
+    * all keys and sets {@link #justResumed} for one frame so the game redraws everything.
+    */
    protected final void resume() {
       if (paused) {
-         long var1;
-         frameStartTime = var1 = System.currentTimeMillis();
-         lastUpdateTime = var1;
-         this.lastFrameTime = var1;
+         long now;
+         frameStartTime = now = System.currentTimeMillis();
+         lastUpdateTime = now;
+         this.lastFrameTime = now;
          paused = false;
          this.showFullScreen();
          justResumed = true;
          this.repaint();
          if (keysThisFrame != null && keysLive != null) {
-            for (int var3 = 0; var3 < 20; var3++) {
-               keysThisFrame[var3] = 0;
-               keysLive[var3] = 0;
+            for (int key = 0; key < GAME_KEY_COUNT; key++) {
+               keysThisFrame[key] = 0;
+               keysLive[key] = 0;
             }
          }
       }
    }
 
+   /** Called by the system when the canvas is hidden (a call, another app): pauses. */
    public void hideNotify() {
       paused = true;
    }
 
+   /** Called by the system when the canvas is shown again: resumes. */
    public void showNotify() {
       this.resume();
    }
 
-   public void sizeChanged(int var1, int var2) {
-      screenWidth = var1;
-      screenHeight = var2;
+   /** Called by the system when the canvas size changes: records the new size. */
+   public void sizeChanged(int width, int height) {
+      screenWidth = width;
+      screenHeight = height;
    }
 
+   /** Makes this canvas the current displayable, in full-screen mode. */
    private void showFullScreen() {
       if (display.getCurrent() != this) {
          display.setCurrent(this);
@@ -182,25 +265,30 @@ public abstract class GameLib extends Canvas implements Runnable {
       this.setFullScreenMode(true);
    }
 
+   /** Asks the game loop to stop; the MIDlet then exits. */
    protected static void requestExit() {
-      runState = -1;
+      runState = RUN_STOPPED;
    }
 
+   /**
+    * The game loop thread: while running, repaints (which runs one frame) and sleeps for what
+    * is left of the frame time ({@code frameDurationMs}); when it ends, shuts down.
+    */
    public void run() {
       try {
          this.showFullScreen();
          frameInProgress = false;
 
-         while (runState >= 0) {
+         while (runState >= RUN_RUNNING) {
             if (!paused) {
                this.repaint();
                this.serviceRepaints();
-               long var1 = System.currentTimeMillis();
-               this.lastFrameTime = Math.min(this.lastFrameTime, var1);
+               long now = System.currentTimeMillis();
+               this.lastFrameTime = Math.min(this.lastFrameTime, now);
 
                try {
-                  Thread.sleep(Math.max(1L, frameDurationMs - (var1 - this.lastFrameTime)));
-               } catch (Exception var5) {
+                  Thread.sleep(Math.max(1L, frameDurationMs - (now - this.lastFrameTime)));
+               } catch (Exception e) {
                }
 
                this.lastFrameTime = System.currentTimeMillis();
@@ -209,12 +297,12 @@ public abstract class GameLib extends Canvas implements Runnable {
 
                try {
                   Thread.sleep(1L);
-               } catch (Exception var4) {
+               } catch (Exception e) {
                }
             }
          }
-      } catch (Exception var6) {
-         runState = -1;
+      } catch (Exception e) {
+         runState = RUN_STOPPED;
       }
 
       this.shutdown();
@@ -238,16 +326,18 @@ public abstract class GameLib extends Canvas implements Runnable {
    private static void ignoreArgument(Object argument) {
    }
 
-   public void paint(Graphics var1) {
-      this.paintFrame(var1);
+   /** Called by the system to draw the canvas: runs one game frame into {@code g}. */
+   public void paint(Graphics g) {
+      this.paintFrame(g);
    }
 
    /** Runs one frame of the game loop, drawing into {@code g}. Inlined by the original's optimizer. */
    private void paintFrame(Graphics g) {
+      // A long gap since the last paint (the phone was busy) counts as a pause and resume
       int pauseThresholdMs = 4000;
-      long var4 = System.currentTimeMillis() - lastPaintTime;
+      long sinceLastPaintMs = System.currentTimeMillis() - lastPaintTime;
       lastPaintTime = System.currentTimeMillis();
-      if (var4 > pauseThresholdMs && lastPaintTime != 0L) {
+      if (sinceLastPaintMs > pauseThresholdMs && lastPaintTime != 0L) {
          paused = true;
          this.resume();
       }
@@ -258,20 +348,23 @@ public abstract class GameLib extends Canvas implements Runnable {
 
       frameInProgress = true;
 
-      for (int var6 = 0; var6 < 20; var6++) {
-         keysThisFrame[var6] = keysLive[var6];
-         if (keysLive[var6] != 0) {
-            if (keysLive[var6] < 0) {
-               keysLive[var6] = 0;
-            } else if (keysLive[var6] < 126) {
-               keysLive[var6]++;
-               if (var6 >= 18) {
-                  keysLive[var6] *= -1;
+      // Snapshot the keys and age them: held keys count up, released keys clear, soft keys
+      // release themselves after one frame
+      for (int key = 0; key < GAME_KEY_COUNT; key++) {
+         keysThisFrame[key] = keysLive[key];
+         if (keysLive[key] != 0) {
+            if (keysLive[key] < 0) {
+               keysLive[key] = 0;
+            } else if (keysLive[key] < KEY_HELD_MAX) {
+               keysLive[key]++;
+               if (key >= GAME_KEY_SOFT_LEFT) {
+                  keysLive[key] *= -1;
                }
             }
          }
       }
 
+      // Frame time, clamped to 0..1000 ms
       if ((frameDeltaMs = (int)((frameStartTime = System.currentTimeMillis()) - lastUpdateTime)) < 0) {
          frameDeltaMs = 0;
       }
@@ -287,126 +380,154 @@ public abstract class GameLib extends Canvas implements Runnable {
       try {
          graphics = paintGraphics = g;
          this.onFrame();
-      } catch (Exception var7) {
-         runState = -1;
+      } catch (Exception e) {
+         runState = RUN_STOPPED;
       }
 
       justResumed = false;
       frameInProgress = false;
    }
 
-   protected void keyPressed(int var1) {
-      byte var2 = keyCodeToGameKey(var1);
-      if (keysLive[var2] > 0) {
+   /**
+    * Records a key press: the game key's state becomes 1 (then counts frames held). {@link Game}
+    * overrides this with its own key handling.
+    */
+   protected void keyPressed(int keyCode) {
+      byte key = keyCodeToGameKey(keyCode);
+      if (keysLive[key] > 0) {
           return;
       }
-      if (keysLive[var2] < 0) {
-            keysLive[var2] = 0;
+      if (keysLive[key] < 0) {
+            keysLive[key] = 0;
          }
-      if (keysLive[var2] < 126) {
-            keysLive[var2]++;
+      if (keysLive[key] < KEY_HELD_MAX) {
+            keysLive[key]++;
          }
    }
 
-   protected void keyReleased(int var1) {
-      byte var2 = keyCodeToGameKey(var1);
-      if (keysLive[var2] > 0) {
-         keysLive[var2] *= -1;
+   /**
+    * Records a key release: a held game key's state turns negative, cleared on the next frame.
+    * {@link Game} overrides this with its own key handling.
+    */
+   protected void keyReleased(int keyCode) {
+      byte key = keyCodeToGameKey(keyCode);
+      if (keysLive[key] > 0) {
+         keysLive[key] *= -1;
       }
    }
 
-   public static void setKeyMapping(boolean var0, int var1, int var2) {
-      Hashtable var5 = null;
-      Integer var4 = new Integer(var1);
-      Integer var6;
-      if ((var6 = (Integer)(var5 = keyCodeToKey).get(var4)) != null) {
-         var5.remove(var4);
+   /** Maps {@code keyCode} to game key {@code gameKey}, replacing any mapping it had. {@code unused} is ignored. */
+   public static void setKeyMapping(boolean unused, int keyCode, int gameKey) {
+      Hashtable map = null;
+      Integer code = new Integer(keyCode);
+      Integer previous;
+      if ((previous = (Integer)(map = keyCodeToKey).get(code)) != null) {
+         map.remove(code);
       }
 
-      var5.put(var4, new Integer(var2));
+      map.put(code, new Integer(gameKey));
    }
 
-   private static byte keyCodeToGameKey(int var0) {
-      if (var0 < 0) {
-         var0 = -var0;
+   /** Returns the game key for {@code keyCode} (its sign dropped), or 0 when it has none. */
+   private static byte keyCodeToGameKey(int keyCode) {
+      if (keyCode < 0) {
+         keyCode = -keyCode;
       }
 
-      Integer var1 = new Integer(var0);
-      Integer var2;
-      if ((var2 = (Integer)keyCodeToKey.get(var1)) != null) {
-         return var2.byteValue();
+      Integer code = new Integer(keyCode);
+      Integer key;
+      if ((key = (Integer)keyCodeToKey.get(code)) != null) {
+         return key.byteValue();
       } else {
-         Integer var3;
-         if ((var3 = (Integer)softKeyCodeToKey.get(var1)) != null) {
-             return var3.byteValue();
+         Integer softKey;
+         if ((softKey = (Integer)softKeyCodeToKey.get(code)) != null) {
+             return softKey.byteValue();
          } else {
              return 0;
          }
       }
    }
 
-   static void loadMathTables(String var0, int var1, int var2) {
-      openPack(var0);
+   /**
+    * Loads the sine table from entry 0 of pack {@code name} (entry 1 is read and dropped).
+    * {@code unusedEntry1} and {@code unusedEntry2} are ignored (the game passes 0, 1).
+    */
+   static void loadMathTables(String name, int unusedEntry1, int unusedEntry2) {
+      openPack(name);
       sinTable = (int[])(Object) readPackArray(0);
       readPackArray(1);
       closePack();
    }
 
+   /** Returns a random int from the shared generator. */
    static final int randomInt() {
       return random.nextInt();
    }
 
-   private static int degreesToAngle(int var0) {
-      return var0 * angleUnits / 360;
+   /** Converts degrees to angle units (256 per turn). */
+   private static int degreesToAngle(int degrees) {
+      return degrees * angleUnits / 360;
    }
 
-   static int angleToDegrees(int var0) {
-      return var0 * 360 >> 8;
+   /** Converts an angle in angle units (256 per turn) to degrees. */
+   static int angleToDegrees(int angle) {
+      return angle * 360 >> 8;
    }
 
-   static int cos(int var0) {
-      return sin(ANGLE_90 - var0);
+   /** Cosine of {@code angle} (256 units per turn), in the sine table's fixed point. */
+   static int cos(int angle) {
+      return sin(ANGLE_90 - angle);
    }
 
-   static int sin(int var0) {
-      if (var0 < 0) {
-         var0 = -var0;
+   /**
+    * Sine of {@code angle} (256 units per turn), in the sine table's fixed point; the table holds
+    * one quarter turn. Note: a negative angle is made positive first, so sin(-a) == sin(a).
+    */
+   static int sin(int angle) {
+      if (angle < 0) {
+         angle = -angle;
       }
 
-      int var1;
-      if ((var1 = var0 & ANGLE_360 - 1) <= ANGLE_90) {
-         return sinTable[var1];
-      } else if (var1 < ANGLE_180) {
-         int var2 = ANGLE_180 - var1;
-         return -sinTable[var2];
-      } else if (var1 <= ANGLE_270) {
-         int var3 = var1 - ANGLE_180;
-         return -sinTable[var3];
+      int wrapped;
+      if ((wrapped = angle & ANGLE_360 - 1) <= ANGLE_90) {
+         return sinTable[wrapped];
+      } else if (wrapped < ANGLE_180) {
+         int index = ANGLE_180 - wrapped;
+         return -sinTable[index];
+      } else if (wrapped <= ANGLE_270) {
+         int index = wrapped - ANGLE_180;
+         return -sinTable[index];
       } else {
-         int var4 = ANGLE_360 - var1;
-         return sinTable[var4];
+         int index = ANGLE_360 - wrapped;
+         return sinTable[index];
       }
    }
 
-   private static int cot(int var0) {
-      int var1;
-      if ((var1 = sin(var0)) == 0) {
+   /** Cotangent of {@code angle} in 8.8 fixed point, or Integer.MAX_VALUE where the sine is 0. */
+   private static int cot(int angle) {
+      int sine;
+      if ((sine = sin(angle)) == 0) {
           return Integer.MAX_VALUE;
       } else {
-          return (cos(var0) << 8) / var1;
+          return (cos(angle) << 8) / sine;
       }
    }
 
-   private static int searchAngleByCot(int var0, int var1, int var2) {
-       for (int var3 = var0; var3 < var1; var3++) {
-           if (cot(var3) <= var2 && var2 < cot(var3 + 1)) {
-               return var3;
+   /**
+    * Returns the angle in [{@code from}, {@code to}) whose cotangent range holds
+    * {@code cotangent}; if none, 90 or 270 degrees when that is an end of the range, else 0.
+    * Used to fill the arctangent table.
+    */
+   private static int searchAngleByCot(int from, int to, int cotangent) {
+       for (int angle = from; angle < to; angle++) {
+           if (cot(angle) <= cotangent && cotangent < cot(angle + 1)) {
+               return angle;
            }
        }
-       if (var0 == ANGLE_90 || var1 == ANGLE_90) {
+       if (from == ANGLE_90 || to == ANGLE_90) {
            return ANGLE_90;
        } else {
-           if (!(var0 != ANGLE_270 && var1 != ANGLE_270)) {
+           if (!(from != ANGLE_270 && to != ANGLE_270)) {
                return ANGLE_270;
            } else {
                return 0;
@@ -444,123 +565,139 @@ public abstract class GameLib extends Canvas implements Runnable {
       }
    }
 
-   static int atan2(int var0, int var1) {
+   /**
+    * Angle of the vector ({@code x}, {@code y}) in angle units (256 per turn), from a table
+    * built on the first call (the game calls atan2(5, 5) at startup for that).
+    */
+   static int atan2(int x, int y) {
       if (atanTable == null) {
          atanTable = new int[atanTableSize + 1];
 
-         for (int var2 = 0; var2 < atanTableSize + 1; var2++) {
-            atanTable[var2] = computeAngle(atanTableSize, var2);
+         for (int i = 0; i < atanTableSize + 1; i++) {
+            atanTable[i] = computeAngle(atanTableSize, i);
          }
       }
 
-      if (var0 == 0) {
-         if (var1 > 0) {
+      if (x == 0) {
+         if (y > 0) {
             return ANGLE_90;
          } else {
-            if (var1 == 0) {
+            if (y == 0) {
                 return 0;
             } else {
                 return ANGLE_270;
             }
          }
-      } else if (var0 > 0) {
-         if (var1 >= 0) {
-            if (var0 >= var1) {
-               int var5 = var1 * atanTableSize / var0;
-               return atanTable[var5];
+      } else if (x > 0) {
+         if (y >= 0) {
+            if (x >= y) {
+               int index = y * atanTableSize / x;
+               return atanTable[index];
             } else {
-               int var6 = var0 * atanTableSize / var1;
-               return ANGLE_90 - atanTable[var6];
+               int index = x * atanTableSize / y;
+               return ANGLE_90 - atanTable[index];
             }
          } else {
-            int var7 = -var1;
-            if (var0 >= var7) {
-               int var8 = var7 * atanTableSize / var0;
-               return ANGLE_360 - atanTable[var8];
+            int negY = -y;
+            if (x >= negY) {
+               int index = negY * atanTableSize / x;
+               return ANGLE_360 - atanTable[index];
             } else {
-               int var9 = var0 * atanTableSize / var7;
-               return ANGLE_270 + atanTable[var9];
+               int index = x * atanTableSize / negY;
+               return ANGLE_270 + atanTable[index];
             }
          }
       } else {
-         int var10 = -var0;
-         if (var1 >= 0) {
-            if (var10 >= var1) {
-               int var11 = var1 * atanTableSize / var10;
-               return ANGLE_180 - atanTable[var11];
+         int negX = -x;
+         if (y >= 0) {
+            if (negX >= y) {
+               int index = y * atanTableSize / negX;
+               return ANGLE_180 - atanTable[index];
             } else {
-               int var12 = var10 * atanTableSize / var1;
-               return ANGLE_90 + atanTable[var12];
+               int index = negX * atanTableSize / y;
+               return ANGLE_90 + atanTable[index];
             }
          } else {
-            int var13 = -var1;
-            if (var10 >= var13) {
-               int var14 = var13 * atanTableSize / var10;
-               return ANGLE_180 + atanTable[var14];
+            int negY = -y;
+            if (negX >= negY) {
+               int index = negY * atanTableSize / negX;
+               return ANGLE_180 + atanTable[index];
             } else {
-               int var15 = var10 * atanTableSize / var13;
-               return ANGLE_270 - atanTable[var15];
+               int index = negX * atanTableSize / negY;
+               return ANGLE_270 - atanTable[index];
             }
          }
       }
    }
 
-   static int fixedMul(int var0, int var1) {
-      return (int)((long)var0 * var1 + (atanTableSize >> 1) >> 8);
+   /** Multiplies two 8.8 fixed-point numbers, rounding. */
+   static int fixedMul(int a, int b) {
+      return (int)((long)a * b + (atanTableSize >> 1) >> 8);
    }
 
-   static int fixedDiv(int var0, int var1) {
-      return (int)(((long)var0 << 8 << 1) / var1 + 1L) >> 1;
+   /** Divides two 8.8 fixed-point numbers, rounding. */
+   static int fixedDiv(int a, int b) {
+      return (int)(((long)a << 8 << 1) / b + 1L) >> 1;
    }
 
-   static final int abs(int var0) {
-      return Math.abs(var0);
+   /** Returns the absolute value of {@code value}. */
+   static final int abs(int value) {
+      return Math.abs(value);
    }
 
-   static final int atLeastZero(int var0, int var1) {
-      return Math.max(var0, 0);
+   /** Returns {@code value}, or 0 if it is negative. {@code unused} is ignored (callers pass 0). */
+   static final int atLeastZero(int value, int unused) {
+      return Math.max(value, 0);
    }
 
-   static void openPack(String var0) {
-       if (!(packName == null || var0.compareTo(packName) != 0)) {
+   /**
+    * Opens resource pack {@code name} (does nothing if it is already the open pack): reads the
+    * entry count, the first entry of each of its files ({@code name}, {@code name.1}, ...) and
+    * the entry offsets of the first file.
+    */
+   static void openPack(String name) {
+       if (!(packName == null || name.compareTo(packName) != 0)) {
            return;
        }
        closePack();
-       packStream = openResource(packName = var0);
+       packStream = openResource(packName = name);
        packEntryCount = (short) readShort();
        packFileFirstEntry = new short[packFileCount = (short) readShort()];
-       for (int var1 = 0; var1 < packFileCount; var1++) {
-           packFileFirstEntry[var1] = (short) readShort();
+       for (int i = 0; i < packFileCount; i++) {
+           packFileFirstEntry[i] = (short) readShort();
        }
        packCurrentFile = 0;
        readPackOffsets();
    }
 
-   private static InputStream openResource(String var0) {
-      String var1 = var0;
-      return "".getClass().getResourceAsStream(var1);
+   /** Opens jar resource {@code path}. */
+   private static InputStream openResource(String path) {
+      String resourcePath = path;
+      return "".getClass().getResourceAsStream(resourcePath);
    }
 
+   /** Reads the entry offset table (little-endian ints) of the current pack file. */
    private static void readPackOffsets() {
-      int var0;
+      int entryCount;
       if (packCurrentFile == packFileCount - 1) {
-         var0 = packEntryCount - packFileFirstEntry[packCurrentFile];
+         entryCount = packEntryCount - packFileFirstEntry[packCurrentFile];
       } else {
-         var0 = packFileFirstEntry[packCurrentFile + 1] - packFileFirstEntry[packCurrentFile];
+         entryCount = packFileFirstEntry[packCurrentFile + 1] - packFileFirstEntry[packCurrentFile];
       }
 
-      packEntryOffsets = new int[var0 + 1];
+      packEntryOffsets = new int[entryCount + 1];
 
-      for (int var1 = 0; var1 < var0 + 1; var1++) {
-         packEntryOffsets[var1] = readByte() & 0xFF | (readByte() & 0xFF) << 8 | ((readByte() & 0xFF) << 16 | (readByte() & 0xFF) << 24);
+      for (int i = 0; i < entryCount + 1; i++) {
+         packEntryOffsets[i] = readByte() & 0xFF | (readByte() & 0xFF) << 8 | ((readByte() & 0xFF) << 16 | (readByte() & 0xFF) << 24);
       }
    }
 
+   /** Closes the open pack stream (the pack stays selected, so it can be reopened). */
    static void closePack() {
       if (packStream != null) {
          try {
             packStream.close();
-         } catch (Exception var0) {
+         } catch (Exception e) {
          }
 
          packStream = null;
@@ -570,40 +707,46 @@ public abstract class GameLib extends Canvas implements Runnable {
       System.gc();
    }
 
-   private static int seekPackEntry(int var0) {
-      int var1 = packFileCount - 1;
+   /**
+    * Positions the pack stream at entry {@code entry}, switching to (or reopening) the pack
+    * file that holds it and skipping forward. Reads the entry's first byte into
+    * {@code packEntryFlags} and returns the size of the rest of the entry.
+    */
+   private static int seekPackEntry(int entry) {
+      int file = packFileCount - 1;
 
-      while (var1 >= 0 && packFileFirstEntry[var1] > var0) {
-         var1--;
+      while (file >= 0 && packFileFirstEntry[file] > entry) {
+         file--;
       }
 
-      if (packCurrentFile != var1) {
-         packCurrentFile = var1;
+      if (packCurrentFile != file) {
+         packCurrentFile = file;
          closePack();
          if (packCurrentFile == 0) {
-            String var2 = packName;
+            String name = packName;
             packName = null;
-            openPack(var2);
+            openPack(name);
          } else {
             packStream = openResource(packName + "." + packCurrentFile);
             readPackOffsets();
          }
       } else if (packStream == null) {
          if (packCurrentFile == 0) {
-            String var3 = packName;
+            String name = packName;
             packName = null;
-            openPack(var3);
+            openPack(name);
          } else {
             packStream = openResource(packName + "." + packCurrentFile);
          }
       }
 
-      int var4 = var0 - packFileFirstEntry[packCurrentFile];
-      int var5 = packEntryOffsets[var4];
-      int var6 = packEntryOffsets[var4 + 1] - packEntryOffsets[var4];
-      int var7 = var5;
-      if (packPosition != var7) {
-         if (packPosition > var7) {
+      int localEntry = entry - packFileFirstEntry[packCurrentFile];
+      int offset = packEntryOffsets[localEntry];
+      int size = packEntryOffsets[localEntry + 1] - packEntryOffsets[localEntry];
+      int skip = offset;
+      if (packPosition != skip) {
+         if (packPosition > skip) {
+            // Behind us: reopen the file and skip from its start
             closePack();
             if (packCurrentFile == 0) {
                packStream = openResource(packName);
@@ -611,313 +754,359 @@ public abstract class GameLib extends Canvas implements Runnable {
                packStream = openResource(packName + "." + packCurrentFile);
             }
          } else {
-            var7 -= packPosition;
+            skip -= packPosition;
          }
 
-         skipBytes(var7);
+         skipBytes(skip);
       }
 
       packFlag = false;
-      if (var6 > 0) {
+      if (size > 0) {
          packEntryFlags = readByte() & 0xFF;
-         var6--;
+         size--;
       }
 
-      return var6;
+      return size;
    }
 
-   static byte[] readPackEntry(int var0) {
-       int var1 = seekPackEntry(var0);
-       Object var2 = null;
-       byte[] var3;
-       readBytes(var3 = new byte[var1], 0, var3.length);
-       return var3;
+   /** Reads entry {@code entry} of the open pack (after its first byte, see seekPackEntry) as raw bytes. */
+   static byte[] readPackEntry(int entry) {
+       int size = seekPackEntry(entry);
+       Object unused = null;
+       byte[] data;
+       readBytes(data = new byte[size], 0, data.length);
+       return data;
    }
 
-   private static void skipBytes(int var0) {
-      if (var0 == 0) {
+   /** Skips {@code count} bytes of the pack stream by reading them into a scratch buffer. */
+   private static void skipBytes(int count) {
+      if (count == 0) {
           return;
       }
       if (skipBuffer == null) {
             skipBuffer = new byte[256];
          }
-      while (var0 > 256) {
+      while (count > 256) {
             readBytes(skipBuffer, 0, 256);
-            var0 = var0 - 256;
+            count = count - 256;
          }
-      if (var0 > 0) {
-            readBytes(skipBuffer, 0, var0);
+      if (count > 0) {
+            readBytes(skipBuffer, 0, count);
          }
    }
 
+   /** Reads one byte of the pack stream (0 on error) and advances {@code packPosition}. */
    private static int readByte() {
-      int var0 = 0;
+      int value = 0;
 
       try {
-         var0 = packStream.read();
-      } catch (Exception var1) {
+         value = packStream.read();
+      } catch (Exception e) {
       }
 
       packPosition++;
-      return var0;
+      return value;
    }
 
+   /** Reads a little-endian unsigned short from the pack stream. */
    private static int readShort() {
       return readByte() & 0xFF | (readByte() & 0xFF) << 8;
    }
 
-   private static int readBytes(byte[] var0, int var1, int var2) {
-       int var3 = 0;
-       int var4 = var2;
-       boolean var5 = false;
+   /**
+    * Reads {@code length} bytes of the pack stream into the start of {@code buffer} and returns
+    * {@code length}. Note: {@code unusedOffset} is ignored; reading always starts at index 0.
+    */
+   private static int readBytes(byte[] buffer, int unusedOffset, int length) {
+       int position = 0;
+       int remaining = length;
+       boolean unused = false;
        try {
-           while (var4 > 0) {
-               int var6 = packStream.read(var0, var3, var4);
-               var4 -= var6;
-               var3 += var6;
+           while (remaining > 0) {
+               int read = packStream.read(buffer, position, remaining);
+               remaining -= read;
+               position += read;
            }
-       } catch (Exception var7) {
+       } catch (Exception e) {
        }
-       packPosition += var2;
-       return var2;
+       packPosition += length;
+       return length;
    }
 
-   static Object readPackArray(int var0) {
-      seekPackEntry(var0);
+   /** Reads entry {@code entry} of the open pack as a packed array (see readArray). */
+   static Object readPackArray(int entry) {
+      seekPackEntry(entry);
       arrayReadCount = 0;
-      Object var1 = readArray(packStream);
+      Object array = readArray(packStream);
       packPosition = packPosition + arrayReadCount;
-      return var1;
+      return array;
    }
 
-   static void loadStringTable(String var0) {
+   /**
+    * Loads the string table from resource {@code name} once: a count byte, then strings of a
+    * length byte and UTF-8 bytes. Leaves the pack stream as it was.
+    */
+   static void loadStringTable(String name) {
       if (stringTable == null) {
-         InputStream var1 = packStream;
-         packStream = openResource(var0);
-         int var2;
-         stringTable = new byte[var2 = readByte()][];
+         InputStream savedStream = packStream;
+         packStream = openResource(name);
+         int count;
+         stringTable = new byte[count = readByte()][];
 
-         for (int var3 = 0; var3 < var2; var3++) {
-            int var4 = readByte();
-            stringTable[var3] = new byte[var4];
-            readBytes(stringTable[var3], 0, var4);
+         for (int i = 0; i < count; i++) {
+            int length = readByte();
+            stringTable[i] = new byte[length];
+            readBytes(stringTable[i], 0, length);
          }
 
          try {
             packStream.close();
-         } catch (Exception var5) {
+         } catch (Exception e) {
          }
 
-         packStream = var1;
+         packStream = savedStream;
       }
    }
 
-   static String getString(int var0) {
-      if (var0 >= stringTable.length) {
+   /** Returns string {@code index} of the string table, or "" if there is none. */
+   static String getString(int index) {
+      if (index >= stringTable.length) {
          return "";
       } else {
          try {
-            return new String(stringTable[var0], "UTF-8");
-         } catch (Exception var1) {
+            return new String(stringTable[index], "UTF-8");
+         } catch (Exception e) {
             return "";
          }
       }
    }
 
+   /** Returns the screen width in pixels. */
    static final int getScreenWidth() {
       return screenWidth;
    }
 
+   /** Returns the screen height in pixels. */
    static final int getScreenHeight() {
       return screenHeight;
    }
 
+   /** Runs the garbage collector. */
    static final void gc() {
       System.gc();
    }
 
-   static final void setColor(int var0) {
-      graphics.setColor(var0);
+   /** Sets the drawing color (0xRRGGBB) of {@link #graphics}. */
+   static final void setColor(int color) {
+      graphics.setColor(color);
    }
 
+   /** Returns the clip x of {@link #graphics}. */
    static final int getClipX() {
       return graphics.getClipX();
    }
 
+   /** Returns the clip y of {@link #graphics}. */
    static final int getClipY() {
       return graphics.getClipY();
    }
 
+   /** Returns the clip width of {@link #graphics}. */
    static final int getClipWidth() {
       return graphics.getClipWidth();
    }
 
+   /** Returns the clip height of {@link #graphics}. */
    static final int getClipHeight() {
       return graphics.getClipHeight();
    }
 
-   static final void setClip(int var0, int var1, int var2, int var3) {
-      graphics.setClip(var0, var1, var2, var3);
+   /** Sets the clip rectangle of {@link #graphics}. */
+   static final void setClip(int x, int y, int width, int height) {
+      graphics.setClip(x, y, width, height);
    }
 
-   static final void drawLine(int var0, int var1, int var2, int var3) {
-      graphics.drawLine(var0, var1, var2, var3);
+   /** Draws a line on {@link #graphics}. */
+   static final void drawLine(int x1, int y1, int x2, int y2) {
+      graphics.drawLine(x1, y1, x2, y2);
    }
 
-   static final void fillRect(int var0, int var1, int var2, int var3) {
-      graphics.fillRect(var0, var1, var2, var3);
+   /** Fills a rectangle on {@link #graphics}. */
+   static final void fillRect(int x, int y, int width, int height) {
+      graphics.fillRect(x, y, width, height);
    }
 
-   static final void drawRect(int var0, int var1, int var2, int var3) {
-      graphics.drawRect(var0, var1, var2, var3);
+   /** Draws a rectangle outline on {@link #graphics}. */
+   static final void drawRect(int x, int y, int width, int height) {
+      graphics.drawRect(x, y, width, height);
    }
 
-   static final void fillTriangle(int var0, int var1, int var2, int var3, int var4, int var5) {
-      graphics.fillTriangle(var0, var1, var2, var3, var4, var5);
+   /** Fills a triangle on {@link #graphics}. */
+   static final void fillTriangle(int x1, int y1, int x2, int y2, int x3, int y3) {
+      graphics.fillTriangle(x1, y1, x2, y2, x3, y3);
    }
 
-   static short readShortLE(byte[] var0, int var1) {
-      return (short)(var0[var1++] & 255 | (var0[var1] & 255) << 8);
+   /** Reads a little-endian short from {@code data} at {@code offset}. */
+   static short readShortLE(byte[] data, int offset) {
+      return (short)(data[offset++] & 255 | (data[offset] & 255) << 8);
    }
 
-   static int readIntLE(byte[] var0, int var1) {
-      return var0[var1++] & 0xFF | (var0[var1++] & 0xFF) << 8 | (var0[var1++] & 0xFF) << 16 | (var0[var1] & 0xFF) << 24;
+   /** Reads a little-endian int from {@code data} at {@code offset}. */
+   static int readIntLE(byte[] data, int offset) {
+      return data[offset++] & 0xFF | (data[offset++] & 0xFF) << 8 | (data[offset++] & 0xFF) << 16 | (data[offset] & 0xFF) << 24;
    }
 
-   private static Object readArray(InputStream var0) {
-      Object var1 = null;
+   /**
+    * Reads a packed array from {@code in} (null on error). A header byte gives the element type
+    * (low 3 bits: ARRAY_BYTE, ARRAY_SHORT, ARRAY_INT, or 4 and up for an array of arrays), the
+    * stored element size (high 4 bits: 0 = byte, 1 = short, 2 = int; for an array of arrays,
+    * 2 = two-dimensional, else three) and whether a short length follows instead of a byte.
+    * Arrays of arrays hold packed arrays, read recursively.
+    */
+   private static Object readArray(InputStream in) {
+      Object result = null;
 
       try {
-         int var2;
-         int var3 = (var2 = readByteCounted(var0)) >> 4;
-         int var4 = var2 & 7;
-         int var5;
-         if ((var2 & 8) != 0) {
-            var5 = readShortCounted(var0);
+         int header;
+         int sizeCode = (header = readByteCounted(in)) >> 4;
+         int type = header & 7;
+         int length;
+         if ((header & ARRAY_LONG_LENGTH) != 0) {
+            length = readShortCounted(in);
          } else {
-            var5 = readByteCounted(var0);
+            length = readByteCounted(in);
          }
 
-         switch (var4) {
-            case 0:
-               byte[] var6 = new byte[var5];
+         // (The loop counters have distinct names because the cases share one scope.)
+         switch (type) {
+            case ARRAY_BYTE:
+               byte[] bytes = new byte[length];
 
-               for (int var7 = 0; var7 < var5; var7++) {
-                  var6[var7] = (byte)readByteCounted(var0);
+               for (int i = 0; i < length; i++) {
+                  bytes[i] = (byte)readByteCounted(in);
                }
 
-               var1 = var6;
+               result = bytes;
                break;
-            case 1:
-               short[] var8 = new short[var5];
-               int var9;
-               int var10;
-               if (var3 == 0) {
-                  for (var9 = 0; var9 < var5; var9++) {
-                     var8[var9] = (byte)readByteCounted(var0);
+            case ARRAY_SHORT:
+               short[] shorts = new short[length];
+               int iByte;
+               int iShort;
+               if (sizeCode == 0) {
+                  for (iByte = 0; iByte < length; iByte++) {
+                     shorts[iByte] = (byte)readByteCounted(in);
                   }
                } else {
-                  for (var10 = 0; var10 < var5; var10++) {
-                     var8[var10] = (short)readShortCounted(var0);
+                  for (iShort = 0; iShort < length; iShort++) {
+                     shorts[iShort] = (short)readShortCounted(in);
                   }
                }
 
-               var1 = var8;
+               result = shorts;
                break;
-            case 2:
-               int[] var11 = new int[var5];
-               int var12;
-               int var13;
-               int var14;
-               if (var3 == 0) {
-                  for (var12 = 0; var12 < var5; var12++) {
-                     var11[var12] = (byte)readByteCounted(var0);
+            case ARRAY_INT:
+               int[] ints = new int[length];
+               int jByte;
+               int jShort;
+               int jInt;
+               if (sizeCode == 0) {
+                  for (jByte = 0; jByte < length; jByte++) {
+                     ints[jByte] = (byte)readByteCounted(in);
                   }
-               } else if (var3 == 1) {
-                  for (var13 = 0; var13 < var5; var13++) {
-                     var11[var13] = (short)readShortCounted(var0);
+               } else if (sizeCode == 1) {
+                  for (jShort = 0; jShort < length; jShort++) {
+                     ints[jShort] = (short)readShortCounted(in);
                   }
                } else {
-                  for (var14 = 0; var14 < var5; var14++) {
-                     var11[var14] = readIntCounted(var0);
+                  for (jInt = 0; jInt < length; jInt++) {
+                     ints[jInt] = readIntCounted(in);
                   }
                }
 
-               var1 = var11;
+               result = ints;
                break;
             default:
-               int var15;
-               Object[] var17;
-               switch (var15 = var4 & 3) {
-                  case 0:
-                     if (var3 == 2) {
-                        var17 = (Object[])(new byte[var5][]);
+               // Array of arrays; the low 2 bits give the element type
+               int elementType;
+               Object[] arrays;
+               switch (elementType = type & 3) {
+                  case ARRAY_BYTE:
+                     if (sizeCode == 2) {
+                        arrays = (Object[])(new byte[length][]);
                      } else {
-                        var17 = (Object[])(new byte[var5][][]);
+                        arrays = (Object[])(new byte[length][][]);
                      }
                      break;
-                  case 1:
-                     if (var3 == 2) {
-                        var17 = (Object[])(new short[var5][]);
+                  case ARRAY_SHORT:
+                     if (sizeCode == 2) {
+                        arrays = (Object[])(new short[length][]);
                      } else {
-                        var17 = (Object[])(new short[var5][][]);
+                        arrays = (Object[])(new short[length][][]);
                      }
                      break;
                   default:
-                     if (var3 == 2) {
-                        var17 = (Object[])(new int[var5][]);
+                     if (sizeCode == 2) {
+                        arrays = (Object[])(new int[length][]);
                      } else {
-                        var17 = (Object[])(new int[var5][][]);
+                        arrays = (Object[])(new int[length][][]);
                      }
                }
 
-               for (int var23 = 0; var23 < var5; var23++) {
-                  var17[var23] = readArray(var0);
+               for (int k = 0; k < length; k++) {
+                  arrays[k] = readArray(in);
                }
 
-               var1 = var17;
+               result = arrays;
          }
-      } catch (Exception var24) {
+      } catch (Exception e) {
       }
 
-      return var1;
+      return result;
    }
 
-   private static int readByteCounted(InputStream var0) throws Exception {
-      int var1;
-      if ((var1 = var0.read()) >= 0) {
+   /** Reads one byte from {@code in}, counting it in {@code arrayReadCount}. */
+   private static int readByteCounted(InputStream in) throws Exception {
+      int value;
+      if ((value = in.read()) >= 0) {
          arrayReadCount++;
       }
 
-      return var1;
+      return value;
    }
 
-   private static int readShortCounted(InputStream var0) throws Exception {
-      return readByteCounted(var0) & 0xFF | (readByteCounted(var0) & 0xFF) << 8;
+   /** Reads a little-endian unsigned short from {@code in}, counting its bytes. */
+   private static int readShortCounted(InputStream in) throws Exception {
+      return readByteCounted(in) & 0xFF | (readByteCounted(in) & 0xFF) << 8;
    }
 
-   private static int readIntCounted(InputStream var0) throws Exception {
-      return readByteCounted(var0) & 0xFF | (readByteCounted(var0) & 0xFF) << 8 | ((readByteCounted(var0) & 0xFF) << 16 | (readByteCounted(var0) & 0xFF) << 24);
+   /** Reads a little-endian int from {@code in}, counting its bytes. */
+   private static int readIntCounted(InputStream in) throws Exception {
+      return readByteCounted(in) & 0xFF | (readByteCounted(in) & 0xFF) << 8 | ((readByteCounted(in) & 0xFF) << 16 | (readByteCounted(in) & 0xFF) << 24);
    }
 
-   private static int readBytesCounted(InputStream var0, byte[] var1, int var2, int var3) {
-       int var4 = 0;
-       int var5 = var3;
-       boolean var6 = false;
+   /**
+    * Reads {@code length} bytes from {@code in} into the start of {@code buffer}, counting them,
+    * and returns {@code length}. Note: {@code unusedOffset} is ignored; reading starts at index 0.
+    */
+   private static int readBytesCounted(InputStream in, byte[] buffer, int unusedOffset, int length) {
+       int position = 0;
+       int remaining = length;
+       boolean unused = false;
        try {
-           while (var5 > 0) {
-               int var7 = var0.read(var1, var4, var5);
-               var5 -= var7;
-               var4 += var7;
+           while (remaining > 0) {
+               int read = in.read(buffer, position, remaining);
+               remaining -= read;
+               position += read;
            }
-       } catch (Exception var8) {
+       } catch (Exception e) {
        }
-       arrayReadCount += var3;
-       return var3;
+       arrayReadCount += length;
+       return length;
    }
 
-   static String getLanguageCode(int var0) {
-      switch(var0) {
+   /** Returns the two-letter code of language {@code language} (the text resource is "/" + code), or null. */
+   static String getLanguageCode(int language) {
+      switch(language) {
           case 0:
               return LANG_EN;
           case 1:
@@ -951,26 +1140,34 @@ public abstract class GameLib extends Canvas implements Runnable {
           }
    }
 
-   private static int readTextPack(InputStream var0) {
+   /**
+    * Reads a text pack from {@code in}: the text count, the end offset of each text (ints), then
+    * all the text bytes. Returns the number of bytes the tables take.
+    */
+   private static int readTextPack(InputStream in) {
       try {
-         textOffsets = new int[(textCount = readIntCounted(var0)) + 1];
+         textOffsets = new int[(textCount = readIntCounted(in)) + 1];
 
-         for (int var1 = 1; var1 < textCount + 1; var1++) {
-            textOffsets[var1] = readIntCounted(var0);
+         for (int i = 1; i < textCount + 1; i++) {
+            textOffsets[i] = readIntCounted(in);
          }
 
          textData = new byte[textOffsets[textCount]];
-         readBytesCounted(var0, textData, 0, textData.length);
-      } catch (Exception var2) {
+         readBytesCounted(in, textData, 0, textData.length);
+      } catch (Exception e) {
       }
 
       return textData.length + (textCount + 1 << 2);
    }
 
-   static void loadText(String var0, int var1) {
+   /**
+    * Drops the loaded texts and loads entry 0 of pack {@code name} (a language's text file) as
+    * the texts. {@code unused} is ignored (the game passes 0).
+    */
+   static void loadText(String name, int unused) {
       if (textCache != null) {
-         for (int var2 = 0; var2 < textCount; var2++) {
-            textCache[var2] = null;
+         for (int i = 0; i < textCount; i++) {
+            textCache[i] = null;
          }
 
          textCache = null;
@@ -979,25 +1176,27 @@ public abstract class GameLib extends Canvas implements Runnable {
       textOffsets = null;
       textData = null;
       textCount = 0;
-      openPack(var0);
+      openPack(name);
       seekPackEntry(0);
       readTextPack(packStream);
       closePack();
    }
 
-   static final void setTextEncoding(String var0) {
-      textEncoding = var0;
+   /** Sets the character encoding used to decode texts. */
+   static final void setTextEncoding(String encoding) {
+      textEncoding = encoding;
    }
 
-   static String getText(int var0) {
+   /** Returns text {@code index} of the loaded language, or null if it is empty or missing. */
+   static String getText(int index) {
       try {
-         int var1;
-         if ((var1 = textOffsets[var0 + 1] - textOffsets[var0]) == 0) {
+         int length;
+         if ((length = textOffsets[index + 1] - textOffsets[index]) == 0) {
              return null;
          } else {
-             return new String(textData, textOffsets[var0], var1, textEncoding);
+             return new String(textData, textOffsets[index], length, textEncoding);
          }
-      } catch (Exception var2) {
+      } catch (Exception e) {
          return null;
       }
    }
