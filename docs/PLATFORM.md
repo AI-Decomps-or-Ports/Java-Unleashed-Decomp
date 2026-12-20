@@ -44,14 +44,18 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 
 ## `Game`
 
-11 methods, 25 J2ME API uses.
+15 methods, 29 J2ME API uses.
 
 | Method | J2ME APIs used |
 | --- | --- |
 | `<init>` | `lcdui.Display.getDisplay` |
-| `drawLevelAndHud` | `lcdui.Graphics.drawRect`, `lcdui.Graphics.drawString`, `lcdui.Graphics.fillRect`, `lcdui.Graphics.setClip`, `lcdui.Graphics.setColor` |
+| `drawCollisionTile` | `lcdui.Graphics.drawRect`, `lcdui.Graphics.drawString`, `lcdui.Graphics.setColor` |
+| `drawLevelAndHud` | `lcdui.Graphics.fillRect`, `lcdui.Graphics.setClip`, `lcdui.Graphics.setColor` |
 | `drawRoundedPanel` | `lcdui.Graphics.drawLine`, `lcdui.Graphics.getColor`, `lcdui.Graphics.setColor` |
 | `drawStageGroupTab` | `lcdui.Graphics.fillRect`, `lcdui.Graphics.setColor` |
+| `fillSolidRect` | `lcdui.Graphics.setColor` |
+| `fillTranslucentRect` | `lcdui.Graphics.setClip` |
+| `fillViewOverlay` | `lcdui.Graphics.setClip` |
 | `loadProgressRecord` | `rms.RecordStore.addRecord`, `rms.RecordStore.closeRecordStore`, `rms.RecordStore.getNumRecords`, `rms.RecordStore.getRecord`, `rms.RecordStore.openRecordStore` |
 | `runCreditsPhase` | `midlet.MIDlet.getAppProperty` |
 | `runFrame` | `lcdui.Graphics.setColor` |

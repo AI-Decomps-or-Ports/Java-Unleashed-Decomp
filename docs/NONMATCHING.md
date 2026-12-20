@@ -9,7 +9,7 @@ tools, not from the source; the source is still not proven exact. "Not solved ye
 nobody has found the matching source yet. If your port behaves differently from the original,
 look at these methods first.
 
-437 of 451 methods match; 14 are listed here.
+442 of 451 methods match; 9 are listed here.
 
 | Class | Method | Why it differs | First difference |
 | --- | --- | --- | --- |
@@ -21,12 +21,7 @@ look at these methods first.
 | `Actor` | `drawActor()V` | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. | instruction 2: original IFNONNULL, rebuild IFNONNULL (operands differ) |
 | `Actor` | `writeSegmentNormalVelocity(III)V` | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. | instruction 30: original IFEQ, rebuild IFEQ (operands differ) |
 | `Actor` | `onActorInteraction(LActor;I)V` | not solved yet | instruction 2: original LOOKUPSWITCH, rebuild LOOKUPSWITCH (operands differ) |
-| `Game` | `playGameSound(IIZ)V` | not solved yet | instruction 2: original IF_ICMPNE, rebuild IF_ICMPEQ |
 | `Game` | `runStatePhase(I)V` | The original's inliner stored a local while other values were still on the operand stack (15 place(s)); javac never compiles Java source to that shape. | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) |
-| `Game` | `saveProgressRecord()V` | not solved yet | instruction 9: original ALOAD, rebuild IINC |
-| `Game` | `drawLevelAndHud()V` | The original's inliner stored a local while other values were still on the operand stack (17 place(s)); javac never compiles Java source to that shape. | instruction 10: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) |
-| `Game` | `runCreditsPhase(I)V` | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. | instruction 1: original IFNE, rebuild IFNE (operands differ) |
-| `Game` | `runRewardDisplayPhase(I)V` | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. | instruction 34: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) |
 
 ## Matched with a matching aid ("fake matches")
 
@@ -48,5 +43,7 @@ certainly looked different at these spots.
 | `Sprite` | `drawString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;III)V` | `adjustWidthForFont` |
 | `Sprite` | `drawString(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;IIIZ)V` | `adjustWidthForFont` |
 | `GameLib` | `run()V` | `ignoreArgument` |
+| `Game` | `playGameSound(IIZ)V` | `stopSoundsBeforePlay` |
 | `Game` | `initializeMenuItems(I[II)V` | `getMenuVisibleItemLimit` |
+| `Game` | `drawLevelAndHud()V` | `getViewLeft` |
 | `Game` | `updateFollowCamera(Z)V` | `ignoreInt` |

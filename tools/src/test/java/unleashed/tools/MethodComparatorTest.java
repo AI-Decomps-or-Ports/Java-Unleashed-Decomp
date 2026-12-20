@@ -249,4 +249,22 @@ class MethodComparatorTest {
         ClassNode rebuilt = withMethod("f", "()V", 0, Opcodes.RETURN);
         assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(MethodComparator.compare(original, rebuilt)));
     }
+
+    @Test
+    void aLineNumberLabelBeforeAnUnreadStoreIsNotAJumpTarget() {
+        int S = Opcodes.ACC_STATIC;
+        ClassNode original = withMethod("f", "(I)I", S,
+                v(Opcodes.ILOAD, 0), Opcodes.ICONST_2, Opcodes.IMUL, Opcodes.DUP, v(Opcodes.ISTORE, 1), Opcodes.IRETURN);
+        ClassNode rebuilt = withMethod("f", "(I)I", S,
+                v(Opcodes.ILOAD, 0), Opcodes.ICONST_2, Opcodes.IMUL, Opcodes.DUP, v(Opcodes.ISTORE, 1), Opcodes.IRETURN);
+        // javac's line table puts a label (used only by a LineNumberNode) right before the store
+        var m = rebuilt.methods.get(0);
+        var store = m.instructions.get(4);
+        var label = new org.objectweb.asm.tree.LabelNode();
+        m.instructions.insertBefore(store, label);
+        m.instructions.insertBefore(store, new org.objectweb.asm.tree.LineNumberNode(12, label));
+        ClassNode plain = withMethod("f", "(I)I", S, v(Opcodes.ILOAD, 0), Opcodes.ICONST_2, Opcodes.IMUL, Opcodes.IRETURN);
+        assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(plain, rebuilt)));
+        assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
 }

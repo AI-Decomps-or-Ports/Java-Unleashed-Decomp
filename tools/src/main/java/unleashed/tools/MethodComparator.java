@@ -78,8 +78,34 @@ public final class MethodComparator {
         return out;
     }
 
-    private static boolean isJumpTarget(int index, Map<LabelNode, Integer> labels) {
-        return labels.containsValue(index);
+    /** Whether a jump, switch or exception range really targets instruction {@code index}. */
+    private static boolean isJumpTarget(int index, Map<LabelNode, Integer> labels, java.util.Set<LabelNode> targets) {
+        for (LabelNode l : targets) {
+            Integer at = labels.get(l);
+            if (at != null && at == index) return true;
+        }
+        return false;
+    }
+
+    /** Labels that control flow can reach (line-number and other debug labels are not included). */
+    private static java.util.Set<LabelNode> targets(MethodNode m) {
+        java.util.Set<LabelNode> t = new java.util.HashSet<>();
+        for (AbstractInsnNode i : m.instructions) {
+            if (i instanceof JumpInsnNode j) t.add(j.label);
+            else if (i instanceof TableSwitchInsnNode ts) {
+                t.add(ts.dflt);
+                t.addAll(ts.labels);
+            } else if (i instanceof LookupSwitchInsnNode ls) {
+                t.add(ls.dflt);
+                t.addAll(ls.labels);
+            }
+        }
+        for (TryCatchBlockNode tc : m.tryCatchBlocks) {
+            t.add(tc.start);
+            t.add(tc.end);
+            t.add(tc.handler);
+        }
+        return t;
     }
 
     /** One normalized instruction: the opcode name (safe to report) plus full operands (never reported). */
@@ -115,13 +141,14 @@ public final class MethodComparator {
         }
 
         // Decide what each instruction becomes; unread "dup; store" pairs disappear entirely.
+        java.util.Set<LabelNode> jumpTargets = targets(m);
         String[] kind = new String[code.size()]; // null = keep, "" = drop, else replacement opcode
         for (int i = 0; i < code.size(); i++) {
             int opcode = code.get(i).getOpcode();
             if (opcode >= Opcodes.ISTORE && opcode <= Opcodes.ASTORE && !read.contains(web[i])) {
                 boolean wide = opcode == Opcodes.LSTORE || opcode == Opcodes.DSTORE;
                 int dup = wide ? Opcodes.DUP2 : Opcodes.DUP;
-                if (i > 0 && code.get(i - 1).getOpcode() == dup && kind[i - 1] == null && !isJumpTarget(i, labelIndex)) {
+                if (i > 0 && code.get(i - 1).getOpcode() == dup && kind[i - 1] == null && !isJumpTarget(i, labelIndex, jumpTargets)) {
                     kind[i - 1] = "";
                     kind[i] = "";
                 } else {
