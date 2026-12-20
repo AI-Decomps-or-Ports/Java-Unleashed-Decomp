@@ -4876,8 +4876,8 @@ public final class Game extends GameLib implements Constants {
       }
 
       if (isDebugFlagSet(2)) {
-         Graphics var2 = GameLib.graphics;
-         GameLib.graphics.setColor(0);
+         Graphics var2;
+         (var2 = GameLib.graphics).setColor(0);
          var2.fillRect(0, 0, viewWidth, 24);
          var2.setColor(16711680);
          int var3 = Math.max(1, GameLib.frameDeltaMs);
