@@ -44,3 +44,14 @@ g	H	()V	The original's inliner stored a local while other values were still on t
 g	V	()V	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
 g	K	()Z	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
 g	ab	()I	The original's inliner stored a local while other values were still on the operand stack (3 place(s)); javac never compiles Java source to that shape.
+g	q	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+e	M	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+f	R	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+f	B	(I)V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+e	q	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+e	d	(II)I	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+e	G	()Z	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+e	c	(III)V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+f	F	(I)V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+e	w	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
+g	L	()Z	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.

@@ -150,7 +150,8 @@ differ, because neither can change what the code does: which slot number each va
 and stores into local variables that are never read (Gameloft's optimizer left some behind). Any method that cannot match is listed in `mappings/nonmatching.tsv` with the reason.
 For example, Gameloft's optimizer inlined small methods in a way that leaves values on the
 operand stack while it stores a local variable; no Java compiler produces that from source, so
-those methods (45 so far) can only ever be equivalent, not byte-identical.
+those methods can only ever be equivalent, not byte-identical. The same goes for places where it
+merged an `if (...) break;` into a single jump, which javac never does. 56 methods are listed so far.
 
 To get there, `scripts/decompile.sh` reshapes the decompiler's output with edits that never
 change behavior: swapping an if/else with the condition negated, turning a trailing `if` into an
