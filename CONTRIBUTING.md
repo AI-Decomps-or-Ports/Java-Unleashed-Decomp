@@ -81,3 +81,9 @@ the progress files by hand.
 
 Work in small batches, one logical change per commit. Mark AI-made commits with an
 `AI-assisted: <model>` trailer.
+
+## License of contributions
+
+By contributing you agree that code in `tools/`, `scripts/` and `extract/` is released under
+the MIT license (`LICENSE-tools`), and documentation and name data under CC BY 4.0
+(`LICENSE-docs`). No license is claimed over `src/`.

@@ -169,5 +169,8 @@ It is not for sale and never will be.
 
 ## License
 
-The tools in `tools/` and `scripts/` are MIT-licensed (see `LICENSE-tools`). No license is
-claimed over the reconstructed game code in `src/`.
+- The tools in `tools/`, `scripts/` and `extract/` are MIT-licensed (see `LICENSE-tools`).
+- The documentation and name data (`README.md`, `CONTRIBUTING.md`, `MAPPING.md`, `docs/`,
+  `mappings/`) are licensed CC BY 4.0 (see `LICENSE-docs`).
+- No license is claimed over the reconstructed game code in `src/`. The original game and all
+  of its data belong to their owners and are not included here.

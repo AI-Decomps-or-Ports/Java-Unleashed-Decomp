@@ -1,0 +1,22 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 The Unleashed Java Decomp contributors
+
+This license applies ONLY to the project's own documentation and name data:
+README.md, CONTRIBUTING.md, MAPPING.md, the docs/ directory, and the mappings/
+directory.
+
+You are free to share (copy and redistribute in any medium or format) and adapt
+(remix, transform, and build upon) this material for any purpose, even
+commercially, as long as you give appropriate credit, provide a link to the
+license, and indicate if changes were made.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+This license does NOT cover:
+- the reconstructed game code in src/, over which no license is claimed;
+- the original game, its code, or any of its data (graphics, sounds, levels,
+  text), which belong to their owners and are never included in this
+  repository;
+- the tools in tools/, scripts/ and extract/, which are MIT-licensed
+  (see LICENSE-tools).

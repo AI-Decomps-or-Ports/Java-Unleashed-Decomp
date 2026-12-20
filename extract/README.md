@@ -76,3 +76,8 @@ packing, unchanged audio payload export, safe output paths and end-to-end
 dispatch. Fresh extraction against the exact retail build and visual/audio
 comparison with its existing readers remain **unverified**. The format docs
 mark uncertain fields rather than claiming bytecode or visual matches.
+
+## License
+
+The extractor's code is MIT-licensed (see [LICENSE-tools](../LICENSE-tools)). Files it
+extracts come from your copy of the game and belong to their owners; do not share them.

@@ -2,7 +2,7 @@ MIT License
 
 Copyright (c) 2026 The Unleashed Java Decomp contributors
 
-This license applies ONLY to the files in the tools/ and scripts/ directories.
+This license applies ONLY to the files in the tools/, scripts/ and extract/ directories.
 It does not apply to the reconstructed game code in src/, over which no
 license is claimed.
 
