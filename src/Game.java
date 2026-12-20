@@ -2060,11 +2060,10 @@ public final class Game extends GameLib implements Constants {
    }
 
    // Note on one-line catch clauses (here, in playGameSound, drawLevelAndHud and
-   // runRewardDisplayPhase): the
-   // instructions are the same either way, but with the handler body on its own line javac puts a
-   // line-number entry inside the handler, and the verify tool counts that entry as a jump
-   // target, so it can't tell that the handler's "dup; astore" store is never read. On one line
-   // the handler compares like the original's.
+   // runRewardDisplayPhase): the instructions are the same either way, but with the handler body
+   // on its own line javac puts a line-number entry inside the handler, and the verify tool counts
+   // that entry as a jump target, so it can't tell that the handler's "dup; astore" store is never
+   // read. On one line the handler compares like the original's.
    private static void saveProgressRecord() {
       try {
          byte[] var0 = new byte[203];
