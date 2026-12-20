@@ -4,7 +4,95 @@ import javax.microedition.lcdui.Image;
 import javax.microedition.media.Manager;
 import javax.microedition.media.control.VolumeControl;
 
+/**
+ * Base class of everything drawn with an animated {@link Sprite} (position, animation and
+ * animation frame), plus two static subsystems the original library kept in the same class: the
+ * sound channels (a small command queue per channel, run by {@link #updateSound()}) and the
+ * scrolling tile layers ({@link #loadLayer}, {@link #drawLayer}).
+ */
 class Entity implements Runnable {
+   /** Commands per channel queue (a ring buffer). */
+   private static final int SOUND_QUEUE_LENGTH = 7;
+   /** Ints per queued sound command: type, sound, priority, volume, loops. */
+   private static final int SOUND_COMMAND_INTS = 5;
+   /** Offset in a queued command: the sound slot. (The type is at offset 0.) */
+   private static final int COMMAND_SOUND = 1;
+   /** Offset in a queued command: the priority. */
+   private static final int COMMAND_PRIORITY = 2;
+   /** Offset in a queued command: the volume, 0 to 100. */
+   private static final int COMMAND_VOLUME = 3;
+   /** Offset in a queued command: the loop count (0 = loop forever). */
+   private static final int COMMAND_LOOPS = 4;
+   /** Sound command: create and prefetch the player for a sound. */
+   private static final int SOUND_PREPARE = 1;
+   /** Sound command: close the channel's player. */
+   private static final int SOUND_RELEASE = 2;
+   /** Sound command: play a sound. */
+   private static final int SOUND_PLAY = 3;
+   /** Sound command: stop the channel and close its player. */
+   private static final int SOUND_STOP = 4;
+   /** Sound command: pause the channel. */
+   private static final int SOUND_PAUSE = 5;
+   /** Sound command: resume a paused channel. */
+   private static final int SOUND_RESUME = 6;
+   /** Channel state: no player. */
+   private static final int CHANNEL_EMPTY = 0;
+   /** Channel state: player created and prefetched, not playing. */
+   private static final int CHANNEL_READY = 1;
+   /** Channel state: playing. */
+   private static final int CHANNEL_PLAYING = 2;
+   /** Channel state: paused. */
+   private static final int CHANNEL_PAUSED = 3;
+
+   /** Index in {@code tilemapParams}: view width in pixels. */
+   private static final int TILEMAP_VIEW_WIDTH = 0;
+   /** Index in {@code tilemapParams}: view height in pixels. */
+   private static final int TILEMAP_VIEW_HEIGHT = 1;
+   /** Index in {@code tilemapParams}: tile width in pixels. */
+   private static final int TILEMAP_TILE_WIDTH = 2;
+   /** Index in {@code tilemapParams}: tile height in pixels. */
+   private static final int TILEMAP_TILE_HEIGHT = 5;
+   /** Ints in a {@code layerInfo} entry. */
+   private static final int LAYER_INFO_SIZE = 15;
+   /** Index in {@code layerInfo[layer]}: layer width in tiles. */
+   private static final int LAYER_COLS = 2;
+   /** Index in {@code layerInfo[layer]}: layer height in tiles. */
+   private static final int LAYER_ROWS = 3;
+   /** Index in {@code layerInfo[layer]}: layer width in pixels. */
+   private static final int LAYER_WIDTH = 4;
+   /** Index in {@code layerInfo[layer]}: layer height in pixels. */
+   private static final int LAYER_HEIGHT = 5;
+   /** Index in {@code layerInfo[layer]}: width of the off-screen tile buffer in pixels. */
+   private static final int LAYER_BUFFER_WIDTH = 6;
+   /** Index in {@code layerInfo[layer]}: height of the off-screen tile buffer in pixels. */
+   private static final int LAYER_BUFFER_HEIGHT = 7;
+   /** Index in {@code layerInfo[layer]}: first tile column now drawn in the buffer (-1 = none). */
+   private static final int LAYER_BUFFERED_FIRST_COL = 8;
+   /** Index in {@code layerInfo[layer]}: first tile row now drawn in the buffer (-1 = none). */
+   private static final int LAYER_BUFFERED_FIRST_ROW = 9;
+   /** Index in {@code layerInfo[layer]}: last tile column now drawn in the buffer (-1 = none). */
+   private static final int LAYER_BUFFERED_LAST_COL = 10;
+   /** Index in {@code layerInfo[layer]}: last tile row now drawn in the buffer (-1 = none). */
+   private static final int LAYER_BUFFERED_LAST_ROW = 11;
+   /** Index in {@code layerInfo[layer]}: horizontal scroll in pixels. */
+   private static final int LAYER_SCROLL_X = 12;
+   /** Index in {@code layerInfo[layer]}: vertical scroll in pixels (mirrored when LAYER_FLIP_Y is set). */
+   private static final int LAYER_SCROLL_Y = 13;
+   /** Index in {@code layerInfo[layer]}: the LAYER_* flag bits below. */
+   private static final int LAYER_FLAGS = 14;
+   /** Layer flag: the layer repeats horizontally. */
+   private static final int LAYER_WRAP_X = 1;
+   /** Layer flag: the layer repeats vertically. */
+   private static final int LAYER_WRAP_Y = 2;
+   /** Layer flag: tiles are drawn into an off-screen buffer that is then copied to the screen. */
+   private static final int LAYER_BUFFERED = 4;
+   /** Layer flag: the vertical scroll is measured from the bottom of the layer. Never set by the game. */
+   private static final int LAYER_FLIP_Y = 8;
+   /** Tile flag bit: the tile is flipped horizontally. */
+   private static final int TILE_FLIP_X = 1;
+   /** Tile flag bit: the tile is flipped vertically. */
+   private static final int TILE_FLIP_Y = 2;
+
    int posX;
    int posY;
    int drawFlags;
@@ -19,7 +107,7 @@ class Entity implements Runnable {
    static {
        SOUND_CHANNELS = 2;
    }
-   
+
    private static int soundVolume;
    static int soundSlotCount;
    private static boolean soundEnabled;
@@ -43,10 +131,12 @@ class Entity implements Runnable {
    private static Graphics[][] layerBufferGraphics;
    private static Sprite[] layerTileset;
 
+   /** Creates an entity with no sprite and no animation. */
    Entity() {
       this.reset();
    }
 
+   /** Clears position, sprite, animation and draw flags. */
    final void reset() {
       this.posX = 0;
       this.posY = 0;
@@ -58,47 +148,60 @@ class Entity implements Runnable {
       this.animDirty = true;
    }
 
-   final void setPosition(int var1, int var2) {
-      this.posX = var1;
-      this.posY = var2;
+   /** Sets the screen position the sprite is drawn at. */
+   final void setPosition(int x, int y) {
+      this.posX = x;
+      this.posY = y;
    }
 
-   final void setAnim(int var1) {
-      this.setAnim(var1, -1);
+   /** Starts animation {@code newAnim} from its first frame, unless it is already playing. */
+   final void setAnim(int newAnim) {
+      this.setAnim(newAnim, -1);
    }
 
-   void setAnim(int var1, int var2) {
-      if (this.animDirty || var1 != this.anim) {
-         this.anim = var1;
+   /**
+    * Starts animation {@code newAnim} from its first frame, unless it is already playing (a reset
+    * entity always restarts). {@code unused} is ignored here; subclasses may override.
+    */
+   void setAnim(int newAnim, int unused) {
+      if (this.animDirty || newAnim != this.anim) {
+         this.anim = newAnim;
          this.setAFrame(0);
          this.animDirty = false;
       }
    }
 
+   /** Returns the current animation, or -1 for none. */
    final int getAnim() {
       return this.anim;
    }
 
-   final int setAFrame(int var1) {
+   /**
+    * Jumps to animation frame {@code frame} (wrapped down into the animation's length) and
+    * restarts its timer. Returns the frame set, or -1 when there is no animation.
+    */
+   final int setAFrame(int frame) {
       if (this.anim < 0) {
          return -1;
       } else {
-         int var2 = this.getAFrameCount();
+         int frameCount = this.getAFrameCount();
 
-         while (var1 > var2) {
-            var1 -= var2;
+         while (frame > frameCount) {
+            frame -= frameCount;
          }
 
-         this.aframe = var1;
+         this.aframe = frame;
          this.aframeTimer = 0;
-         return var1;
+         return frame;
       }
    }
 
+   /** Returns the current animation frame. */
    final int getAFrame() {
       return this.aframe;
    }
 
+   /** Returns the number of frames in the current animation, or -1 for none. */
    final int getAFrameCount() {
       if (this.anim >= 0) {
           return this.sprite.getAFrameCount(this.anim);
@@ -107,6 +210,7 @@ class Entity implements Runnable {
       }
    }
 
+   /** Returns how long the current animation frame lasts, in milliseconds (0 with no animation). */
    final int getAFrameDurationMs() {
       if (this.anim >= 0) {
           return this.sprite.getAFrameTime(this.anim, this.aframe) * frameTimeUnitMs;
@@ -115,6 +219,7 @@ class Entity implements Runnable {
       }
    }
 
+   /** Draws the current animation frame at the entity's position into {@link GameLib#graphics}. */
    final void paint() {
       if (this.anim < 0) {
           return;
@@ -122,64 +227,76 @@ class Entity implements Runnable {
       this.sprite.paintAFrame(GameLib.graphics, this.anim, this.aframe, this.posX, this.posY, this.drawFlags, 0, 0);
    }
 
-   private static int wrapQueueIndex(int var0) {
-      while (var0 >= 7) {
-         var0 -= 7;
+   /** Wraps {@code index} into the range of a channel's command ring buffer. */
+   private static int wrapQueueIndex(int index) {
+      while (index >= SOUND_QUEUE_LENGTH) {
+         index -= SOUND_QUEUE_LENGTH;
       }
 
-      while (var0 < 0) {
-         var0 += 7;
+      while (index < 0) {
+         index += SOUND_QUEUE_LENGTH;
       }
 
-      return var0;
+      return index;
    }
 
-   private static int soundQueueSlot(int var0, int var1) {
-      return var0 * 7 * 5 + var1 * 5;
+   /** Returns where queue entry {@code index} of {@code channel} starts in {@code soundQueue}. */
+   private static int soundQueueSlot(int channel, int index) {
+      return channel * SOUND_QUEUE_LENGTH * SOUND_COMMAND_INTS + index * SOUND_COMMAND_INTS;
    }
 
-   private static int soundQueueValue(int var0, int var1) {
-      return soundQueue[soundQueueSlot(var0, soundQueueHead[var0]) + var1];
+   /** Returns field {@code field} (a COMMAND_* offset, 0 = type) of the command at the head of {@code channel}'s queue. */
+   private static int soundQueueValue(int channel, int field) {
+      return soundQueue[soundQueueSlot(channel, soundQueueHead[channel]) + field];
    }
 
-   private static void queueSoundCommand(int var0, int var1, int var2, int var3, int var4, int var5) {
+   /**
+    * Appends a command to {@code channel}'s queue. An earlier queued command of the same type is
+    * cancelled (its type set to 0), except that a play or prepare command is only cancelled when
+    * its priority is at least the new one's.
+    */
+   private static void queueSoundCommand(int channel, int command, int sound, int priority, int volume, int loops) {
       if (!soundEnabled) {
           return;
       }
-      int var6 = soundQueueHead[var0];
-      int var7 = soundQueueLength[var0];
-      int var8 = wrapQueueIndex(var6 + var7);
-      for (int var9 = 0; var9 < var7; var9++) {
-            int var10 = wrapQueueIndex(var8 - var9 - 1);
-            int var11 = soundQueueSlot(var0, var10);
-            if (soundQueue[var11] == var1 && (var1 != 3 && var1 != 1 || soundQueue[var11 + 2] >= var3)) {
-               soundQueue[var11] = 0;
+      int head = soundQueueHead[channel];
+      int length = soundQueueLength[channel];
+      int tail = wrapQueueIndex(head + length);
+      for (int i = 0; i < length; i++) {
+            int index = wrapQueueIndex(tail - i - 1);
+            int slot = soundQueueSlot(channel, index);
+            if (soundQueue[slot] == command && (command != SOUND_PLAY && command != SOUND_PREPARE || soundQueue[slot + COMMAND_PRIORITY] >= priority)) {
+               soundQueue[slot] = 0;
             }
          }
-      int var12 = soundQueueSlot(var0, var8);
-      soundQueue[var12] = var1;
-      soundQueue[var12 + 1] = var2;
-      soundQueue[var12 + 2] = var3;
-      soundQueue[var12 + 3] = var4;
-      soundQueue[var12 + 4] = var5;
-      soundQueueLength[var0]++;
+      int newSlot = soundQueueSlot(channel, tail);
+      soundQueue[newSlot] = command;
+      soundQueue[newSlot + COMMAND_SOUND] = sound;
+      soundQueue[newSlot + COMMAND_PRIORITY] = priority;
+      soundQueue[newSlot + COMMAND_VOLUME] = volume;
+      soundQueue[newSlot + COMMAND_LOOPS] = loops;
+      soundQueueLength[channel]++;
    }
 
-   static void initSound(int var0) {
+   /**
+    * Creates the sound channels and their command queues and 10 empty sound slots, and turns
+    * sound on. Called once at startup. {@code unused} is ignored (the game passes 10).
+    */
+   static void initSound(int unused) {
       channelPlayer = new javax.microedition.media.Player[SOUND_CHANNELS];
       channelSound = new int[SOUND_CHANNELS];
       channelPriority = new int[SOUND_CHANNELS];
       channelState = new int[SOUND_CHANNELS];
       channelVolume = new int[SOUND_CHANNELS];
       channelLoops = new int[SOUND_CHANNELS];
-      soundQueue = new int[SOUND_CHANNELS * 7 * 5];
+      soundQueue = new int[SOUND_CHANNELS * SOUND_QUEUE_LENGTH * SOUND_COMMAND_INTS];
       soundQueueHead = new int[SOUND_CHANNELS];
       soundQueueLength = new int[SOUND_CHANNELS];
 
-      for (int var1 = 0; var1 < SOUND_CHANNELS; var1++) {
-         channelSound[var1] = -1;
-         soundQueueHead[var1] = 0;
-         soundQueueLength[var1] = 0;
+      for (int channel = 0; channel < SOUND_CHANNELS; channel++) {
+         channelSound[channel] = -1;
+         soundQueueHead[channel] = 0;
+         soundQueueLength[channel] = 0;
       }
 
       soundData = new byte[soundSlotCount = 10][];
@@ -188,8 +305,9 @@ class Entity implements Runnable {
       soundEnabled = true;
    }
 
-   static void loadSound(String var0, int var1) {
-      loadSoundFromPack(var0, var1, true);
+   /** Loads entry {@code index} of resource pack {@code packName} into sound slot {@code index}. */
+   static void loadSound(String packName, int index) {
+      loadSoundFromPack(packName, index, true);
    }
 
    /** Loads sound {@code index} from pack {@code packName}. Inlined by the original's optimizer. */
@@ -219,33 +337,40 @@ class Entity implements Runnable {
    private static void ignoreOption(boolean option) {
    }
 
-   static void unloadSound(int var0) {
+   /** Frees the data of sound slot {@code index}. */
+   static void unloadSound(int index) {
       if (!soundEnabled) {
           return;
       }
-      if (var0 < 0) {
+      if (index < 0) {
           return;
       }
-      soundData[var0] = null;
+      soundData[index] = null;
       GameLib.gc();
    }
 
-   static final void releaseChannel(int var0) {
-      queueSoundCommand(var0, 2, -1, -1, -1, -1);
+   /** Queues closing {@code channel}'s player. */
+   static final void releaseChannel(int channel) {
+      queueSoundCommand(channel, SOUND_RELEASE, -1, -1, -1, -1);
    }
 
-   static void playSound(int var0, int var1, int var2, int var3, int var4) {
-      if (var1 < 0) {
+   /**
+    * Queues playing sound slot {@code sound} on {@code channel} once at full volume, with
+    * {@code priority}. {@code loops} and {@code volume} are ignored (always 1 and 100).
+    */
+   static void playSound(int channel, int sound, int loops, int volume, int priority) {
+      if (sound < 0) {
           return;
       }
-      queueSoundCommand(var0, 3, var1, var4, 100, 1);
+      queueSoundCommand(channel, SOUND_PLAY, sound, priority, 100, 1);
    }
 
+   /** Queues stopping {@code channel}. */
    // Matches the retail bytecode in the 1-pass ProGuard replay: the retail game keeps the
    // command value 4 in a local that is never read, a leftover of the optimizer inlining
    // queueChannelCommand in its last pass, and a single pass reproduces that leftover.
-   static final void stopChannel(int var0) {
-      queueChannelCommand(var0, 4);
+   static final void stopChannel(int channel) {
+      queueChannelCommand(channel, SOUND_STOP);
    }
 
    /** Queues sound command {@code command} for {@code channel} with no arguments. Inlined by the original's optimizer. */
@@ -253,83 +378,95 @@ class Entity implements Runnable {
       queueSoundCommand(channel, command, -1, -1, -1, -1);
    }
 
-   private static void prepareChannel(int var0) throws Exception {
-      int var1 = soundQueueValue(var0, 1);
-      int var2 = soundQueueValue(var0, 2);
-      if (!(channelState[var0] != 2 || channelPriority[var0] >= var2)) {
+   /**
+    * Runs a prepare (or the first step of a play) command: unless the channel is busy with a
+    * higher-priority sound or already holds this sound, replaces its player with a new,
+    * prefetched one for the queued sound.
+    */
+   private static void prepareChannel(int channel) throws Exception {
+      int sound = soundQueueValue(channel, COMMAND_SOUND);
+      int priority = soundQueueValue(channel, COMMAND_PRIORITY);
+      if (!(channelState[channel] != CHANNEL_PLAYING || channelPriority[channel] >= priority)) {
           return;
       }
-      if (!(channelSound[var0] != var1 || channelState[var0] == 0)) {
+      if (!(channelSound[channel] != sound || channelState[channel] == CHANNEL_EMPTY)) {
           return;
       }
-      releasePlayer(var0);
-      channelPlayer[var0] = Manager.createPlayer(new ByteArrayInputStream(soundData[var1]), GameLib.getString(soundFormat[var1]));
-      if (channelPlayer[var0] == null) {
+      releasePlayer(channel);
+      channelPlayer[channel] = Manager.createPlayer(new ByteArrayInputStream(soundData[sound]), GameLib.getString(soundFormat[sound]));
+      if (channelPlayer[channel] == null) {
           return;
       }
-      channelPlayer[var0].realize();
-      channelPlayer[var0].prefetch();
-      channelState[var0] = 1;
-      channelSound[var0] = var1;
+      channelPlayer[channel].realize();
+      channelPlayer[channel].prefetch();
+      channelState[channel] = CHANNEL_READY;
+      channelSound[channel] = sound;
    }
 
-   static void setSoundVolume(int var0) {
+   /** Sets the master volume (0 to 100) and applies it to every channel that has a player. */
+   static void setSoundVolume(int volume) {
        if (!soundEnabled) {
            return;
        }
-       soundVolume = var0;
+       soundVolume = volume;
        try {
-           for (int var1 = 0; var1 < SOUND_CHANNELS; var1++) {
-               if (channelPlayer[var1] != null && channelPlayer[var1] != null) {
-                   ((VolumeControl) channelPlayer[var1].getControl("VolumeControl")).setLevel(channelVolume[var1] * soundVolume * 100 / 10000);
+           for (int channel = 0; channel < SOUND_CHANNELS; channel++) {
+               if (channelPlayer[channel] != null && channelPlayer[channel] != null) {
+                   ((VolumeControl) channelPlayer[channel].getControl("VolumeControl")).setLevel(channelVolume[channel] * soundVolume * 100 / 10000);
                }
            }
            return;
-       } catch (Exception var2) {
+       } catch (Exception e) {
        }
    }
 
+   /**
+    * Called every frame: marks channels whose sound has ended as ready, then runs every queued
+    * command of every channel.
+    */
    static void updateSound() {
       if (soundEnabled) {
-         for (int var0 = 0; var0 < SOUND_CHANNELS; var0++) {
-            if (soundQueueLength[var0] > 0 && channelState[var0] == 2) {
-               boolean var1;
+         for (int channel = 0; channel < SOUND_CHANNELS; channel++) {
+            // A channel that was playing but whose player stopped is ready again
+            if (soundQueueLength[channel] > 0 && channelState[channel] == CHANNEL_PLAYING) {
+               boolean playing;
                try {
-                  var1 = isChannelPlaying(var0);
-               } catch (Exception var13) {
-                  var1 = false;
+                  playing = isChannelPlaying(channel);
+               } catch (Exception e) {
+                  playing = false;
                }
 
-               if (!var1) {
-                  channelState[var0] = 1;
+               if (!playing) {
+                  channelState[channel] = CHANNEL_READY;
                }
             }
 
-            while (soundQueueLength[var0] > 0) {
+            // Run the queued commands (cancelled ones have type 0 and do nothing)
+            while (soundQueueLength[channel] > 0) {
                try {
-                  switch (soundQueueValue(var0, 0)) {
-                     case 1:
-                        prepareChannel(var0);
+                  switch (soundQueueValue(channel, 0)) {
+                     case SOUND_PREPARE:
+                        prepareChannel(channel);
                         break;
-                     case 2:
-                        releasePlayer(var0);
+                     case SOUND_RELEASE:
+                        releasePlayer(channel);
                         break;
-                     case 3:
-                        startQueuedSound(var0);
+                     case SOUND_PLAY:
+                        startQueuedSound(channel);
                         break;
-                     case 4:
-                        stopQueuedSound(var0);
+                     case SOUND_STOP:
+                        stopQueuedSound(channel);
                         break;
-                     case 5:
-                        pauseQueuedSound(var0);
+                     case SOUND_PAUSE:
+                        pauseQueuedSound(channel);
                         break;
-                     case 6:
-                        resumeQueuedSound(var0);
+                     case SOUND_RESUME:
+                        resumeQueuedSound(channel);
                   }
-               } catch (Exception var12) {
+               } catch (Exception e) {
                }
 
-               popSoundQueue(var0);
+               popSoundQueue(channel);
             }
          }
       }
@@ -338,14 +475,14 @@ class Entity implements Runnable {
    /** Starts the sound at the head of {@code channel}'s queue. Inlined by the original's optimizer. */
    private static void startQueuedSound(int channel) throws Exception {
       prepareChannel(channel);
-      if (channelState[channel] != 1 || channelPlayer[channel] == null) {
+      if (channelState[channel] != CHANNEL_READY || channelPlayer[channel] == null) {
          return;
       }
 
-      int sound = soundQueueValue(channel, 1);
-      int priority = soundQueueValue(channel, 2);
-      int loops = soundQueueValue(channel, 4);
-      int volume = soundQueueValue(channel, 3);
+      int sound = soundQueueValue(channel, COMMAND_SOUND);
+      int priority = soundQueueValue(channel, COMMAND_PRIORITY);
+      int loops = soundQueueValue(channel, COMMAND_LOOPS);
+      int volume = soundQueueValue(channel, COMMAND_VOLUME);
       if (loops == 0) {
          channelPlayer[channel].setLoopCount(-1);
       } else {
@@ -354,7 +491,7 @@ class Entity implements Runnable {
 
       ((VolumeControl)channelPlayer[channel].getControl("VolumeControl")).setLevel(volume * soundVolume * 100 / 10000);
       channelPlayer[channel].start();
-      channelState[channel] = 2;
+      channelState[channel] = CHANNEL_PLAYING;
       channelVolume[channel] = volume;
       channelLoops[channel] = loops;
       channelPriority[channel] = priority;
@@ -365,24 +502,24 @@ class Entity implements Runnable {
    private static void stopQueuedSound(int channel) throws Exception {
       if (channelPlayer[channel] != null) {
          channelPlayer[channel].stop();
-         channelState[channel] = 1;
+         channelState[channel] = CHANNEL_READY;
          releasePlayer(channel);
       }
    }
 
    /** Pauses {@code channel} if it is playing. Inlined by the original's optimizer. */
    private static void pauseQueuedSound(int channel) throws Exception {
-      if (channelState[channel] == 2 && channelPlayer[channel] != null) {
+      if (channelState[channel] == CHANNEL_PLAYING && channelPlayer[channel] != null) {
          channelPlayer[channel].stop();
-         channelState[channel] = 3;
+         channelState[channel] = CHANNEL_PAUSED;
       }
    }
 
    /** Resumes {@code channel} if it is paused. Inlined by the original's optimizer. */
    private static void resumeQueuedSound(int channel) throws Exception {
-      if (channelState[channel] == 3 && channelPlayer[channel] != null) {
+      if (channelState[channel] == CHANNEL_PAUSED && channelPlayer[channel] != null) {
          channelPlayer[channel].start();
-         channelState[channel] = 2;
+         channelState[channel] = CHANNEL_PLAYING;
       }
    }
 
@@ -392,17 +529,19 @@ class Entity implements Runnable {
       soundQueueLength[channel]--;
    }
 
+   /** Does nothing; the class implements {@link Runnable} but no thread runs it. */
    public void run() {
    }
 
-   protected static boolean isChannelPlaying(int var0) {
+   /** Returns whether {@code channel}'s player exists and is in the STARTED state. */
+   protected static boolean isChannelPlaying(int channel) {
        if (!soundEnabled) {
            return false;
        } else {
-           if (channelPlayer[var0] == null) {
+           if (channelPlayer[channel] == null) {
                return false;
            } else {
-               if (channelPlayer[var0].getState() != 400) {
+               if (channelPlayer[channel].getState() != javax.microedition.media.Player.STARTED) {
                    return false;
                } else {
                    return true;
@@ -411,461 +550,514 @@ class Entity implements Runnable {
        }
    }
 
-   private static void releasePlayer(int var0) throws Exception {
+   /** Stops, deallocates and closes {@code channel}'s player and marks the channel empty. */
+   private static void releasePlayer(int channel) throws Exception {
       if (!soundEnabled) {
           return;
       }
-      if (channelPlayer[var0] != null) {
-            channelPlayer[var0].stop();
-            channelPlayer[var0].deallocate();
-            channelPlayer[var0].close();
-            channelPlayer[var0] = null;
+      if (channelPlayer[channel] != null) {
+            channelPlayer[channel].stop();
+            channelPlayer[channel].deallocate();
+            channelPlayer[channel].close();
+            channelPlayer[channel] = null;
             GameLib.gc();
          }
-      channelState[var0] = 0;
+      channelState[channel] = CHANNEL_EMPTY;
    }
 
+   /** Stops every channel at once (queues a stop on each and runs the queues). */
    static void stopAllSounds() {
-      for (int var0 = 0; var0 < SOUND_CHANNELS; var0++) {
-         stopChannel(var0);
+      for (int channel = 0; channel < SOUND_CHANNELS; channel++) {
+         stopChannel(channel);
       }
 
       updateSound();
    }
 
-   static void initTilemap(int var0, int var1, int var2, int var3) {
+   /**
+    * Sets up the tile layer tables for a view of {@code viewWidth} x {@code viewHeight} pixels.
+    * Tiles are always 16 x 16: {@code tileWidth} and {@code tileHeight} are ignored (the game
+    * passes 16, 16).
+    */
+   static void initTilemap(int viewWidth, int viewHeight, int tileWidth, int tileHeight) {
       tilemapParams = new int[8];
-      layerInfo = new int[LAYER_COUNT][15];
+      layerInfo = new int[LAYER_COUNT][LAYER_INFO_SIZE];
       layerData = new byte[LAYER_COUNT][2][];
       layerBuffer = new Image[LAYER_COUNT][1];
       layerBufferGraphics = new Graphics[LAYER_COUNT][1];
       layerTileset = new Sprite[LAYER_COUNT];
-      tilemapParams[0] = var0;
-      tilemapParams[1] = var1;
-      tilemapParams[2] = 16;
+      tilemapParams[TILEMAP_VIEW_WIDTH] = viewWidth;
+      tilemapParams[TILEMAP_VIEW_HEIGHT] = viewHeight;
+      tilemapParams[TILEMAP_TILE_WIDTH] = 16;
       tilemapParams[4] = 0;
-      tilemapParams[5] = 16;
+      tilemapParams[TILEMAP_TILE_HEIGHT] = 16;
       tilemapParams[7] = 0;
       tilemapReady = true;
    }
 
-   private static final boolean hasLayerFlag(int var0, int var1) {
-      if ((layerInfo[var0][14] & var1) != 0) {
+   /** Returns whether {@code layer} has any of the LAYER_* flag bits in {@code flag}. */
+   private static final boolean hasLayerFlag(int layer, int flag) {
+      if ((layerInfo[layer][LAYER_FLAGS] & flag) != 0) {
           return true;
       } else {
           return false;
       }
    }
 
-   private static final void setLayerFlag(int var0, int var1, boolean var2) {
-       if (var2) {
-           layerInfo[var0][14] |= var1;
+   /** Sets or clears the LAYER_* flag bits {@code flag} of {@code layer}. */
+   private static final void setLayerFlag(int layer, int flag, boolean on) {
+       if (on) {
+           layerInfo[layer][LAYER_FLAGS] |= flag;
            return;
        } else {
-           layerInfo[var0][14] &= ~var1;
+           layerInfo[layer][LAYER_FLAGS] &= ~flag;
        }
    }
 
-   static void loadLayer(int var0, byte[] var1, byte[] var2, byte[] var3, Sprite var4, int var5, int var6, int var7, int var8) {
+   /**
+    * Sets up tile layer {@code layer}: {@code header} holds its width and height in tiles (two
+    * little-endian shorts), {@code tiles} one tileset frame or module per tile (255 = empty) and
+    * {@code tileFlags} per-tile flip bits (may be null). Also makes the off-screen buffer, which
+    * all layers share. {@code wrapX} / {@code wrapY} are 1 for a layer that repeats.
+    * {@code unusedX} and {@code unusedY} are ignored (the game passes 0, 16).
+    */
+   static void loadLayer(int layer, byte[] header, byte[] tiles, byte[] tileFlags, Sprite tileset, int unusedX, int unusedY, int wrapX, int wrapY) {
       if (!tilemapReady) {
           return;
       }
-      resetLayer(var0, false);
-      layerData[var0][0] = var2;
-      layerData[var0][1] = var3;
-      layerInfo[var0][2] = GameLib.readShortLE(var1, 0);
-      layerInfo[var0][3] = GameLib.readShortLE(var1, 2);
-      layerInfo[var0][4] = layerInfo[var0][2] * tilemapParams[2];
-      layerInfo[var0][5] = layerInfo[var0][3] * tilemapParams[5];
-      layerTileset[var0] = var4;
+      resetLayer(layer, false);
+      layerData[layer][0] = tiles;
+      layerData[layer][1] = tileFlags;
+      layerInfo[layer][LAYER_COLS] = GameLib.readShortLE(header, 0);
+      layerInfo[layer][LAYER_ROWS] = GameLib.readShortLE(header, 2);
+      layerInfo[layer][LAYER_WIDTH] = layerInfo[layer][LAYER_COLS] * tilemapParams[TILEMAP_TILE_WIDTH];
+      layerInfo[layer][LAYER_HEIGHT] = layerInfo[layer][LAYER_ROWS] * tilemapParams[TILEMAP_TILE_HEIGHT];
+      layerTileset[layer] = tileset;
       try {
-            int var9 = tilemapParams[0] % tilemapParams[2];
-            int var10 = 1 + (var9 != 0 ? 1 : 0);
-            layerInfo[var0][6] = tilemapParams[0] - var9 + var10 * tilemapParams[2];
-            int var11 = tilemapParams[1] % tilemapParams[5];
-            int var12 = 1 + (var11 != 0 ? 1 : 0);
-            layerInfo[var0][7] = tilemapParams[1] - var11 + var12 * tilemapParams[5];
-            if (0 == var0) {
-               if (layerBuffer[var0][0] == null
-                  || layerBuffer[var0][0].getWidth() != layerInfo[var0][6]
-                  || layerBuffer[var0][0].getHeight() != layerInfo[var0][7]) {
-                  layerBuffer[var0][0] = Image.createImage(layerInfo[var0][6], layerInfo[var0][7]);
-                  layerBufferGraphics[var0][0] = layerBuffer[var0][0].getGraphics();
+            // The buffer covers the view rounded up to whole tiles, plus one tile
+            int extraX = tilemapParams[TILEMAP_VIEW_WIDTH] % tilemapParams[TILEMAP_TILE_WIDTH];
+            int spareCols = 1 + (extraX != 0 ? 1 : 0);
+            layerInfo[layer][LAYER_BUFFER_WIDTH] = tilemapParams[TILEMAP_VIEW_WIDTH] - extraX + spareCols * tilemapParams[TILEMAP_TILE_WIDTH];
+            int extraY = tilemapParams[TILEMAP_VIEW_HEIGHT] % tilemapParams[TILEMAP_TILE_HEIGHT];
+            int spareRows = 1 + (extraY != 0 ? 1 : 0);
+            layerInfo[layer][LAYER_BUFFER_HEIGHT] = tilemapParams[TILEMAP_VIEW_HEIGHT] - extraY + spareRows * tilemapParams[TILEMAP_TILE_HEIGHT];
+            if (0 == layer) {
+               if (layerBuffer[layer][0] == null
+                  || layerBuffer[layer][0].getWidth() != layerInfo[layer][LAYER_BUFFER_WIDTH]
+                  || layerBuffer[layer][0].getHeight() != layerInfo[layer][LAYER_BUFFER_HEIGHT]) {
+                  layerBuffer[layer][0] = Image.createImage(layerInfo[layer][LAYER_BUFFER_WIDTH], layerInfo[layer][LAYER_BUFFER_HEIGHT]);
+                  layerBufferGraphics[layer][0] = layerBuffer[layer][0].getGraphics();
                }
             } else {
-               layerBuffer[var0][0] = layerBuffer[0][0];
-               layerBufferGraphics[var0][0] = layerBufferGraphics[0][0];
+               layerBuffer[layer][0] = layerBuffer[0][0];
+               layerBufferGraphics[layer][0] = layerBufferGraphics[0][0];
             }
 
-            setLayerFlag(var0, 4, true);
-         } catch (Exception var13) {
+            setLayerFlag(layer, LAYER_BUFFERED, true);
+         } catch (Exception e) {
          }
-      layerInfo[var0][8] = -1;
-      layerInfo[var0][9] = -1;
-      layerInfo[var0][10] = -1;
-      layerInfo[var0][11] = -1;
-      layerInfo[var0][0] = 1;
-      layerInfo[var0][1] = 1;
-      layerInfo[var0][12] = 0;
-      layerInfo[var0][13] = 0;
-      setLayerFlag(var0, 1, var7 == 1);
-      setLayerFlag(var0, 2, var8 == 1);
-      setLayerFlag(var0, 8, false);
+      layerInfo[layer][LAYER_BUFFERED_FIRST_COL] = -1;
+      layerInfo[layer][LAYER_BUFFERED_FIRST_ROW] = -1;
+      layerInfo[layer][LAYER_BUFFERED_LAST_COL] = -1;
+      layerInfo[layer][LAYER_BUFFERED_LAST_ROW] = -1;
+      // Entries 0 and 1 must both be 1 for drawLayer to draw the layer (probably "enabled" and "visible")
+      layerInfo[layer][0] = 1;
+      layerInfo[layer][1] = 1;
+      layerInfo[layer][LAYER_SCROLL_X] = 0;
+      layerInfo[layer][LAYER_SCROLL_Y] = 0;
+      setLayerFlag(layer, LAYER_WRAP_X, wrapX == 1);
+      setLayerFlag(layer, LAYER_WRAP_Y, wrapY == 1);
+      setLayerFlag(layer, LAYER_FLIP_Y, false);
    }
 
-   static void clearLayer(int var0) {
-      resetLayer(var0, true);
+   /** Clears tile layer {@code layer} and drops its buffer references. */
+   static void clearLayer(int layer) {
+      resetLayer(layer, true);
    }
 
-   private static void resetLayer(int var0, boolean var1) {
+   /** Clears {@code layer}'s info, tile data and tileset, and its buffer references when {@code clearBuffer}. */
+   private static void resetLayer(int layer, boolean clearBuffer) {
       if (!tilemapReady) {
           return;
       }
-      layerInfo[var0] = new int[15];
-      if (var1) {
-            layerBuffer[var0] = new Image[1];
-            layerBufferGraphics[var0] = new Graphics[1];
+      layerInfo[layer] = new int[LAYER_INFO_SIZE];
+      if (clearBuffer) {
+            layerBuffer[layer] = new Image[1];
+            layerBufferGraphics[layer] = new Graphics[1];
          }
-      layerData[var0] = new byte[2][];
-      layerTileset[var0] = null;
+      layerData[layer] = new byte[2][];
+      layerTileset[layer] = null;
    }
 
+   /**
+    * Draws tile layer {@code layer} (or every layer when it is -1) at its scroll position, shifted
+    * down by {@code offsetY}; {@code offsetX} is ignored. A buffered layer first redraws the
+    * tile columns and rows that scrolled into its wrap-around buffer, then copies the buffer to
+    * {@code g} in up to four pieces. With a null {@code g} only the buffer is updated.
+    */
    // ORIGINAL BEHAVIOR (not byte-identical): Everything matches except one spot:
    //   blitLayerBuffer(..., y + 0), where the retail bytecode keeps 'ILOAD y; ICONST_0; IADD'. Our
    //   ProGuard 4.2 replay folds the '+ 0' away in every source form tried (literal, local, static
    //   field, getter). Behavior is identical.
-   static void drawLayer(Graphics var0, int var1, int var2, int var3) {
+   static void drawLayer(Graphics g, int offsetX, int offsetY, int layer) {
       if (tilemapReady) {
-         int var4 = 0;
-         int var5 = 0;
-         int var6 = 0;
-         int var7 = 0;
-         if (var0 != null) {
-            var4 = var0.getClipX();
-            var5 = var0.getClipY();
-            var6 = var0.getClipWidth();
-            var7 = var0.getClipHeight();
+         int clipX = 0;
+         int clipY = 0;
+         int clipWidth = 0;
+         int clipHeight = 0;
+         if (g != null) {
+            clipX = g.getClipX();
+            clipY = g.getClipY();
+            clipWidth = g.getClipWidth();
+            clipHeight = g.getClipHeight();
          }
 
-         int var8 = tilemapParams[0];
-         int var9 = tilemapParams[1];
-         if (var3 == -1) {
-            for (int var10 = 0; var10 < LAYER_COUNT; var10++) {
-               drawLayer(var0, 0, 0, var10);
+         int viewWidth = tilemapParams[TILEMAP_VIEW_WIDTH];
+         int viewHeight = tilemapParams[TILEMAP_VIEW_HEIGHT];
+         if (layer == -1) {
+            for (int i = 0; i < LAYER_COUNT; i++) {
+               drawLayer(g, 0, 0, i);
             }
-         } else if (layerInfo[var3][0] == 1 && layerInfo[var3][1] == 1) {
-            int var13 = layerInfo[var3][12];
-            int var14 = layerInfo[var3][13];
-            if (hasLayerFlag(var3, 4)) {
-               int var15 = var13;
-               int var16 = var14;
-               if (var15 < 0) {
-                  var15 -= tilemapParams[2];
+         } else if (layerInfo[layer][0] == 1 && layerInfo[layer][1] == 1) {
+            int scrollX = layerInfo[layer][LAYER_SCROLL_X];
+            int scrollY = layerInfo[layer][LAYER_SCROLL_Y];
+            if (hasLayerFlag(layer, LAYER_BUFFERED)) {
+               // Visible tile range (rounding negative scrolls down)
+               int floorX = scrollX;
+               int floorY = scrollY;
+               if (floorX < 0) {
+                  floorX -= tilemapParams[TILEMAP_TILE_WIDTH];
                }
 
-               if (var16 < 0) {
-                  var16 -= tilemapParams[5];
+               if (floorY < 0) {
+                  floorY -= tilemapParams[TILEMAP_TILE_HEIGHT];
                }
 
-               int var17 = var15 / tilemapParams[2];
-               int var18 = var16 / tilemapParams[5];
-               int var19 = var17 + layerInfo[var3][6] / tilemapParams[2] - 1;
-               int var20 = var18 + layerInfo[var3][7] / tilemapParams[5] - 1;
-               if (layerInfo[var3][8] != var17 || layerInfo[var3][10] != var19) {
-                  int var21;
-                  int var22;
-                  if (layerInfo[var3][8] >= var17 && layerInfo[var3][10] >= var19) {
-                     if (layerInfo[var3][8] > var19) {
-                        var21 = var17;
-                        var22 = var19;
+               int firstCol = floorX / tilemapParams[TILEMAP_TILE_WIDTH];
+               int firstRow = floorY / tilemapParams[TILEMAP_TILE_HEIGHT];
+               int lastCol = firstCol + layerInfo[layer][LAYER_BUFFER_WIDTH] / tilemapParams[TILEMAP_TILE_WIDTH] - 1;
+               int lastRow = firstRow + layerInfo[layer][LAYER_BUFFER_HEIGHT] / tilemapParams[TILEMAP_TILE_HEIGHT] - 1;
+               // Redraw the columns that came into view
+               if (layerInfo[layer][LAYER_BUFFERED_FIRST_COL] != firstCol || layerInfo[layer][LAYER_BUFFERED_LAST_COL] != lastCol) {
+                  int fromCol;
+                  int toCol;
+                  if (layerInfo[layer][LAYER_BUFFERED_FIRST_COL] >= firstCol && layerInfo[layer][LAYER_BUFFERED_LAST_COL] >= lastCol) {
+                     if (layerInfo[layer][LAYER_BUFFERED_FIRST_COL] > lastCol) {
+                        fromCol = firstCol;
+                        toCol = lastCol;
                      } else {
-                        var21 = var17;
-                        var22 = layerInfo[var3][8] - 1;
+                        fromCol = firstCol;
+                        toCol = layerInfo[layer][LAYER_BUFFERED_FIRST_COL] - 1;
                      }
-                  } else if (layerInfo[var3][10] < var17) {
-                     var21 = var17;
-                     var22 = var19;
+                  } else if (layerInfo[layer][LAYER_BUFFERED_LAST_COL] < firstCol) {
+                     fromCol = firstCol;
+                     toCol = lastCol;
                   } else {
-                     var21 = layerInfo[var3][10] + 1;
-                     var22 = var19;
+                     fromCol = layerInfo[layer][LAYER_BUFFERED_LAST_COL] + 1;
+                     toCol = lastCol;
                   }
 
-                  drawLayerTiles(layerBufferGraphics[var3][0], var3, var21, var18, var22 - var21, var20 - var18, 0, 0);
-                  layerInfo[var3][8] = var17;
-                  layerInfo[var3][10] = var19;
+                  drawLayerTiles(layerBufferGraphics[layer][0], layer, fromCol, firstRow, toCol - fromCol, lastRow - firstRow, 0, 0);
+                  layerInfo[layer][LAYER_BUFFERED_FIRST_COL] = firstCol;
+                  layerInfo[layer][LAYER_BUFFERED_LAST_COL] = lastCol;
                }
 
-               if (layerInfo[var3][9] != var18 || layerInfo[var3][11] != var20) {
-                  int var23;
-                  int var24;
-                  if (layerInfo[var3][9] >= var18 && layerInfo[var3][11] >= var20) {
-                     if (layerInfo[var3][9] > var20) {
-                        var23 = var18;
-                        var24 = var20;
+               // Redraw the rows that came into view
+               if (layerInfo[layer][LAYER_BUFFERED_FIRST_ROW] != firstRow || layerInfo[layer][LAYER_BUFFERED_LAST_ROW] != lastRow) {
+                  int fromRow;
+                  int toRow;
+                  if (layerInfo[layer][LAYER_BUFFERED_FIRST_ROW] >= firstRow && layerInfo[layer][LAYER_BUFFERED_LAST_ROW] >= lastRow) {
+                     if (layerInfo[layer][LAYER_BUFFERED_FIRST_ROW] > lastRow) {
+                        fromRow = firstRow;
+                        toRow = lastRow;
                      } else {
-                        var23 = var18;
-                        var24 = layerInfo[var3][9] - 1;
+                        fromRow = firstRow;
+                        toRow = layerInfo[layer][LAYER_BUFFERED_FIRST_ROW] - 1;
                      }
-                  } else if (layerInfo[var3][11] < var18) {
-                     var23 = var18;
-                     var24 = var20;
+                  } else if (layerInfo[layer][LAYER_BUFFERED_LAST_ROW] < firstRow) {
+                     fromRow = firstRow;
+                     toRow = lastRow;
                   } else {
-                     var23 = layerInfo[var3][11] + 1;
-                     var24 = var20;
+                     fromRow = layerInfo[layer][LAYER_BUFFERED_LAST_ROW] + 1;
+                     toRow = lastRow;
                   }
 
-                  drawLayerTiles(layerBufferGraphics[var3][0], var3, var17, var23, var19 - var17, var24 - var23, 0, 0);
-                  layerInfo[var3][9] = var18;
-                  layerInfo[var3][11] = var20;
+                  drawLayerTiles(layerBufferGraphics[layer][0], layer, firstCol, fromRow, lastCol - firstCol, toRow - fromRow, 0, 0);
+                  layerInfo[layer][LAYER_BUFFERED_FIRST_ROW] = firstRow;
+                  layerInfo[layer][LAYER_BUFFERED_LAST_ROW] = lastRow;
                }
 
-               if (var0 != null) {
-                  while (var13 < 0) {
-                     var13 += layerInfo[var3][6];
+               // Copy the wrap-around buffer to the screen: 1, 2 or 4 pieces
+               if (g != null) {
+                  while (scrollX < 0) {
+                     scrollX += layerInfo[layer][LAYER_BUFFER_WIDTH];
                   }
 
-                  while (var14 < 0) {
-                     var14 += layerInfo[var3][7];
+                  while (scrollY < 0) {
+                     scrollY += layerInfo[layer][LAYER_BUFFER_HEIGHT];
                   }
 
-                  int var25 = var13 % layerInfo[var3][6];
-                  int var26 = var14 % layerInfo[var3][7];
-                  int var27 = (var13 + var8) % layerInfo[var3][6];
-                  int var28 = (var14 + var9) % layerInfo[var3][7];
-                  if (var27 > var25) {
-                     if (var28 > var26) {
-                        blitLayerBuffer(var0, var3, var25, var26, var8, var9, 0, var2 + 0);
+                  int srcX = scrollX % layerInfo[layer][LAYER_BUFFER_WIDTH];
+                  int srcY = scrollY % layerInfo[layer][LAYER_BUFFER_HEIGHT];
+                  int srcEndX = (scrollX + viewWidth) % layerInfo[layer][LAYER_BUFFER_WIDTH];
+                  int srcEndY = (scrollY + viewHeight) % layerInfo[layer][LAYER_BUFFER_HEIGHT];
+                  if (srcEndX > srcX) {
+                     if (srcEndY > srcY) {
+                        blitLayerBuffer(g, layer, srcX, srcY, viewWidth, viewHeight, 0, offsetY + 0);
                      } else {
-                        blitLayerBuffer(var0, var3, var25, var26, var8, var9 - var28, 0, var2 + 0);
-                        blitLayerBuffer(var0, var3, var25, 0, var8, var28, 0, var9 - var28 + var2);
+                        blitLayerBuffer(g, layer, srcX, srcY, viewWidth, viewHeight - srcEndY, 0, offsetY + 0);
+                        blitLayerBuffer(g, layer, srcX, 0, viewWidth, srcEndY, 0, viewHeight - srcEndY + offsetY);
                      }
-                  } else if (var28 > var26) {
-                     blitLayerBuffer(var0, var3, var25, var26, var8 - var27, var9, 0, var2 + 0);
-                     blitLayerBuffer(var0, var3, 0, var26, var27, var9, var8 - var27, var2 + 0);
+                  } else if (srcEndY > srcY) {
+                     blitLayerBuffer(g, layer, srcX, srcY, viewWidth - srcEndX, viewHeight, 0, offsetY + 0);
+                     blitLayerBuffer(g, layer, 0, srcY, srcEndX, viewHeight, viewWidth - srcEndX, offsetY + 0);
                   } else {
-                     blitLayerBuffer(var0, var3, var25, var26, var8 - var27, var9 - var28, 0, var2 + 0);
-                     blitLayerBuffer(var0, var3, var25, 0, var8 - var27, var28, 0, var9 - var28 + var2);
-                     blitLayerBuffer(var0, var3, 0, var26, var27, var9 - var28, var8 - var27, var2 + 0);
-                     blitLayerBuffer(var0, var3, 0, 0, var27, var28, var8 - var27, var9 - var28 + var2);
+                     blitLayerBuffer(g, layer, srcX, srcY, viewWidth - srcEndX, viewHeight - srcEndY, 0, offsetY + 0);
+                     blitLayerBuffer(g, layer, srcX, 0, viewWidth - srcEndX, srcEndY, 0, viewHeight - srcEndY + offsetY);
+                     blitLayerBuffer(g, layer, 0, srcY, srcEndX, viewHeight - srcEndY, viewWidth - srcEndX, offsetY + 0);
+                     blitLayerBuffer(g, layer, 0, 0, srcEndX, srcEndY, viewWidth - srcEndX, viewHeight - srcEndY + offsetY);
                   }
                }
             } else {
-               int var29 = var13;
-               int var30 = var14;
-               if (var29 < 0) {
-                  var29 -= tilemapParams[2];
+               // Unbuffered: draw the visible tiles straight to g
+               int floorX = scrollX;
+               int floorY = scrollY;
+               if (floorX < 0) {
+                  floorX -= tilemapParams[TILEMAP_TILE_WIDTH];
                }
 
-               if (var30 < 0) {
-                  var30 -= tilemapParams[5];
+               if (floorY < 0) {
+                  floorY -= tilemapParams[TILEMAP_TILE_HEIGHT];
                }
 
-               int var31 = var29 / tilemapParams[2];
-               int var32 = var30 / tilemapParams[5];
-               int var33;
-               if ((var33 = var8 / tilemapParams[2]) * tilemapParams[2] < var8) {
-                  var33++;
+               int firstCol = floorX / tilemapParams[TILEMAP_TILE_WIDTH];
+               int firstRow = floorY / tilemapParams[TILEMAP_TILE_HEIGHT];
+               int colCount;
+               if ((colCount = viewWidth / tilemapParams[TILEMAP_TILE_WIDTH]) * tilemapParams[TILEMAP_TILE_WIDTH] < viewWidth) {
+                  colCount++;
                }
 
-               int var34;
-               if ((var34 = var9 / tilemapParams[5]) * tilemapParams[5] < var9) {
-                  var34++;
+               int rowCount;
+               if ((rowCount = viewHeight / tilemapParams[TILEMAP_TILE_HEIGHT]) * tilemapParams[TILEMAP_TILE_HEIGHT] < viewHeight) {
+                  rowCount++;
                }
 
-               int var35 = var31 * tilemapParams[2] - var13;
-               int var36 = var32 * tilemapParams[5] - var14;
-               drawLayerTiles(var0, var3, var31, var32, var33, var34, var35, var36 + var2);
+               int drawX = firstCol * tilemapParams[TILEMAP_TILE_WIDTH] - scrollX;
+               int drawY = firstRow * tilemapParams[TILEMAP_TILE_HEIGHT] - scrollY;
+               drawLayerTiles(g, layer, firstCol, firstRow, colCount, rowCount, drawX, drawY + offsetY);
             }
 
-            if (var0 != null) {
-               var0.setClip(var4, var5, var6, var7);
+            if (g != null) {
+               g.setClip(clipX, clipY, clipWidth, clipHeight);
             }
          }
       }
    }
 
-   private static void blitLayerBuffer(Graphics var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-      var0.setClip(var6, var7, var4, var5);
-      var0.drawImage(layerBuffer[var1][0], var6 - var2, var7 - var3, 0);
+   /**
+    * Copies the {@code width} x {@code height} area at ({@code srcX}, {@code srcY}) of
+    * {@code layer}'s buffer to ({@code destX}, {@code destY}) on {@code g}, by clipping.
+    */
+   private static void blitLayerBuffer(Graphics g, int layer, int srcX, int srcY, int width, int height, int destX, int destY) {
+      g.setClip(destX, destY, width, height);
+      g.drawImage(layerBuffer[layer][0], destX - srcX, destY - srcY, 0);
    }
 
+   /**
+    * Draws tiles of {@code layer} from column {@code col}, row {@code row} onwards
+    * ({@code cols} + 1 columns by {@code rows} + 1 rows) to {@code g}, the first one at
+    * ({@code x}, {@code y}). Tile positions wrap for a repeating layer and are clamped to the
+    * layer otherwise; drawing into the layer buffer wraps at the buffer's edges.
+    */
    // ORIGINAL BEHAVIOR (not byte-identical): The retail bytecode decrements a loop counter as
    //   'ILOAD; DUP; ICONST_1; ISUB; ISTORE' (no IINC). javac always uses IINC for an int local,
    //   and our ProGuard turns 'x = x - 1' back into IINC; no setting tried (javac 8, ProGuard 4.0
    //   to 4.4, 1 or 3 passes) produces it. The rest of the method is fixable. Behavior is
    //   identical.
-   private static void drawLayerTiles(Graphics var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-      boolean var8 = hasLayerFlag(var1, 4);
-      boolean var9 = hasLayerFlag(var1, 1);
-      boolean var10 = hasLayerFlag(var1, 2);
-      int var11 = layerInfo[var1][2];
-      int var12 = layerInfo[var1][3];
-      byte[] var13 = layerData[var1][0];
-      byte[] var14 = layerData[var1][1];
-      int var15 = tilemapParams[2];
-      int var16 = tilemapParams[5];
-      int var17;
-      int var18;
-      if (var8) {
-         var17 = var2 * tilemapParams[2] % layerInfo[var1][6] + var6;
-         var18 = var3 * tilemapParams[5] % layerInfo[var1][7] + var7;
-         if (var17 < 0) {
-            var17 += layerInfo[var1][6];
+   private static void drawLayerTiles(Graphics g, int layer, int col, int row, int cols, int rows, int x, int y) {
+      boolean buffered = hasLayerFlag(layer, LAYER_BUFFERED);
+      boolean wrapX = hasLayerFlag(layer, LAYER_WRAP_X);
+      boolean wrapY = hasLayerFlag(layer, LAYER_WRAP_Y);
+      int layerCols = layerInfo[layer][LAYER_COLS];
+      int layerRows = layerInfo[layer][LAYER_ROWS];
+      byte[] tiles = layerData[layer][0];
+      byte[] tileFlags = layerData[layer][1];
+      int tileWidth = tilemapParams[TILEMAP_TILE_WIDTH];
+      int tileHeight = tilemapParams[TILEMAP_TILE_HEIGHT];
+      int rowStartX;
+      int drawY;
+      if (buffered) {
+         rowStartX = col * tilemapParams[TILEMAP_TILE_WIDTH] % layerInfo[layer][LAYER_BUFFER_WIDTH] + x;
+         drawY = row * tilemapParams[TILEMAP_TILE_HEIGHT] % layerInfo[layer][LAYER_BUFFER_HEIGHT] + y;
+         if (rowStartX < 0) {
+            rowStartX += layerInfo[layer][LAYER_BUFFER_WIDTH];
          }
 
-         if (var18 < 0) {
-            var18 += layerInfo[var1][7];
+         if (drawY < 0) {
+            drawY += layerInfo[layer][LAYER_BUFFER_HEIGHT];
          }
       } else {
-         var17 = var6;
-         var18 = var7;
+         rowStartX = x;
+         drawY = y;
       }
 
-      if (!var9) {
-         if (var2 < 0) {
-            var4 += var2;
-            var2 = 0;
+      // Clamp or wrap the column range
+      if (!wrapX) {
+         if (col < 0) {
+            cols += col;
+            col = 0;
          }
 
-         if (var2 + var4 >= var11) {
-            var4 = var11 - var2;
+         if (col + cols >= layerCols) {
+            cols = layerCols - col;
          }
       } else {
-         while (var2 < 0) {
-            var2 += var11;
+         while (col < 0) {
+            col += layerCols;
          }
 
-         while (var2 >= var11) {
-            var2 -= var11;
+         while (col >= layerCols) {
+            col -= layerCols;
          }
       }
 
-      if (!var10) {
-         if (var3 < 0) {
-            var5 += var3;
-            var3 = 0;
+      // Clamp or wrap the row range
+      if (!wrapY) {
+         if (row < 0) {
+            rows += row;
+            row = 0;
          }
 
-         if (var3 + var5 >= var12 && (var5 = var12 - var3) == 0) {
+         if (row + rows >= layerRows && (rows = layerRows - row) == 0) {
             return;
          }
       } else {
-         while (var3 < 0) {
-            var3 += var12;
+         while (row < 0) {
+            row += layerRows;
          }
 
-         while (var3 >= var12) {
-            var3 -= var12;
+         while (row >= layerRows) {
+            row -= layerRows;
          }
       }
 
-      while (var5-- >= 0) {
-         int var19 = var17;
-         int var20 = var4;
-         int var21 = var2;
+      while (rows-- >= 0) {
+         int drawX = rowStartX;
+         int colsLeft = cols;
+         int tileCol = col;
 
-         while (var20-- >= 0) {
-            int var22;
-            int var23;
-            if ((var22 = var21 + var3 * var11) < var13.length && (var23 = var13[var22] & 255) != 255) {
-               int var25;
-               if (var14 == null) {
-                  var25 = 0;
+         while (colsLeft-- >= 0) {
+            int tileIndex;
+            int tile;
+            if ((tileIndex = tileCol + row * layerCols) < tiles.length && (tile = tiles[tileIndex] & 255) != 255) {
+               int flip;
+               if (tileFlags == null) {
+                  flip = 0;
                } else {
-                  var25 = var14[var22] & 255;
+                  flip = tileFlags[tileIndex] & 255;
                }
 
-               if (layerTileset[var1].getFrameCount() == 0) {
-                  layerTileset[var1].paintModule(var0, var23, var19, var18, var25);
+               if (layerTileset[layer].getFrameCount() == 0) {
+                  // The tileset has no frames: tiles are modules
+                  layerTileset[layer].paintModule(g, tile, drawX, drawY, flip);
                } else {
-                  int var26 = var19;
-                  int var27 = var18;
-                  if ((var25 & 1) != 0) {
-                     var26 += tilemapParams[2];
+                  // Tiles are frames, whose flipped origin is at the far edge
+                  int frameX = drawX;
+                  int frameY = drawY;
+                  if ((flip & TILE_FLIP_X) != 0) {
+                     frameX += tilemapParams[TILEMAP_TILE_WIDTH];
                   }
 
-                  if ((var25 & 2) != 0) {
-                     var27 += tilemapParams[5];
+                  if ((flip & TILE_FLIP_Y) != 0) {
+                     frameY += tilemapParams[TILEMAP_TILE_HEIGHT];
                   }
 
-                  layerTileset[var1].paintFrame(var0, var23, var26, var27, var25);
+                  layerTileset[layer].paintFrame(g, tile, frameX, frameY, flip);
                }
             }
 
-            if (++var21 >= var11) {
-               if (!var9) {
+            if (++tileCol >= layerCols) {
+               if (!wrapX) {
                   break;
                }
 
-               var21 = 0;
+               tileCol = 0;
             }
 
-            var19 += var15;
-            if (var8 && var19 >= layerInfo[var1][6]) {
-               var19 = 0;
+            drawX += tileWidth;
+            if (buffered && drawX >= layerInfo[layer][LAYER_BUFFER_WIDTH]) {
+               drawX = 0;
             }
          }
 
-         if (++var3 >= var12) {
-            if (!var10) {
+         if (++row >= layerRows) {
+            if (!wrapY) {
                break;
             }
 
-            var3 = 0;
+            row = 0;
          }
 
-         var18 += var16;
-         if (var8 && var18 >= layerInfo[var1][7]) {
-            var18 = 0;
+         drawY += tileHeight;
+         if (buffered && drawY >= layerInfo[layer][LAYER_BUFFER_HEIGHT]) {
+            drawY = 0;
          }
       }
    }
 
    /** Returns the vertical scroll to store for {@code y}, mirrored when {@code layer} has flag 8. Inlined by the original's optimizer. */
    private static int toLayerScrollY(int layer, int y) {
-      return hasLayerFlag(layer, 8) ? layerInfo[layer][5] - tilemapParams[1] - y : y;
+      return hasLayerFlag(layer, LAYER_FLIP_Y) ? layerInfo[layer][LAYER_HEIGHT] - tilemapParams[TILEMAP_VIEW_HEIGHT] - y : y;
    }
 
-   static final void setLayerScroll(int var0, int var1, int var2) {
-      layerInfo[var0][12] = var1;
-      layerInfo[var0][13] = toLayerScrollY(var0, var2);
-      if (!hasLayerFlag(var0, 1)) {
-         if (layerInfo[var0][12] < 0) {
-            layerInfo[var0][12] = 0;
-         } else if (layerInfo[var0][12] + tilemapParams[0] > layerInfo[var0][4]) {
-            layerInfo[var0][12] = layerInfo[var0][4] - tilemapParams[0];
+   /**
+    * Scrolls {@code layer} to ({@code x}, {@code y}); a layer that does not repeat is kept
+    * inside its edges. Called every frame with the camera position.
+    */
+   static final void setLayerScroll(int layer, int x, int y) {
+      layerInfo[layer][LAYER_SCROLL_X] = x;
+      layerInfo[layer][LAYER_SCROLL_Y] = toLayerScrollY(layer, y);
+      if (!hasLayerFlag(layer, LAYER_WRAP_X)) {
+         if (layerInfo[layer][LAYER_SCROLL_X] < 0) {
+            layerInfo[layer][LAYER_SCROLL_X] = 0;
+         } else if (layerInfo[layer][LAYER_SCROLL_X] + tilemapParams[TILEMAP_VIEW_WIDTH] > layerInfo[layer][LAYER_WIDTH]) {
+            layerInfo[layer][LAYER_SCROLL_X] = layerInfo[layer][LAYER_WIDTH] - tilemapParams[TILEMAP_VIEW_WIDTH];
          }
       }
 
-      if (!hasLayerFlag(var0, 2)) {
-         if (layerInfo[var0][13] < 0) {
-            layerInfo[var0][13] = 0;
+      if (!hasLayerFlag(layer, LAYER_WRAP_Y)) {
+         if (layerInfo[layer][LAYER_SCROLL_Y] < 0) {
+            layerInfo[layer][LAYER_SCROLL_Y] = 0;
             return;
          }
 
-         if (layerInfo[var0][13] + tilemapParams[1] > layerInfo[var0][5]) {
-            layerInfo[var0][13] = layerInfo[var0][5] - tilemapParams[1];
+         if (layerInfo[layer][LAYER_SCROLL_Y] + tilemapParams[TILEMAP_VIEW_HEIGHT] > layerInfo[layer][LAYER_HEIGHT]) {
+            layerInfo[layer][LAYER_SCROLL_Y] = layerInfo[layer][LAYER_HEIGHT] - tilemapParams[TILEMAP_VIEW_HEIGHT];
          }
       }
    }
 
-   static final int getScrollX(int var0) {
-      return layerInfo[1][12];
+   /** Returns layer 1's horizontal scroll; {@code layer} is ignored. */
+   static final int getScrollX(int layer) {
+      return layerInfo[1][LAYER_SCROLL_X];
    }
 
-   static final int getScrollY(int var0) {
-      if (hasLayerFlag(1, 8)) {
-          return layerInfo[1][5] - tilemapParams[1] - layerInfo[1][13];
+   /** Returns layer 1's vertical scroll (un-mirrored); {@code layer} is ignored. */
+   static final int getScrollY(int layer) {
+      if (hasLayerFlag(1, LAYER_FLIP_Y)) {
+          return layerInfo[1][LAYER_HEIGHT] - tilemapParams[TILEMAP_VIEW_HEIGHT] - layerInfo[1][LAYER_SCROLL_Y];
       } else {
-          return layerInfo[1][13];
+          return layerInfo[1][LAYER_SCROLL_Y];
       }
    }
 
-   static final int getLayerWidth(int var0) {
-      return layerInfo[1][4];
+   /** Returns layer 1's width in pixels; {@code layer} is ignored. */
+   static final int getLayerWidth(int layer) {
+      return layerInfo[1][LAYER_WIDTH];
    }
 
-   static final int getLayerHeight(int var0) {
-      return layerInfo[1][5];
+   /** Returns layer 1's height in pixels; {@code layer} is ignored. */
+   static final int getLayerHeight(int layer) {
+      return layerInfo[1][LAYER_HEIGHT];
    }
 }
