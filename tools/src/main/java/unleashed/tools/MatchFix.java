@@ -319,6 +319,15 @@ public final class MatchFix {
      * selective rule for its methods (readable {@code Class.name+desc} keys; null = every method).
      */
     public static int rewriteDir(Path srcDir, java.util.Map<String, java.util.Set<String>> rules) throws IOException {
+        return rewriteDir(srcDir, rules, java.util.Map.of());
+    }
+
+    /**
+     * Like {@link #rewriteDir(Path, java.util.Map)}, then replays saved {@link Permuter} edit
+     * sequences, keyed "Class.name(desc)" in readable names.
+     */
+    public static int rewriteDir(Path srcDir, java.util.Map<String, java.util.Set<String>> rules,
+            java.util.Map<String, String> permutations) throws IOException {
         int n = 0;
         List<Path> files;
         try (Stream<Path> s = Files.walk(srcDir)) {
@@ -331,6 +340,7 @@ public final class MatchFix {
             after = guardClauses(after, selector(cls, rules.get("guard")), false);
             after = guardClauses(after, selector(cls, rules.get("guards")), true);
             after = invertEarlyReturns(after, selector(cls, rules.get("invert")));
+            after = replayPermutations(after, cls, permutations);
             if (!after.equals(before)) {
                 Files.writeString(p, after, StandardCharsets.UTF_8);
                 n++;
@@ -339,8 +349,82 @@ public final class MatchFix {
         return n;
     }
 
+    /**
+     * The original has some {@code static final} fields without a constant value (set in the
+     * static initializer), so their reads stay field reads. A decompiled {@code static final int
+     * X = 2;} would be inlined by javac; this turns such fields into blank finals assigned in a
+     * static block right after the declaration, which keeps the static initializer's order.
+     */
+    public static String blankFinals(String source, org.objectweb.asm.tree.ClassNode original) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (var type : cu.findAll(com.github.javaparser.ast.body.ClassOrInterfaceDeclaration.class)) {
+            if (type.isInterface() || !type.getNameAsString().equals(original.name.substring(original.name.lastIndexOf('/') + 1))) continue;
+            var members = type.getMembers();
+            for (int i = 0; i < members.size(); i++) {
+                if (!(members.get(i) instanceof com.github.javaparser.ast.body.FieldDeclaration f)) continue;
+                if (!f.isStatic() || !f.isFinal() || f.getVariables().size() != 1) continue;
+                var v = f.getVariable(0);
+                // only primitives and String can be compile-time constants
+                if (!v.getType().isPrimitiveType() && !v.getType().asString().equals("String")) continue;
+                if (v.getInitializer().isEmpty()) continue;
+                var fn = original.fields.stream().filter(x -> x.name.equals(v.getNameAsString())).findFirst();
+                if (fn.isEmpty() || fn.get().value != null
+                        || (fn.get().access & (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_FINAL))
+                                != (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_FINAL)) continue;
+                Expression init = v.getInitializer().get().clone();
+                v.removeInitializer();
+                f.setLineComment(" ORIGINAL BEHAVIOR: set in the static initializer, not a compile-time constant, so reads stay field reads.");
+                var block = new BlockStmt(new com.github.javaparser.ast.NodeList<>(new com.github.javaparser.ast.stmt.ExpressionStmt(
+                        new com.github.javaparser.ast.expr.AssignExpr(new com.github.javaparser.ast.expr.NameExpr(v.getNameAsString()),
+                                init, com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN))));
+                members.add(i + 1, new com.github.javaparser.ast.body.InitializerDeclaration(true, block));
+                i++;
+                changed = true;
+            }
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
+    /** Marker for "apply this rule to every method" (used by --try-all). */
+    public static final java.util.Set<String> ALL = java.util.Collections.unmodifiableSet(new java.util.HashSet<>());
+
+    static String replayPermutations(String source, String cls, java.util.Map<String, String> permutations) {
+        java.util.List<java.util.Map.Entry<String, String>> mine = permutations.entrySet().stream()
+                .filter(e -> e.getKey().startsWith(cls + ".")).toList();
+        if (mine.isEmpty()) return source;
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (var e : mine) {
+            String k = e.getKey();
+            int dot = k.indexOf('.'), paren = k.indexOf('(');
+            for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+                if (m.getBody().isPresent() && sameMethod(m, k.substring(dot + 1, paren), k.substring(paren))) {
+                    // Edit a detached, pretty-printed copy, then swap it in: the lexical printer
+                    // mangles moved statements.
+                    MethodDeclaration copy = new JavaParser(cfg).parseBodyDeclaration(m.toString()).getResult()
+                            .orElseThrow().asMethodDeclaration();
+                    if (Permuter.replay(copy, e.getValue())) {
+                        MethodDeclaration clean = new JavaParser(cfg).parseBodyDeclaration(copy.toString()).getResult()
+                                .orElseThrow().asMethodDeclaration();
+                        m.replace(clean);
+                        changed = true;
+                    }
+                    break;
+                }
+            }
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
     private static java.util.function.Predicate<MethodDeclaration> selector(String cls, java.util.Set<String> keys) {
-        return m -> keys == null || keys.stream().anyMatch(k -> {
+        return m -> keys == ALL || keys != null && keys.stream().anyMatch(k -> {
             int dot = k.indexOf('.'), paren = k.indexOf('(');
             return k.substring(0, dot).equals(cls) && sameMethod(m, k.substring(dot + 1, paren), k.substring(paren));
         });

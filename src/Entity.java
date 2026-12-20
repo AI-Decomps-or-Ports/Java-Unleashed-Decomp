@@ -14,7 +14,12 @@ class Entity implements Runnable {
    public int aframeTimer;
    private boolean animDirty;
    private static int frameTimeUnitMs = 40;
-   private static final int SOUND_CHANNELS = 2;
+   // ORIGINAL BEHAVIOR: set in the static initializer, not a compile-time constant, so reads stay field reads.
+   private static final int SOUND_CHANNELS;
+   static {
+       SOUND_CHANNELS = 2;
+   }
+   
    private static int soundVolume;
    static int soundSlotCount;
    private static boolean soundEnabled;
@@ -247,18 +252,19 @@ class Entity implements Runnable {
    }
 
    static void setSoundVolume(int var0) {
-      if (soundEnabled) {
-         soundVolume = var0;
-
-         try {
-            for (int var1 = 0; var1 < SOUND_CHANNELS; var1++) {
+       if (!soundEnabled) {
+           return;
+       }
+       soundVolume = var0;
+       try {
+           for (int var1 = 0; var1 < SOUND_CHANNELS; var1++) {
                if (channelPlayer[var1] != null && channelPlayer[var1] != null) {
-                  ((VolumeControl)channelPlayer[var1].getControl("VolumeControl")).setLevel(channelVolume[var1] * soundVolume * 100 / 10000);
+                   ((VolumeControl) channelPlayer[var1].getControl("VolumeControl")).setLevel(channelVolume[var1] * soundVolume * 100 / 10000);
                }
-            }
-         } catch (Exception var2) {
-         }
-      }
+           }
+           return;
+       } catch (Exception var2) {
+       }
    }
 
    static void updateSound() {
@@ -341,19 +347,19 @@ class Entity implements Runnable {
    }
 
    protected static boolean isChannelPlaying(int var0) {
-      if (!soundEnabled) {
-         return false;
-      } else {
-         if (channelPlayer[var0] == null) {
-             return false;
-         } else {
-             if (channelPlayer[var0].getState() == 400) {
-                 return true;
-             } else {
-                 return false;
-             }
-         }
-      }
+       if (!soundEnabled) {
+           return false;
+       } else {
+           if (channelPlayer[var0] == null) {
+               return false;
+           } else {
+               if (channelPlayer[var0].getState() != 400) {
+                   return false;
+               } else {
+                   return true;
+               }
+           }
+       }
    }
 
    private static void releasePlayer(int var0) throws Exception {

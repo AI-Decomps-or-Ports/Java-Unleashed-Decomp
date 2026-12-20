@@ -4188,23 +4188,23 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static boolean h(Actor var0) {
-      if ((var0.drawFlags & 262144) != 0) {
-         return false;
-      } else if (var0.visibilityFlags == 0) {
-         return false;
-      } else if ((var0.drawFlags & -2147483648) != 0) {
-         return true;
-      } else {
-         if ((var0.drawFlags & 2097152) == 0 && var0.type != 44 || (var0.visibilityFlags & 1) == 0 && (var0.drawFlags & 4194304) == 0) {
-             if (var0.type == 65547) {
-                 return true;
-             } else {
-                 return false;
-             }
-         } else {
-             return true;
-         }
-      }
+       if ((var0.drawFlags & 262144) != 0) {
+           return false;
+       } else if (var0.visibilityFlags == 0) {
+           return false;
+       } else if ((var0.drawFlags & -2147483648) != 0) {
+           return true;
+       } else {
+           if (!((var0.drawFlags & 2097152) == 0 && var0.type != 44 || (var0.visibilityFlags & 1) == 0 && (var0.drawFlags & 4194304) == 0)) {
+               return true;
+           } else {
+               if (var0.type == 65547) {
+                   return true;
+               } else {
+                   return false;
+               }
+           }
+       }
    }
 
    private static void S() {

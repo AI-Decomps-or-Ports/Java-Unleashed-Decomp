@@ -293,19 +293,19 @@ public class Actor extends Entity {
    }
 
    private static boolean rectsOverlap(int[] var0, int[] var1) {
-      if (var0[0] <= var1[2] && var0[2] >= var1[0] && var0[1] <= var1[3] && var0[3] >= var1[1]) {
-          return true;
-      } else {
-          return false;
-      }
+       if (!(var0[0] <= var1[2] && var0[2] >= var1[0] && var0[1] <= var1[3] && var0[3] >= var1[1])) {
+           return false;
+       } else {
+           return true;
+       }
    }
 
    static final boolean rectsOverlap(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-      if (var0 <= var6 && var2 >= var4 && var1 <= var7 && var3 >= var5) {
-          return true;
-      } else {
-          return false;
-      }
+       if (!(var0 <= var6 && var2 >= var4 && var1 <= var7 && var3 >= var5)) {
+           return false;
+       } else {
+           return true;
+       }
    }
 
    private static boolean movingActorsOverlap(Actor var0, Actor var1) {
@@ -1147,11 +1147,11 @@ public class Actor extends Entity {
    }
 
    private static Sprite getSprite(int var0) {
-      if (var0 >= 0 && var0 <= 100) {
-          return Game.sprites[var0];
-      } else {
-          return null;
-      }
+       if (!(var0 >= 0 && var0 <= 100)) {
+           return null;
+       } else {
+           return Game.sprites[var0];
+       }
    }
 
    private void a(int var1, boolean var2, int var3) {

@@ -1,0 +1,101 @@
+package unleashed.tools;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.github.javaparser.JavaParser;
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.body.MethodDeclaration;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class PermuterTest {
+    static MethodDeclaration method(String src) {
+        CompilationUnit cu = new JavaParser(Permuter.cfg()).parse(src).getResult().orElseThrow();
+        return cu.findFirst(MethodDeclaration.class).orElseThrow();
+    }
+
+    static String norm(String s) {
+        return MatchFixTest.norm(s);
+    }
+
+    @Test
+    void swapNegatesConditionAndSwapsBranches() {
+        MethodDeclaration m = method("class T { void f(int a) { if (a > 0) { g(1); } else { g(2); } } void g(int x) {} }");
+        assertTrue(Permuter.apply(m, "swap", 0));
+        assertTrue(norm(m.toString()).contains("if (a <= 0) { g(2); } else { g(1); }"), m.toString());
+    }
+
+    @Test
+    void invertMovesTheRestIntoTheNegatedBranch() {
+        MethodDeclaration m = method("class T { void f(int a) { if (a == 0) { return; } g(a); g(1); } void g(int x) {} }");
+        assertTrue(Permuter.apply(m, "invert", 0));
+        assertTrue(norm(m.toString()).contains("if (a != 0) { g(a); g(1); } else { return; }"), m.toString());
+    }
+
+    @Test
+    void flipMirrorsAComparison() {
+        MethodDeclaration m = method("class T { boolean f(int a, int b) { return a < b; } }");
+        assertTrue(Permuter.apply(m, "flip", 0));
+        assertTrue(norm(m.toString()).contains("return b > a;"), m.toString());
+    }
+
+    @Test
+    void replayAppliesStepsInOrderAndFailsOnMissingSites() {
+        MethodDeclaration m = method("class T { void f(int a) { if (a > 0) { g(1); } else { g(2); } } void g(int x) {} }");
+        assertTrue(Permuter.replay(m, "swap:0,flip:0"));
+        assertTrue(norm(m.toString()).contains("if (0 >= a)"), m.toString());
+        assertFalse(Permuter.replay(method("class T { void f() {} }"), "swap:0"));
+    }
+
+    @Test
+    void variantRenamesClassAndStubsOtherBodies() {
+        String v = Permuter.variant("class T { T() {} static T make() { return new T(); } int f(int a) { if (a > 0) { return 1; } else { return 2; } } }",
+                "T", "f", "(I)I", "swap:0", "TPermV1");
+        String n = norm(v);
+        assertTrue(n.contains("class TPermV1"), v);
+        assertTrue(n.contains("TPermV1() {"), v);
+        assertTrue(n.contains("static TPermV1 make() { throw null; }"), v);
+        assertTrue(n.contains("if (a <= 0) { return 2; } else { return 1; }"), v);
+    }
+
+    @Test
+    void matchfixReplaysSavedSequencesLast() throws Exception {
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("pm");
+        java.nio.file.Files.writeString(dir.resolve("T.java"), "class T { void f(int a) { if (a > 0) { g(1); } else { g(2); } } void g(int x) {} }");
+        MatchFix.rewriteDir(dir, Map.of(), Map.of("T.f(I)V", "swap:0"));
+        String got = java.nio.file.Files.readString(dir.resolve("T.java"));
+        assertTrue(norm(got).contains("if (a <= 0) { g(2); } else { g(1);"), got);
+    }
+
+    @Test
+    void searchFindsTheEditThatMakesTheMethodMatch() throws Exception {
+        java.nio.file.Path java8 = java.nio.file.Path.of(System.getProperty("java8.home", "/usr/lib/jvm/java-8-openjdk-amd64"));
+        java.nio.file.Path deps = java.nio.file.Path.of("build/deps");
+        org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.exists(java8.resolve("bin/javac"))
+                && java.nio.file.Files.exists(deps.resolve("cldcapi10.jar")));
+        String stubs = deps.resolve("cldcapi10.jar") + ":" + deps.resolve("midpapi20.jar");
+        java.nio.file.Path empty = java.nio.file.Files.createTempDirectory("rebuilt");
+        Map<String, byte[]> orig = Permuter.compile(Map.of("T", "class T { int f(int a) { if (a <= 0) { return 2; } else { return 1; } } }"),
+                empty, stubs, java8);
+        org.objectweb.asm.tree.MethodNode original = Permuter.method(orig.get("T"), "T", "T", "f", "(I)I");
+        String seq = Permuter.search("class T { int f(int a) { if (a > 0) { return 1; } else { return 2; } } }", "T", original,
+                empty, stubs, java8, 3, line -> {});
+        assertEquals("swap:0", seq);
+    }
+
+    @Test
+    void guardTurnsATrailingIfIntoAnEarlyReturn() {
+        MethodDeclaration m = method("class T { void f(int a) { g(0); if (a > 0) { g(a); g(1); } } void g(int x) {} }");
+        assertEquals(1, Permuter.count(m, "guard"));
+        assertTrue(Permuter.apply(m, "guard", 0));
+        assertTrue(norm(m.toString()).contains("g(0); if (a <= 0) { return; } g(a); g(1);"), m.toString());
+    }
+
+    @Test
+    void tryretEndsATrailingTryBlockWithReturn() {
+        MethodDeclaration m = method("class T { void f(int a) { if (a > 0) { return; } try { g(a); } catch (Exception e) { } } void g(int x) {} }");
+        assertEquals(1, Permuter.count(m, "tryret"));
+        assertTrue(Permuter.apply(m, "tryret", 0));
+        assertTrue(norm(m.toString()).contains("try { g(a); return; } catch (Exception e) { }"), m.toString());
+    }
+}

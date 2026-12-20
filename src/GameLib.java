@@ -39,8 +39,18 @@ public abstract class GameLib extends Canvas implements Runnable {
    private static int[] sinTable;
    private static int[] atanTable;
    private static int angleUnits = 256;
-   static final int ANGLE_90 = degreesToAngle(90);
-   static final int ANGLE_180 = degreesToAngle(180);
+   // ORIGINAL BEHAVIOR: set in the static initializer, not a compile-time constant, so reads stay field reads.
+   static final int ANGLE_90;
+   static {
+       ANGLE_90 = degreesToAngle(90);
+   }
+   
+   // ORIGINAL BEHAVIOR: set in the static initializer, not a compile-time constant, so reads stay field reads.
+   static final int ANGLE_180;
+   static {
+       ANGLE_180 = degreesToAngle(180);
+   }
+   
    private static int ANGLE_270 = degreesToAngle(270);
    private static int ANGLE_360 = degreesToAngle(360);
    private static int FIXED_PI = 804;
@@ -369,21 +379,20 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    private static int searchAngleByCot(int var0, int var1, int var2) {
-      for (int var3 = var0; var3 < var1; var3++) {
-         if (cot(var3) <= var2 && var2 < cot(var3 + 1)) {
-            return var3;
-         }
-      }
-
-      if (var0 == ANGLE_90 || var1 == ANGLE_90) {
-         return ANGLE_90;
-      } else {
-         if (var0 != ANGLE_270 && var1 != ANGLE_270) {
-             return 0;
-         } else {
-             return ANGLE_270;
-         }
-      }
+       for (int var3 = var0; var3 < var1; var3++) {
+           if (cot(var3) <= var2 && var2 < cot(var3 + 1)) {
+               return var3;
+           }
+       }
+       if (var0 == ANGLE_90 || var1 == ANGLE_90) {
+           return ANGLE_90;
+       } else {
+           if (!(var0 != ANGLE_270 && var1 != ANGLE_270)) {
+               return ANGLE_270;
+           } else {
+               return 0;
+           }
+       }
    }
 
    static int atan2(int var0, int var1) {
@@ -593,20 +602,19 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    private static void skipBytes(int var0) {
-      if (var0 != 0) {
-         if (skipBuffer == null) {
+      if (var0 == 0) {
+          return;
+      }
+      if (skipBuffer == null) {
             skipBuffer = new byte[256];
          }
-
-         while (var0 > 256) {
+      while (var0 > 256) {
             readBytes(skipBuffer, 0, 256);
             var0 = var0 - 256;
          }
-
-         if (var0 > 0) {
+      if (var0 > 0) {
             readBytes(skipBuffer, 0, var0);
          }
-      }
    }
 
    private static int readByte() {

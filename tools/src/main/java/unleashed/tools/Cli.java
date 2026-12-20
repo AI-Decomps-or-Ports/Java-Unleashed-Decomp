@@ -29,6 +29,7 @@ public final class Cli {
             case "progress" -> progress(rest, root);
             case "matchfix" -> matchfix(rest, root);
             case "dump" -> dump(rest, root);
+            case "permute" -> permute(rest, root);
             case "keep-new-matches" -> keepNewMatches(rest, root);
             case "mapping-doc" -> {
                 Docs.writeMappingDoc(loadMapping(root), root.resolve("MAPPING.md"));
@@ -111,6 +112,7 @@ public final class Cli {
                     if (!classes.containsKey(cls)) continue;
                     String before = Files.readString(p);
                     String after = MatchFix.orderSwitchCases(before, classes.get(cls));
+                    after = MatchFix.blankFinals(after, classes.get(cls));
                     if (!after.equals(before)) {
                         Files.writeString(p, after);
                         n++;
@@ -123,7 +125,7 @@ public final class Cli {
         Map<String, java.util.Set<String>> rules = new java.util.HashMap<>();
         for (String rule : MatchFix.RULES) {
             if (rule.equals(tryAll)) {
-                rules.put(rule, null);
+                rules.put(rule, MatchFix.ALL);
                 continue;
             }
             java.util.Set<String> keys = new java.util.HashSet<>();
@@ -134,7 +136,87 @@ public final class Cli {
             }
             rules.put(rule, keys);
         }
-        System.out.println("matchfix: rewrote " + MatchFix.rewriteDir(Path.of(args[0]), rules) + " files");
+        Map<String, String> perms = new java.util.LinkedHashMap<>();
+        for (var e : readPermutations(root).entrySet()) perms.put(readableKey(m, e.getKey()), e.getValue());
+        System.out.println("matchfix: rewrote " + MatchFix.rewriteDir(Path.of(args[0]), rules, perms) + " files");
+        return 0;
+    }
+
+    private static String readableKey(Mapping m, String key) {
+        int dot = key.indexOf('.'), paren = key.indexOf('(');
+        String owner = key.substring(0, dot), name = key.substring(dot + 1, paren), desc = key.substring(paren);
+        return m.mapClass(owner) + "." + m.mapMethod(owner, name, desc) + Mapping.mapMethodDesc(desc, m::mapClass);
+    }
+
+    /** mappings/permuter.txt: "Class.name(desc) kind:n,kind:n" per line, original names. */
+    static Map<String, String> readPermutations(Path root) throws java.io.IOException {
+        Map<String, String> out = new java.util.LinkedHashMap<>();
+        Path f = root.resolve("mappings/permuter.txt");
+        if (!Files.exists(f)) return out;
+        for (String line : Files.readAllLines(f)) {
+            line = line.strip();
+            if (line.isEmpty() || line.startsWith("#")) continue;
+            String[] kv = line.split("\\s+");
+            out.put(kv[0], kv.length > 1 ? kv[1] : "");
+        }
+        return out;
+    }
+
+    // permute <named.jar> <rebuiltDir> <srcDir> [--only Class.name(desc)] [--rounds N] [--max-sites N]:
+    // search per-method source edits (see Permuter) that make mismatched methods match; saves hits
+    // to mappings/permuter.txt and applies them to srcDir. named.jar = original remapped to readable names.
+    private static int permute(String[] args, Path root) throws Exception {
+        if (args.length < 3) return usage();
+        String only = null;
+        int rounds = 4, maxSites = 150;
+        for (int i = 3; i < args.length; i++) {
+            if (args[i].equals("--only") && i + 1 < args.length) only = args[++i];
+            else if (args[i].equals("--rounds") && i + 1 < args.length) rounds = Integer.parseInt(args[++i]);
+            else if (args[i].equals("--max-sites") && i + 1 < args.length) maxSites = Integer.parseInt(args[++i]);
+            else return usage();
+        }
+        Path rebuiltDir = Path.of(args[1]), srcDir = Path.of(args[2]);
+        Mapping m = loadMapping(root), inv = m.inverse();
+        Path deps = root.resolve("tools/build/deps");
+        String stubs = deps.resolve("cldcapi10.jar") + ":" + deps.resolve("midpapi20.jar");
+        Path java8 = Path.of(System.getenv().getOrDefault("JAVA8_HOME", "/usr/lib/jvm/java-8-openjdk-amd64"));
+        Map<String, org.objectweb.asm.tree.ClassNode> original = Verifier.readJar(Path.of(args[0]));
+        Map<String, String> saved = readPermutations(root);
+        int found = 0, tried = 0;
+        for (var on : original.values()) {
+            Path srcFile = srcDir.resolve(on.name + ".java");
+            Path classFile = rebuiltDir.resolve(on.name + ".class");
+            if (!Files.exists(srcFile) || !Files.exists(classFile)) continue;
+            var rn = new org.objectweb.asm.tree.ClassNode();
+            new org.objectweb.asm.ClassReader(Files.readAllBytes(classFile)).accept(rn, 0);
+            for (var om : on.methods) {
+                if (om.instructions.size() == 0) continue;
+                String key = on.name + "." + om.name + om.desc;
+                if (only != null && !only.equals(key)) continue;
+                var rm = rn.methods.stream().filter(x -> x.name.equals(om.name) && x.desc.equals(om.desc)).findFirst();
+                if (rm.isEmpty() || MethodComparator.normalize(om).equals(MethodComparator.normalize(rm.get()))) continue;
+                tried++;
+                String source = Files.readString(srcFile);
+                System.out.println("permute: " + key);
+                String seq;
+                try {
+                    seq = Permuter.search(source, on.name, om, rebuiltDir, stubs, java8, rounds, maxSites, System.out::println);
+                } catch (Exception e) {
+                    System.out.println("  error: " + e.getMessage());
+                    continue;
+                }
+                if (seq == null || seq.isEmpty()) continue;
+                String after = MatchFix.replayPermutations(source, on.name, Map.of(key, seq));
+                Files.writeString(srcFile, after);
+                saved.put(readableKey(inv, key), seq);
+                found++;
+                System.out.println("  MATCH with " + seq);
+                StringBuilder sb = new StringBuilder("# Per-method source edits found by 'permute' (original names); replayed by matchfix.\n");
+                for (var e : saved.entrySet()) sb.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
+                Files.writeString(root.resolve("mappings/permuter.txt"), sb.toString());
+            }
+        }
+        System.out.println("permute: " + found + " of " + tried + " mismatched methods now match");
         return 0;
     }
 
@@ -202,7 +284,7 @@ public final class Cli {
     }
 
     private static int usage() {
-        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir> | matchfix <srcDir> [--try-all <rule>] [--original <jar>] | keep-new-matches <before.json> <after.json> <list> | mapping-doc | platform-doc <rebuiltDir>");
+        System.err.println("usage: unleashed-tools check-target <jar> | guard | remap <jar> <out.jar> [--split-locals] | verify <jar> <rebuiltDir> [--require-explained] | progress <jar> <rebuiltDir> | matchfix <srcDir> [--try-all <rule>] [--original <jar>] | keep-new-matches <before.json> <after.json> <list> | permute <named.jar> <rebuiltDir> <srcDir> [--only key] [--rounds N] [--max-sites N] | mapping-doc | platform-doc <rebuiltDir>");
         return 2;
     }
 

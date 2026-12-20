@@ -107,22 +107,21 @@ final class Player extends Actor {
    }
 
    final boolean F() {
-      int var1 = super.Q;
-      if (super.T) {
-         var1++;
-      } else {
-         var1--;
-      }
-
-      if (var1 >= 0 && var1 < Actor.s(super.P)) {
-          if ((Actor.f(super.P, var1) & 256) != 0) {
-              return true;
-          } else {
-              return false;
-          }
-      } else {
-          return false;
-      }
+       int var1 = super.Q;
+       if (super.T) {
+           var1++;
+       } else {
+           var1--;
+       }
+       if (!(var1 >= 0 && var1 < Actor.s(super.P))) {
+           return false;
+       } else {
+           if ((Actor.f(super.P, var1) & 256) != 0) {
+               return true;
+           } else {
+               return false;
+           }
+       }
    }
 
    private boolean Q() {
@@ -1162,41 +1161,43 @@ final class Player extends Actor {
    }
 
    private boolean R() {
-      if (super.P < 0) {
-         return false;
-      } else {
-         int var1;
-         if (((var1 = Actor.f(super.P, super.Q)) & 32768) != 0) {
-            return true;
-         } else {
-            Actor.g(super.P, super.Q);
-            int var2 = Math.abs(Actor.L - Actor.M) >> 8;
-            int var3 = Math.abs(Actor.N - Actor.O) >> 8;
-            if ((Actor.r(super.P) & 15) != 1 || (Actor.f(super.P, super.Q) & 4096) != 0) {
-               if (GameLib.angleToDegrees(GameLib.atan2(var2, var3)) >= 50) {
-                   return true;
-               } else {
-                   return false;
-               }
-            } else if ((var1 & 1024) == 0) {
-               if (this.y(2) != 2) {
-                   return true;
-               } else {
-                   return false;
-               }
-            } else {
-               if ((Actor.N <= Actor.O || super.xFixed <= (Actor.L + Actor.M) / 2) && (Actor.N >= Actor.O || super.xFixed >= (Actor.L + Actor.M) / 2)) {
-                   if (var3 >= var2 / 2) {
+       if (super.P < 0) {
+           return false;
+       } else {
+           int var1;
+           if (((var1 = Actor.f(super.P, super.Q)) & 32768) != 0) {
+               return true;
+           } else {
+               Actor.g(super.P, super.Q);
+               int var2 = Math.abs(Actor.L - Actor.M) >> 8;
+               int var3 = Math.abs(Actor.N - Actor.O) >> 8;
+               if (!((Actor.r(super.P) & 15) != 1 || (Actor.f(super.P, super.Q) & 4096) != 0))
+                   if ((var1 & 1024) == 0) {
+                       if (this.y(2) != 2) {
+                           return true;
+                       } else {
+                           return false;
+                       }
+                   } else {
+                       if (!((Actor.N <= Actor.O || super.xFixed <= (Actor.L + Actor.M) / 2) && (Actor.N >= Actor.O || super.xFixed >= (Actor.L + Actor.M) / 2))) {
+                           return false;
+                       } else {
+                           if (var3 >= var2 / 2) {
+                               return true;
+                           } else {
+                               return false;
+                           }
+                       }
+                   }
+               else {
+                   if (GameLib.angleToDegrees(GameLib.atan2(var2, var3)) >= 50) {
                        return true;
                    } else {
                        return false;
                    }
-               } else {
-                   return false;
                }
-            }
-         }
-      }
+           }
+       }
    }
 
    private boolean S() {
@@ -1252,31 +1253,31 @@ final class Player extends Actor {
    }
 
    public final boolean isPressingForward(boolean var1) {
-      if (!this.D()) {
-          return super.isPressingForward(var1);
-      } else {
-          if (!super.T && Game.a(8256, true) || super.T && Game.a(4112, true)) {
-              return true;
-          } else {
-              return false;
-          }
-      }
+       if (this.D()) {
+           if (!super.T && Game.a(8256, true) || super.T && Game.a(4112, true)) {
+               return true;
+           } else {
+               return false;
+           }
+       } else {
+           return super.isPressingForward(var1);
+       }
    }
 
    public final boolean isPressingBackward(boolean var1) {
-      if (super.params[30] > 0) {
-         return true;
-      } else {
-         if (!this.D()) {
-             return super.isPressingBackward(var1);
-         } else {
-             if (super.T && Game.a(8256, true) || !super.T && Game.a(4112, true)) {
-                 return true;
-             } else {
-                 return false;
-             }
-         }
-      }
+       if (super.params[30] > 0) {
+           return true;
+       } else {
+           if (this.D()) {
+               if (super.T && Game.a(8256, true) || !super.T && Game.a(4112, true)) {
+                   return true;
+               } else {
+                   return false;
+               }
+           } else {
+               return super.isPressingBackward(var1);
+           }
+       }
    }
 
    public final void H() {

@@ -14,6 +14,12 @@ class MatchFixTest {
         return MethodComparator.compare(a, b).stream().filter(r -> r.name().equals("f")).findFirst().orElseThrow().status();
     }
 
+    static boolean sameBytecode(String original, String rewritten) {
+        ClassNode a = Fixtures.node(Fixtures.compile(Map.of("T", original), false).get("T"));
+        ClassNode b = Fixtures.node(Fixtures.compile(Map.of("T", rewritten), false).get("T"));
+        return MethodComparator.compare(a, b).stream().allMatch(r -> r.status() == MethodResult.Status.MATCH);
+    }
+
     static String norm(String s) {
         return s.replaceAll("\\s+", " ").trim();
     }
@@ -171,5 +177,25 @@ class MatchFixTest {
     void compoundOnFieldsAndSmallTypesIsLeftAlone() {
         String out = norm(MatchFix.rewrite("class T { int x; void f() { x -= 500; byte b = 0; b += 300; } }"));
         assertTrue(out.contains("x -= 500;") && out.contains("b += 300;"), out);
+    }
+
+    @Test
+    void staticFinalsThatWereNotConstantsBecomeBlankFinals() {
+        String original = "class T { private static final int N; static final int K = 3; static { N = 2; } int f() { return N + K; } }";
+        String decompiled = "class T { private static final int N = 2; static final int K = 3; int f() { return N + K; } }";
+        String out = MatchFix.blankFinals(decompiled, classes(original).get("T"));
+        String n = norm(out);
+        assertTrue(n.contains("private static final int N;") && n.contains("ORIGINAL BEHAVIOR"), out);
+        assertTrue(n.contains("static { N = 2; }"), out);
+        assertTrue(n.contains("static final int K = 3;"), out);
+        assertTrue(sameBytecode(original, out), out);
+    }
+
+    @Test
+    void blankFinalsLeavesInterfacesAndNonConstantTypesAlone() {
+        String iface = "interface C { int[] a = new int[]{40}; }";
+        assertEquals(iface, MatchFix.blankFinals(iface, classes("interface C { int[] a = new int[]{40}; }").get("C")));
+        String arr = "class T { static final int[] A = new int[]{1}; }";
+        assertEquals(arr, MatchFix.blankFinals(arr, classes(arr).get("T")));
     }
 }
