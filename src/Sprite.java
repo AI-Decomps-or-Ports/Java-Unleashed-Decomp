@@ -109,7 +109,7 @@ public final class Sprite {
    private int fontBaseline;
    private int spaceWidth;
    private boolean underlineMode = false;
-   private boolean caretMode = false;
+   private boolean boldMode = false;
    private int[] unusedRect = new int[4];
    private static short[] lineBreaks;
    private static int substringStart = -1;
@@ -1448,7 +1448,7 @@ public final class Sprite {
       short lastSpace = 0;
       boolean canBreak = false;
       short wordWidth = 0;
-      boolean bold = this.caretMode;
+      boolean bold = this.boldMode;
 
       // (A loop that does nothing, kept from the original.)
       for (int i = 0; i < length; i++) {
@@ -1571,7 +1571,7 @@ public final class Sprite {
             end = substringEnd >= 0 ? substringEnd : chars.length;
          }
 
-         boolean bold = this.caretMode;
+         boolean bold = this.boldMode;
 
          for (int i = start; i < end; i++) {
             char ch;
@@ -1700,7 +1700,7 @@ public final class Sprite {
                if ((escaped = isString ? text.charAt(i) : chars[i]) == '_') {
                   this.underlineMode = !this.underlineMode;
                } else if (escaped == '^') {
-                  this.caretMode = !this.caretMode;
+                  this.boldMode = !this.boldMode;
                } else {
                   int digit = escaped & 255;
                   this.setPalette(digit - 48);
@@ -1756,7 +1756,7 @@ public final class Sprite {
                }
 
                // Bold: draw the character again one pixel to the right
-               if (this.caretMode) {
+               if (this.boldMode) {
                   penX++;
                   this.paintFrame(g, frame, penX, penY, 0);
                }

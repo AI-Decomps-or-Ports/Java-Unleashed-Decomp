@@ -61,8 +61,8 @@ reproduce Gameloft's optimizer.
 | `Actor` | `getSegmentLengthFixed(II)I` | 1-pass ProGuard replay |
 | `Actor` | `findMovementSegmentIntersection(IIIIII)Z` | 3-pass ProGuard replay |
 | `Actor` | `getPathTraversalDirection(II)Z` | 1-pass ProGuard replay |
-| `Actor` | `M()V` | 1-pass ProGuard replay |
-| `Actor` | `T()V` | 1-pass ProGuard replay |
+| `Actor` | `updateScrollingBossEncounterStates()V` | 1-pass ProGuard replay |
+| `Actor` | `updatePatrollingEnemy()V` | 1-pass ProGuard replay |
 | `Actor` | `updateParallaxPosition()V` | 1-pass ProGuard replay |
 | `Actor` | `updateSwingingActor()V` | 3-pass ProGuard replay |
 | `Actor` | `updateRegionHazard()V` | 3-pass ProGuard replay |

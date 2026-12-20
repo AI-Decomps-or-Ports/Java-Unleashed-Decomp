@@ -38,7 +38,7 @@ in the original `.class` files.
 | `f` | `soundSlotCount` | `int` |
 | `m` | `soundEnabled` | `boolean` |
 | `n` | `soundData` | `byte[][]` |
-| `o` | `soundFormat` | `int[]` |
+| `o` | `soundMediaTypeIndex` | `int[]` |
 | `p` | `channelPlayer` | `javax.microedition.media.Player[]` |
 | `q` | `channelSound` | `int[]` |
 | `r` | `channelPriority` | `int[]` |
@@ -133,7 +133,7 @@ in the original `.class` files.
 | `z` | `fontBaseline` | `int` |
 | `A` | `spaceWidth` | `int` |
 | `B` | `underlineMode` | `boolean` |
-| `C` | `caretMode` | `boolean` |
+| `C` | `boldMode` | `boolean` |
 | `D` | `unusedRect` | `int[]` |
 | `E` | `lineBreaks` | `short[]` |
 | `F` | `substringStart` | `int` |
@@ -277,7 +277,7 @@ in the original `.class` files.
 | `z` | `keysLive` | `byte[]` |
 | `A` | `unusedMinus9999` | `int` |
 | `B` | `keyCodeToKey` | `java.util.Hashtable` |
-| `C` | `softKeyCodeToKey` | `java.util.Hashtable` |
+| `C` | `dpadKeyCodeToKey` | `java.util.Hashtable` |
 | `D` | `atanTableSize` | `int` |
 | `E` | `random` | `java.util.Random` |
 | `F` | `sinTable` | `int[]` |
@@ -416,7 +416,7 @@ in the original `.class` files.
 | `z` | `playerLinkActor` | `Actor` |
 | `A` | `bossActor` | `Actor` |
 | `B` | `bossAuxiliaryActor` | `Actor` |
-| `C` | `spawnedType58Actors` | `Actor[]` |
+| `C` | `bossSpawnedHazards` | `Actor[]` |
 | `D` | `encounterZoneActor` | `Actor` |
 | `af` | `encounterPositionEnabled` | `boolean[]` |
 | `E` | `collisionProbeActor` | `Actor` |
@@ -449,6 +449,8 @@ in the original `.class` files.
 | `ao` | `playerLinkSecondEndOffsets` | `byte[][]` |
 | `Z` | `suppressRingSpawnSoundFlag` | `int` |
 | `aa` | `updatedDynamicSlot` | `int` |
+| `ae` | `bossEffectData` | `int[]` |
+| `X` | `cameraSmoothingCountdown` | `int` |
 
 ### Methods
 
@@ -470,14 +472,14 @@ in the original `.class` files.
 | `d` | `between` | `(int, int, int) boolean` |
 | `c` | `betweenWithMargin` | `(int, int, int, int) boolean` |
 | `c` | `approxDistance` | `(int, int) int` |
-| `a` | `isPressingForward` | `(boolean) boolean` |
-| `b` | `isPressingBackward` | `(boolean) boolean` |
+| `a` | `isPressingAgainstFacing` | `(boolean) boolean` |
+| `b` | `isPressingTowardFacing` | `(boolean) boolean` |
 | `a` | `createDynamicActor` | `(int, int, int, int, short[]) Actor` |
 | `a` | `initActor` | `(Actor, int, int, int, int, short[]) Actor` |
 | `a` | `initFromParams` | `(short[]) void` |
 | `x` | `getSprite` | `(int) Sprite` |
-| `n` | `isCollisionCodeOne` | `(int) boolean` |
-| `o` | `isCollisionCodeZero` | `(int) boolean` |
+| `n` | `isSolidCollisionCode` | `(int) boolean` |
+| `o` | `isEmptyCollisionCode` | `(int) boolean` |
 | `a` | `rectsOverlapScratch` | `(int[], int, int[], int) boolean` |
 | `p` | `setActivationFlags` | `(int) void` |
 | `m` | `activate` | `() void` |
@@ -530,7 +532,7 @@ in the original `.class` files.
 | `h` | `getPathTraversalDirection` | `(int, int) boolean` |
 | `K` | `prepareBossState` | `() void` |
 | `b` | `intersectLineWithRect` | `(int, int, int, int, int, int, int, int) int` |
-| `O` | `spawnType58Actors` | `() void` |
+| `O` | `spawnBossFallingHazards` | `() void` |
 | `y` | `createBossAuxiliaryActor` | `() void` |
 | `R` | `isPlayerAboveSpeedThreshold` | `() boolean` |
 | `U` | `updateCollectibleState` | `() void` |
@@ -560,6 +562,22 @@ in the original `.class` files.
 | `aj` | `updateCrushingPlatform` | `() void` |
 | `u` | `positionBossAtMarker` | `(int) void` |
 | `al` | `updateFallingActor` | `() void` |
+| `H` | `updateTouchHazard` | `() void` |
+| `I` | `updateBreakableActor` | `() void` |
+| `J` | `updateEncounterSwitch` | `() void` |
+| `L` | `prepareScrollingBossState` | `() void` |
+| `M` | `updateScrollingBossEncounterStates` | `() void` |
+| `N` | `updateEncounterFallingHazard` | `() void` |
+| `P` | `updateEncounterHorizontalHazard` | `() void` |
+| `Q` | `updateBossAuxiliaryActor` | `() void` |
+| `S` | `isSpecialAttackOrEnemyComboHit` | `() boolean` |
+| `T` | `updatePatrollingEnemy` | `() void` |
+| `V` | `updateLeapingEnemy` | `() void` |
+| `ad` | `updateLiftingActor` | `() void` |
+| `d` | `attachPlayerLinkToActor` | `(Actor) void` |
+| `ag` | `isPlayerSpecialContactAnimation` | `() boolean` |
+| `ak` | `updateFallingHazardEmitter` | `() void` |
+| `am` | `updateProjectile` | `() void` |
 
 ## `Game` (original `f`)
 
@@ -586,8 +604,8 @@ in the original `.class` files.
 | `J` | `dynamicActorParams` | `short[][]` |
 | `L` | `dynamicActorCount` | `int` |
 | `O` | `nextDynamicActorId` | `int` |
-| `T` | `keysPressed` | `int` |
-| `U` | `keysHeld` | `int` |
+| `T` | `keysDown` | `int` |
+| `U` | `keysNewlyPressed` | `int` |
 | `Z` | `unusedDisplay` | `javax.microedition.lcdui.Display` |
 | `k` | `gameState` | `int` |
 | `aa` | `pendingGameState` | `int` |
@@ -659,8 +677,8 @@ in the original `.class` files.
 | `bp` | `rankLabels` | `java.lang.String[]` |
 | `bq` | `slowerTimeScoreThresholdMs` | `long` |
 | `br` | `fasterTimeScoreThresholdMs` | `long` |
-| `C` | `scoreCounter300` | `int` |
-| `D` | `scoreCounter200` | `int` |
+| `C` | `scoredRewardPickupCount` | `int` |
+| `D` | `scoredEnemyDefeatCount` | `int` |
 | `bs` | `soundEnabled` | `boolean` |
 | `bt` | `unlockedRewardBits` | `int` |
 | `bw` | `bestLevelRanks` | `int[]` |
@@ -798,7 +816,7 @@ in the original `.class` files.
 | `dN` | `lastSpeedMeterWidth` | `int` |
 | `dO` | `lastHudCounterText` | `java.lang.String` |
 | `dP` | `lastPlayerMeterWidth` | `int` |
-| `dQ` | `lastHudParam14` | `int` |
+| `dQ` | `lastHudLives` | `int` |
 | `dR` | `hudBackgroundDirty` | `boolean` |
 | `dS` | `lastOtherActorMeterWidth` | `int` |
 | `dT` | `lastPlayerNarrowMeterWidth` | `int` |
@@ -806,6 +824,15 @@ in the original `.class` files.
 | `dV` | `hudValuesDirty` | `boolean` |
 | `dW` | `timeTrialFailed` | `boolean` |
 | `dX` | `creditsAdvanceRequested` | `boolean` |
+| `aC` | `showLoadingBackground` | `boolean` |
+| `ae` | `checkpointCameraSlot3Value` | `int` |
+| `af` | `checkpointCameraSlot4Value` | `int` |
+| `ai` | `progressRecordFlagByte6` | `boolean` |
+| `am` | `progressRecordValueByte4` | `int` |
+| `an` | `progressRecordValueByte3` | `int` |
+| `aG` | `preservedSoftKeyLabelFlag` | `boolean` |
+| `bu` | `progressRecordFlagByte0` | `boolean` |
+| `bv` | `progressRecordFlagByte1` | `boolean` |
 
 ### Methods
 
@@ -866,10 +893,10 @@ in the original `.class` files.
 | `P` | `unloadAllLevelSteps` | `() void` |
 | `G` | `isBaseTilesetStageZero` | `(int) boolean` |
 | `H` | `hasStageFlag1And512` | `(int) boolean` |
-| `n` | `isAlternateModeStage` | `(int) boolean` |
+| `n` | `isWerehogStage` | `(int) boolean` |
 | `I` | `isTilesetStageOne` | `(int) boolean` |
 | `J` | `isTilesetStageTwo` | `(int) boolean` |
-| `o` | `hasStageFlag512` | `(int) boolean` |
+| `o` | `isBossStage` | `(int) boolean` |
 | `p` | `hasStageFlag2And512` | `(int) boolean` |
 | `Q` | `loadLevelStep` | `() void` |
 | `e` | `addActiveActor` | `(Actor) void` |
@@ -914,6 +941,7 @@ in the original `.class` files.
 | `c` | `formatRecordTime` | `(long) java.lang.String` |
 | `t` | `onLevelCompleted` | `() void` |
 | `u` | `onLevelFailed` | `() void` |
+| `m` | `unusedBreakableHitHook` | `(int) void` |
 
 ## `Player` (original `g`)
 
@@ -934,6 +962,7 @@ in the original `.class` files.
 | `ag` | `scatteredRingRecoveryCount` | `int` |
 | `an` | `lastComboPressFrame` | `int` |
 | `ao` | `comboPressWithinWindow` | `boolean` |
+| `ak` | `syntheticDirectionInputFlags` | `int` |
 
 ### Methods
 
@@ -956,7 +985,7 @@ in the original `.class` files.
 | `T` | `beginBrakeOrTurnAnimation` | `() void` |
 | `C` | `isActionChainAnimation` | `(int) boolean` |
 | `U` | `beginActionChain` | `() void` |
-| `w` | `forceBackwardInputForFrames` | `(int) void` |
+| `w` | `forceTowardFacingInputForFrames` | `(int) void` |
 | `H` | `updatePathSlopeAcceleration` | `() void` |
 | `x` | `getBaseAnimationId` | `(int) int` |
 | `V` | `handleGroundControls` | `() void` |

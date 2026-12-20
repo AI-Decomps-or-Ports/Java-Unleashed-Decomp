@@ -13,7 +13,7 @@ Entity -> a:
     int soundSlotCount -> f
     boolean soundEnabled -> m
     byte[][] soundData -> n
-    int[] soundFormat -> o
+    int[] soundMediaTypeIndex -> o
     javax.microedition.media.Player[] channelPlayer -> p
     int[] channelSound -> q
     int[] channelPriority -> r
@@ -97,7 +97,7 @@ Sprite -> b:
     int fontBaseline -> z
     int spaceWidth -> A
     boolean underlineMode -> B
-    boolean caretMode -> C
+    boolean boldMode -> C
     int[] unusedRect -> D
     short[] lineBreaks -> E
     int substringStart -> F
@@ -224,7 +224,7 @@ GameLib -> d:
     byte[] keysLive -> z
     int unusedMinus9999 -> A
     java.util.Hashtable keyCodeToKey -> B
-    java.util.Hashtable softKeyCodeToKey -> C
+    java.util.Hashtable dpadKeyCodeToKey -> C
     int atanTableSize -> D
     java.util.Random random -> E
     int[] sinTable -> F
@@ -360,8 +360,8 @@ Actor -> e:
     boolean between(int,int,int) -> d
     boolean betweenWithMargin(int,int,int,int) -> c
     int approxDistance(int,int) -> c
-    boolean isPressingForward(boolean) -> a
-    boolean isPressingBackward(boolean) -> b
+    boolean isPressingAgainstFacing(boolean) -> a
+    boolean isPressingTowardFacing(boolean) -> b
     Actor createDynamicActor(int,int,int,int,short[]) -> a
     Actor initActor(Actor,int,int,int,int,short[]) -> a
     void initFromParams(short[]) -> a
@@ -374,7 +374,7 @@ Actor -> e:
     Actor playerLinkActor -> z
     Actor bossActor -> A
     Actor bossAuxiliaryActor -> B
-    Actor[] spawnedType58Actors -> C
+    Actor[] bossSpawnedHazards -> C
     Actor encounterZoneActor -> D
     boolean[] encounterPositionEnabled -> af
     Actor collisionProbeActor -> E
@@ -407,8 +407,8 @@ Actor -> e:
     byte[][] playerLinkSecondEndOffsets -> ao
     int suppressRingSpawnSoundFlag -> Z
     int updatedDynamicSlot -> aa
-    boolean isCollisionCodeOne(int) -> n
-    boolean isCollisionCodeZero(int) -> o
+    boolean isSolidCollisionCode(int) -> n
+    boolean isEmptyCollisionCode(int) -> o
     boolean rectsOverlapScratch(int[],int,int[],int) -> a
     void setActivationFlags(int) -> p
     void activate() -> m
@@ -461,7 +461,7 @@ Actor -> e:
     boolean getPathTraversalDirection(int,int) -> h
     void prepareBossState() -> K
     int intersectLineWithRect(int,int,int,int,int,int,int,int) -> b
-    void spawnType58Actors() -> O
+    void spawnBossFallingHazards() -> O
     void createBossAuxiliaryActor() -> y
     boolean isPlayerAboveSpeedThreshold() -> R
     void updateCollectibleState() -> U
@@ -491,6 +491,24 @@ Actor -> e:
     void updateCrushingPlatform() -> aj
     void positionBossAtMarker(int) -> u
     void updateFallingActor() -> al
+    void updateTouchHazard() -> H
+    void updateBreakableActor() -> I
+    void updateEncounterSwitch() -> J
+    void prepareScrollingBossState() -> L
+    void updateScrollingBossEncounterStates() -> M
+    void updateEncounterFallingHazard() -> N
+    void updateEncounterHorizontalHazard() -> P
+    void updateBossAuxiliaryActor() -> Q
+    boolean isSpecialAttackOrEnemyComboHit() -> S
+    void updatePatrollingEnemy() -> T
+    void updateLeapingEnemy() -> V
+    void updateLiftingActor() -> ad
+    void attachPlayerLinkToActor(Actor) -> d
+    boolean isPlayerSpecialContactAnimation() -> ag
+    void updateFallingHazardEmitter() -> ak
+    void updateProjectile() -> am
+    int[] bossEffectData -> ae
+    int cameraSmoothingCountdown -> X
 Game -> f:
     int frameCounter -> l
     int viewOffsetY -> m
@@ -511,8 +529,8 @@ Game -> f:
     short[][] dynamicActorParams -> J
     int dynamicActorCount -> L
     int nextDynamicActorId -> O
-    int keysPressed -> T
-    int keysHeld -> U
+    int keysDown -> T
+    int keysNewlyPressed -> U
     byte findFreeActorSlot() -> p
     void addLevelActor(Actor) -> a
     javax.microedition.lcdui.Display unusedDisplay -> Z
@@ -586,8 +604,8 @@ Game -> f:
     java.lang.String[] rankLabels -> bp
     long slowerTimeScoreThresholdMs -> bq
     long fasterTimeScoreThresholdMs -> br
-    int scoreCounter300 -> C
-    int scoreCounter200 -> D
+    int scoredRewardPickupCount -> C
+    int scoredEnemyDefeatCount -> D
     boolean soundEnabled -> bs
     int unlockedRewardBits -> bt
     int[] bestLevelRanks -> bw
@@ -725,7 +743,7 @@ Game -> f:
     int lastSpeedMeterWidth -> dN
     java.lang.String lastHudCounterText -> dO
     int lastPlayerMeterWidth -> dP
-    int lastHudParam14 -> dQ
+    int lastHudLives -> dQ
     boolean hudBackgroundDirty -> dR
     int lastOtherActorMeterWidth -> dS
     int lastPlayerNarrowMeterWidth -> dT
@@ -786,10 +804,10 @@ Game -> f:
     void unloadAllLevelSteps() -> P
     boolean isBaseTilesetStageZero(int) -> G
     boolean hasStageFlag1And512(int) -> H
-    boolean isAlternateModeStage(int) -> n
+    boolean isWerehogStage(int) -> n
     boolean isTilesetStageOne(int) -> I
     boolean isTilesetStageTwo(int) -> J
-    boolean hasStageFlag512(int) -> o
+    boolean isBossStage(int) -> o
     boolean hasStageFlag2And512(int) -> p
     void loadLevelStep() -> Q
     void addActiveActor(Actor) -> e
@@ -834,6 +852,16 @@ Game -> f:
     java.lang.String formatRecordTime(long) -> c
     void onLevelCompleted() -> t
     void onLevelFailed() -> u
+    boolean showLoadingBackground -> aC
+    void unusedBreakableHitHook(int) -> m
+    int checkpointCameraSlot3Value -> ae
+    int checkpointCameraSlot4Value -> af
+    boolean progressRecordFlagByte6 -> ai
+    int progressRecordValueByte4 -> am
+    int progressRecordValueByte3 -> an
+    boolean preservedSoftKeyLabelFlag -> aG
+    boolean progressRecordFlagByte0 -> bu
+    boolean progressRecordFlagByte1 -> bv
 Player -> g:
     int previousState -> ah
     int previousStateArg -> ai
@@ -865,7 +893,7 @@ Player -> g:
     void beginBrakeOrTurnAnimation() -> T
     boolean isActionChainAnimation(int) -> C
     void beginActionChain() -> U
-    void forceBackwardInputForFrames(int) -> w
+    void forceTowardFacingInputForFrames(int) -> w
     void updatePathSlopeAcceleration() -> H
     int getBaseAnimationId(int) -> x
     void handleGroundControls() -> V
@@ -894,6 +922,7 @@ Player -> g:
     int launchAimedActor() -> ab
     Actor findNearestDirectionalTarget(boolean,boolean) -> a
     void updateComboAnimation(boolean) -> d
+    int syntheticDirectionInputFlags -> ak
 GloftSOUN -> GloftSOUN:
     Game game -> b
     GloftSOUN instance -> a

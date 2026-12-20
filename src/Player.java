@@ -84,7 +84,7 @@ final class Player extends Actor {
    /** Ability: crouch then spin dash. */
    private static final int ABILITY_SPIN_DASH = 8;
 
-   // ---- Key bits (Game.keysPressed: held, Game.keysHeld: newly pressed) ----
+   // ---- Key bits (Game.keysDown: held, Game.keysNewlyPressed: newly pressed) ----
    /** Key bit: keypad 1 (jump up and left). */
    private static final int KEY_NUM1 = 2;
    /** Key bit: keypad 3 (jump up and right). */
@@ -273,7 +273,7 @@ final class Player extends Actor {
    private static final int P_HOMING_TARGET_X = 28;
    /** params index: target y of the homing attack. */
    private static final int P_HOMING_TARGET_Y = 29;
-   /** params index: frames left during which isPressingBackward is forced true. */
+   /** params index: frames left during which isPressingTowardFacing is forced true. */
    private static final int P_FORCED_INPUT_FRAMES = 30;
    /** Size of the player's params array. */
    private static final int PARAM_COUNT = 31;
@@ -309,7 +309,7 @@ final class Player extends Actor {
    private static final int GROUND_POUND_FALL_SPEED = 4032;
    /** Upward speed of a jump from the ground. */
    private static final int JUMP_SPEED = 5152;
-   /** Upward speed of a jump on an alternate-mode stage (Game.isAlternateModeStage). */
+   /** Upward speed of a jump on an alternate-mode stage (Game.isWerehogStage). */
    private static final int JUMP_SPEED_ALT_STAGE = 5600;
    /** Speed of a jump off a path, along the segment's normal. */
    private static final int PATH_JUMP_SPEED = 3584;
@@ -435,7 +435,7 @@ final class Player extends Actor {
    private int previousState;
    private int previousStateArg;
    private int maxMoveSpeedFixed;
-   private static int ak;
+   private static int syntheticDirectionInputFlags;
    static int abilityFlags;
    static int excludedPathSegmentKey = -1;
    static int disabledKeyMask;
@@ -791,7 +791,7 @@ final class Player extends Actor {
 
                   // Turn around when the key against the facing (or the diagonal jump key behind) is pressed
                   if ((
-                        this.isPressingForward(false)
+                        this.isPressingAgainstFacing(false)
                            || (this.drawFlags & DRAW_FLIP_X) == 0 && Game.isKeyMaskActive(KEY_NUM1, true)
                            || (this.drawFlags & DRAW_FLIP_X) != 0 && Game.isKeyMaskActive(KEY_NUM3, true)
                      )
@@ -857,7 +857,7 @@ final class Player extends Actor {
    }
 
    /** State 19 (hurt): falls with GRAVITY_HURT until it lands, then returns to the ground state (or dies if marked). Inlined by the original's optimizer. */
-   private void updateState19() {
+   private void updateHurt() {
       this.handleGroundControls();
       if (this.velY == 0 && (this.tileCollisionResults[2][0] & 16) != 0) {
          this.yFixed += this.bbox[3];
@@ -1071,7 +1071,7 @@ final class Player extends Actor {
                         }
 
                         self.adjustFacingRelativeVelocityX(airAccel, true, false, MAX_AIR_SPEED_X);
-                     } else if (self.isPressingForward(true)) {
+                     } else if (self.isPressingAgainstFacing(true)) {
                         self.adjustFacingRelativeVelocityX(AIR_ACCEL, false, false, speedLimit);
                      } else if ((self.stateArg & (AIR_JUMP_HELD | AIR_ROLL_JUMP)) == 0) {
                         self.adjustFacingRelativeVelocityX(AIR_DRAG, false, true, speedLimit);
@@ -1122,10 +1122,10 @@ final class Player extends Actor {
                this.beginActionChain();
             }
 
-            // isPressingBackward/isPressingForward mean toward/against the facing (see their Javadoc)
-            if (this.isPressingBackward(true)) {
+            // isPressingTowardFacing/isPressingAgainstFacing mean toward/against the facing (see their Javadoc)
+            if (this.isPressingTowardFacing(true)) {
                this.adjustFacingRelativeVelocityX(GROUND_ACCEL, true, true, this.maxMoveSpeedFixed);
-            } else if (this.isPressingForward(true)) {
+            } else if (this.isPressingAgainstFacing(true)) {
                if (this.getAnim() == ANIM_SPIN) {
                   this.adjustFacingRelativeVelocityX(GROUND_FRICTION, false, true, 4076);
                } else {
@@ -1176,8 +1176,8 @@ final class Player extends Actor {
             boolean slowDown = false;
             boolean facingRight = (this.drawFlags & DRAW_FLIP_X) == 0;
             boolean wasMovingRight = this.params[P_PREV_VEL_X] > 0;
-            speedUp = this.isPressingBackward(true);
-            slowDown = this.isPressingForward(true);
+            speedUp = this.isPressingTowardFacing(true);
+            slowDown = this.isPressingAgainstFacing(true);
             // Acceleration, braking and friction along the path
             if (speedUp) {
                speedUp = this.params[P_PREV_VEL_X] == 0 ? true : (facingRight ? wasMovingRight : !wasMovingRight);
@@ -1370,7 +1370,7 @@ final class Player extends Actor {
                boolean reprojectDirection = true;
                if (this.requiresSlopeMotion()) {
                   if (this.pathSlopeAccelerationFixed < 0) {
-                     if (this.isPressingForward(true)) {
+                     if (this.isPressingAgainstFacing(true)) {
                         this.reverseFacing();
                         break label793;
                      }
@@ -1474,16 +1474,16 @@ final class Player extends Actor {
       } else {
          super.layer = PLAYER_LAYER;
          // Never set in this class: makes a diagonal jump key held toward the facing count as the d-pad direction
-         if ((ak & 1) != 0) {
+         if ((syntheticDirectionInputFlags & 1) != 0) {
             if (Game.isKeyMaskActive(KEY_NUM3, true) && (super.drawFlags & DRAW_FLIP_X) == 0 || Game.isKeyMaskActive(KEY_NUM1, true) && (super.drawFlags & DRAW_FLIP_X) != 0) {
                if ((super.drawFlags & DRAW_FLIP_X) == 0) {
-                  Game.keysPressed |= KEY_RIGHT;
+                  Game.keysDown |= KEY_RIGHT;
                } else {
-                  Game.keysPressed |= KEY_LEFT;
+                  Game.keysDown |= KEY_LEFT;
                }
             } else {
-               ak &= -2;
-               Game.keysPressed &= ~KEY_LEFT;
+               syntheticDirectionInputFlags &= -2;
+               Game.keysDown &= ~KEY_LEFT;
             }
          }
 
@@ -1495,7 +1495,7 @@ final class Player extends Actor {
             if (this.hasAnimationCompleted()) {
                if (super.params[P_LIVES] > 0) {
                   int livesLeft = super.params[P_LIVES];
-                  if (Game.hasStageFlag512(Game.levelIndex)) {
+                  if (Game.isBossStage(Game.levelIndex)) {
                      Game.restartLevelState(0);
                   } else {
                      Game.restartLevelState(1);
@@ -1535,7 +1535,7 @@ final class Player extends Actor {
                this.handlePathControls();
                break;
             case STATE_HURT:
-               this.updateState19();
+               this.updateHurt();
                break;
             case STATE_SWINGING:
                this.updateSwinging();
@@ -1653,7 +1653,7 @@ final class Player extends Actor {
       boolean allowsControl = false;
       int animBefore;
       int anim = animBefore = this.getAnim();
-      boolean pressingAhead = this.isPressingBackward(true);
+      boolean pressingAhead = this.isPressingTowardFacing(true);
       if (this.isFollowingPath()) {
          anim = getBaseAnimationId(this.getAnim());
       }
@@ -1849,10 +1849,10 @@ final class Player extends Actor {
    }
 
    /**
-    * Makes isPressingBackward report true for the next {@code frames} updates (pushes the player along
+    * Makes isPressingTowardFacing report true for the next {@code frames} updates (pushes the player along
     * its facing).
     */
-   public final void forceBackwardInputForFrames(int frames) {
+   public final void forceTowardFacingInputForFrames(int frames) {
       super.params[P_FORCED_INPUT_FRAMES] = frames;
    }
 
@@ -1861,7 +1861,7 @@ final class Player extends Actor {
     * a path, against the path's travel direction (always tested on held keys); otherwise Actor's test
     * ({@code held}: held keys, else newly pressed keys).
     */
-   public final boolean isPressingForward(boolean held) {
+   public final boolean isPressingAgainstFacing(boolean held) {
        if (this.isFollowingPath()) {
            if (!super.pathForward && Game.isKeyMaskActive(KEYS_RIGHT, true) || super.pathForward && Game.isKeyMaskActive(KEYS_LEFT, true)) {
                return true;
@@ -1869,7 +1869,7 @@ final class Player extends Actor {
                return false;
            }
        } else {
-           return super.isPressingForward(held);
+           return super.isPressingAgainstFacing(held);
        }
    }
 
@@ -1878,7 +1878,7 @@ final class Player extends Actor {
     * while params[P_FORCED_INPUT_FRAMES] runs: on a path, along the path's travel direction; otherwise
     * Actor's test.
     */
-   public final boolean isPressingBackward(boolean held) {
+   public final boolean isPressingTowardFacing(boolean held) {
        if (super.params[P_FORCED_INPUT_FRAMES] > 0) {
            return true;
        } else {
@@ -1889,7 +1889,7 @@ final class Player extends Actor {
                    return false;
                }
            } else {
-               return super.isPressingBackward(held);
+               return super.isPressingTowardFacing(held);
            }
        }
    }
@@ -2067,7 +2067,7 @@ final class Player extends Actor {
 
                this.setPlayerState(STATE_AIRBORNE, AIR_HOMING_READY | AIR_JUMP_HELD | AIR_JUMPED);
                super.velY = -JUMP_SPEED;
-               if (Game.isAlternateModeStage(Game.levelIndex)) {
+               if (Game.isWerehogStage(Game.levelIndex)) {
                   super.velY = -JUMP_SPEED_ALT_STAGE;
                }
 
@@ -2107,7 +2107,7 @@ final class Player extends Actor {
             this.setPlayerState(STATE_AIRBORNE, AIR_HOMING_READY | AIR_JUMP_HELD | AIR_JUMPED);
             super.params[P_JUMP_START_ANIM] = anim;
             super.velY = -JUMP_SPEED;
-            if (Game.isAlternateModeStage(Game.levelIndex)) {
+            if (Game.isWerehogStage(Game.levelIndex)) {
                super.velY = -JUMP_SPEED_ALT_STAGE;
             }
 
@@ -2246,7 +2246,7 @@ final class Player extends Actor {
          // Crouch with down or keypad 7 / 9 (Sonic rolls instead when already moving)
          if (((anim = this.getAnim()) == ANIM_IDLE || anim == ANIM_WALK || anim == ANIM_RUN || anim == ANIM_DASH || anim == 10 || anim == 11) && (crouchDown || crouchDownLeft || crouchDownRight)) {
             super.params[P_CROUCH_KEYS] = crouchDown ? KEYS_DOWN : (crouchDownLeft ? KEY_NUM7 : KEY_NUM9);
-            if (this.isPressingForward(true) && anim == ANIM_IDLE) {
+            if (this.isPressingAgainstFacing(true) && anim == ANIM_IDLE) {
                this.reverseFacing();
             }
 
@@ -2285,17 +2285,17 @@ final class Player extends Actor {
                if (this.isFollowingPath() && this.usesInclinedIdlePose()) {
                   this.setAnim(this.selectPathAnimation(10), ANIM_NO_PATH_VARIANT);
                } else if (!this.isFollowingPath() && anim == 10) {
-                  if (this.isPressingForward(false)) {
+                  if (this.isPressingAgainstFacing(false)) {
                      this.setAnim(ANIM_IDLE, 0);
                   }
 
-                  if (this.isPressingBackward(false)) {
+                  if (this.isPressingTowardFacing(false)) {
                      this.setAnim(ANIM_WALK, 17);
                      break;
                   }
                }
 
-               if (this.isPressingBackward(true)) {
+               if (this.isPressingTowardFacing(true)) {
                   this.setAnim(ANIM_WALK, 0);
                   if (this.isFollowingPath()) {
                      super.pathSpeedFixed = START_WALK_SPEED;
@@ -2304,7 +2304,7 @@ final class Player extends Actor {
                   }
                }
 
-               if (this.isPressingForward(true)) {
+               if (this.isPressingAgainstFacing(true)) {
                   this.reverseFacing();
                }
                break;
@@ -2337,13 +2337,13 @@ final class Player extends Actor {
             case ANIM_WALK:
                boolean stopWalking;
                if (!(
-                  stopWalking = this.isPressingForward(true)
+                  stopWalking = this.isPressingAgainstFacing(true)
                      && (!this.isFollowingPath() || (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 512) == 0)
                )) {
                   if (this.isFollowingPath()) {
                      stopWalking = this.isNotSlidingBack() && super.pathSpeedFixed == 0;
                   } else {
-                     stopWalking = super.velX == 0 && !this.isPressingBackward(true);
+                     stopWalking = super.velX == 0 && !this.isPressingTowardFacing(true);
                   }
                }
 
@@ -2383,12 +2383,12 @@ final class Player extends Actor {
                }
                break;
             case ANIM_HANG_IDLE:
-               if (this.isPressingBackward(true)) {
+               if (this.isPressingTowardFacing(true)) {
                   this.setAnim(ANIM_HANG_MOVE, 0);
                   super.pathSpeedFixed = START_WALK_SPEED;
                }
 
-               if (this.isPressingForward(true)) {
+               if (this.isPressingAgainstFacing(true)) {
                   this.reverseFacing();
                }
 
@@ -2607,7 +2607,7 @@ final class Player extends Actor {
                   }
                }
 
-               if (Actor.isCollisionCodeOne(Game.getCollisionTileCode(tileX, tileY))) {
+               if (Actor.isSolidCollisionCode(Game.getCollisionTileCode(tileX, tileY))) {
                   this.setPlayerState(STATE_GROUND, 0);
                   super.yFixed = (tileY << 12) - 256;
                   super.velY = 0;
@@ -2633,7 +2633,7 @@ final class Player extends Actor {
          if (super.state == STATE_GROUND) {
             byte[] groundProbe;
             if ((groundProbe = super.tileCollisionResults[2])[0] == 0) {
-               if (Game.isAlternateModeStage(Game.levelIndex) && getBaseAnimationId(this.getAnim()) == ANIM_GROUND_POUND_LAND) {
+               if (Game.isWerehogStage(Game.levelIndex) && getBaseAnimationId(this.getAnim()) == ANIM_GROUND_POUND_LAND) {
                   return false;
                }
 
@@ -2665,7 +2665,7 @@ final class Player extends Actor {
    private boolean tryLedgeBalance() {
       byte[] results = super.tileCollisionResults[2];
       int count = results[0] & 15;
-      if (this.isPressingBackward(false)) {
+      if (this.isPressingTowardFacing(false)) {
          count = 0;
       }
 
@@ -2691,7 +2691,7 @@ final class Player extends Actor {
             behind = results[2];
          }
 
-         if (Actor.isCollisionCodeZero(ahead) && Actor.isCollisionCodeOne(behind)) {
+         if (Actor.isEmptyCollisionCode(ahead) && Actor.isSolidCollisionCode(behind)) {
             if (super.type == TYPE_PLAYER) {
                this.setAnim(10, 0);
             }
@@ -3128,7 +3128,7 @@ final class Player extends Actor {
       this.setAnim(getBaseAnimationId(this.getAnim()), 0);
       Actor.pathSegmentTagFilter = -1;
       this.updateBoundingBox();
-      if (this.isPressingBackward(true) && this.getAnim() != ANIM_GROUND_POUND_LAND && this.getAnim() != ANIM_GROUND_POUND_FALL) {
+      if (this.isPressingTowardFacing(true) && this.getAnim() != ANIM_GROUND_POUND_LAND && this.getAnim() != ANIM_GROUND_POUND_FALL) {
          this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
          if (Math.abs(speed) < WALK_SPEED) {
             this.setFacingRelativeSpeed(WALK_SPEED, true);

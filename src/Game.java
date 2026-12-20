@@ -97,7 +97,7 @@ public final class Game extends GameLib implements Constants {
    /** Go to deferredGameState. */
    private static final int MENU_ACTION_CHANGE_STATE = 4;
 
-   // ---- Key bits (keysPressed, keysHeld, rawKeyMask), set by mapKeyCodeToMask ----
+   // ---- Key bits (keysDown, keysNewlyPressed, rawKeyMask), set by mapKeyCodeToMask ----
 
    /** Key 0. */
    static final int KEYMASK_NUM0 = 1;
@@ -545,8 +545,8 @@ public final class Game extends GameLib implements Constants {
    public static int cameraMaxY;
    public static int cameraMinX;
    public static int cameraMinY;
-   private static int ae;
-   private static int af;
+   private static int checkpointCameraSlot3Value;
+   private static int checkpointCameraSlot4Value;
    static Actor activeCameraRegionActor;
    static int[] updateRect = new int[4];
    static int[] nearRect = new int[4];
@@ -554,12 +554,12 @@ public final class Game extends GameLib implements Constants {
    private static int cameraMode;
    public static int levelIndex = -1;
    private static int timeTrialLevelIndex = -1;
-   private static boolean ai;
+   private static boolean progressRecordFlagByte6;
    private static int highestUnlockedLevel;
    private static int highestTimeTrialLevel;
    private static int[] soundVolumeLevels = new int[]{0, 33, 80, 100};
-   private static int am = 3;
-   private static int an = 3;
+   private static int progressRecordValueByte4 = 3;
+   private static int progressRecordValueByte3 = 3;
    private static byte[] musicDurationSeconds = new byte[]{36, 3, 9, 7, 20, 20, 22, 25, 26, 30};
    private static long musicLoopStartMs = -1L;
    private static int interruptedSoundId = -1;
@@ -582,11 +582,11 @@ public final class Game extends GameLib implements Constants {
    private static boolean loadTransitionPending;
    private static boolean loadComplete;
    private static boolean drawLoadingProgress;
-   private static boolean aC;
+   private static boolean showLoadingBackground;
    private static String loadStatusText;
    private static int leftSoftKeyTextId = -1;
    private static int rightSoftKeyTextId = -1;
-   private static boolean aG = false;
+   private static boolean preservedSoftKeyLabelFlag = false;
    private static int[] savedMenuSelectionIndices = new int[10];
    private static int[] menuSourceTextIds;
    private static int[] menuTextIds = new int[20];
@@ -630,13 +630,13 @@ public final class Game extends GameLib implements Constants {
    private static String[] rankLabels = new String[]{"S", "A", "B", "C"};
    private static long slowerTimeScoreThresholdMs = 300000L;
    private static long fasterTimeScoreThresholdMs = 150000L;
-   public static int scoreCounter300 = 0;
-   public static int scoreCounter200 = 0;
+   public static int scoredRewardPickupCount = 0;
+   public static int scoredEnemyDefeatCount = 0;
    private static boolean soundEnabled;
    /** One bit per emerald unlocked (bit 0 also unlocks time attack). */
    private static int unlockedRewardBits;
-   private static boolean bu;
-   private static boolean bv;
+   private static boolean progressRecordFlagByte0;
+   private static boolean progressRecordFlagByte1;
    private static int[] bestLevelRanks = new int[8];
    private static int[] bestLevelTimesMs = new int[40];
    private int unusedStartupValue = 0;
@@ -730,14 +730,14 @@ public final class Game extends GameLib implements Constants {
     * Keys down this frame (KEYMASK_ bits). Despite the name, these are the held keys:
     * isKeyMaskActive(mask, true) reads them.
     */
-   static int keysPressed;
+   static int keysDown;
    /**
     * Keys that went down this frame (pressed now, not last frame). Despite the name, these are
     * the new presses: isKeyMaskActive(mask, false) reads them.
     */
-   static int keysHeld;
+   static int keysNewlyPressed;
    /**
-    * Keys down as reported by keyPressed and keyReleased, copied into keysPressed at the start
+    * Keys down as reported by keyPressed and keyReleased, copied into keysDown at the start
     * of each frame.
     */
    private static int rawKeyMask;
@@ -810,7 +810,7 @@ public final class Game extends GameLib implements Constants {
    private static int lastSpeedMeterWidth = 0;
    private static String lastHudCounterText = "999";
    private static int lastPlayerMeterWidth = 999;
-   private static int lastHudParam14 = 999;
+   private static int lastHudLives = 999;
    private static boolean hudBackgroundDirty = true;
    private static int lastOtherActorMeterWidth = 999;
    private static int lastPlayerNarrowMeterWidth = 999;
@@ -883,7 +883,7 @@ public final class Game extends GameLib implements Constants {
             return;
          }
 
-         if (isAlternateModeStage(levelIndex)) {
+         if (isWerehogStage(levelIndex)) {
             playGameSound(CHANNEL_MUSIC, MUSIC_WEREHOG, true);
             return;
          }
@@ -1066,7 +1066,7 @@ public final class Game extends GameLib implements Constants {
                this.runLevelResultsPhase(phase);
                break;
             case STATE_LEVEL_FAILED:
-               this.runStageClearPhase(phase);
+               this.runLevelFailedPhase(phase);
                break;
             case STATE_STAGE_SELECT:
                this.runStageSelectPhase(phase);
@@ -1249,15 +1249,15 @@ public final class Game extends GameLib implements Constants {
             if (dialogTextId == TEXT_ASK_SOUND) {
                if (dialogSelection == 1) {
                   soundEnabled = true;
-                  an = 2;
-                  am = 2;
+                  progressRecordValueByte3 = 2;
+                  progressRecordValueByte4 = 2;
                   playGameSound(CHANNEL_MUSIC, SOUND_TITLE_MUSIC, true);
                   saveProgressRecord();
                } else {
                   soundEnabled = false;
                   saveProgressRecord();
-                  an = 2;
-                  am = 2;
+                  progressRecordValueByte3 = 2;
+                  progressRecordValueByte4 = 2;
                }
             }
          }
@@ -1386,7 +1386,7 @@ public final class Game extends GameLib implements Constants {
          }
 
          drawLoadingProgress = true;
-         aC = true;
+         showLoadingBackground = true;
          loadingTipState = 0;
          stopPrimarySound(CHANNEL_MUSIC);
          if (activeLoadKind == LOAD_LEVEL) {
@@ -1412,7 +1412,7 @@ public final class Game extends GameLib implements Constants {
 
       if (phase == PHASE_DRAW && drawLoadingProgress) {
          GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-         if (aC && loadingScreenDirty || GameLib.justResumed) {
+         if (showLoadingBackground && loadingScreenDirty || GameLib.justResumed) {
             drawMenuBackground();
          }
 
@@ -1476,7 +1476,7 @@ public final class Game extends GameLib implements Constants {
          case 0:
             int tipIndex;
             byte tipBase;
-            if (!isAlternateModeStage(levelIndex)) {
+            if (!isWerehogStage(levelIndex)) {
                tipIndex = GameLib.abs(GameLib.randomInt()) % 4;
                tipBase = 0;
             } else {
@@ -1937,7 +1937,7 @@ public final class Game extends GameLib implements Constants {
             updateFollowCamera(false);
       }
 
-      if (!isAlternateModeStage(levelIndex) && !hasStageFlag512(levelIndex)) {
+      if (!isWerehogStage(levelIndex) && !isBossStage(levelIndex)) {
          cameraX = clampInt(cameraX, cameraMinX, cameraMaxX);
       }
 
@@ -2068,7 +2068,7 @@ public final class Game extends GameLib implements Constants {
          }
 
          // Trick bonus (capped at 10000), total and rank: 4 = S, 3 = A, 2 = B, 1 = C.
-         if ((actorInteractionScore = scoreCounter300 * 300 + scoreCounter200 * 200) > 10000) {
+         if ((actorInteractionScore = scoredRewardPickupCount * 300 + scoredEnemyDefeatCount * 200) > 10000) {
             actorInteractionScore = 10000;
          }
 
@@ -2156,7 +2156,7 @@ public final class Game extends GameLib implements Constants {
     * yes restarts the level, no unloads it and returns to the main menu. Inlined by the
     * original's optimizer.
     */
-   private void runStageClearPhase(int phase) {
+   private void runLevelFailedPhase(int phase) {
       this.keepReceiver();
       if (phase == PHASE_ENTER) {
          setSoftKeyLabels(-1, TEXT_SELECT, false);
@@ -2451,7 +2451,7 @@ public final class Game extends GameLib implements Constants {
    private static void setSoftKeyLabels(int rightTextId, int leftTextId, boolean unusedFlag) {
       leftSoftKeyTextId = leftTextId;
       rightSoftKeyTextId = rightTextId;
-      aG = unusedFlag;
+      preservedSoftKeyLabelFlag = unusedFlag;
    }
 
    /** Draws the soft key labels at the bottom corners (not during the first frames of a level). */
@@ -2914,13 +2914,13 @@ public final class Game extends GameLib implements Constants {
          byte[] record = new byte[203];
          RecordStore store = RecordStore.openRecordStore("sn", true);
          int pos = 0;
-         record[pos++] = (byte)(bu ? 1 : 0);
-         record[pos++] = (byte)(bv ? 1 : 0);
+         record[pos++] = (byte)(progressRecordFlagByte0 ? 1 : 0);
+         record[pos++] = (byte)(progressRecordFlagByte1 ? 1 : 0);
          record[pos++] = (byte)(soundEnabled ? 1 : 0);
-         record[pos++] = (byte)an;
-         record[pos++] = (byte)am;
+         record[pos++] = (byte)progressRecordValueByte3;
+         record[pos++] = (byte)progressRecordValueByte4;
          record[pos++] = 0;
-         record[pos++] = (byte)(ai ? 1 : 0);
+         record[pos++] = (byte)(progressRecordFlagByte6 ? 1 : 0);
          record[pos++] = (byte)levelIndex;
          record[pos++] = (byte)highestUnlockedLevel;
          record[pos++] = (byte)unlockedRewardBits;
@@ -2957,13 +2957,13 @@ public final class Game extends GameLib implements Constants {
          if ((store = RecordStore.openRecordStore("sn", true)) != null && store.getNumRecords() > 0) {
             store.getRecord(1, record, 0);
             int pos = 0;
-            bu = (record[pos++] & 255) == 0 ? false : true;
-            bv = (record[pos++] & 255) == 0 ? false : true;
+            progressRecordFlagByte0 = (record[pos++] & 255) == 0 ? false : true;
+            progressRecordFlagByte1 = (record[pos++] & 255) == 0 ? false : true;
             soundEnabled = (record[pos++] & 255) == 0 ? false : true;
-            an = record[pos++];
-            am = record[pos++];
+            progressRecordValueByte3 = record[pos++];
+            progressRecordValueByte4 = record[pos++];
             pos++;
-            ai = (record[pos++] & 255) == 0 ? false : true;
+            progressRecordFlagByte6 = (record[pos++] & 255) == 0 ? false : true;
             levelIndex = record[pos++];
             highestUnlockedLevel = record[pos++] & 255;
             unlockedRewardBits = record[pos++] & 255;
@@ -2994,7 +2994,7 @@ public final class Game extends GameLib implements Constants {
       timeTrialLevelIndex = -1;
       highestTimeTrialLevel = 0;
       selectedStageGroup = 0;
-      ai = false;
+      progressRecordFlagByte6 = false;
 
       for (int level = 0; level < bestLevelRanks.length; level++) {
          bestLevelRanks[level] = 0;
@@ -3100,11 +3100,11 @@ public final class Game extends GameLib implements Constants {
          GameLib.setColor(5524879);
          GameLib.fillRect(70, 7, 45, 8);
          fontSprites[0].drawString(GameLib.graphics, levelTimerText, 70, 7, 0);
-         if (lastHudParam14 != Actor.player.params[14] || hudValuesDirty == true) {
+         if (lastHudLives != Actor.player.params[14] || hudValuesDirty == true) {
             GameLib.setColor(5524879);
             GameLib.fillRect(30, 5, 5, 8);
             fontSprites[0].drawString(GameLib.graphics, "" + Actor.player.params[14], 30, 5, 0);
-            lastHudParam14 = Actor.player.params[14];
+            lastHudLives = Actor.player.params[14];
          }
 
          // Speed meter.
@@ -3147,7 +3147,7 @@ public final class Game extends GameLib implements Constants {
          // Boss fight: boss health and player boost meters; otherwise the long boost meter (params[15]).
          if (Actor.bossActor != null) {
             hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 8;
-            if (levelIndex == LAST_LEVEL_INDEX && hasStageFlag512(levelIndex)) {
+            if (levelIndex == LAST_LEVEL_INDEX && isBossStage(levelIndex)) {
                hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 6;
             }
 
@@ -3440,7 +3440,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    /** Does nothing. Called from Actor; probably a debug hook compiled out of the retail build. */
-   public static void m(int unused) {
+   public static void unusedBreakableHitHook(int unused) {
    }
 
    /** Splits a text at its newlines (at most 200 lines). */
@@ -4032,8 +4032,8 @@ public final class Game extends GameLib implements Constants {
     */
    private void runFrame() {
       // Key snapshot: new presses since last frame, then everything held.
-      keysHeld = ~keysPressed & rawKeyMask;
-      keysPressed = rawKeyMask;
+      keysNewlyPressed = ~keysDown & rawKeyMask;
+      keysDown = rawKeyMask;
       // Level play: the action key turns the cutscene dialog's page; a task may block keys.
       if (gameState == STATE_LEVEL) {
          if (taskDialogWaiting && taskRunning && (taskDialogActorFrames >= 16 || taskDialogActor == null) && isKeyMaskActive(KEYS_ACTION, false)) {
@@ -4051,8 +4051,8 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (Player.disabledKeyFramesRemaining != 0) {
-            keysPressed = keysPressed & ~Player.disabledKeyMask;
-            keysHeld = keysHeld & ~Player.disabledKeyMask;
+            keysDown = keysDown & ~Player.disabledKeyMask;
+            keysNewlyPressed = keysNewlyPressed & ~Player.disabledKeyMask;
          }
       }
 
@@ -4144,7 +4144,7 @@ public final class Game extends GameLib implements Constants {
                Graphics g2 = GameLib.graphics;
                int savedLeftTextId = leftSoftKeyTextId;
                int savedRightTextId = rightSoftKeyTextId;
-               boolean savedSoftKeyFlag = aG;
+               boolean savedSoftKeyFlag = preservedSoftKeyLabelFlag;
                if (dialogKind == 1) {
                   if (dialogAllowsCancel) {
                      setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, true);
@@ -4161,8 +4161,8 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (!dialogVisible) {
-            keysPressed = 0;
-            keysHeld = 0;
+            keysDown = 0;
+            keysNewlyPressed = 0;
             rawKeyMask = 0;
             this.runStatePhase(PHASE_UPDATE);
          }
@@ -4240,8 +4240,8 @@ public final class Game extends GameLib implements Constants {
       elapsedTimeScore = 0;
       actorInteractionScore = 0;
       collectedItemScore = 0;
-      scoreCounter300 = 0;
-      scoreCounter200 = 0;
+      scoredRewardPickupCount = 0;
+      scoredEnemyDefeatCount = 0;
       totalStageScore = 0;
       pausePlayerMeterDrain = false;
       hudBackgroundDirty = true;
@@ -4304,7 +4304,7 @@ public final class Game extends GameLib implements Constants {
 
    /** Tells whether a stage is a day stage with tileset 0. */
    private static boolean isBaseTilesetStageZero(int stage) {
-      if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 0 && !isAlternateModeStage(stage)) {
+      if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 0 && !isWerehogStage(stage)) {
           return true;
       } else {
           return false;
@@ -4316,7 +4316,7 @@ public final class Game extends GameLib implements Constants {
     * match too).
     */
    private static boolean hasStageFlag1And512(int stage) {
-      if ((stageTypeFlags[stage] & 1) != 0 && hasStageFlag512(stage)) {
+      if ((stageTypeFlags[stage] & 1) != 0 && isBossStage(stage)) {
           return true;
       } else {
           return false;
@@ -4324,7 +4324,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    /** Tells whether a stage is a Werehog (night) stage. */
-   static boolean isAlternateModeStage(int stage) {
+   static boolean isWerehogStage(int stage) {
       if ((stageTypeFlags[stage] & STAGE_FLAG_WEREHOG) != 0) {
           return true;
       } else {
@@ -4360,7 +4360,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    /** Tells whether a stage is a boss stage. */
-   static boolean hasStageFlag512(int stage) {
+   static boolean isBossStage(int stage) {
       if ((stageTypeFlags[stage] & STAGE_FLAG_BOSS) != 0) {
           return true;
       } else {
@@ -4401,7 +4401,7 @@ public final class Game extends GameLib implements Constants {
       try {
          if (isBaseTilesetStageZero(levelIndex)) {
             Entity.loadSound("/3", MUSIC_TILESET0);
-         } else if (isAlternateModeStage(levelIndex)) {
+         } else if (isWerehogStage(levelIndex)) {
             Entity.loadSound("/3", MUSIC_WEREHOG);
          } else if (hasStageFlag1And512(levelIndex)) {
             Entity.loadSound("/3", MUSIC_BOSS_TILESET1);
@@ -4435,7 +4435,7 @@ public final class Game extends GameLib implements Constants {
 
          saveProgressRecord();
          Sprite.clearImageCachePool1(1);
-         if (isAlternateModeStage(levelIndex)) {
+         if (isWerehogStage(levelIndex)) {
             Sprite.createImageCachePool(1, 25);
             return;
          } else {
@@ -4488,11 +4488,11 @@ public final class Game extends GameLib implements Constants {
                   || spriteLoadIndex == 32
                   || spriteLoadIndex == 33) {
                   sprites[spriteLoadIndex] = loadSpriteFromPackInto(
-                     sprites[spriteLoadIndex], spriteLoadIndex, isAlternateModeStage(levelIndex) ? 2 : 1, false, false
+                     sprites[spriteLoadIndex], spriteLoadIndex, isWerehogStage(levelIndex) ? 2 : 1, false, false
                   );
-                  sprites[spriteLoadIndex].setPalette(isAlternateModeStage(levelIndex) ? 1 : 0);
+                  sprites[spriteLoadIndex].setPalette(isWerehogStage(levelIndex) ? 1 : 0);
                } else if (spriteLoadIndex == 4) {
-                  if (isAlternateModeStage(levelIndex)) {
+                  if (isWerehogStage(levelIndex)) {
                      sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
                   } else {
                      sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
@@ -4542,10 +4542,10 @@ public final class Game extends GameLib implements Constants {
       } else {
          if (screenStepOrScrollY != 89) {
             if (screenStepOrScrollY == 90) {
-               tilesetSprites[1] = loadSpriteFromPack(1, isAlternateModeStage(levelIndex) ? 2 : 1, true, true);
-               tilesetSprites[1].setPalette(isAlternateModeStage(levelIndex) ? 1 : 0);
-               tilesetSprites[0] = loadSpriteFromPack(0, isAlternateModeStage(levelIndex) ? 2 : 1, true, true);
-               tilesetSprites[0].setPalette(isAlternateModeStage(levelIndex) ? 1 : 0);
+               tilesetSprites[1] = loadSpriteFromPack(1, isWerehogStage(levelIndex) ? 2 : 1, true, true);
+               tilesetSprites[1].setPalette(isWerehogStage(levelIndex) ? 1 : 0);
+               tilesetSprites[0] = loadSpriteFromPack(0, isWerehogStage(levelIndex) ? 2 : 1, true, true);
+               tilesetSprites[0].setPalette(isWerehogStage(levelIndex) ? 1 : 0);
                return;
             }
 
@@ -4738,11 +4738,11 @@ public final class Game extends GameLib implements Constants {
                && (actor.type != 37 || actor.params[2] != 3)
                && (actor.type != 65543 || actor.params[2] != 1)
                && (actor.type != 45 || actor.stateFrameCounter <= 0)) {
-               if (Actor.spawnedType58Actors != null) {
+               if (Actor.bossSpawnedHazards != null) {
                   boolean isSpawnedType58 = false;
 
-                  for (int j = 0; j < Actor.spawnedType58Actors.length; j++) {
-                     if (actor == Actor.spawnedType58Actors[j]) {
+                  for (int j = 0; j < Actor.bossSpawnedHazards.length; j++) {
+                     if (actor == Actor.bossSpawnedHazards[j]) {
                         isSpawnedType58 = true;
                         break;
                      }
@@ -5630,13 +5630,13 @@ public final class Game extends GameLib implements Constants {
     */
    private static boolean isKeyMaskUp(int mask, boolean pressed) {
       if (pressed) {
-          if ((mask & keysPressed) == 0) {
+          if ((mask & keysDown) == 0) {
               return true;
           } else {
               return false;
           }
       } else {
-          if ((mask & keysHeld) == 0) {
+          if ((mask & keysNewlyPressed) == 0) {
               return true;
           } else {
               return false;
@@ -5718,20 +5718,20 @@ public final class Game extends GameLib implements Constants {
 
       int wantedX = (targetXFixed >> 8) - (viewWidth >> 1) + cameraLeadX + cameraShakeOffsetX;
       int wantedY = (targetYFixed >> 8) - (viewHeight << 1) / 3 + cameraShakeOffsetY;
-      if (isAlternateModeStage(levelIndex) && (Actor.player.getAnim() == 239 || Actor.player.getAnim() == 240)) {
+      if (isWerehogStage(levelIndex) && (Actor.player.getAnim() == 239 || Actor.player.getAnim() == 240)) {
          wantedY += Actor.player.bbox[3] - Actor.player.bbox[1] >> 8;
       }
 
       if ((
-            isAlternateModeStage(levelIndex)
-               || hasStageFlag512(levelIndex)
+            isWerehogStage(levelIndex)
+               || isBossStage(levelIndex)
                   && Actor.bossActor != null
                   && Actor.bossActor.state != 15
                   && Actor.bossActor.state != 14
                   && Actor.bossActor.state != 16
                   && Actor.bossActor.state != 19
                   && Actor.bossActor.state != 28
-               || Actor.X-- > 0
+               || Actor.cameraSmoothingCountdown-- > 0
          )
          && !snap) {
          int clampedX = clampInt(wantedX, cameraMinX, cameraMaxX);
@@ -5792,7 +5792,7 @@ public final class Game extends GameLib implements Constants {
       }
 
       int mask = mapKeyCodeToMask(keyCode);
-      if ((keysPressed & mask) != 0) {
+      if ((keysDown & mask) != 0) {
          rawKeyMask &= ~mask;
          return;
       } else {
@@ -5905,7 +5905,7 @@ public final class Game extends GameLib implements Constants {
 
    /** Tells whether any key was newly pressed this frame. */
    public static boolean hasNewKeyInput(boolean unusedFlag) {
-      if (keysHeld != 0) {
+      if (keysNewlyPressed != 0) {
           return true;
       } else {
           return false;
@@ -5915,17 +5915,17 @@ public final class Game extends GameLib implements Constants {
    /**
     * Tells whether a key in the mask is down: held at all when {@code held} is true, or newly
     * pressed
-    * this frame when it is false (see the field notes on keysPressed and keysHeld).
+    * this frame when it is false (see the field notes on keysDown and keysNewlyPressed).
     */
    public static boolean isKeyMaskActive(int mask, boolean held) {
       if (held) {
-          if ((mask & keysPressed) != 0) {
+          if ((mask & keysDown) != 0) {
               return true;
           } else {
               return false;
           }
       } else {
-          if ((mask & keysHeld) != 0) {
+          if ((mask & keysNewlyPressed) != 0) {
               return true;
           } else {
               return false;
@@ -5935,8 +5935,8 @@ public final class Game extends GameLib implements Constants {
 
    /** Forgets the keys in the mask, so they count as released until pressed again. */
    public static void clearKeyMask(int mask) {
-      keysPressed &= ~mask;
-      keysHeld &= ~mask;
+      keysDown &= ~mask;
+      keysNewlyPressed &= ~mask;
       rawKeyMask &= ~mask;
    }
 
@@ -6137,8 +6137,8 @@ public final class Game extends GameLib implements Constants {
       (savedCameraState = new int[9])[0] = cameraMode;
       savedCameraState[1] = cameraX;
       savedCameraState[2] = cameraY;
-      savedCameraState[3] = ae;
-      savedCameraState[4] = af;
+      savedCameraState[3] = checkpointCameraSlot3Value;
+      savedCameraState[4] = checkpointCameraSlot4Value;
       savedCameraState[6] = cameraMaxX;
       savedCameraState[8] = cameraMaxY;
       savedCameraState[5] = cameraMinX;
@@ -6261,8 +6261,8 @@ public final class Game extends GameLib implements Constants {
                cameraMode = savedCameraState[0];
                cameraX = savedCameraState[1];
                cameraY = savedCameraState[2];
-               ae = savedCameraState[3];
-               af = savedCameraState[4];
+               checkpointCameraSlot3Value = savedCameraState[3];
+               checkpointCameraSlot4Value = savedCameraState[4];
                cameraMaxX = savedCameraState[6];
                cameraMaxY = savedCameraState[8];
                cameraMinX = savedCameraState[5];
@@ -6496,7 +6496,7 @@ public final class Game extends GameLib implements Constants {
       } else if (group == TASK_EVENT_CAMERA_SHAKE) {
          startCameraShake(0, 3, event);
       } else if (group == TASK_EVENT_FORCE_BACKWARD) {
-         Actor.player.forceBackwardInputForFrames(event);
+         Actor.player.forceTowardFacingInputForFrames(event);
       } else if (group == TASK_EVENT_SONIC_SAYS) {
          showTaskDialog(1, event);
       } else if (group == TASK_EVENT_EGGMAN_SAYS) {

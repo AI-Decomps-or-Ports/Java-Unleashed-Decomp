@@ -97,7 +97,7 @@ public abstract class GameLib extends Canvas implements Runnable {
    private static byte[] keysLive;
    private static int unusedMinus9999 = -9999;
    private static Hashtable keyCodeToKey;
-   private static Hashtable softKeyCodeToKey;
+   private static Hashtable dpadKeyCodeToKey;
    private static int atanTableSize = 256;
    private static Random random;
    private static int[] sinTable;
@@ -166,7 +166,7 @@ public abstract class GameLib extends Canvas implements Runnable {
       midlet = (MIDlet)midletObject;
       display = (Display)displayObject;
       this.showFullScreen();
-      softKeyCodeToKey = new Hashtable();
+      dpadKeyCodeToKey = new Hashtable();
       (keyCodeToKey = new Hashtable()).put(new Integer(KEY_NUM0), new Integer(GAME_KEY_NUM0));
       keyCodeToKey.put(new Integer(KEY_NUM1), new Integer(GAME_KEY_NUM1));
       keyCodeToKey.put(new Integer(KEY_NUM2), new Integer(GAME_KEY_UP));
@@ -181,11 +181,11 @@ public abstract class GameLib extends Canvas implements Runnable {
       keyCodeToKey.put(new Integer(KEY_STAR), new Integer(GAME_KEY_STAR));
       keyCodeToKey.put(new Integer(KEYCODE_SOFT_LEFT), new Integer(GAME_KEY_SOFT_LEFT));
       keyCodeToKey.put(new Integer(KEYCODE_SOFT_RIGHT), new Integer(GAME_KEY_SOFT_RIGHT));
-      softKeyCodeToKey.put(new Integer(KEYCODE_SELECT), new Integer(GAME_KEY_FIRE));
-      softKeyCodeToKey.put(new Integer(KEYCODE_UP), new Integer(GAME_KEY_UP));
-      softKeyCodeToKey.put(new Integer(KEYCODE_DOWN), new Integer(GAME_KEY_DOWN));
-      softKeyCodeToKey.put(new Integer(KEYCODE_LEFT), new Integer(GAME_KEY_LEFT));
-      softKeyCodeToKey.put(new Integer(KEYCODE_RIGHT), new Integer(GAME_KEY_RIGHT));
+      dpadKeyCodeToKey.put(new Integer(KEYCODE_SELECT), new Integer(GAME_KEY_FIRE));
+      dpadKeyCodeToKey.put(new Integer(KEYCODE_UP), new Integer(GAME_KEY_UP));
+      dpadKeyCodeToKey.put(new Integer(KEYCODE_DOWN), new Integer(GAME_KEY_DOWN));
+      dpadKeyCodeToKey.put(new Integer(KEYCODE_LEFT), new Integer(GAME_KEY_LEFT));
+      dpadKeyCodeToKey.put(new Integer(KEYCODE_RIGHT), new Integer(GAME_KEY_RIGHT));
       lastUpdateTime = System.currentTimeMillis();
       this.lastFrameTime = lastUpdateTime;
    }
@@ -440,7 +440,7 @@ public abstract class GameLib extends Canvas implements Runnable {
          return key.byteValue();
       } else {
          Integer softKey;
-         if ((softKey = (Integer)softKeyCodeToKey.get(code)) != null) {
+         if ((softKey = (Integer)dpadKeyCodeToKey.get(code)) != null) {
              return softKey.byteValue();
          } else {
              return 0;

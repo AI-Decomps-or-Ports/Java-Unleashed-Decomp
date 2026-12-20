@@ -112,7 +112,7 @@ class Entity implements Runnable {
    static int soundSlotCount;
    private static boolean soundEnabled;
    private static byte[][] soundData;
-   private static int[] soundFormat;
+   private static int[] soundMediaTypeIndex;
    private static javax.microedition.media.Player[] channelPlayer;
    private static int[] channelSound;
    private static int[] channelPriority;
@@ -300,7 +300,7 @@ class Entity implements Runnable {
       }
 
       soundData = new byte[soundSlotCount = 10][];
-      soundFormat = new int[soundSlotCount];
+      soundMediaTypeIndex = new int[soundSlotCount];
       soundVolume = 100;
       soundEnabled = true;
    }
@@ -325,7 +325,7 @@ class Entity implements Runnable {
       ignoreOption(option);
       if (soundEnabled) {
          soundData[index] = data;
-         soundFormat[index] = format;
+         soundMediaTypeIndex[index] = format;
       }
    }
 
@@ -393,7 +393,7 @@ class Entity implements Runnable {
           return;
       }
       releasePlayer(channel);
-      channelPlayer[channel] = Manager.createPlayer(new ByteArrayInputStream(soundData[sound]), GameLib.getString(soundFormat[sound]));
+      channelPlayer[channel] = Manager.createPlayer(new ByteArrayInputStream(soundData[sound]), GameLib.getString(soundMediaTypeIndex[sound]));
       if (channelPlayer[channel] == null) {
           return;
       }
