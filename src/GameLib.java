@@ -293,14 +293,15 @@ public abstract class GameLib extends Canvas implements Runnable {
    protected void keyReleased(int var1) {
       byte var2 = keyCodeToGameKey(var1);
       if (keysLive[var2] > 0) {
-         keysLive[var2] = (byte)(-keysLive[var2]);
+         keysLive[var2] *= -1;
       }
    }
 
    public static void setKeyMapping(boolean var0, int var1, int var2) {
+      Hashtable var5 = null;
       Integer var4 = new Integer(var1);
-      Hashtable var5 = keyCodeToKey;
-      if ((Integer)keyCodeToKey.get(var4) != null) {
+      Integer var6;
+      if ((var6 = (Integer)(var5 = keyCodeToKey).get(var4)) != null) {
          var5.remove(var4);
       }
 
