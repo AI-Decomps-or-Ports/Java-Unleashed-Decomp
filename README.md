@@ -15,7 +15,7 @@
 | | Task | Status |
 | --- | --- | --- |
 | ✅ | Decompile, then recompile to Java 1.1 bytecode | Done: all 8 classes compile |
-| ✅ | Emulator boot test (rebuild vs. original) | Done: same screen, pixel for pixel |
+| ✅ | Emulator boot test (rebuild vs. original) | Passed: same final screen, pixel for pixel (not a full playthrough) |
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
 | ✅ | Bytecode matching | 447 of 451 methods (99.11%); the other 4 can't be reproduced with the tools available |
 | ✅ | Class names | 8 of 8 |
@@ -44,7 +44,9 @@ original game:
 - **No copyrighted assets** are included: no `.jar`, sprites, levels, sounds, or the game's
   data files. An automatic check (`unleashed-tools guard`) rejects known game file types and
   the game's data file names; given the game file, as on every CI run, it also rejects any
-  committed file whose bytes equal a file inside the game. You need your own copy of the game.
+  committed file whose bytes equal a file inside the game. It is not a substitute for checking
+  what you commit: extracted JSON, TSV, text and other payloads are also game data, so keep them
+  local. You need your own copy of the game.
 
 ## Target build
 
@@ -66,19 +68,26 @@ code are for 176x220. More details: [docs/BUILD-TARGET.md](docs/BUILD-TARGET.md)
 
 ### Requirements
 
+The scripts use Bash and standard Unix command-line tools; CI uses Ubuntu. On Windows, use a
+compatible environment such as WSL.
+
 - **JDK 21** to build and run the tools. It must be the `java` on your `PATH` (an older
   default `java` fails with `UnsupportedClassVersionError`).
 - **JDK 8** to compile the game code to Java 1.1 bytecode (`-source 1.3 -target 1.1`). The
   scripts look for it at `/usr/lib/jvm/java-8-openjdk-amd64`; set `JAVA8_HOME` if it is
   elsewhere.
-- **Gradle 8**. It downloads the CLDC 1.0 / MIDP 2.0 API stubs (MicroEmulator) and the
-  Vineflower decompiler automatically.
+- **Gradle 8** (CI uses 8.14.3). The first build needs access to Maven Central to download
+  the CLDC 1.0 / MIDP 2.0 API stubs (MicroEmulator), Vineflower and ProGuard.
 - `git`, `python3`, `zip` and `unzip`.
-- Optional, for the emulator boot test: `Xvfb` and ImageMagick.
+- Optional, for the emulator boot test: `Xvfb`, ImageMagick, and network access the first time
+  (it downloads and builds a pinned FreeJ2ME).
 
 ### Steps
 
-Run everything from the repository root.
+Run everything from the repository root. If you only want to build the tools and
+compile `src/`, you do not need the retail JAR: `gradle -p tools test installDist deps`
+and `scripts/rebuild.sh` are enough. The commands below also verify the build and
+optionally run the emulator comparison using your own copy.
 
 ```sh
 # 1. Put your retail .jar in game/ (this folder is ignored by git).
@@ -102,12 +111,21 @@ tools/build/install/unleashed-tools/bin/unleashed-tools verify game/game.jar bui
 scripts/smoke.sh game/game.jar
 ```
 
+Compare the reported match count with [docs/PROGRESS.md](docs/PROGRESS.md).
+A successful command exit alone does not establish that there were no regressions.
+The smoke test checks that both versions keep running and compares their final screen;
+it is not a test of every level or all runtime behavior.
+
+For the standalone extractor and its JAR-free synthetic tests, see
+[extract/README.md](extract/README.md). That tool uses JDK 21 and Gradle, not the
+JDK 8 game rebuild or emulator.
+
 ## Progress
 
 ![Progress: methods matched overall, over time, and by class](docs/progress.svg)
 
-The chart shows how many of the game's methods are proven to match the original (see "How
-correctness is checked" below).
+The chart counts the game's methods matched by the verifier (see
+[How correctness is checked](#how-correctness-is-checked)).
 
 ## For porters and contributors
 
@@ -117,15 +135,15 @@ correctness is checked" below).
   methods that match only with a matching aid. Generated automatically.
 - [MAPPING.md](MAPPING.md): every clean name mapped back to its original obfuscated name.
   Generated automatically.
-- [docs/PLATFORM.md](docs/PLATFORM.md): every class and method that uses the phone's APIs
-  (`javax.microedition`), which is what a port must reimplement. Generated automatically.
-  The code keeps Gameloft's original structure so it can be verified, so these calls are not
-  moved behind a new interface; most are already grouped in `GameLib`, `Sprite`, and the sound
-  code in `Entity`.
+- [docs/PLATFORM.md](docs/PLATFORM.md): generated inventory of J2ME API references in
+  the rebuilt class files. Use it as a starting point for understanding the platform
+  surface. Calls stay in the original structure rather than behind a new interface;
+  many are grouped in `GameLib`, `Sprite` and `Entity`.
 - [docs/formats/README.md](docs/formats/README.md): byte layouts, resource roles, reader
   methods, and code-inferred format notes for porters.
 - [extract/README.md](extract/README.md): standalone local extractor for your own retail
-  file, with synthetic tests and no bundled assets.
+  file, with synthetic tests and no bundled assets. Retail-file extraction has not yet
+  been verified end to end; see the status there.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules every change must follow.
 
 ## AI disclosure
@@ -169,9 +187,9 @@ flags and constant value must be the same as the original's, and the rebuild may
 method the original lacks (unless the optimizer removes it). Methods that use the old
 `JSR`/`RET` instructions are never counted as matching (the retail game has none).
 
-Gameloft ran the compiled game through an optimizer, and its fingerprints match ProGuard's:
+The retail bytecode has optimizer fingerprints consistent with ProGuard:
 inlined methods, `if (...) break;` merged into a single jump, reused local variables. So the
-rebuild has two stages, like the original: `scripts/rebuild.sh` compiles `src/` with javac into
+rebuild uses two stages: `scripts/rebuild.sh` compiles `src/` with javac into
 `build/rebuilt/`, then runs ProGuard 4.2 (March 2008, settings in `scripts/proguard.pro`) over
 that output twice, with 3 optimization passes into `build/optimized/` and with 1 pass into
 `build/optimized-1pass/`. Gameloft's exact settings aren't known, and some methods come out
@@ -195,11 +213,11 @@ optimized builds so a stale one is ignored, but it can't detect files changed by
 afterward. CI always rebuilds from scratch, and fails if a method that isn't listed as
 non-matching on the target branch stops matching.
 
-Until all classes had names, `src/` was generated by `scripts/decompile.sh`, which reshaped the decompiler's output with edits that never
-change behavior: swapping an if/else with the condition negated, turning a trailing `if` into an
+Until all classes had names, `src/` was generated by `scripts/decompile.sh`, which reshaped the decompiler's output with edits intended to preserve
+behavior: swapping an if/else with the condition negated, turning a trailing `if` into an
 early `return`, mirroring a comparison (`a < b` to `b > a`), and similar. Which method gets which
 edit is recorded in `mappings/matchfix-*.txt` and `mappings/permuter.txt`; `scripts/permute.sh`
-searches for new ones and keeps only edits that make a method match exactly. `src/` is now
+searches for new ones and keeps only edits that make a method match under the verifier's rules. `src/` is now
 maintained by hand (see CONTRIBUTING.md).
 
 <!-- verification statement added in Task 11 -->

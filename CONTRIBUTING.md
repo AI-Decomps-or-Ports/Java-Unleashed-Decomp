@@ -9,8 +9,12 @@ These rules apply to everyone, including AI assistants.
 - **Never** use, open, or reference leaked Gameloft source archives: no names, comments,
   build scripts, or file layouts from them. Every name must come from what the retail
   bytecode does.
-- **Never** commit game files (the `.jar`, sprites, levels, sounds). Keep your copy in
-  `game/`, which git ignores. The asset guard (`unleashed-tools guard`) blocks them.
+- **Never** commit game files (the `.jar`, sprites, levels, sounds, text or extracted
+  JSON/TSV). Keep the retail file in the ignored `game/` directory and extraction
+  output under the ignored `extract/out/` directory or outside the checkout.
+  The asset guard (`unleashed-tools guard`) checks tracked paths for known asset
+  extensions and `game/`; it does not detect all game content. Review staged changes
+  before committing.
 
 ## Zero logic drift
 
@@ -30,7 +34,8 @@ These rules apply to everyone, including AI assistants.
 - Class headers and fields must stay as in the original (verify fails otherwise). Named
   constants you add are fine: javac inlines them and the ProGuard replay removes the field.
 - Code must compile with `scripts/rebuild.sh`: Java 1.3 source, Java 1.1 class files,
-  CLDC 1.0 / MIDP 2.0 APIs. No generics, lambdas, streams, or reflection.
+  CLDC 1.0 / MIDP 2.0 APIs. No generics, lambdas, streams, or reflection. The tools and the extractor use
+  modern Java; see the [README build requirements](README.md#requirements).
 
 ## Naming conventions
 
@@ -53,37 +58,61 @@ These rules apply to everyone, including AI assistants.
 `src/` is maintained by hand (see `src/.maintained`). Until all classes had names it was
 regenerated from the retail jar by `scripts/decompile.sh`, which now refuses to overwrite it.
 
-- **Renaming:** rename with your IDE's refactoring (it updates every caller), and record the
-  name in `mappings/names.txt` (ProGuard mapping format, `clean name -> original name`) so
-  `MAPPING.md` stays correct. A rename never changes the bytecode, so `verify` must report the
-  same count before and after.
+- **Renaming:** use your IDE's refactoring to update declarations, callers and
+  overrides, then record the name in `mappings/names.txt` (ProGuard mapping format,
+  `clean name -> original name`) so the verifier and `MAPPING.md` use the same names.
+  Regenerate `mappings/proguard-keep.pro` after changing readable member names in the mapping;
+  the optimizer uses it to preserve the corresponding readable members. After a
+  rename-only change, `verify` must report the same match count before and after.
   ```
   GameLib -> d:
       int screenWidth -> o
       void openPack(java.lang.String) -> a
   ```
+  From the repository root, after building the tools and checking the retail JAR
+  with `check-target`, regenerate the keep rules with:
+
+  ```sh
+  tools/build/install/unleashed-tools/bin/unleashed-tools proguard-keeps game/game.jar mappings/proguard-keep.pro
+  ```
+
 - **Matching:** change a method's source until `verify` reports it as matching. Where the
   original's optimizer inlined a small method, write that method back as its own (private or
   static) method and call it; the ProGuard pass in `scripts/rebuild.sh` inlines it again.
-  `scripts/permute.sh` can search for small edits automatically.
-- **Readability:** local variable names, constants, `switch` labels and Javadoc are all
-  welcome; they don't change the bytecode either.
+  `scripts/permute.sh` can search for small edits automatically and may edit
+  `src/` and `mappings/permuter.txt`; inspect the diff and verify its result.
+- **Readability:** descriptive local names, constants, `switch` labels and Javadoc
+  are welcome when they preserve behavior and matching methods. Check that
+  compiler transformations (for example, constant inlining) have not caused a
+  regression.
 
 ## Before submitting a change
 
-Run these from the repository root and include the match count in your pull request:
+Set up the tools and the exact target file as described in
+[README.md](README.md#building--verifying). Record the baseline match count before
+editing game source. Run these from the repository root before submitting a change,
+and include the match count and test results in your pull request:
 
 ```sh
-gradle -p tools test installDist deps        # tool tests
-scripts/rebuild.sh                           # compile src/ to Java 1.1 bytecode
+gradle -p tools test installDist deps
+gradle -p extract check                      # synthetic tests; no retail JAR required
+tools/build/install/unleashed-tools/bin/unleashed-tools guard
+tools/build/install/unleashed-tools/bin/unleashed-tools check-target game/game.jar
+scripts/rebuild.sh                           # javac + both ProGuard runs
 tools/build/install/unleashed-tools/bin/unleashed-tools verify game/game.jar build/rebuilt
-scripts/smoke.sh game/game.jar               # boot test in an emulator (needs Xvfb, ImageMagick)
-scripts/update-progress.sh game/game.jar     # refresh the progress chart, MAPPING.md, PLATFORM.md
+scripts/smoke.sh game/game.jar               # emulator boot test (needs Xvfb, ImageMagick)
+scripts/update-progress.sh game/game.jar     # refresh generated documentation and README figures
 ```
 
-`verify` must report at least as many matching methods as `docs/PROGRESS.md`. Commit the
-refreshed progress files with your change. Do not edit `MAPPING.md`, `docs/PLATFORM.md`, or
-the progress files by hand.
+`verify` must report at least as many matching methods as the baseline in
+`docs/PROGRESS.md` before the change; check the report, not just the command's
+exit status. Commit refreshed progress files with your change. Do not edit
+`MAPPING.md`, `docs/PLATFORM.md`, `docs/NONMATCHING.md` or the progress files by hand.
+
+The CI tools, asset-guard, compile and extractor checks do not need access to the
+retail file. Full comparison and emulator boot testing do. If you cannot run a
+required check, state exactly what was not run and why in the pull request so a
+maintainer can review it; do not report an unavailable check as passed.
 
 ## Commits
 
