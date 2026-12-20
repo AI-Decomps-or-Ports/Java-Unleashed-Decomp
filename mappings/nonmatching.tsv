@@ -1,53 +1,5 @@
 # owner	name	desc	reason
-a	a	(Ljava/lang/String;I)V	The original's inliner stored a local while other values were still on the operand stack (5 place(s)); javac never compiles Java source to that shape.
-a	a	(Ljavax/microedition/lcdui/Graphics;III)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-a	b	(Ljavax/microedition/lcdui/Graphics;IIIIIII)V	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
-a	a	(III)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-b	a	([BI)V	The original's inliner stored a local while other values were still on the operand stack (20 place(s)); javac never compiles Java source to that shape.
-b	d	(II)I	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-b	e	(II)I	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-b	a	([IIIIII)V	The original's inliner stored a local while other values were still on the operand stack (6 place(s)); javac never compiles Java source to that shape.
-b	a	(III[II)V	The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape.
-b	a	(Ljavax/microedition/lcdui/Graphics;IIIIIII)V	The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape.
-b	a	(Ljavax/microedition/lcdui/Graphics;IIIIII)V	The original's inliner stored a local while other values were still on the operand stack (16 place(s)); javac never compiles Java source to that shape.
-b	b	(Ljavax/microedition/lcdui/Graphics;IIII)V	The original's inliner stored a local while other values were still on the operand stack (10 place(s)); javac never compiles Java source to that shape.
-b	m	(I)[I	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-b	a	([BIII)V	The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape.
-b	a	(Ljava/lang/String;I)Ljava/lang/String;	The original's inliner stored a local while other values were still on the operand stack (11 place(s)); javac never compiles Java source to that shape.
-b	a	(Ljava/lang/String;[C)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-b	a	(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;IIIZ)V	The original's inliner stored a local while other values were still on the operand stack (8 place(s)); javac never compiles Java source to that shape.
-b	b	(Ljavax/microedition/lcdui/Graphics;Ljava/lang/String;III)V	The original's inliner stored a local while other values were still on the operand stack (11 place(s)); javac never compiles Java source to that shape.
-d	paint	(Ljavax/microedition/lcdui/Graphics;)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-d	a	(II)I	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-e	a	([S)V	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
-e	r	()V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-e	t	()Z	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
-e	f	(II)I	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
-e	i	(II)I	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
-e	b	(IIIIII)Z	The original's inliner stored a local while other values were still on the operand stack (7 place(s)); javac never compiles Java source to that shape.
-e	h	(II)Z	The original's inliner stored a local while other values were still on the operand stack (8 place(s)); javac never compiles Java source to that shape.
-e	T	()V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-e	ab	()V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-e	af	()V	The original's inliner stored a local while other values were still on the operand stack (5 place(s)); javac never compiles Java source to that shape.
+a	a	(Ljavax/microedition/lcdui/Graphics;III)V	Everything matches except one spot: blitLayerBuffer(..., y + 0), where the retail bytecode keeps 'ILOAD y; ICONST_0; IADD'. Our ProGuard 4.2 replay folds the '+ 0' away in every source form tried (literal, local, static field, getter). Behavior is identical.
+a	b	(Ljavax/microedition/lcdui/Graphics;IIIIIII)V	The retail bytecode decrements a loop counter as 'ILOAD; DUP; ICONST_1; ISUB; ISTORE' (no IINC). javac always uses IINC for an int local, and our ProGuard turns 'x = x - 1' back into IINC; no setting tried (javac 8, ProGuard 4.0 to 4.4, 1 or 3 passes) produces it. The rest of the method is fixable. Behavior is identical.
+b	a	([BIII)V	The retail bytecode decrements counters as 'ILOAD; DUP; ICONST_1; ISUB; ISTORE' (no IINC), which no compiler or ProGuard setting tried produces (javac 8, ProGuard 4.0 to 4.4); a dead 'int color = 0' store also remains. Behavior is identical.
 f	x	(I)V	The original's inliner stored a local while other values were still on the operand stack (15 place(s)); javac never compiles Java source to that shape.
-f	a	(I[II)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-f	G	()V	The original's inliner stored a local while other values were still on the operand stack (17 place(s)); javac never compiles Java source to that shape.
-f	A	(I)V	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
-f	a	([B)V	The original's inliner stored a local while other values were still on the operand stack (3 place(s)); javac never compiles Java source to that shape.
-f	a	(I[S)Le;	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-f	g	(Le;)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-f	S	()V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-f	c	(Z)V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-f	X	()V	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-g	H	()V	The original's inliner stored a local while other values were still on the operand stack (10 place(s)); javac never compiles Java source to that shape.
-g	V	()V	The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape.
-g	K	()Z	The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape.
-g	ab	()I	The original's inliner stored a local while other values were still on the operand stack (3 place(s)); javac never compiles Java source to that shape.
-g	q	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
-e	M	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
-e	q	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
-e	d	(II)I	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
-e	c	(III)V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
-f	F	(I)V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
-e	w	()V	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.
-g	L	()Z	The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here.

@@ -9,18 +9,13 @@ tools, not from the source; the source is still not proven exact. "Not solved ye
 nobody has found the matching source yet. If your port behaves differently from the original,
 look at these methods first.
 
-442 of 451 methods match; 9 are listed here.
+447 of 451 methods match; 4 are listed here.
 
 | Class | Method | Why it differs | First difference |
 | --- | --- | --- | --- |
-| `Entity` | `drawLayer(Ljavax/microedition/lcdui/Graphics;III)V` | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. | instruction 1: original IFNE, rebuild IFEQ |
-| `Entity` | `drawLayerTiles(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. | instruction 100: original IFEQ, rebuild IFNE |
-| `Sprite` | `decodePixels([BIII)V` | The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape. | instruction 11: original ACONST_NULL, rebuild ALOAD |
-| `Actor` | `initFromParams([S)V` | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. | instruction 40: original ALOAD, rebuild ALOAD (operands differ) |
-| `Actor` | `updateActor()V` | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. | instruction 2: original IFNE, rebuild IFEQ |
-| `Actor` | `drawActor()V` | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. | instruction 2: original IFNONNULL, rebuild IFNONNULL (operands differ) |
-| `Actor` | `writeSegmentNormalVelocity(III)V` | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. | instruction 30: original IFEQ, rebuild IFEQ (operands differ) |
-| `Actor` | `onActorInteraction(LActor;I)V` | not solved yet | instruction 2: original LOOKUPSWITCH, rebuild LOOKUPSWITCH (operands differ) |
+| `Entity` | `drawLayer(Ljavax/microedition/lcdui/Graphics;III)V` | Everything matches except one spot: blitLayerBuffer(..., y + 0), where the retail bytecode keeps 'ILOAD y; ICONST_0; IADD'. Our ProGuard 4.2 replay folds the '+ 0' away in every source form tried (literal, local, static field, getter). Behavior is identical. | instruction 1: original IFNE, rebuild IFEQ |
+| `Entity` | `drawLayerTiles(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | The retail bytecode decrements a loop counter as 'ILOAD; DUP; ICONST_1; ISUB; ISTORE' (no IINC). javac always uses IINC for an int local, and our ProGuard turns 'x = x - 1' back into IINC; no setting tried (javac 8, ProGuard 4.0 to 4.4, 1 or 3 passes) produces it. The rest of the method is fixable. Behavior is identical. | instruction 100: original IFEQ, rebuild IFNE |
+| `Sprite` | `decodePixels([BIII)V` | The retail bytecode decrements counters as 'ILOAD; DUP; ICONST_1; ISUB; ISTORE' (no IINC), which no compiler or ProGuard setting tried produces (javac 8, ProGuard 4.0 to 4.4); a dead 'int color = 0' store also remains. Behavior is identical. | instruction 11: original ACONST_NULL, rebuild ALOAD |
 | `Game` | `runStatePhase(I)V` | The original's inliner stored a local while other values were still on the operand stack (15 place(s)); javac never compiles Java source to that shape. | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) |
 
 ## Matched with a matching aid ("fake matches")

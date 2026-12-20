@@ -1,6 +1,6 @@
 # Match report
 
-**442 of 451 methods match (98.0%).**
+**447 of 451 methods match (99.11%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -12,7 +12,7 @@ never read.
 | `Sprite` | 43 | 44 |
 | `Constants` | 1 | 1 |
 | `GameLib` | 68 | 68 |
-| `Actor` | 122 | 127 |
+| `Actor` | 127 | 127 |
 | `Game` | 111 | 112 |
 | `Player` | 51 | 51 |
 | `GloftSOUN` | 5 | 5 |
@@ -21,12 +21,7 @@ never read.
 
 | Class | Method | Status | Detail | Reason |
 | --- | --- | --- | --- | --- |
-| `Entity` | `drawLayer(Ljavax/microedition/lcdui/Graphics;III)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
-| `Entity` | `drawLayerTiles(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 100: original IFEQ, rebuild IFNE | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. |
-| `Sprite` | `decodePixels([BIII)V` | MISMATCH | instruction 11: original ACONST_NULL, rebuild ALOAD | The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape. |
-| `Actor` | `initFromParams([S)V` | MISMATCH | instruction 40: original ALOAD, rebuild ALOAD (operands differ) | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. |
-| `Actor` | `updateActor()V` | MISMATCH | instruction 2: original IFNE, rebuild IFEQ | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. |
-| `Actor` | `drawActor()V` | MISMATCH | instruction 2: original IFNONNULL, rebuild IFNONNULL (operands differ) | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
-| `Actor` | `writeSegmentNormalVelocity(III)V` | MISMATCH | instruction 30: original IFEQ, rebuild IFEQ (operands differ) | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. |
-| `Actor` | `onActorInteraction(LActor;I)V` | MISMATCH | instruction 2: original LOOKUPSWITCH, rebuild LOOKUPSWITCH (operands differ) | **unexplained** |
+| `Entity` | `drawLayer(Ljavax/microedition/lcdui/Graphics;III)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | Everything matches except one spot: blitLayerBuffer(..., y + 0), where the retail bytecode keeps 'ILOAD y; ICONST_0; IADD'. Our ProGuard 4.2 replay folds the '+ 0' away in every source form tried (literal, local, static field, getter). Behavior is identical. |
+| `Entity` | `drawLayerTiles(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 100: original IFEQ, rebuild IFNE | The retail bytecode decrements a loop counter as 'ILOAD; DUP; ICONST_1; ISUB; ISTORE' (no IINC). javac always uses IINC for an int local, and our ProGuard turns 'x = x - 1' back into IINC; no setting tried (javac 8, ProGuard 4.0 to 4.4, 1 or 3 passes) produces it. The rest of the method is fixable. Behavior is identical. |
+| `Sprite` | `decodePixels([BIII)V` | MISMATCH | instruction 11: original ACONST_NULL, rebuild ALOAD | The retail bytecode decrements counters as 'ILOAD; DUP; ICONST_1; ISUB; ISTORE' (no IINC), which no compiler or ProGuard setting tried produces (javac 8, ProGuard 4.0 to 4.4); a dead 'int color = 0' store also remains. Behavior is identical. |
 | `Game` | `runStatePhase(I)V` | MISMATCH | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | The original's inliner stored a local while other values were still on the operand stack (15 place(s)); javac never compiles Java source to that shape. |
