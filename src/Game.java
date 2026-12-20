@@ -69,6 +69,8 @@ public final class Game extends GameLib implements Constants {
    private static int maxSelectableStageGroup = -1;
    private static int[] stageTabColors = new int[]{14835037, 1201877, 16371768, 4249262};
    private static int[] mainMenuTextIds = new int[]{91, 69, 152, 72, 73, 75, 77};
+   /** A second copy of the main menu's entries that nothing reads; the original's optimizer removed the field but kept its initializer. */
+   private static int[] spareMainMenuTextIds = new int[]{91, 69, 152, 72, 73, 75, 77};
    private static int[] pauseMenuTextIds = new int[]{92, 93, 223, 73, 68, 77};
    private static int[] levelTitleTextIds = new int[]{141, 142, 143, 144, 145, 146, 147, 148};
    private static int[] timeTrialResultMenuTextIds = new int[]{215, 214, 216};
@@ -5709,9 +5711,5 @@ public final class Game extends GameLib implements Constants {
          playGameSound(0, 3, false);
          requestGameState(19);
       }
-   }
-
-   static {
-      int[] var10000 = new int[]{91, 69, 152, 72, 73, 75, 77};
    }
 }
