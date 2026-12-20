@@ -5485,28 +5485,29 @@ public class Actor extends Entity {
               break;
           case 2:
               Actor var1;
-              Actor var10000 = var1 = this;
-              var10000.yFixed = var10000.yFixed - var1.velY;
-              var1.xFixed = var1.xFixed + var1.velX;
+              (var1 = this).yFixed -= var1.velY;
+              var1.xFixed += var1.velX;
               var1.velY -= 512;
               if (var1.velY < 0 && var1.params[4] == 1) {
                   var1.setAnim(4, 0);
                   var1.state = 4;
+                  break;
               } else if (Math.abs(var1.velY) == 5632 && var1.params[4] == 0) {
                   var1.setAnim(0, 0);
                   var1.state = 1;
+                  break;
               } else if (var1.params[4] == 1) {
                   var1.setAnim(3, 6);
-              } else {
-                  if (var1.velY <= 0) {
-                      if (var1.velY < 0) {
-                          var1.setAnim(2, 4);
-                      }
-                      return;
-                  }
+                  break;
+              } else if (var1.velY > 0) {
                   var1.setAnim(1, 4);
+                  break;
+              } else {
+                  if (var1.velY < 0) {
+                      var1.setAnim(2, 4);
+                  }
+                  return;
               }
-              break;
           case 4:
               if (this.getClampedAFrame() == this.getAFrameCount() - 1) {
                   Game.removeActorPermanently(this);
