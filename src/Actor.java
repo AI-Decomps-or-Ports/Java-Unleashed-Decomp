@@ -3860,18 +3860,6 @@ public class Actor extends Entity {
          int var11 = Math.abs(var2 * (segmentStartXFixed - segmentEndXFixed) / var10);
          int var12 = Math.abs(var2 * (segmentStartYFixed - segmentEndYFixed) / var10);
          switch (getSegmentOrientationCode(var3, var4)) {
-            case 1:
-            case 3:
-               if (segmentStartXFixed < segmentEndXFixed) {
-                  if (!var5) {
-                     var11 = -var11;
-                     var12 = -var12;
-                  }
-               } else if (var5) {
-                  var11 = -var11;
-                  var12 = -var12;
-               }
-               break;
             case 2:
             case 4:
                if (segmentStartXFixed < segmentEndXFixed) {
@@ -3884,6 +3872,18 @@ public class Actor extends Entity {
                   var12 = -var12;
                } else {
                   var11 = -var11;
+               }
+               break;
+            case 1:
+            case 3:
+               if (segmentStartXFixed < segmentEndXFixed) {
+                  if (!var5) {
+                     var11 = -var11;
+                     var12 = -var12;
+                  }
+               } else if (var5) {
+                  var11 = -var11;
+                  var12 = -var12;
                }
          }
 
