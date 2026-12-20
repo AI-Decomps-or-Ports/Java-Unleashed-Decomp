@@ -3,7 +3,8 @@
 > **Pending maintainer and reviewer approval.** This is proposed copy for a
 > repository milestone, not a published release, tag, game download, or port.
 > The claims below refer to the checked-in source and reports at
-> `39766fa27dc59dd68a19efd661c3f4d9d898bde5`.
+> `39766fa27dc59dd68a19efd661c3f4d9d898bde5`; the verification section was updated
+> after the review fixes in `bdd22a6`.
 
 ## Java Unleashed Decomp v1.0
 
@@ -32,19 +33,17 @@ not a finished game or platform port.
 ### Verification: 447 of 451 methods (99.11%) match
 
 The checked-in [match report](PROGRESS.md) records **447/451 (99.11%)**
-method matches under the project's comparator. It compares normalized
-method instructions and exception handlers, accounting for local-variable
-slot assignment and stores it considers unread. It also checks selected
-method flags and parameter usage. Methods
-may match in any of the three rebuilds: the direct `javac` output, or the
-ProGuard 4.2 replay with one or three optimization passes. This number is not
-an assertion that any single rebuild has all 447 matches, that the entire
-rebuilt JAR is byte-for-byte identical, or that 100% of the original source
-has been recovered. The method comparison does not validate class and field
-metadata (for example, field initializers stored as ConstantValue attributes).
-A synthetic audit also identified a legacy JSR/RET control-flow normalization
-limitation; applicability to the retail build is not yet established. Check
-these findings before describing the milestone as behaviorally verified.
+method matches under the project's comparator. It compares method
+instructions and exception handlers after normalizing local-variable slot
+assignment and dropping stores to locals that are never read, and it checks
+method flags and parameter usage. It also checks every class's superclass,
+interfaces and flags and every field's type, flags and constant value, fails
+on methods that only the rebuild has, and never counts a method that uses
+JSR/RET (the retail game has none). Methods may match in any of the three
+rebuilds: the direct `javac` output (365), or the ProGuard 4.2 replay with
+three or one optimization passes (the other 82). This number is not an
+assertion that any single rebuild has all 447 matches, that the rebuilt JAR
+is byte-for-byte identical, or that the original source has been recovered.
 
 Four methods remain unmatched:
 
@@ -56,7 +55,7 @@ Four methods remain unmatched:
 | `Game.runStatePhase` | The optimizer removes or rewrites unused arguments left by inlining. |
 
 The project attributes these differences to compiler and optimizer behavior;
-these four methods are still not proven byte-identical. In addition, 14 of
+these four methods are checked by inspection only, not proven to behave the same. In addition, 14 of
 the matching methods require explicitly marked `MATCHING AID (not original
 code)` helpers. These aids are intended to preserve otherwise harmless
 optimizer leftovers, not to claim recovery of Gameloft's original source.
