@@ -44,8 +44,9 @@ dependencies {
     decompilers 'org.benf:cfr:0.152'
     stubs 'org.microemu:cldcapi10:2.0.4'
     stubs 'org.microemu:midpapi20:2.0.4'
-    // ProGuard 4.3 (December 2008): the optimizer pass the original appears to have gone through
-    optimizer 'net.sf.proguard:proguard-base:4.3'
+    // ProGuard 4.2 (March 2008): the optimizer pass the original appears to have gone through
+    // (4.2 reproduces the most methods of the versions tried: 4.0, 4.1, 4.2, 4.3, 4.4)
+    optimizer 'net.sf.proguard:proguard-base:4.2'
 }
 
 tasks.register('deps', Copy) {

@@ -31,6 +31,35 @@ public final class Cli {
             case "dump" -> dump(rest, root);
             case "keep-copies" -> keepCopies(rest, root);
             case "proguard-keeps" -> proguardKeeps(rest, root);
+            case "tidy" -> {
+                if (rest.length != 1) yield usage();
+                int n = 0;
+                try (var files = Files.walk(Path.of(rest[0]))) {
+                    for (Path f : files.filter(x -> x.toString().endsWith(".java")).toList()) {
+                        String a = Files.readString(f), b = MatchFix.tidy(a);
+                        if (!a.equals(b)) {
+                            Files.writeString(f, b);
+                            n++;
+                        }
+                    }
+                }
+                System.out.println("tidy: changed " + n + " files");
+                yield 0;
+            }
+            case "restore-methods" -> {
+                // restore-methods <backupSrcDir> <srcDir> <report-before.json> <report-after.json>:
+                // puts back every method that matched before and not after
+                if (rest.length != 4) yield usage();
+                java.util.Set<String> before = notMatched(Path.of(rest[2])), after = notMatched(Path.of(rest[3]));
+                Map<String, java.util.Set<String>> byClass = new java.util.HashMap<>();
+                for (String k : after) if (!before.contains(k)) byClass.computeIfAbsent(k.substring(0, k.indexOf('.')), c -> new java.util.HashSet<>()).add(k);
+                for (var e : byClass.entrySet()) {
+                    Path f = Path.of(rest[1]).resolve(e.getKey() + ".java"), b = Path.of(rest[0]).resolve(e.getKey() + ".java");
+                    Files.writeString(f, MatchFix.restoreMethods(Files.readString(f), Files.readString(b), e.getValue()));
+                    System.out.println("restored " + e.getValue());
+                }
+                yield 0;
+            }
             case "permute" -> permute(rest, root);
             case "keep-new-matches" -> keepNewMatches(rest, root);
             case "mapping-doc" -> {

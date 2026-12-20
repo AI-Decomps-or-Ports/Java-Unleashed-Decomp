@@ -85,9 +85,6 @@ public final class Sprite {
    private static int[] tempRect = new int[4];
 
    final void load(byte[] var1, int var2) {
-      Object var3 = null;
-      boolean var4 = true;
-      int var5 = 16777215;
       int var6 = 0;
       byte[] var7 = var1;
       Sprite var8 = this;
@@ -118,8 +115,6 @@ public final class Sprite {
                boolean var15 = false;
                boolean var16 = false;
                boolean var17 = false;
-               boolean var18 = false;
-               boolean var19 = false;
 
                for (int var20 = 0; var20 < var11.moduleCount; var20++) {
                   boolean var21 = false;
@@ -375,7 +370,6 @@ public final class Sprite {
                System.gc();
             } else {
                if ((var8.flags & 16777216) != 0) {
-                  boolean var57 = true;
                   byte[] var59 = var7;
                   Sprite var61 = var8;
                   if ((var8.flags & 16777216) != 0 && var52 < var7.length) {
@@ -537,13 +531,21 @@ public final class Sprite {
    }
 
    private int getFrameFirstModuleX(int var1, int var2) {
-      short var3 = this.frameFirstModule[var1];
-      return this.fmoduleX[var3];
+      return this.getModuleX(this.frameFirstModule[var1]);
    }
 
    private int getFrame0ModuleY(int var1, int var2) {
-      int var3 = this.frameFirstModule[0] + var2;
-      return this.fmoduleY[var3];
+      return this.getModuleY(this.frameFirstModule[0] + var2);
+   }
+
+   /** X offset of frame module {@code index}. Inlined by the original's optimizer. */
+   private int getModuleX(int index) {
+      return this.fmoduleX[index];
+   }
+
+   /** Y offset of frame module {@code index}. Inlined by the original's optimizer. */
+   private int getModuleY(int index) {
+      return this.fmoduleY[index];
    }
 
    final int getAFrameFrame(int var1, int var2) {
@@ -560,7 +562,6 @@ public final class Sprite {
       int var7 = var6;
       byte var8 = 0;
       byte var9 = 0;
-      Object var12 = null;
       this.paintAFrame(null, var2, var3, var9, var8, var7, 0, 0);
       boundsMode = 0;
       var1[0] = boundsMinX;
@@ -897,8 +898,6 @@ public final class Sprite {
                }
 
                int var10006 = FLIP_TO_TRANSFORM[var5 & 7];
-               boolean var34 = false;
-               boolean var35 = false;
                if (var21 != null) {
                   if (FLIP_TO_TRANSFORM[var5 & 7] == 0) {
                      var1.drawImage(var21, var3, var4, 0);
@@ -953,11 +952,14 @@ public final class Sprite {
       } else if (this.moduleData == null) {
          return null;
       } else {
-         byte[] var10001 = this.moduleData;
-         int var2 = var1;
-         this.decodePixels(var10001, this.moduleDataOffset[var2], this.getModuleWidth(var1), this.getModuleHeight(var1));
+         this.decodePixels(this.moduleData, this.getModuleDataOffset(var1), this.getModuleWidth(var1), this.getModuleHeight(var1));
          return pixelBuffer;
       }
+   }
+
+   /** Where module {@code index}'s pixel data starts. Inlined by the original's optimizer. */
+   private int getModuleDataOffset(int index) {
+      return this.moduleDataOffset[index];
    }
 
    private void decodePixels(byte[] var1, int var2, int var3, int var4) {
@@ -967,10 +969,8 @@ public final class Sprite {
          pixelBuffer = new int[3000];
       }
 
-      Object var7 = null;
       if (this.palettes != null) {
          int[] var8 = this.palettes[this.currentPalette];
-         boolean var9 = false;
          if (this.pixelFormat != 25840) {
             if (this.pixelFormat == 10225) {
                while (var5 < var6) {
@@ -1141,7 +1141,6 @@ public final class Sprite {
 
       for (int var15 = 0; var15 < var8; var15++) {
          var6.charAt(var15);
-         boolean var16 = false;
       }
 
       for (int var17 = 0; var17 < var8; var17++) {
@@ -1202,7 +1201,6 @@ public final class Sprite {
             }
 
             int var10000 = var7.getFrameFirstModuleX(var24, 0);
-            Sprite var25 = var7;
             int var26 = var10000;
             if (var14) {
                var26++;
@@ -1335,7 +1333,6 @@ public final class Sprite {
    private void drawString(Graphics var1, String var2, int var3, int var4, int var5, boolean var6) {
       boolean var7 = var6;
       int var10 = var3;
-      Object var11 = null;
       String var12 = var2;
       Graphics var13 = var1;
       Sprite var14 = this;
@@ -1440,7 +1437,6 @@ public final class Sprite {
                }
 
                int var10001 = var14.getFrameFirstModuleX(var32, 0);
-               Sprite var35 = var14;
                var17 += var10001;
             }
          }
@@ -1453,7 +1449,6 @@ public final class Sprite {
 
    final void drawMultilineString(Graphics var1, String var2, int var3, int var4, int var5) {
       int var6 = var2.length();
-      boolean var7 = false;
       int var8 = var5;
       int var9 = var4;
       int var10 = var3;
@@ -1462,7 +1457,6 @@ public final class Sprite {
       Sprite var13 = this;
       int[] var14 = new int[100];
       int[] var15 = var14;
-      byte var16 = 10;
       int var17 = var6;
       byte var18 = 0;
       String var19 = var2;

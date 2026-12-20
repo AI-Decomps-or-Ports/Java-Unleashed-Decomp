@@ -298,7 +298,6 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    public static void setKeyMapping(boolean var0, int var1, int var2) {
-      Object var3 = null;
       Integer var4 = new Integer(var1);
       Hashtable var5 = keyCodeToKey;
       if ((Integer)keyCodeToKey.get(var4) != null) {
@@ -396,27 +395,42 @@ public abstract class GameLib extends Canvas implements Runnable {
        }
    }
 
+   /**
+    * Angle of the vector (x, y) found by searching the cotangent table: the slow path used to
+    * fill {@code atanTable}. Inlined by the original's optimizer.
+    */
+   private static int computeAngle(int x, int y) {
+      if (x > 0) {
+         if (y > 0) {
+            return searchAngleByCot(0, ANGLE_90, y * atanTableSize / x);
+         } else if (y == 0) {
+            return 0;
+         } else {
+            return searchAngleByCot(ANGLE_270, ANGLE_360, y * atanTableSize / x);
+         }
+      } else if (x == 0) {
+         if (y > 0) {
+            return ANGLE_90;
+         } else if (y == 0) {
+            return 0;
+         } else {
+            return ANGLE_270;
+         }
+      } else if (y > 0) {
+         return searchAngleByCot(ANGLE_90, ANGLE_180, y * atanTableSize / x);
+      } else if (y == 0) {
+         return ANGLE_180;
+      } else {
+         return searchAngleByCot(ANGLE_180, ANGLE_270, y * atanTableSize / x);
+      }
+   }
+
    static int atan2(int var0, int var1) {
       if (atanTable == null) {
          atanTable = new int[atanTableSize + 1];
 
          for (int var2 = 0; var2 < atanTableSize + 1; var2++) {
-            int var4 = atanTableSize;
-            atanTable[var2] = atanTableSize > 0
-               ? (
-                  var2 > 0
-                     ? searchAngleByCot(0, ANGLE_90, var2 * atanTableSize / var4)
-                     : (var2 == 0 ? 0 : searchAngleByCot(ANGLE_270, ANGLE_360, var2 * atanTableSize / var4))
-               )
-               : (
-                  var4 == 0
-                     ? (var2 > 0 ? ANGLE_90 : (var2 == 0 ? 0 : ANGLE_270))
-                     : (
-                        var2 > 0
-                           ? searchAngleByCot(ANGLE_90, ANGLE_180, var2 * atanTableSize / var4)
-                           : (var2 == 0 ? ANGLE_180 : searchAngleByCot(ANGLE_180, ANGLE_270, var2 * atanTableSize / var4))
-                     )
-               );
+            atanTable[var2] = computeAngle(atanTableSize, var2);
          }
       }
 
@@ -594,11 +608,11 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    static byte[] readPackEntry(int var0) {
-      int var1 = seekPackEntry(var0);
-      Object var2 = null;
-      byte[] var3;
-      readBytes(var3 = new byte[var1], 0, var3.length);
-      return var3;
+       int var1 = seekPackEntry(var0);
+       Object var2 = null;
+       byte[] var3;
+       readBytes(var3 = new byte[var1], 0, var3.length);
+       return var3;
    }
 
    private static void skipBytes(int var0) {
@@ -634,21 +648,19 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    private static int readBytes(byte[] var0, int var1, int var2) {
-      int var3 = 0;
-      int var4 = var2;
-      boolean var5 = false;
-
-      try {
-         while (var4 > 0) {
-            int var6 = packStream.read(var0, var3, var4);
-            var4 -= var6;
-            var3 += var6;
-         }
-      } catch (Exception var7) {
-      }
-
-      packPosition += var2;
-      return var2;
+       int var3 = 0;
+       int var4 = var2;
+       boolean var5 = false;
+       try {
+           while (var4 > 0) {
+               int var6 = packStream.read(var0, var3, var4);
+               var4 -= var6;
+               var3 += var6;
+           }
+       } catch (Exception var7) {
+       }
+       packPosition += var2;
+       return var2;
    }
 
    static Object readPackArray(int var0) {
@@ -865,21 +877,19 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    private static int readBytesCounted(InputStream var0, byte[] var1, int var2, int var3) {
-      int var4 = 0;
-      int var5 = var3;
-      boolean var6 = false;
-
-      try {
-         while (var5 > 0) {
-            int var7 = var0.read(var1, var4, var5);
-            var5 -= var7;
-            var4 += var7;
-         }
-      } catch (Exception var8) {
-      }
-
-      arrayReadCount += var3;
-      return var3;
+       int var4 = 0;
+       int var5 = var3;
+       boolean var6 = false;
+       try {
+           while (var5 > 0) {
+               int var7 = var0.read(var1, var4, var5);
+               var5 -= var7;
+               var4 += var7;
+           }
+       } catch (Exception var8) {
+       }
+       arrayReadCount += var3;
+       return var3;
    }
 
    static String getLanguageCode(int var0) {

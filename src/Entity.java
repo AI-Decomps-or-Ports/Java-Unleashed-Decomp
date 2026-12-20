@@ -190,11 +190,9 @@ class Entity implements Runnable {
    }
 
    static void loadSound(String var0, int var1) {
-      boolean var2 = true;
       if (soundEnabled && var1 >= 0) {
          GameLib.openPack(var0);
          byte[] var10000 = GameLib.readPackEntry(var1);
-         boolean var6 = true;
          int var8 = GameLib.packEntryFlags;
          byte[] var9 = var10000;
          if (soundEnabled) {
@@ -227,7 +225,6 @@ class Entity implements Runnable {
    }
 
    static final void stopChannel(int var0) {
-      byte var1 = 4;
       queueSoundCommand(var0, 4, -1, -1, -1, -1);
    }
 

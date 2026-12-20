@@ -415,6 +415,138 @@ public final class MatchFix {
         return changed ? LexicalPreservingPrinter.print(cu) : source;
     }
 
+    /**
+     * Cleans decompiler leftovers that only exist because of unread stores: local variables
+     * that are declared with a constant (or another variable) and never used, and
+     * {@code varNNNNN} temporaries that hold a call's receiver for exactly the next statement.
+     */
+    public static String tidy(String source) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+            if (m.getBody().isEmpty()) continue;
+            // 1. unused locals with a side-effect-free initializer
+            for (var st : m.findAll(com.github.javaparser.ast.stmt.ExpressionStmt.class)) {
+                if (!(st.getExpression() instanceof com.github.javaparser.ast.expr.VariableDeclarationExpr d) || d.getVariables().size() != 1) continue;
+                var v = d.getVariable(0);
+                if (v.getInitializer().isEmpty()) continue;
+                Expression init = v.getInitializer().get();
+                boolean pure = init instanceof com.github.javaparser.ast.expr.LiteralExpr || init instanceof com.github.javaparser.ast.expr.NameExpr
+                        || init instanceof UnaryExpr u && u.getExpression() instanceof com.github.javaparser.ast.expr.LiteralExpr;
+                if (!pure) continue;
+                String name = v.getNameAsString();
+                boolean used = m.findAll(com.github.javaparser.ast.expr.NameExpr.class).stream().anyMatch(n -> n.getNameAsString().equals(name));
+                if (used) continue;
+                st.remove();
+                changed = true;
+            }
+            // 2. "T varNNNNN = E;" (or "varNNNNN = E;") then "varNNNNN.m(...)" as the next statement's receiver
+            boolean again = true;
+            while (again) {
+                again = false;
+                for (var st : m.findAll(com.github.javaparser.ast.stmt.ExpressionStmt.class)) {
+                    String name;
+                    Expression value;
+                    Expression e = st.getExpression();
+                    if (e instanceof com.github.javaparser.ast.expr.VariableDeclarationExpr d && d.getVariables().size() == 1
+                            && d.getVariable(0).getInitializer().isPresent()) {
+                        name = d.getVariable(0).getNameAsString();
+                        value = d.getVariable(0).getInitializer().get();
+                    } else if (e instanceof com.github.javaparser.ast.expr.AssignExpr a && a.getOperator() == com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN
+                            && a.getTarget() instanceof com.github.javaparser.ast.expr.NameExpr t) {
+                        name = t.getNameAsString();
+                        value = a.getValue();
+                    } else continue;
+                    if (!name.matches("var1000[0-9]")) continue;
+                    if (!(st.getParentNode().orElse(null) instanceof BlockStmt b)) continue;
+                    int i = b.getStatements().indexOf(st);
+                    if (i + 1 >= b.getStatements().size()) continue;
+                    if (!(b.getStatement(i + 1) instanceof com.github.javaparser.ast.stmt.ExpressionStmt next)
+                            || !(next.getExpression() instanceof com.github.javaparser.ast.expr.MethodCallExpr call)
+                            || call.getScope().isEmpty() || !(call.getScope().get() instanceof com.github.javaparser.ast.expr.NameExpr sc)
+                            || !sc.getNameAsString().equals(name)) continue;
+                    long uses = next.findAll(com.github.javaparser.ast.expr.NameExpr.class).stream().filter(n -> n.getNameAsString().equals(name)).count();
+                    if (uses != 1) continue;
+                    // no later reads before it is assigned again
+                    boolean laterRead = false;
+                    for (int j = i + 2; j < b.getStatements().size(); j++) {
+                        Statement later = b.getStatement(j);
+                        if (later instanceof com.github.javaparser.ast.stmt.ExpressionStmt les && les.getExpression() instanceof com.github.javaparser.ast.expr.AssignExpr la
+                                && la.getTarget() instanceof com.github.javaparser.ast.expr.NameExpr lt && lt.getNameAsString().equals(name)
+                                && la.getValue().findAll(com.github.javaparser.ast.expr.NameExpr.class).stream().noneMatch(n -> n.getNameAsString().equals(name))) break;
+                        if (later.findAll(com.github.javaparser.ast.expr.NameExpr.class).stream().anyMatch(n -> n.getNameAsString().equals(name))) {
+                            laterRead = true;
+                            break;
+                        }
+                    }
+                    if (laterRead) continue;
+                    Expression v2 = value.clone();
+                    sc.replace(v2 instanceof com.github.javaparser.ast.expr.CastExpr || v2 instanceof com.github.javaparser.ast.expr.ConditionalExpr
+                            || v2 instanceof BinaryExpr ? new EnclosedExpr(v2) : v2);
+                    if (e instanceof com.github.javaparser.ast.expr.AssignExpr) {
+                        st.remove();
+                    } else {
+                        // keep the declaration if a later "varNNNNN = ..." still needs it
+                        boolean assignedLater = m.findAll(com.github.javaparser.ast.expr.AssignExpr.class).stream()
+                                .anyMatch(a -> a.getTarget() instanceof com.github.javaparser.ast.expr.NameExpr t && t.getNameAsString().equals(name));
+                        if (assignedLater) {
+                            var d = (com.github.javaparser.ast.expr.VariableDeclarationExpr) e;
+                            d.getVariable(0).removeInitializer();
+                        } else {
+                            st.remove();
+                        }
+                    }
+                    changed = true;
+                    again = true;
+                    break;
+                }
+            }
+            // a declaration "T varNNNNN;" left with no uses
+            for (var st : m.findAll(com.github.javaparser.ast.stmt.ExpressionStmt.class)) {
+                if (st.getExpression() instanceof com.github.javaparser.ast.expr.VariableDeclarationExpr d && d.getVariables().size() == 1
+                        && d.getVariable(0).getInitializer().isEmpty()) {
+                    String name = d.getVariable(0).getNameAsString();
+                    if (m.findAll(com.github.javaparser.ast.expr.NameExpr.class).stream().noneMatch(n -> n.getNameAsString().equals(name))) {
+                        st.remove();
+                        changed = true;
+                    }
+                }
+            }
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
+    /** Replaces the listed methods ("Class.name(desc)") in {@code source} with their versions in {@code backup}. */
+    public static String restoreMethods(String source, String backup, java.util.Set<String> keys) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult().orElseThrow();
+        CompilationUnit old = new JavaParser(cfg).parse(backup).getResult().orElseThrow();
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (String k : keys) {
+            int dot = k.indexOf('.'), paren = k.indexOf('(');
+            String cls = k.substring(0, dot), name = k.substring(dot + 1, paren), desc = k.substring(paren);
+            MethodDeclaration now = null, was = null;
+            for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+                if (owner(m).equals(cls) && sameMethod(m, name, desc)) now = m;
+            }
+            for (MethodDeclaration m : old.findAll(MethodDeclaration.class)) {
+                if (owner(m).equals(cls) && sameMethod(m, name, desc)) was = m;
+            }
+            if (now == null || was == null) continue;
+            now.replace(new JavaParser(cfg).parseBodyDeclaration(was.toString()).getResult().orElseThrow().asMethodDeclaration());
+            changed = true;
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
+    private static String owner(MethodDeclaration m) {
+        return m.findAncestor(com.github.javaparser.ast.body.ClassOrInterfaceDeclaration.class).map(c -> c.getNameAsString()).orElse("");
+    }
+
     /** Removes the {@code Keep.x(...)} markers left by {@link KeepCopies} (and their casts). */
     public static String stripKeeps(String source) {
         if (!source.contains(KeepCopies.OWNER + ".")) return source;

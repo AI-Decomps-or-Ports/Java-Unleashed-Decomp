@@ -348,7 +348,6 @@ public final class Game extends GameLib implements Constants {
          if (soundEnabled) {
             try {
                stopGameSounds();
-               boolean var3 = false;
                if (var2) {
                   musicLoopStartMs = System.currentTimeMillis();
                } else {
@@ -415,7 +414,6 @@ public final class Game extends GameLib implements Constants {
                   GameLib.setTextEncoding("UTF-8");
                   sprites = new Sprite[64];
                   fontSprites = new Sprite[1];
-                  boolean var4 = false;
                   soundEnabled = false;
                   this.unusedStartupValue = 0;
                   hasAutoPaused = false;
@@ -436,7 +434,6 @@ public final class Game extends GameLib implements Constants {
 
                      try {
                         GameLib.loadText("/" + GameLib.getLanguageCode(0), 0);
-                        short var8 = 202;
                         startupTextLines = splitTextLines(GameLib.getText(202).toUpperCase());
                         GameLib.openPack("/2");
                         fontSprites[0] = loadSpriteFromPack(0, 7, false, false);
@@ -542,14 +539,12 @@ public final class Game extends GameLib implements Constants {
                      dialogResultPending = false;
                      if (dialogTextId == 51) {
                         if (dialogSelection == 1) {
-                           boolean var37 = true;
                            soundEnabled = true;
                            an = 2;
                            am = 2;
                            playGameSound(0, 0, true);
                            saveProgressRecord();
                         } else {
-                           boolean var38 = false;
                            soundEnabled = false;
                            saveProgressRecord();
                            an = 2;
@@ -571,7 +566,6 @@ public final class Game extends GameLib implements Constants {
                   }
 
                   if (!dialogVisible && (System.currentTimeMillis() & 512L) != 0L) {
-                     byte var39 = 63;
                      this.drawCenteredText(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
                   }
                }
@@ -616,20 +610,16 @@ public final class Game extends GameLib implements Constants {
                if (var14 == 1) {
                   switch (0) {
                      case 0:
-                        Object var17 = null;
                         break;
                      case 1:
-                        Object var18 = null;
                         break;
                      case 2:
-                        Object var19 = null;
                         break;
                      case 3:
                      default:
-                        Object var21 = null;
                         break;
                      case 4:
-                        Object var20 = null;
+                        
                   }
 
                   if (activeLoadKind == 0) {
@@ -680,7 +670,6 @@ public final class Game extends GameLib implements Constants {
                            menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 0, 0, 0);
                            fontSprites[0].setPalette(4);
                            Sprite var110 = fontSprites[0];
-                           short var24 = 197;
                            var110.drawString(GameLib.graphics, GameLib.getText(197).toUpperCase(), GameLib.getScreenWidth() >> 1, 25, 3);
                         }
 
@@ -694,7 +683,6 @@ public final class Game extends GameLib implements Constants {
                            GameLib.fillRect(118, 172, 15, 8);
                            fontSprites[0].setPalette(1);
                            Sprite var111 = fontSprites[0];
-                           byte var25 = 61;
                            var111.drawString(GameLib.graphics, GameLib.getText(61).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 10, 176, 3);
                            fontSprites[0]
                               .drawString(GameLib.graphics, "" + screenStepOrScrollY * (100 / loadStepCount), (GameLib.getScreenWidth() >> 1) + 40, 176, 3);
@@ -854,7 +842,6 @@ public final class Game extends GameLib implements Constants {
                         menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
                         fontSprites[0].setPalette(0);
                         Sprite var109 = fontSprites[0];
-                        byte var42 = 68;
                         var109.drawString(GameLib.graphics, GameLib.getText(68).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                         drawMenuItems(GameLib.graphics, 114);
                         menuSprites.paintAFrame(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight(), 0, 0, 0);
@@ -891,7 +878,6 @@ public final class Game extends GameLib implements Constants {
                         resetProgress();
                         saveProgressRecord();
                         savedMenuSelectionIndices[0] = 1;
-                        byte var46 = 88;
                         String var47 = GameLib.getText(88).toUpperCase();
                         dialogKind = 0;
                         dialogTextId = -1;
@@ -1120,7 +1106,6 @@ public final class Game extends GameLib implements Constants {
                         menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
                         fontSprites[0].setPalette(0);
                         Sprite var108 = fontSprites[0];
-                        byte var50 = 89;
                         var108.drawString(GameLib.graphics, GameLib.getText(89).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                         drawMenuItems(GameLib.graphics, 114);
                         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
@@ -1244,7 +1229,6 @@ public final class Game extends GameLib implements Constants {
                   menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
                   fontSprites[0].setPalette(0);
                   Sprite var107 = fontSprites[0];
-                  byte var52 = 73;
                   var107.drawString(GameLib.graphics, GameLib.getText(73).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                   fontSprites[0].setPalette(4);
                   int var53;
@@ -1349,19 +1333,14 @@ public final class Game extends GameLib implements Constants {
                      menuSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
                      menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 20, 0, 0, 0);
                      Sprite var102 = fontSprites[0];
-                     short var60 = 155;
                      var102.drawMultilineString(GameLib.graphics, GameLib.getText(155).toUpperCase(), GameLib.getScreenWidth() >> 1, 64, 3);
                      var102 = fontSprites[0];
-                     short var61 = 156;
                      var102.drawString(GameLib.graphics, GameLib.getText(156).toUpperCase(), 10, 90, 4);
                      var102 = fontSprites[0];
-                     short var62 = 157;
                      var102.drawString(GameLib.graphics, GameLib.getText(157).toUpperCase(), 10, 106, 4);
                      var102 = fontSprites[0];
-                     short var63 = 158;
                      var102.drawString(GameLib.graphics, GameLib.getText(158).toUpperCase(), 10, 122, 4);
                      var102 = fontSprites[0];
-                     short var64 = 159;
                      var102.drawString(GameLib.graphics, GameLib.getText(159).toUpperCase(), 10, 138, 4);
                      fontSprites[0].drawString(GameLib.graphics, "" + elapsedTimeScore, (GameLib.getScreenWidth() >> 1) + 20, 90, 4);
                      fontSprites[0].drawString(GameLib.graphics, "" + actorInteractionScore, (GameLib.getScreenWidth() >> 1) + 20, 106, 4);
@@ -1385,12 +1364,8 @@ public final class Game extends GameLib implements Constants {
                   screenDirty = true;
                   pendingMenuAction = 2;
                   StringBuffer var99 = new StringBuffer();
-                  short var67 = 160;
                   var99 = var99.append(GameLib.getText(160).toUpperCase()).append("       ");
-                  byte var68 = 93;
                   String var101 = var99.append(GameLib.getText(93).toUpperCase()).append("? ").toString();
-                  boolean var69 = false;
-                  boolean var70 = false;
                   String var71 = var101;
                   dialogKind = 1;
                   dialogAllowsCancel = false;
@@ -1504,20 +1479,17 @@ public final class Game extends GameLib implements Constants {
                      fontSprites[0].drawString(GameLib.graphics, GameLib.getText(var76).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                      fontSprites[0].setPalette(1);
                      StringBuffer var97 = new StringBuffer();
-                     short var78 = 206;
                      String var79 = var97.append(GameLib.getText(206).toUpperCase()).append("    ").append(formatRecordTime(resultTimeMs)).toString();
                      fontSprites[0].drawString(GameLib.graphics, var79, GameLib.getScreenWidth() >> 1, 48, 3);
                      String var82;
                      if (!timeTrialFailed && this.newTimeRankIndex >= 0) {
                         var97 = new StringBuffer();
-                        short var80 = 207;
                         int var81;
                         var82 = var97.append(GameLib.getText(207).toUpperCase())
                            .append("    ")
                            .append(GameLib.getText(var81 = 209 + this.newTimeRankIndex).toUpperCase())
                            .toString();
                      } else {
-                        short var83 = 222;
                         var82 = GameLib.getText(222).toUpperCase();
                      }
 
@@ -1573,7 +1545,6 @@ public final class Game extends GameLib implements Constants {
                if (var84 == 2) {
                   drawMenuBackground();
                   if ((System.currentTimeMillis() & 512L) != 0L) {
-                     byte var88 = 63;
                      this.drawCenteredText(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
                   }
 
@@ -1610,7 +1581,6 @@ public final class Game extends GameLib implements Constants {
                   }
 
                   Sprite var10000 = fontSprites[0];
-                  short var91 = 182;
                   String var92 = var10000.wrapText(GameLib.getText(182).toUpperCase(), GameLib.getScreenWidth() - 40);
                   fontSprites[0].drawMultilineString(GameLib.graphics, var92, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
                   if (isKeyMaskActive(32768, false)) {
@@ -1687,9 +1657,7 @@ public final class Game extends GameLib implements Constants {
                      menuSprites.paintAFrame(var0, 4, 0, 0, GameLib.getScreenHeight(), 0, 0, 0);
                   }
 
-                  Sprite var10000 = fontSprites[0];
-                  int var1 = leftSoftKeyTextId;
-                  var10000.drawString(var0, GameLib.getText(leftSoftKeyTextId).toUpperCase(), 4, GameLib.getScreenHeight() - 5, 36);
+                  fontSprites[0].drawString(var0, GameLib.getText(leftSoftKeyTextId).toUpperCase(), 4, GameLib.getScreenHeight() - 5, 36);
                }
             }
 
@@ -1699,7 +1667,6 @@ public final class Game extends GameLib implements Constants {
                }
 
                Sprite var3 = fontSprites[0];
-               int var2 = rightSoftKeyTextId;
                var3.drawString(var0, GameLib.getText(rightSoftKeyTextId).toUpperCase(), GameLib.getScreenWidth() - 4, GameLib.getScreenHeight() - 5, 40);
             }
          }
@@ -1862,7 +1829,6 @@ public final class Game extends GameLib implements Constants {
                var10000 = GameLib.getText(menuTextIds[var5] & 268435455).toUpperCase();
             } else {
                StringBuffer var13 = new StringBuffer();
-               boolean var7 = false;
                var10000 = var13.append(GameLib.getText(0).toUpperCase()).append(" ").append(var5 + 1).toString();
             }
 
@@ -1907,7 +1873,6 @@ public final class Game extends GameLib implements Constants {
             fontSprites[0].drawString(var0, var8.toUpperCase(), (GameLib.getScreenWidth() >> 1) - var3, var2 - 5, 3);
             if (gameState == 10) {
                Sprite var14 = fontSprites[0];
-               short var12 = 159;
                var14.drawString(var0, GameLib.getText(159).toUpperCase(), (GameLib.getScreenWidth() >> 1) + 15, var2 - 5, 3);
                if (bestLevelRanks[getLevelIndexForGroupRow(var4)] != 0) {
                   if (var4 + menuFirstVisibleIndex != menuSelectionIndex) {
@@ -2029,7 +1994,6 @@ public final class Game extends GameLib implements Constants {
       GameLib.graphics.fillRect(var0 + 1, var1 + 3, 43, 17);
       menuSprites.paintAFrame(GameLib.graphics, 12, 0, var0, var1, 0, 0, 0);
       StringBuffer var10000 = new StringBuffer();
-      short var3 = 161;
       String var4 = var10000.append(GameLib.getText(161).toUpperCase()).append(var2 + 1).toString();
       fontSprites[0].setPalette(0);
       fontSprites[0].drawString(GameLib.graphics, var4, var0 + 7, var1 + 8, 0);
@@ -2372,7 +2336,6 @@ public final class Game extends GameLib implements Constants {
          if (screenOverlayState != 0) {
             int var24 = screenOverlayAmount;
             Graphics var25 = GameLib.graphics;
-            byte var26 = 21;
             Graphics var28 = GameLib.graphics;
             GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
             if (var24 != 0) {
@@ -2508,32 +2471,23 @@ public final class Game extends GameLib implements Constants {
    private static void drawSettingsMenu() {
       menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
       fontSprites[0].setPalette(0);
-      Sprite var10000 = fontSprites[0];
-      byte var0 = 72;
-      var10000.drawString(GameLib.graphics, GameLib.getText(72).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+      fontSprites[0].drawString(GameLib.graphics, GameLib.getText(72).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
       fontSprites[0].setPalette(4);
-      var10000 = fontSprites[0];
-      byte var1 = 52;
-      var10000.drawString(GameLib.graphics, GameLib.getText(52).toUpperCase(), GameLib.getScreenWidth() >> 1, Constants.soundOptionLabelYPositions[0], 3);
+      fontSprites[0].drawString(GameLib.graphics, GameLib.getText(52).toUpperCase(), GameLib.getScreenWidth() >> 1, Constants.soundOptionLabelYPositions[0], 3);
 
       for (int var2 = 0; var2 <= 1; var2++) {
          String var3 = null;
          if (var2 == 0) {
             if (!soundEnabled) {
                StringBuffer var10 = new StringBuffer();
-               byte var4 = 52;
                StringBuffer var11 = var10.append(GameLib.getText(52).toUpperCase()).append("  < ");
-               byte var5 = 60;
                var3 = var11.append(GameLib.getText(60).toUpperCase()).append(" >").toString();
             } else {
                StringBuffer var12 = new StringBuffer();
-               byte var6 = 52;
                StringBuffer var13 = var12.append(GameLib.getText(52).toUpperCase()).append("  < ");
-               byte var7 = 59;
                var3 = var13.append(GameLib.getText(59).toUpperCase()).append(" >").toString();
             }
          } else if (var2 == 1) {
-            byte var8 = 85;
             var3 = GameLib.getText(85).toUpperCase();
             if (menuReturnState == 11 || !hasSavedLevel()) {
                if (!hasSavedLevel()) {
@@ -2586,7 +2540,6 @@ public final class Game extends GameLib implements Constants {
 
    private void runCreditsPhase(int var1) {
       if (var1 == 0) {
-         short var2 = 136;
          String var10000 = currentWrappedText = GameLib.getText(136).toUpperCase();
          String var3 = GameLib.midlet.getAppProperty("MIDlet-Version");
          String[] var5 = new String[]{var3};
@@ -2639,7 +2592,6 @@ public final class Game extends GameLib implements Constants {
       }
 
       if (var1 == 1) {
-         boolean var13 = false;
          byte var14 = 2;
          if (isKeyMaskActive(65536, false) && !creditsAdvanceRequested) {
             pendingMenuAction = 4;
@@ -2677,7 +2629,6 @@ public final class Game extends GameLib implements Constants {
          if (this.showAlternateAboutText) {
             GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
             GameLib.fillRect(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
-            short var15 = 225;
             currentWrappedText = GameLib.getText(225).toUpperCase();
             currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 40);
             fontSprites[0].measureText(currentWrappedText);
@@ -2687,7 +2638,6 @@ public final class Game extends GameLib implements Constants {
                .drawMultilineString(
                   GameLib.graphics, currentWrappedText, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() - currentTextHeight >> 1) - 5, 3
                );
-            short var16 = 226;
             currentWrappedText = GameLib.getText(226).toUpperCase();
             currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 40);
             fontSprites[0].measureText(currentWrappedText);
@@ -2703,7 +2653,6 @@ public final class Game extends GameLib implements Constants {
 
          if (screenDirty || GameLib.justResumed) {
             Sprite var23 = fontSprites[0];
-            byte var17 = 75;
             var23.drawString(GameLib.graphics, GameLib.getText(75).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
          }
 
@@ -2871,9 +2820,7 @@ public final class Game extends GameLib implements Constants {
             .drawString(GameLib.graphics, GameLib.getText(var1 = levelTitleTextIds[timeTrialLevelIndex]).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
          int var2 = 48;
          fontSprites[0].setPalette(4);
-         Sprite var10000 = fontSprites[0];
-         short var3 = 208;
-         var10000.drawString(GameLib.graphics, GameLib.getText(208).toUpperCase(), GameLib.getScreenWidth() >> 1, 48, 3);
+         fontSprites[0].drawString(GameLib.graphics, GameLib.getText(208).toUpperCase(), GameLib.getScreenWidth() >> 1, 48, 3);
          var2 += 30;
 
          for (int var4 = 0; var4 < 5; var4++) {
@@ -3038,9 +2985,7 @@ public final class Game extends GameLib implements Constants {
             menuSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
             menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
             fontSprites[0].setPalette(4);
-            Sprite var10000 = fontSprites[0];
-            short var5 = 198;
-            var10000.drawString(GameLib.graphics, GameLib.getText(198).toUpperCase(), GameLib.getScreenWidth() >> 1, 65, 3);
+            fontSprites[0].drawString(GameLib.graphics, GameLib.getText(198).toUpperCase(), GameLib.getScreenWidth() >> 1, 65, 3);
             if (rewardDisplayState != 4) {
                for (int var6 = 0; var6 < rewardSlotAnimationIds.length; var6++) {
                   int var7 = 28 + var6 * 20;
@@ -3065,18 +3010,14 @@ public final class Game extends GameLib implements Constants {
             }
 
             if (rewardDisplayState == 2) {
-               var10000 = fontSprites[0];
-               short var8 = 199;
-               var10000.drawString(
+               fontSprites[0].drawString(
                   GameLib.graphics, GameLib.getText(199).toUpperCase(), GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 3
                );
                return;
             }
 
             if (rewardDisplayState == 4) {
-               var10000 = fontSprites[0];
-               short var9 = 221;
-               var10000.drawString(GameLib.graphics, GameLib.getText(221).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
+               fontSprites[0].drawString(GameLib.graphics, GameLib.getText(221).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
             }
          }
       } catch (Exception var11) {
@@ -3165,7 +3106,6 @@ public final class Game extends GameLib implements Constants {
                Graphics var2 = GameLib.graphics;
                int var3 = GameLib.getScreenWidth();
                GameLib.setClip(GameLib.getScreenWidth() - var3 >> 1, 0, var3, GameLib.getScreenHeight());
-               boolean var4 = false;
                int var5 = dialogTextHeight + 32;
                if (dialogKind == 0) {
                   setRgbColor(11857407);
@@ -3185,9 +3125,7 @@ public final class Game extends GameLib implements Constants {
                   int var6 = 110 - (var5 >> 1) + 16 + (dialogTextHeight >> 1);
                   fontSprites[0].drawMultilineString(var2, currentWrappedText, GameLib.getScreenWidth() >> 1, var6 + 10, 17);
                   int var7 = var6 + ((dialogTextHeight >> 1) + 16 + 30 - 10);
-                  Sprite var10000 = fontSprites[0];
-                  byte var8 = 45;
-                  var10000.measureText(GameLib.getText(45).toUpperCase());
+                  fontSprites[0].measureText(GameLib.getText(45).toUpperCase());
                   byte var9 = 0;
                   byte var10 = 0;
                   if (pendingMenuAction == 3 && frameCounter % 2 == 1) {
@@ -3200,15 +3138,11 @@ public final class Game extends GameLib implements Constants {
 
                   menuSprites.paintAFrame(var2, dialogSelection == 1 ? 15 : 16, var9, GameLib.getScreenWidth() >> 1, var7, 0, 0, 0);
                   fontSprites[0].setPalette(dialogSelection == 1 ? 1 : 0);
-                  var10000 = fontSprites[0];
-                  byte var11 = 45;
-                  var10000.drawString(var2, GameLib.getText(45).toUpperCase(), GameLib.getScreenWidth() >> 1, var7 + 1, 3);
+                  fontSprites[0].drawString(var2, GameLib.getText(45).toUpperCase(), GameLib.getScreenWidth() >> 1, var7 + 1, 3);
                   var7 += 30;
                   menuSprites.paintAFrame(var2, dialogSelection == 0 ? 15 : 16, var10, GameLib.getScreenWidth() >> 1, var7, 0, 0, 0);
                   fontSprites[0].setPalette(dialogSelection == 0 ? 1 : 0);
-                  var10000 = fontSprites[0];
-                  byte var12 = 46;
-                  var10000.drawString(var2, GameLib.getText(46).toUpperCase(), GameLib.getScreenWidth() >> 1, var7 + 1, 3);
+                  fontSprites[0].drawString(var2, GameLib.getText(46).toUpperCase(), GameLib.getScreenWidth() >> 1, var7 + 1, 3);
                }
 
                if (gameState == 11 || gameState == 19) {
@@ -4318,7 +4252,6 @@ public final class Game extends GameLib implements Constants {
             int var14 = var10 >> 1;
             int var15 = 0;
             int var16 = -1;
-            Object var17 = null;
 
             label345:
             do {
@@ -4341,7 +4274,6 @@ public final class Game extends GameLib implements Constants {
                            && (var18[0] & 4) == 0
                            && (var18[0] & 2) == 0) {
                            instantiateLevelActor(var14, var18);
-                           Object var24 = null;
                         }
 
                         if (--var14 < 0) {
@@ -4377,7 +4309,6 @@ public final class Game extends GameLib implements Constants {
                            && (var27[0] & 4) == 0
                            && (var27[0] & 2) == 0) {
                            instantiateLevelActor(var26, var27);
-                           Object var32 = null;
                         }
 
                         if (++var26 > var10 - 1) {
@@ -4546,7 +4477,6 @@ public final class Game extends GameLib implements Constants {
 
    private static void updateFollowCamera(boolean var0) {
       byte var1 = 32;
-      boolean var2 = false;
       int var3 = Actor.player.yFixed;
       int var4;
       if (cameraCatchupXFixed8 == 0) {
@@ -4577,8 +4507,6 @@ public final class Game extends GameLib implements Constants {
          }
       }
 
-      boolean var5 = true;
-      short var6 = 16416;
       if ((16416 & keysPressed) == 0) {
          cameraCatchupLatched = false;
       }
@@ -4847,7 +4775,6 @@ public final class Game extends GameLib implements Constants {
       for (int var3 = 0; var3 < rawPathSegmentCount; var3++) {
          if (rawPathSegmentRecords[var3][1] == 0) {
             int var4 = 0;
-            boolean var5 = false;
 
             for (int var6 = var3; rawPathSegmentRecords[var6][5] != -1; var6 = rawPathSegmentRecords[var6][5]) {
                var4++;
@@ -5616,19 +5543,15 @@ public final class Game extends GameLib implements Constants {
       taskDialogHeight = 7;
       int var2 = dialogMessageTextId;
       StringBuffer var10000 = new StringBuffer().append("\\4");
-      short var3 = 217;
       String var5 = var10000.append(GameLib.getText(217).toUpperCase()).append(" \\1").append(GameLib.getText(var2).toUpperCase()).toString();
       if (dialogSpeakerSlot == 1 && (Player.abilityFlags & 1) != 0) {
          var10000 = new StringBuffer().append("\\4");
-         short var6 = 218;
          var5 = var10000.append(GameLib.getText(218).toUpperCase()).append(" \\1").append(GameLib.getText(var2).toUpperCase()).toString();
       } else if (dialogSpeakerSlot == 2) {
          var10000 = new StringBuffer().append("\\4");
-         short var8 = 220;
          var5 = var10000.append(GameLib.getText(220).toUpperCase()).append(" \\1").append(GameLib.getText(var2).toUpperCase()).toString();
       } else if (dialogSpeakerSlot == 3) {
          var10000 = new StringBuffer().append("\\4");
-         short var10 = 219;
          var5 = var10000.append(GameLib.getText(219).toUpperCase()).append(" \\1").append(GameLib.getText(var2).toUpperCase()).toString();
       }
 
@@ -5678,49 +5601,42 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static void drawRoundedPanel(Graphics var0, int var1, int var2, int var3, int var4, int var5) {
-      boolean var6 = false;
-      int var7 = var5;
-      boolean var8 = false;
-      int var9 = var0.getColor();
-
-      for (int var10 = 0; var10 < var4; var10++) {
-         byte var11 = 0;
-         if (var10 == 0 || var10 == var4 - 1) {
-            var11 = 5;
-         }
-
-         if (var10 == 1 || var10 == var4 - 2) {
-            var11 = 3;
-         }
-
-         if (var10 == 2 || var10 == var4 - 3) {
-            var11 = 2;
-         }
-
-         if (var10 == 3 || var10 == var4 - 4) {
-            var11 = 1;
-         }
-
-         if (var10 == 4 || var10 == var4 - 5) {
-            var11 = 1;
-         }
-
-         if (var10 == 0) {
-            var0.setColor(var7);
-            var0.drawLine(var1 + var11, var2, var1 + var3 - var11, var2);
-         } else if (var10 == var4 - 1) {
-            var0.setColor(var7);
-            var0.drawLine(var1 + var11, var2 + var10, var1 + var3 - var11, var2 + var10);
-         } else {
-            var0.setColor(var7);
-            var0.drawLine(var1 + var11, var2 + var10, var1 + var11 + 1, var2 + var10);
-            var0.drawLine(var1 + var11 + 2, var2 + var10, var1 + var3 - var11 - 2, var2 + var10);
-            var0.setColor(var7);
-            var0.drawLine(var1 + var3 - var11 - 1, var2 + var10, var1 + var3 - var11, var2 + var10);
-         }
-      }
-
-      var0.setColor(var9);
+       boolean var6 = false;
+       int var7 = var5;
+       boolean var8 = false;
+       int var9 = var0.getColor();
+       for (int var10 = 0; var10 < var4; var10++) {
+           byte var11 = 0;
+           if (var10 == 0 || var10 == var4 - 1) {
+               var11 = 5;
+           }
+           if (var10 == 1 || var10 == var4 - 2) {
+               var11 = 3;
+           }
+           if (var10 == 2 || var10 == var4 - 3) {
+               var11 = 2;
+           }
+           if (var10 == 3 || var10 == var4 - 4) {
+               var11 = 1;
+           }
+           if (var10 == 4 || var10 == var4 - 5) {
+               var11 = 1;
+           }
+           if (var10 == 0) {
+               var0.setColor(var7);
+               var0.drawLine(var1 + var11, var2, var1 + var3 - var11, var2);
+           } else if (var10 == var4 - 1) {
+               var0.setColor(var7);
+               var0.drawLine(var1 + var11, var2 + var10, var1 + var3 - var11, var2 + var10);
+           } else {
+               var0.setColor(var7);
+               var0.drawLine(var1 + var11, var2 + var10, var1 + var11 + 1, var2 + var10);
+               var0.drawLine(var1 + var11 + 2, var2 + var10, var1 + var3 - var11 - 2, var2 + var10);
+               var0.setColor(var7);
+               var0.drawLine(var1 + var3 - var11 - 1, var2 + var10, var1 + var3 - var11, var2 + var10);
+           }
+       }
+       var0.setColor(var9);
    }
 
    static void queueTimedId(int var0, int var1) {

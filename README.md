@@ -3,7 +3,7 @@
 ![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
 
 > **🚧 Work in progress.** The code decompiles, compiles back to Java 1.1 bytecode, and the
-> rebuilt game boots in an emulator. **331 of 451 methods (73.39%) currently match the
+> rebuilt game boots in an emulator. **335 of 451 methods (74.28%) currently match the
 > original bytecode exactly**; the rest differ mainly because of how Gameloft's optimizer
 > rearranged the original. Matching the remaining methods, renaming variables and methods,
 > extracting constants, and writing Javadoc comments are actively underway. Live numbers are
@@ -16,7 +16,7 @@
 | ✅ | Decompile, then recompile to Java 1.1 bytecode | Done: all 8 classes compile |
 | ✅ | Emulator boot test (rebuild vs. original) | Done: same screen, pixel for pixel |
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
-| 🚧 | Bytecode matching | 331 of 451 methods (73.39%) |
+| 🚧 | Bytecode matching | 335 of 451 methods (74.28%) |
 | ✅ | Class names | 8 of 8 |
 | 🚧 | Field and method names | 891 of 927 (the rest are uncertain and kept as-is until their purpose is clear) |
 | ⬜ | Magic numbers to named constants, `switch` state labels | Not started |
@@ -154,7 +154,7 @@ and stores into local variables that are never read (Gameloft's optimizer left s
 Gameloft ran the compiled game through an optimizer, and its fingerprints match ProGuard's:
 inlined methods, `if (...) break;` merged into a single jump, reused local variables. So the
 rebuild has two stages, like the original: `scripts/rebuild.sh` compiles `src/` with javac into
-`build/rebuilt/`, then runs ProGuard 4.3 (December 2008, settings in `scripts/proguard.pro`)
+`build/rebuilt/`, then runs ProGuard 4.2 (March 2008, settings in `scripts/proguard.pro`)
 into `build/optimized/`. A method counts as matched if it is identical in either one; the
 report says which methods needed the ProGuard pass. Some methods still can't match, mostly
 where the optimizer inlined a method that the source no longer has as a separate method (its

@@ -458,7 +458,6 @@ final class Player extends Actor {
                               Actor var11 = null;
                               int var12 = 12288;
                               Actor.scratchInts[0] = 12288;
-                              boolean var13 = false;
                               boolean var14 = (var10.drawFlags & 1) == 0;
 
                               for (int var15 = 0; var15 < Game.activeActorCount; var15++) {
@@ -682,8 +681,6 @@ final class Player extends Actor {
 
                         if (var41) {
                            boolean var42 = (Actor.getSegmentFlags(var39.pathIndex, var39.pathSegmentIndex) & 32768) != 0;
-                           boolean var43 = false;
-                           boolean var44 = false;
                            boolean var45 = (var39.drawFlags & 1) == 0;
                            boolean var46 = var39.params[0] > 0;
                            boolean var47 = var39.isPressingBackward(true);
@@ -2056,7 +2053,6 @@ final class Player extends Actor {
                   }
                }
 
-               boolean var16 = false;
             }
          }
 
@@ -2796,7 +2792,6 @@ final class Player extends Actor {
 
       int var10001 = Actor.playerLinkActor.params[4];
       int var3 = var1;
-      boolean var4 = false;
       int var5 = var10001;
       if (var5 > 6) {
          var5 = 6;
@@ -2822,7 +2817,6 @@ final class Player extends Actor {
       Actor var3 = null;
       int var4 = 32768;
       Actor.scratchInts[0] = 32768;
-      boolean var5 = false;
       boolean var6 = (super.drawFlags & 1) == 0;
       if (!var1) {
          var6 = !var6;

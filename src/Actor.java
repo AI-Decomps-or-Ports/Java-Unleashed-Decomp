@@ -3414,8 +3414,6 @@ public class Actor extends Entity {
          if (this.velX == 0 && this.velY == 0 && (this.tileCollisionFlags & 4) == 0) {
             this.isUpdatingMotion = false;
          } else {
-            boolean var1 = false;
-            boolean var2 = false;
             int var3 = this.velX;
             int var4 = this.velY;
             int var5;
@@ -4204,9 +4202,6 @@ public class Actor extends Entity {
 
    public final boolean getPathTraversalDirection(int var1, int var2) {
       boolean var3 = this.pathForward;
-      boolean var4 = false;
-      boolean var5 = true;
-      short var9 = 512;
       int var10 = this.yFixed;
       int var11 = this.xFixed;
       if (var1 >= 0 && var2 >= 0) {
@@ -4214,8 +4209,7 @@ public class Actor extends Entity {
          scratchInts[1] = var11;
          scratchInts[2] = var10;
          if (!isWithinSegmentBounds(var11, var10, var1, var2)) {
-            boolean var13 = false;
-         } else {
+} else {
             writePositionAlongSegment(var11, var10, 512, var1, var2, var3);
             scratchInts[2] = scratchInts[1];
             scratchInts[1] = scratchInts[0];
@@ -4226,14 +4220,11 @@ public class Actor extends Entity {
                scratchInts[0] = this.pathSegmentIndex;
                scratchInts[1] = this.pathXFixed;
                scratchInts[2] = this.pathYFixed;
-               boolean var15 = false;
             } else {
-               boolean var14 = true;
-            }
+}
          }
       } else {
-         boolean var10000 = false;
-      }
+}
 
       if (scratchInts[2] < this.yFixed) {
          var3 = !var3;
@@ -4640,7 +4631,6 @@ public class Actor extends Entity {
               bossAuxiliaryActor.setAnim(var5, 0);
               bossAuxiliaryActor.xFixed = Game.updateRect[0] - 30720;
               int var10001 = this.params[1];
-              boolean var10002 = true;
               bossAuxiliaryActor.yFixed = 30720;
               bossAuxiliaryActor.velX = 1280;
               bossAuxiliaryActor.velY = 0;
@@ -4743,7 +4733,6 @@ public class Actor extends Entity {
                   this.velX = 2560;
                   this.velY = 0;
               }
-              boolean var16 = false;
               boolean var17;
               if (this.params[1] == 1 && this.params[25] == 0) {
                   var17 = actorOverlapsRect(bossAuxiliaryActor, Game.updateRect);
@@ -4770,7 +4759,6 @@ public class Actor extends Entity {
                   spawnAnimatedActor(1073741824, 7, 5, this.xFixed >> 8, this.yFixed >> 8, this.layer + 1, 0);
               }
               if (bossAuxiliaryActor.getAnim() == 56) {
-                  Actor var18 = bossAuxiliaryActor;
                   if (bossAuxiliaryActor.animationCompleted) {
                       bossAuxiliaryActor.setAnim(50, 0);
                   }
@@ -5175,7 +5163,6 @@ public class Actor extends Entity {
             }
          }
 
-         boolean var18 = false;
       }
 
       if (!this.S() && movingActorsOverlap(this, player) && this.state != 16 && this.state != 32 && this.state != 256) {
@@ -6528,7 +6515,6 @@ public class Actor extends Entity {
                                   ((Actor) player).writeWorldBoundsToScratch(0);
                               }
                               if (rectsOverlapScratch(scratchInts, 0, scratchInts, 4)) {
-                                  boolean var4 = false;
                                   int var5 = (this.yFixed + this.bbox[1] - 256) / 4096;
                                   if ((player.drawFlags & 1) != 0) {
                                       if (this.xFixed > scratchInts[0] + 256) {

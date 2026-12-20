@@ -205,4 +205,19 @@ class MatchFixTest {
         String n = norm(out);
         assertTrue(n.contains("s = (int[])(Object) r(); String t = (String)r(); s = (int[])(Object)r();"), out);
     }
+
+    @Test
+    void tidyDropsUnusedConstantLocalsAndInlinesReceiverTemps() {
+        String out = MatchFix.tidy("class T { static T[] a; void g(int x) {} void f() { T var10000 = a[0]; byte var0 = 72; var10000.g(72); int k = 3; g(k); } }");
+        String n = norm(out);
+        assertTrue(n.contains("void f() { a[0].g(72); int k = 3; g(k); }"), out);
+    }
+
+    @Test
+    void restoreMethodsPutsBackListedMethods() {
+        String before = "class T { void f() { int a = 1; } void g() { int b = 2; } }";
+        String after = "class T { void f() { } void g() { } }";
+        String out = norm(MatchFix.restoreMethods(after, before, java.util.Set.of("T.g()V")));
+        assertTrue(out.contains("void f() { }") && out.contains("int b = 2;"), out);
+    }
 }
