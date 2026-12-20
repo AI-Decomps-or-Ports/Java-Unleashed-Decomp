@@ -4236,7 +4236,114 @@ public final class Game extends GameLib implements Constants {
       instantiateLevelActor(-1, params);
    }
 
+   /** Binary-searches the x-sorted actor records for the player's position and spawns the records in view around it. Inlined by the original's optimizer. */
+   private static void scanLevelActors(short[][] params, int count) {
+      int var12 = 0;
+      int var13 = count - 1;
+      int var14 = count >> 1;
+      int var15 = 0;
+      int var16 = -1;
+
+      short[] var18 = null;
+
+      label345:
+      do {
+         var15++;
+         if ((var18 = params[var14]) != null) {
+            if (var16 == -1) {
+               int var19 = var18[4] << 8;
+               if (Actor.player.xFixed - var19 > viewWidth << 8) {
+                  var14 = ((var12 = var14) + var13) / 2;
+               } else if (Actor.player.xFixed - var19 < -(viewWidth << 8)) {
+                  var13 = var14;
+                  var14 = (var12 + var13) / 2;
+               } else {
+                  var16 = var14;
+               }
+            } else {
+               int var20 = var18[4] << 8;
+               int var21 = var18[5] << 8;
+               boolean var22 = var20 - Actor.player.xFixed > -(viewWidth << 8);
+               if (Actor.encounterZoneActor != null) {
+                  int var23 = Actor.player.xFixed - (viewWidth << 8);
+                  var22 = var20 > (Actor.encounterZoneActor.params[0] < var23 ? Actor.encounterZoneActor.params[0] : var23);
+               }
+
+               while (var22) {
+                  if (var18[2] != 106
+                     && var21 - Actor.player.yFixed > -(viewHeight << 8)
+                     && var21 - Actor.player.yFixed < viewHeight << 8
+                     && (var18[0] & 4) == 0
+                     && (var18[0] & 2) == 0) {
+                     Actor spawned = instantiateLevelActor(var14, var18);
+                     spawned = null;
+                  }
+
+                  if (--var14 < 0) {
+                     break;
+                  }
+
+                  if ((var18 = params[var14]) != null) {
+                     var20 = var18[4] << 8;
+                     var21 = var18[5] << 8;
+                  }
+
+                  var22 = var20 - Actor.player.xFixed > -(viewWidth << 8);
+                  if (Actor.encounterZoneActor != null) {
+                     int var25 = Actor.player.xFixed - (viewWidth << 8);
+                     var22 = var20 > (Actor.encounterZoneActor.params[0] < var25 ? Actor.encounterZoneActor.params[0] : var25);
+                  }
+               }
+
+               int var26 = var16;
+               short[] var27;
+               int var28 = (var27 = params[var26])[4] << 8;
+               int var29 = var27[5] << 8;
+               boolean var30 = var28 - Actor.player.xFixed < viewWidth << 8;
+               if (Actor.encounterZoneActor != null) {
+                  int var31 = Actor.player.xFixed + (viewWidth << 8);
+                  var30 = var28 < (Actor.encounterZoneActor.params[2] > var31 ? Actor.encounterZoneActor.params[2] : var31);
+               }
+
+               while (var30) {
+                  if (var27[2] != 106
+                     && var29 - Actor.player.yFixed > -(viewHeight << 8)
+                     && var29 - Actor.player.yFixed < viewHeight << 8
+                     && (var27[0] & 4) == 0
+                     && (var27[0] & 2) == 0) {
+                     Actor spawned = instantiateLevelActor(var26, var27);
+                     spawned = null;
+                  }
+
+                  if (++var26 > count - 1) {
+                     break label345;
+                  }
+
+                  if ((var27 = params[var26]) != null) {
+                     var28 = var27[4] << 8;
+                     var29 = var27[5] << 8;
+                  }
+
+                  var30 = var28 - Actor.player.xFixed < viewWidth << 8;
+                  if (Actor.encounterZoneActor != null) {
+                     int var33 = Actor.player.xFixed + (viewWidth << 8);
+                     var30 = var28 < (Actor.encounterZoneActor.params[2] > var33 ? Actor.encounterZoneActor.params[2] : var33);
+                  }
+               }
+               break;
+            }
+         } else {
+            var14++;
+         }
+      } while (var15 < count);
+   }
+
    private static void updateActorListsAndActors() {
+      updateActorLists();
+   }
+
+   /** Rebuilds the draw and update lists, spawning nearby actors, then updates and animates the active ones. Inlined by the original's optimizer. */
+   private static void updateActorLists() {
       try {
          actorDrawCount = 0;
          activeActorCount = 0;
@@ -4257,8 +4364,7 @@ public final class Game extends GameLib implements Constants {
             }
          }
 
-         int var2;
-         if ((var2 = GameLib.frameCount % actorScanFrameInterval) == 0) {
+         if (GameLib.frameCount % actorScanFrameInterval == 0) {
             if (regionActorCount > 0) {
                for (int var3 = 0; var3 < regionActorCount; var3++) {
                   short[] var4;
@@ -4279,103 +4385,7 @@ public final class Game extends GameLib implements Constants {
                }
             }
 
-            int var10 = levelActorParamCount;
-            short[][] var11 = levelActorParams;
-            int var12 = 0;
-            int var13 = var10 - 1;
-            int var14 = var10 >> 1;
-            int var15 = 0;
-            int var16 = -1;
-
-            label345:
-            do {
-               var15++;
-               short[] var18;
-               if ((var18 = var11[var14]) != null) {
-                  if (var16 != -1) {
-                     int var20 = var18[4] << 8;
-                     int var21 = var18[5] << 8;
-                     boolean var22 = var20 - Actor.player.xFixed > -(viewWidth << 8);
-                     if (Actor.encounterZoneActor != null) {
-                        int var23 = Actor.player.xFixed - (viewWidth << 8);
-                        var22 = var20 > (Actor.encounterZoneActor.params[0] < var23 ? Actor.encounterZoneActor.params[0] : var23);
-                     }
-
-                     while (var22) {
-                        if (var18[2] != 106
-                           && var21 - Actor.player.yFixed > -(viewHeight << 8)
-                           && var21 - Actor.player.yFixed < viewHeight << 8
-                           && (var18[0] & 4) == 0
-                           && (var18[0] & 2) == 0) {
-                           instantiateLevelActor(var14, var18);
-                        }
-
-                        if (--var14 < 0) {
-                           break;
-                        }
-
-                        if ((var18 = var11[var14]) != null) {
-                           var20 = var18[4] << 8;
-                           var21 = var18[5] << 8;
-                        }
-
-                        var22 = var20 - Actor.player.xFixed > -(viewWidth << 8);
-                        if (Actor.encounterZoneActor != null) {
-                           int var25 = Actor.player.xFixed - (viewWidth << 8);
-                           var22 = var20 > (Actor.encounterZoneActor.params[0] < var25 ? Actor.encounterZoneActor.params[0] : var25);
-                        }
-                     }
-
-                     int var26 = var16;
-                     short[] var27;
-                     int var28 = (var27 = var11[var26])[4] << 8;
-                     int var29 = var27[5] << 8;
-                     boolean var30 = var28 - Actor.player.xFixed < viewWidth << 8;
-                     if (Actor.encounterZoneActor != null) {
-                        int var31 = Actor.player.xFixed + (viewWidth << 8);
-                        var30 = var28 < (Actor.encounterZoneActor.params[2] > var31 ? Actor.encounterZoneActor.params[2] : var31);
-                     }
-
-                     while (var30) {
-                        if (var27[2] != 106
-                           && var29 - Actor.player.yFixed > -(viewHeight << 8)
-                           && var29 - Actor.player.yFixed < viewHeight << 8
-                           && (var27[0] & 4) == 0
-                           && (var27[0] & 2) == 0) {
-                           instantiateLevelActor(var26, var27);
-                        }
-
-                        if (++var26 > var10 - 1) {
-                           break label345;
-                        }
-
-                        if ((var27 = var11[var26]) != null) {
-                           var28 = var27[4] << 8;
-                           var29 = var27[5] << 8;
-                        }
-
-                        var30 = var28 - Actor.player.xFixed < viewWidth << 8;
-                        if (Actor.encounterZoneActor != null) {
-                           int var33 = Actor.player.xFixed + (viewWidth << 8);
-                           var30 = var28 < (Actor.encounterZoneActor.params[2] > var33 ? Actor.encounterZoneActor.params[2] : var33);
-                        }
-                     }
-                     break;
-                  }
-
-                  int var19 = var18[4] << 8;
-                  if (Actor.player.xFixed - var19 > viewWidth << 8) {
-                     var14 = ((var12 = var14) + var13) / 2;
-                  } else if (Actor.player.xFixed - var19 < -(viewWidth << 8)) {
-                     var13 = var14;
-                     var14 = (var12 + var13) / 2;
-                  } else {
-                     var16 = var14;
-                  }
-               } else {
-                  var14++;
-               }
-            } while (var15 < var10);
+            scanLevelActors(levelActorParams, levelActorParamCount);
 
             if (dynamicActorCount > 0) {
                for (int var34 = 0; var34 < 30; var34++) {
@@ -4460,20 +4470,18 @@ public final class Game extends GameLib implements Constants {
          }
 
          switch (screenOverlayState) {
-            case 2:
-               if (screenOverlayAmount < 60) {
-                  screenOverlayAmount++;
-                  break;
-               } else {
-                  screenOverlayState = 1;
-               }
-            default:
-               return;
             case 3:
                if (screenOverlayAmount > 0) {
                   screenOverlayAmount--;
                } else {
                   screenOverlayState = 0;
+               }
+               break;
+            case 2:
+               if (screenOverlayAmount < 60) {
+                  screenOverlayAmount++;
+               } else {
+                  screenOverlayState = 1;
                }
          }
       } catch (Exception var46) {
