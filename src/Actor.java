@@ -200,65 +200,69 @@ public class Actor extends Entity {
 
    final void updateVisibility() {
       this.visibilityFlags = 0;
-      if (player.xFixed - this.xFixed <= Game.viewWidth << 8 && player.xFixed - this.xFixed >= -(Game.viewWidth << 8)) {
-         if (this.type == 44 && this.state == 0) {
-            this.setAnim(this.params[0], 0);
+      if (player.xFixed - this.xFixed > Game.viewWidth << 8 || player.xFixed - this.xFixed < -(Game.viewWidth << 8)) {
+         return;
+      }
+
+      if (this.type == 44 && this.state == 0) {
+         this.setAnim(this.params[0], 0);
+      }
+
+      int[] var1;
+      int var2;
+      if (this.type == 37
+         || this.type == 38
+         || this.type == 40
+         || this.type == 39
+         || this.type == 43
+         || this.type == 57
+         || this.type == 47
+         || this.type == 48) {
+         var1 = this.updateBoundingBox();
+
+         for (var2 = 0; var2 < tempRect.length; var2++) {
+            tempRect[var2] = var1[var2];
          }
-
-         if (this.type != 37
-            && this.type != 38
-            && this.type != 40
-            && this.type != 39
-            && this.type != 43
-            && this.type != 57
-            && this.type != 47
-            && this.type != 48) {
-            if (super.sprite != null) {
-               try {
-                  super.sprite
-                     .getAFrameRect(
-                        GameLib.atLeastZero(this.getAnim(), 0),
-                        GameLib.atLeastZero(this.getClampedAFrame(), 0),
-                        super.sprite
-                              .getFrameRectCount(
-                                 super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.getClampedAFrame(), 0))
-                              )
-                           - 1,
-                        tempRect,
-                        super.drawFlags
-                     );
-                  tempRect[2] = tempRect[2] + tempRect[0];
-                  tempRect[3] = tempRect[3] + tempRect[1];
-                  tempRect[0] = this.xFixed + (tempRect[0] << 8);
-                  tempRect[2] = this.xFixed + (tempRect[2] << 8);
-                  tempRect[1] = this.yFixed + (tempRect[1] << 8);
-                  tempRect[3] = this.yFixed + (tempRect[3] << 8);
-               } catch (Exception var4) {
-                  System.out.println("error in screen test act id = " + this.actorId);
-                  var4.printStackTrace();
-               }
-            }
-         } else {
-            int[] var1 = this.updateBoundingBox();
-
-            for (int var2 = 0; var2 < tempRect.length; var2++) {
-               tempRect[var2] = var1[var2];
+      } else {
+         if (super.sprite != null) {
+            try {
+               super.sprite
+                  .getAFrameRect(
+                     GameLib.atLeastZero(this.getAnim(), 0),
+                     GameLib.atLeastZero(this.getClampedAFrame(), 0),
+                     super.sprite
+                           .getFrameRectCount(
+                              super.sprite.getAFrameFrame(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.getClampedAFrame(), 0))
+                           )
+                        - 1,
+                     tempRect,
+                     super.drawFlags
+                  );
+               tempRect[2] += tempRect[0];
+               tempRect[3] += tempRect[1];
+               tempRect[0] = this.xFixed + (tempRect[0] << 8);
+               tempRect[2] = this.xFixed + (tempRect[2] << 8);
+               tempRect[1] = this.yFixed + (tempRect[1] << 8);
+               tempRect[3] = this.yFixed + (tempRect[3] << 8);
+            } catch (Exception var4) {
+               System.out.println("error in screen test act id = " + this.actorId);
+               var4.printStackTrace();
             }
          }
+      }
 
-         if (rectsOverlap(tempRect, Game.updateRect)) {
+      if (rectsOverlap(tempRect, Game.updateRect)) {
+         this.visibilityFlags |= 1;
+      }
+
+      if (pointInRect(this.xFixed, this.yFixed, Game.nearRect)) {
+         this.visibilityFlags |= 2;
+      }
+
+      if ((this.type == 47 || this.type == 43 || this.type == 57 || this.type == 48 || this.type == 40) && rectsOverlap(tempRect, Game.nearRect)) {
+         this.visibilityFlags |= 2;
+         if (this.type == 43 || this.type == 57) {
             this.visibilityFlags |= 1;
-         }
-
-         if (pointInRect(this.xFixed, this.yFixed, Game.nearRect)) {
-            this.visibilityFlags |= 2;
-         }
-
-         if ((this.type == 47 || this.type == 43 || this.type == 57 || this.type == 48 || this.type == 40) && rectsOverlap(tempRect, Game.nearRect)) {
-            this.visibilityFlags |= 2;
-            if (this.type == 43 || this.type == 57) {
-               this.visibilityFlags |= 1;
-            }
          }
       }
    }
@@ -2593,63 +2597,72 @@ public class Actor extends Entity {
 
    final void advanceAnimation(int var1) {
       this.animationCompleted = false;
-      if (super.sprite != null) {
-         if (super.aframeTimer >= 0) {
-            if ((super.drawFlags & 536870912) == 0) {
-               if (this.getAnim() >= 0) {
-                  super.aframeTimer += var1;
-                  int var2;
-                  if ((var2 = this.getAFrameDurationMs()) > super.aframeTimer && (super.drawFlags & 33554432) != 0) {
-                     this.moveWithCollisionChecks();
-                  }
+      if (super.sprite == null) {
+         return;
+      }
 
-                  while (super.aframeTimer >= var2) {
-                     super.aframeTimer -= var2;
-                     int var3 = this.getAFrame();
-                     if ((super.drawFlags & 8192) == 0) {
-                        var3++;
-                     } else {
-                        var3--;
-                     }
+      if (super.aframeTimer < 0) {
+         return;
+      }
 
-                     if (var3 < this.getAFrameCount() && var3 >= 0) {
-                        this.setAFrame(var3);
-                        this.updateBoundingBox();
-                        if ((super.drawFlags & 33554432) != 0) {
-                           this.moveWithCollisionChecks();
-                        }
-                     } else {
-                        this.animationCompleted = true;
-                        if ((super.drawFlags & 4096) != 0) {
-                           if ((super.drawFlags & 8192) == 0) {
-                              this.setAFrame(var3 - 1);
-                           } else {
-                              this.setAFrame(0);
-                           }
-                        } else {
-                           if ((super.drawFlags & 8192) == 0) {
-                              this.setAFrame(0);
-                           } else {
-                              this.setAFrame(var3 - 1);
-                           }
+      if ((super.drawFlags & 536870912) != 0) {
+         return;
+      }
 
-                           this.aframeOffsetXFixed = 0;
-                           this.aframeOffsetYFixed = 0;
-                           this.updateBoundingBox();
-                        }
+      if (this.getAnim() < 0) {
+         return;
+      }
 
-                        if ((super.drawFlags & 33554432) != 0) {
-                           this.moveWithCollisionChecks();
-                        }
-                     }
-                  }
+      super.aframeTimer += var1;
+      int var2;
+      if ((var2 = this.getAFrameDurationMs()) > super.aframeTimer && (super.drawFlags & 33554432) != 0) {
+         this.moveWithCollisionChecks();
+      }
 
-                  if ((this.flags & 16384) != 0 && player.attachedActor == this && player.state == 3) {
-                     player.yFixed = this.yFixed + this.bbox[1] - 256;
-                  }
+      int var3;
+      while (super.aframeTimer >= var2) {
+         super.aframeTimer -= var2;
+         var3 = this.getAFrame();
+         if ((super.drawFlags & 8192) == 0) {
+            var3++;
+         } else {
+            var3--;
+         }
+
+         if (var3 >= this.getAFrameCount() || var3 < 0) {
+            this.animationCompleted = true;
+            if ((super.drawFlags & 4096) != 0) {
+               if ((super.drawFlags & 8192) == 0) {
+                  this.setAFrame(var3 - 1);
+               } else {
+                  this.setAFrame(0);
                }
+            } else {
+               if ((super.drawFlags & 8192) == 0) {
+                  this.setAFrame(0);
+               } else {
+                  this.setAFrame(var3 - 1);
+               }
+
+               this.aframeOffsetXFixed = 0;
+               this.aframeOffsetYFixed = 0;
+               this.updateBoundingBox();
+            }
+
+            if ((super.drawFlags & 33554432) != 0) {
+               this.moveWithCollisionChecks();
+            }
+         } else {
+            this.setAFrame(var3);
+            this.updateBoundingBox();
+            if ((super.drawFlags & 33554432) != 0) {
+               this.moveWithCollisionChecks();
             }
          }
+      }
+
+      if ((this.flags & 16384) != 0 && player.attachedActor == this && player.state == 3) {
+         player.yFixed = this.yFixed + this.bbox[1] - 256;
       }
    }
 
@@ -3382,137 +3395,139 @@ public class Actor extends Entity {
    }
 
    public final void moveWithCollisionChecks() {
-      if (!this.isUpdatingMotion) {
-         this.isUpdatingMotion = true;
-         if (this.type == 196608) {
-            if (player.isFollowingPath()) {
-               player.advanceAlongPath();
-               this.isUpdatingMotion = false;
-               return;
-            }
+      if (this.isUpdatingMotion) {
+         return;
+      }
 
-            if (player.state == 5 || player.state == 16 && (player.stateArg & 2048) != 0) {
-               this.isUpdatingMotion = false;
-               return;
-            }
-         } else if (this.pathIndex >= 0 && (super.drawFlags & 2048) != 0) {
-            this.advanceAlongPath(this.pathSpeedFixed, 0);
+      this.isUpdatingMotion = true;
+      if (this.type == 196608) {
+         if (player.isFollowingPath()) {
+            player.advanceAlongPath();
             this.isUpdatingMotion = false;
             return;
          }
 
-         if (this.velX == 0 && this.velY == 0 && (this.tileCollisionFlags & 4) == 0) {
+         if (player.state == 5 || player.state == 16 && (player.stateArg & 2048) != 0) {
             this.isUpdatingMotion = false;
-         } else {
-            int var3 = this.velX;
-            int var4 = this.velY;
-            int var5;
-            if ((var5 = Math.abs(var3)) < Math.abs(var4)) {
-               var5 = Math.abs(var4);
+            return;
+         }
+      } else if (this.pathIndex >= 0 && (super.drawFlags & 2048) != 0) {
+         this.advanceAlongPath(this.pathSpeedFixed, 0);
+         this.isUpdatingMotion = false;
+         return;
+      }
+
+      if (this.velX == 0 && this.velY == 0 && (this.tileCollisionFlags & 4) == 0) {
+         this.isUpdatingMotion = false;
+      } else {
+         int var3 = this.velX;
+         int var4 = this.velY;
+         int var5;
+         if ((var5 = Math.abs(var3)) < Math.abs(var4)) {
+            var5 = Math.abs(var4);
+         }
+
+         short var6 = 3840;
+         short var7 = 3840;
+         int var8 = var5 / 3840;
+         int var9 = this.xFixed;
+         int var10 = this.yFixed;
+         int var11 = var9;
+         if (this.type == 196608) {
+            if (player.tryAttachToPath()) {
+               var8 = -1;
+               Player.excludedPathSegmentKey = -1;
+            } else {
+               Player.excludedPathSegmentKey |= 65535;
             }
 
-            short var6 = 3840;
-            short var7 = 3840;
-            int var8 = var5 / 3840;
-            int var9 = this.xFixed;
-            int var10 = this.yFixed;
-            int var11 = var9;
+            if (var8 < 0) {
+               this.isUpdatingMotion = false;
+               return;
+            }
+         }
+
+         for (int var12 = 0; var12 < var8 + 1; var12++) {
+            int var13 = var6;
+            if (var3 < 0) {
+               var13 = -var6;
+            }
+
+            if (Math.abs(var3) < Math.abs(var13)) {
+               var13 = var3;
+            }
+
+            var3 -= var13;
+            this.xFixed += var13;
+            int var14 = var7;
+            if (var4 < 0) {
+               var14 = -var7;
+            }
+
+            if (Math.abs(var4) < Math.abs(var14)) {
+               var14 = var4;
+            }
+
+            var4 -= var14;
+            this.yFixed += var14;
+            this.sampleTileCollisions();
             if (this.type == 196608) {
-               if (player.tryAttachToPath()) {
-                  var8 = -1;
-                  Player.excludedPathSegmentKey = -1;
-               } else {
-                  Player.excludedPathSegmentKey |= 65535;
+               if (!player.resolveMovementStep()) {
+                  break;
                }
-
-               if (var8 < 0) {
-                  this.isUpdatingMotion = false;
-                  return;
-               }
-            }
-
-            for (int var12 = 0; var12 < var8 + 1; var12++) {
-               int var13 = var6;
-               if (var3 < 0) {
-                  var13 = -var6;
-               }
-
-               if (Math.abs(var3) < Math.abs(var13)) {
-                  var13 = var3;
-               }
-
-               var3 -= var13;
-               this.xFixed += var13;
-               int var14 = var7;
-               if (var4 < 0) {
-                  var14 = -var7;
-               }
-
-               if (Math.abs(var4) < Math.abs(var14)) {
-                  var14 = var4;
-               }
-
-               var4 -= var14;
-               this.yFixed += var14;
-               this.sampleTileCollisions();
-               if (this.type == 196608) {
-                  if (!player.resolveMovementStep()) {
-                     break;
-                  }
-               } else {
-                  if ((super.drawFlags & 2048) != 0 && this.tryAttachToPath()) {
-                     break;
-                  }
-
-                  this.resolveTileCollisions();
-                  if ((this.flags & 1024) != 0 && player.attachedActor == this) {
-                     player.xFixed = player.xFixed + (this.xFixed - var9);
-                     player.yFixed = player.yFixed + (this.yFixed - var10);
-                  }
-               }
-
-               if (this.velX == 0) {
-                  var3 = 0;
-                  var6 = 0;
-               }
-
-               if (this.velY == 0) {
-                  var4 = 0;
-                  var7 = 0;
-               }
-
-               if (var3 == 0 && var4 == 0) {
+            } else {
+               if ((super.drawFlags & 2048) != 0 && this.tryAttachToPath()) {
                   break;
                }
 
-               var9 = this.xFixed;
-               var10 = this.yFixed;
-            }
-
-            if (this.xFixed != var11 && this.type == 196608) {
-               collisionProbeActor.copyCollisionStateFrom(this);
-               collisionProbeActor.tileCollisionFlags = 33;
-               collisionProbeActor.velX = collisionProbeActor.xFixed - var11;
-               int var15 = 256;
-               if (256 > Math.abs(collisionProbeActor.velX)) {
-                  var15 = Math.abs(collisionProbeActor.velX);
-               }
-
-               int var16 = collisionProbeActor.velX;
-               int var17 = -(collisionProbeActor.velX < 0 ? -1 : (var16 > 0 ? 1 : 0)) * var15;
-               collisionProbeActor.xFixed += var17;
-               int var18 = collisionProbeActor.xFixed;
-               collisionProbeActor.velY = 0;
-               collisionProbeActor.pathIndex = -1;
-               collisionProbeActor.sampleTileCollisions();
-               collisionProbeActor.resolveTileCollisions();
-               if (var18 != collisionProbeActor.xFixed) {
-                  this.xFixed = collisionProbeActor.xFixed;
+               this.resolveTileCollisions();
+               if ((this.flags & 1024) != 0 && player.attachedActor == this) {
+                  player.xFixed = player.xFixed + (this.xFixed - var9);
+                  player.yFixed = player.yFixed + (this.yFixed - var10);
                }
             }
 
-            this.isUpdatingMotion = false;
+            if (this.velX == 0) {
+               var3 = 0;
+               var6 = 0;
+            }
+
+            if (this.velY == 0) {
+               var4 = 0;
+               var7 = 0;
+            }
+
+            if (var3 == 0 && var4 == 0) {
+               break;
+            }
+
+            var9 = this.xFixed;
+            var10 = this.yFixed;
          }
+
+         if (this.xFixed != var11 && this.type == 196608) {
+            collisionProbeActor.copyCollisionStateFrom(this);
+            collisionProbeActor.tileCollisionFlags = 33;
+            collisionProbeActor.velX = collisionProbeActor.xFixed - var11;
+            int var15 = 256;
+            if (256 > Math.abs(collisionProbeActor.velX)) {
+               var15 = Math.abs(collisionProbeActor.velX);
+            }
+
+            int var16 = collisionProbeActor.velX;
+            int var17 = -(collisionProbeActor.velX < 0 ? -1 : (var16 > 0 ? 1 : 0)) * var15;
+            collisionProbeActor.xFixed += var17;
+            int var18 = collisionProbeActor.xFixed;
+            collisionProbeActor.velY = 0;
+            collisionProbeActor.pathIndex = -1;
+            collisionProbeActor.sampleTileCollisions();
+            collisionProbeActor.resolveTileCollisions();
+            if (var18 != collisionProbeActor.xFixed) {
+               this.xFixed = collisionProbeActor.xFixed;
+            }
+         }
+
+         this.isUpdatingMotion = false;
       }
    }
 
@@ -3522,7 +3537,9 @@ public class Actor extends Entity {
       int var5 = this.xFixed;
       int var6 = this.yFixed;
       int var7 = 0;
-      if (var1 > 0 && this.pathIndex >= 0) {
+      if (var1 <= 0 || this.pathIndex < 0) {
+         return 0;
+      } else {
          writePositionAlongSegment(this.pathXFixed, this.pathYFixed, var1, this.pathIndex, this.pathSegmentIndex, this.pathForward);
          int var8 = scratchInts[0] - this.pathXFixed;
          int var9 = scratchInts[1] - this.pathYFixed;
@@ -3608,8 +3625,8 @@ public class Actor extends Entity {
                   this.yFixed = this.pathYFixed;
                   int var19 = var1 - approxDistance(var3 - this.pathXFixed, var4 - this.pathYFixed) + this.pathSlopeAccelerationFixed;
                   if ((this.flags & 1024) != 0 && player.attachedActor == this) {
-                     player.xFixed = player.xFixed + (this.xFixed - var5);
-                     player.yFixed = player.yFixed + (this.yFixed - var6);
+                     player.xFixed += (this.xFixed - var5);
+                     player.yFixed += (this.yFixed - var6);
                   }
 
                   int var20 = this.advanceAlongPath(var19, var2);
@@ -3618,9 +3635,9 @@ public class Actor extends Entity {
                }
 
                if ((this.tileCollisionFlags & 3) != 0) {
-                  this.bbox[3] = this.bbox[3] - 512;
+                  this.bbox[3] -= 512;
                   this.sampleTileCollisions();
-                  this.bbox[3] = this.bbox[3] + 512;
+                  this.bbox[3] += 512;
                   if (this.type == 196608) {
                      player.resolveGroundContact();
                   }
@@ -3662,14 +3679,12 @@ public class Actor extends Entity {
             }
 
             if ((this.flags & 1024) != 0 && player.attachedActor == this) {
-               player.xFixed = player.xFixed + (this.xFixed - var5);
-               player.yFixed = player.yFixed + (this.yFixed - var6);
+               player.xFixed += (this.xFixed - var5);
+               player.yFixed += (this.yFixed - var6);
             }
 
             return var7;
          }
-      } else {
-         return 0;
       }
    }
 
