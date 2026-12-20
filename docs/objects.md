@@ -54,7 +54,7 @@ loader. It does not imply that a level record of that number is valid.
 | 42 | 10 | Segmented swinging attachment | `Actor.updateSwingingActor()`, `Actor.positionActorAtAngle(Actor)`, `Actor.drawActor()` |
 | 43 | — | Identity unverified; special bounds and visibility handling | `Actor.updateBoundingBox()`, `Actor.updateVisibility()`, `Actor.drawActor()` |
 | 44 | 12 | Moving/collapsing platform | `Actor.updateMovingPlatform()`, `Actor.handleActorCollisions()` |
-| 45 | 13 | Upward carrying/lifting object | `Actor.ad()`, `Actor.handleActorCollisions()` |
+| 45 | 13 | Upward carrying/lifting object | `Actor.updateLiftingActor()`, `Actor.handleActorCollisions()` |
 | 47 | — | Damageable support/obstacle (exact identity unverified) | `Actor.onActorInteraction(Actor, int)`, `Actor.updateBoundingBox()`, `Actor.handleActorCollisions()` |
 | 48 | 20 | Enemy-group encounter controller | `Actor.updateEncounterZone()`, `Actor.drawActor()` |
 | 49 | — | Transient animated effect, sometimes damaging | `Actor.updateEffectActor()`, `Actor.handleActorCollisions()` |
@@ -62,28 +62,28 @@ loader. It does not imply that a level record of that number is valid.
 | 51 | 26 | Checkpoint | `Actor.updateCheckpointTrigger()` |
 | 52 | 7 (variant) | Ring-reward activation object | `Actor.updateRingRewardPickup()` |
 | 53 | 27 | Bounded moving platform/obstacle | `Actor.updateCrushingPlatform()`, `Actor.handleActorCollisions()` |
-| 54 | 28 | Touch hazard (appearance unverified) | `Actor.H()` |
-| 55 | 30 (usual variant) | Boss encounter actor | `Actor.updateScrollingBoss()`, `Actor.L()`, `Actor.M()`, `Actor.onActorInteraction(Actor, int)` |
+| 54 | 28 | Touch hazard (appearance unverified) | `Actor.updateTouchHazard()` |
+| 55 | 30 (usual variant) | Boss encounter actor | `Actor.updateScrollingBoss()`, `Actor.prepareScrollingBossState()`, `Actor.updateScrollingBossEncounterStates()`, `Actor.onActorInteraction(Actor, int)` |
 | 56 | 31 | Identity unverified; no active type-specific update | `Actor.initFromParams(short[])`, `Actor.updateActor()` |
 | 57 | — | Referenced type; unverified | `Actor.updateBoundingBox()`, `Actor.drawActor()` |
-| 58 | — | Encounter falling hazard | `Actor.N()`, `Actor.spawnType58Actors()` |
-| 59 | — | Encounter moving hazard | `Actor.P()` |
-| 60 | — | Linked boss companion | `Actor.Q()`, `Actor.createBossAuxiliaryActor()` |
+| 58 | — | Encounter falling hazard | `Actor.updateEncounterFallingHazard()`, `Actor.spawnBossFallingHazards()` |
+| 59 | — | Encounter moving hazard | `Actor.updateEncounterHorizontalHazard()` |
+| 60 | — | Linked boss companion | `Actor.updateBossAuxiliaryActor()`, `Actor.createBossAuxiliaryActor()` |
 | 61 | 30 (variant) | Camera-relative animated sprite | `Actor.updateParallaxPosition()` |
-| 62 | 34 | Encounter activation/synchronization object | `Actor.J()` |
-| 63 | — | Falling-hazard emitter | `Actor.ak()` |
+| 62 | 34 | Encounter activation/synchronization object | `Actor.updateEncounterSwitch()` |
+| 63 | — | Falling-hazard emitter | `Actor.updateFallingHazardEmitter()` |
 | 64 | — | Falling hazard | `Actor.updateFallingActor()` |
-| 65 | — | Animated moving hazard/projectile | `Actor.am()` |
+| 65 | — | Animated moving hazard/projectile | `Actor.updateProjectile()` |
 | 68 | — | Dynamic task-dialog display actor | `Game.showTaskDialog(int, int)` |
 | 99 | — | Display helper actor | `Actor(int, int, int, int)`, `Actor.drawActor()` |
 | 65537 | 1, 37 | Spring/launch object | `Actor.updatePlayerLauncher()`, `Actor.handleActorCollisions()` |
-| 65538 | 11 (usual variants) | Breakable interactable (specific visual identity unverified) | `Actor.I()`, `Actor.onActorInteraction(Actor, int)` |
+| 65538 | 11 (usual variants) | Breakable interactable (specific visual identity unverified) | `Actor.updateBreakableActor()`, `Actor.onActorInteraction(Actor, int)` |
 | 65539 | 14 | Boss encounter actor | `Actor.updateLaserBoss()`, `Actor.prepareBossState()`, `Actor.onActorInteraction(Actor, int)` |
 | 65540 | — | Initialized but no established active behavior | `Actor.initFromParams(short[])` |
-| 65542 | 4; normalized 39 | Patrolling enemy | `Actor.T()`, `Actor.onActorInteraction(Actor, int)` |
+| 65542 | 4; normalized 39 | Patrolling enemy | `Actor.updatePatrollingEnemy()`, `Actor.onActorInteraction(Actor, int)` |
 | 65543 | 6 | Ring and other reward collectibles | `Actor.updateCollectibleState()`, `Actor.onActorInteraction(Actor, int)` |
-| 65545 | 38 | Leaping enemy | `Actor.V()`, `Actor.onActorInteraction(Actor, int)` |
-| 65547 | 17 | Tether / hook attachment | `Actor.updatePlayerLinkActor(Actor)`, `Actor.d(Actor)` |
+| 65545 | 38 | Leaping enemy | `Actor.updateLeapingEnemy()`, `Actor.onActorInteraction(Actor, int)` |
+| 65547 | 17 | Tether / hook attachment | `Actor.updatePlayerLinkActor(Actor)`, `Actor.attachPlayerLinkToActor(Actor)` |
 | 65548 | 39 | Input alias normalized to enemy type 65542 | `Actor.initFromParams(short[])` |
 | 196608 | 0, 19 | Player | `Player.updateActor()`, `Player.setPlayerState(int, int)` |
 | 1073741824 | — | Transient animated effect | `Actor.updateEffectActor()`, `Actor.drawActor()` |
@@ -101,7 +101,7 @@ kind. These distinctions come from `Game.instantiateLevelActor(int, short[])`, n
 | Type | Observed states | Parameter roles and evidence |
 | --- | --- | --- |
 | 65537 — spring/launch object | No meaningful separate state switch in `Actor.updatePlayerLauncher()`; the launch and rearm status is kept in parameters. | Authored: p[0] orientation, p[1] animation variant, p[2–3] launch components, p[4] layer, p[5–6] launch modifiers. Runtime: params[0] variant, [1–2] launch components, [3–4] animation selectors, [5] player destination state, [6–7] initialization/rearm flags, [8–9] launch modifiers. The contact path changes the player's velocity/animation and state. |
-| 65538 — breakable interactable | 0 setup; 1 enabled and interacts with a player hit; 3 reset after leaving its operating area. No distinct state 2 handler was found. | Authored p[0] orientation and p[1] animation variant. `Actor.I()` initializes and gates interaction; `Actor.onActorInteraction(Actor, int)` reacts to hits. This supports a breakable object label; whether it is a particular item box is unverified. |
+| 65538 — breakable interactable | 0 setup; 1 enabled and interacts with a player hit; 3 reset after leaving its operating area. No distinct state 2 handler was found. | Authored p[0] orientation and p[1] animation variant. `Actor.updateBreakableActor()` initializes and gates interaction; `Actor.onActorInteraction(Actor, int)` reacts to hits. This supports a breakable object label; whether it is a particular item box is unverified. |
 | 65543 — collectible | 1 selects reward/animation; 2 interactive (including scattered/bouncing and attracted rings); 4 collected animation/cleanup; 8 noninteractive reward display. | Authored p[0] orientation, p[1] variant, p[2] layer; optional p[3–5] repeat count and positional increment metadata read by `Game.instantiateLevelActor(int, short[])`. Runtime params[0] variant, [1] reward kind, [2] scattered flag, [3] age, [4] gravity-related value, [5] display flag, [6] attraction flag, [7–9] repeat metadata. `Actor.updateCollectibleState()` chooses reward and contact mode; `Actor.onActorInteraction(Actor, int)` actually changes player resources. |
 | 51 — checkpoint | 0 inactive (contact saves); 1 activation animation; 2 activated. | Authored p[0] orientation, p[1] initial animation/activation variant, p[2] layer. `Actor.updateCheckpointTrigger()` calls `Game.saveCheckpointState()` on activation; the latter saves player and actor-record status for restart. |
 | 52 — ring-reward object | 0 waits for contact; 1 activation animation and reward; 2 cleanup. | p[0] orientation and p[2] layer; record p[1] selects this special type in the loader, but its update chooses animations directly. `Actor.updateRingRewardPickup()` calls `Player.scatterRingsOrUseProtection(int, int, int)` with a positive reward amount, which creates dynamic collectible actors rather than subtracting held rings. Visual identity unverified. |
@@ -137,26 +137,26 @@ source-established goal mechanism; a specific signpost or goal sprite is
 | 41 — contact-animated object | 0 idle; 1 contact-triggered animation; 2 waits/rearms. | p[0] orientation, p[1] base animation, p[2] layer. Overlap and animation completion checks in `Actor.updateProximityAnimation()` establish its behavior, not its visual identity. |
 | 42 — swinging attachment | 0 available to attach; 1 attached player follows segmented swinging actor; 2 resets. | Authored p[0] base animation, p[2] layer, p[3] segment count, p[4] palette, p[5] initial swing direction. Runtime parameters include [6] angular value, [7] player segment selection, [8] angular step, [9] swing direction, [10] reset counter. `Actor.updateSwingingActor()`, `Actor.positionActorAtAngle(Actor)` and `Actor.drawChain(Graphics)` (called by `Actor.drawActor()`) provide evidence. |
 | 44 — moving/collapsing platform | 0 setup; 1 wait; 2 movement; 3 collapse/removal. | Authored p[0] animation variant, p[3] axis, p[4] speed, p[5] wait, p[6] travel amount. Runtime [7–8] reference coordinates, [9] counter. `Actor.updateMovingPlatform()` updates position/duration; `Actor.handleActorCollisions()` attaches the player on contact. |
-| 45 — lifting object | 1 setup; 2 idle; 4 carries player (moves upward if no boss actor exists); 8 disappear/reset; 16 return animation. | Authored p[1] carry duration, p[2] layer. Runtime [0] duration, [1–2] original position, [3] elapsed counter. `Actor.ad()` and `Actor.handleActorCollisions()` maintain attachment and release. Exact object identity unverified. |
+| 45 — lifting object | 1 setup; 2 idle; 4 carries player (moves upward if no boss actor exists); 8 disappear/reset; 16 return animation. | Authored p[1] carry duration, p[2] layer. Runtime [0] duration, [1–2] original position, [3] elapsed counter. `Actor.updateLiftingActor()` and `Actor.handleActorCollisions()` maintain attachment and release. Exact object identity unverified. |
 | 53 — moving platform/obstacle | 0 initializes; 1 travels/reverses and can carry the player. | Authored p[1–4] movement rectangle, p[5] movement axis, p[6] direction, p[7] speed, p[8] layer. Runtime [0–3] bounds, [4] axis, [5] direction, [6] speed. `Actor.updateCrushingPlatform()` and `Actor.handleActorCollisions()` provide movement, attachment and crush/contact handling. |
 | 61 — camera-relative sprite | No state-specific branch. | p[0] orientation and p[1] animation; runtime [2–3] original position in pixels. `Actor.updateParallaxPosition()` uses ordinary sprite update and camera-relative position. |
-| 65547 — tether attachment | 0 hidden; 1 extending/moving; 2 returning; 3 anchored/pulling the player; 4 attachment transfer. | `Actor.initFromParams(short[])` copies its payload; runtime [3] is launch-angle-related, also transferred to player parameters. Other roles unverified. `Actor.updatePlayerLinkActor(Actor)` and `Actor.d(Actor)` apply position/contact to the tether; corresponding player attachment behavior is in `Player.updateActor()`. |
+| 65547 — tether attachment | 0 hidden; 1 extending/moving; 2 returning; 3 anchored/pulling the player; 4 attachment transfer. | `Actor.initFromParams(short[])` copies its payload; runtime [3] is launch-angle-related, also transferred to player parameters. Other roles unverified. `Actor.updatePlayerLinkActor(Actor)` and `Actor.attachPlayerLinkToActor(Actor)` apply position/contact to the tether; corresponding player attachment behavior is in `Player.updateActor()`. |
 
 ## Enemies and other hazards
 
 | Type | Observed states | Parameter roles and evidence |
 | --- | --- | --- |
-| 65542 — patrolling enemy | 1024 initialization; 1 patrol; 2 turn; 4 windup; 8 active movement/attack; 16 defeated knockback; 32 finish/removal; 64 return toward path; 128 recovery; 256 hit reaction; 512 combat reaction; 2048 recovery. | Authored p[0] orientation, p[1] variant, p[2–5] patrol region, p[6] layer, p[7–8] group/order identifiers, p[9] durability. Runtime [0–5] region and boundaries, [6–7] reference/return position, [8–15, 22–24] animation selectors, [16–17] group/order, [18] hit capacity, [21] special encounter flag. `Actor.T()` governs update; `Actor.onActorInteraction(Actor, int)` changes durability/state; `Actor.updateEncounterZone()` consumes group/order information. |
-| 65545 — leaping enemy | 1 waits; 2 leap or hit movement; 4 defeat animation. | Authored p[0] orientation, p[2–5] activation/movement region, p[6] layer. Runtime [0–3] region, [4] defeat/hit flag. `Actor.V()` and `Actor.onActorInteraction(Actor, int)` establish leap and hit reactions. Specific species or enemy name unverified. |
+| 65542 — patrolling enemy | 1024 initialization; 1 patrol; 2 turn; 4 windup; 8 active movement/attack; 16 defeated knockback; 32 finish/removal; 64 return toward path; 128 recovery; 256 hit reaction; 512 combat reaction; 2048 recovery. | Authored p[0] orientation, p[1] variant, p[2–5] patrol region, p[6] layer, p[7–8] group/order identifiers, p[9] durability. Runtime [0–5] region and boundaries, [6–7] reference/return position, [8–15, 22–24] animation selectors, [16–17] group/order, [18] hit capacity, [21] special encounter flag. `Actor.updatePatrollingEnemy()` governs update; `Actor.onActorInteraction(Actor, int)` changes durability/state; `Actor.updateEncounterZone()` consumes group/order information. |
+| 65545 — leaping enemy | 1 waits; 2 leap or hit movement; 4 defeat animation. | Authored p[0] orientation, p[2–5] activation/movement region, p[6] layer. Runtime [0–3] region, [4] defeat/hit flag. `Actor.updateLeapingEnemy()` and `Actor.onActorInteraction(Actor, int)` establish leap and hit reactions. Specific species or enemy name unverified. |
 | 48 — enemy-group controller | 0 watches group/region; 1 appearance; 2 completion/retry; 3 fade/cleanup. | Authored p[1–4] region geometry, p[5] group/limit, p[6] layer. Runtime [0–3] region, [4–5] group progression/limit, [7] count, [8–15] display/position bookkeeping. `Actor.updateEncounterZone()` references enemy params[16–17] and handles progression. |
 | 49 — transient effect | No separate state switch; removes when animation completes. | Constructed through `Actor.spawnAnimatedActor(int, int, int, int, int, int, int)` with animation/position/display inputs. `Actor.updateEffectActor()` handles cleanup, and the flag-gated `Actor.collideWithLinkedActors()` path can damage a linked actor or the player on contact with a type-49 actor. |
 | 50 — moving hazard | 0 waits for activation and can hurt on contact; 1 starts animation; 2 moves. Contact in states 1 or 2 enters the player death state directly. | Authored p[1–4] region geometry and p[5] layer, runtime [0–3] bounds. `Actor.updateRegionHazard()` checks region and contact, calls player hit handling in state 0, and sets player state 20 in states 1/2. |
-| 54 — touch hazard | 0 setup; 2 active contact hazard. | p[0] orientation and p[1] animation variant. Other roles unverified. `Actor.H()` checks overlap, hurts the player and includes stage-dependent cleanup. |
-| 58 — falling hazard | 1 setup/linked-group selection; 2 waits for encounter; 4 activation; 8 travel; 16 impact animation; 32 cleanup/group completion; 64 finished/hidden. | Authored/creation p[0] animation and p[1] linked group index or sentinel. `Actor.N()` handles movement and group participation; `Actor.spawnType58Actors()` creates linked hazards. |
-| 59 — moving hazard | 1 setup; 2 waits for encounter; 4 activation; 8 movement/contact; 32 cleanup; 64 terminal. | Creation p[0] animation, p[1] direction. `Actor.P()` provides motion, encounter gating and contact checks. |
-| 63 — hazard emitter | 0 initialization; 1 waits for animation and emits hazards, then repeats or removes itself. | Creation/runtime p[0] count. `Actor.ak()` constructs type 64. A caller creating type 63 is unverified. |
+| 54 — touch hazard | 0 setup; 2 active contact hazard. | p[0] orientation and p[1] animation variant. Other roles unverified. `Actor.updateTouchHazard()` checks overlap, hurts the player and includes stage-dependent cleanup. |
+| 58 — falling hazard | 1 setup/linked-group selection; 2 waits for encounter; 4 activation; 8 travel; 16 impact animation; 32 cleanup/group completion; 64 finished/hidden. | Authored/creation p[0] animation and p[1] linked group index or sentinel. `Actor.updateEncounterFallingHazard()` handles movement and group participation; `Actor.spawnBossFallingHazards()` creates linked hazards. |
+| 59 — moving hazard | 1 setup; 2 waits for encounter; 4 activation; 8 movement/contact; 32 cleanup; 64 terminal. | Creation p[0] animation, p[1] direction. `Actor.updateEncounterHorizontalHazard()` provides motion, encounter gating and contact checks. |
+| 63 — hazard emitter | 0 initialization; 1 waits for animation and emits hazards, then repeats or removes itself. | Creation/runtime p[0] count. `Actor.updateFallingHazardEmitter()` constructs type 64. A caller creating type 63 is unverified. |
 | 64 — falling hazard | 0 setup; 1 falling/contact followed by removal. | Creation p[0] destination height in pixels. `Actor.updateFallingActor()` checks the target position, contact and cleanup. |
-| 65 — moving hazard/projectile | 0 animation wait; 1 travel; 2 impact animation; 3 horizontal travel; 4 removal; 5 skips state-specific movement (the common contact check still runs). | Payload meanings unverified; initialization only sets tile collision flags. `Actor.am()` provides evidence via its movement and hit paths. Creation context unverified. |
+| 65 — moving hazard/projectile | 0 animation wait; 1 travel; 2 impact animation; 3 horizontal travel; 4 removal; 5 skips state-specific movement (the common contact check still runs). | Payload meanings unverified; initialization only sets tile collision flags. `Actor.updateProjectile()` provides evidence via its movement and hit paths. Creation context unverified. |
 | 1073741824 — transient effect | No state switch; animation completion removes it. | Dynamic construction and removal through `Actor.spawnAnimatedActor(int, int, int, int, int, int, int)` and `Actor.updateEffectActor()`. |
 
 ## Boss encounters and linked actors
@@ -208,7 +208,7 @@ broad purposes only; they do not name individual attacks.
 ### Type 55 (record kind 30)
 
 The second encounter is dispatched by `Actor.updateActor()` to
-`Actor.updateScrollingBoss()`, which delegates to `Actor.L()`, `Actor.M()`,
+`Actor.updateScrollingBoss()`, which delegates to `Actor.prepareScrollingBossState()`, `Actor.updateScrollingBossEncounterStates()`,
 `Actor.updateBossRiseState()` and `Actor.updateBossGrabStates()`.
 `Actor.onActorInteraction(Actor, int)` handles hits and `Actor.drawActor()`
 handles rendering. The loader sets `Actor.bossActor`, and
@@ -243,8 +243,8 @@ durability, [10] is pending state, [15–17] include timing/target bookkeeping,
 
 | Type | Observed states | Parameter roles and evidence |
 | --- | --- | --- |
-| 60 — linked companion | 0 setup; 1 hidden/pending phase; 2 tracks encounter actor; 3 encounter interaction; 4 referenced transition, no established active handler; 5 completion. | Runtime [1] pending state; others unverified. `Actor.Q()` references the boss and `Actor.createBossAuxiliaryActor()` creates it. |
-| 62 — encounter activation/synchronization object | 0 setup; 1 waits/activates; 2 interaction/reset; 3 no separate update. | Authored p[0] orientation, p[1] variant, p[2] layer. `Actor.J()` checks the player and encounter actor. |
+| 60 — linked companion | 0 setup; 1 hidden/pending phase; 2 tracks encounter actor; 3 encounter interaction; 4 referenced transition, no established active handler; 5 completion. | Runtime [1] pending state; others unverified. `Actor.updateBossAuxiliaryActor()` references the boss and `Actor.createBossAuxiliaryActor()` creates it. |
+| 62 — encounter activation/synchronization object | 0 setup; 1 waits/activates; 2 interaction/reset; 3 no separate update. | Authored p[0] orientation, p[1] variant, p[2] layer. `Actor.updateEncounterSwitch()` checks the player and encounter actor. |
 
 ## Types with incomplete identification
 
@@ -283,7 +283,7 @@ between every visual action and a numeric state.
 | 10 | Melee/attack behavior | `Player.updateActor()`, `Player.updateComboAnimation(boolean)`, hit checks against actors. |
 | 11 | Pull toward a target actor before a combo | `Player.updateGrabbedPull()` moves toward the pending interaction actor, then returns to state 10. |
 | 16 | Airborne movement, jump/fall with targeting and special actions | `Player.updateAirborne()` contains airborne movement and action branches. |
-| 19 | Hurt/knockback airborne | Set in `Player.onActorInteraction(Actor, int)`; `Player.updateState19()` handles hurt motion/recovery. |
+| 19 | Hurt/knockback airborne | Set in `Player.onActorInteraction(Actor, int)`; `Player.updateHurt()` handles hurt motion/recovery. |
 | 20 | Death / restart transition | `Player.z()` and `Player.startDeathSequence()` set it; `Player.updateActor()` handles life/restart flow. |
 
 States 4, 6, 8, 9, 12–15, 17 and 18 do not have a separately identified
