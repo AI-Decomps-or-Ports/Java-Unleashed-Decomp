@@ -365,6 +365,10 @@ final class Player extends Actor {
    private static final int START_WALK_SPEED = 896;
    /** Inside a region (probably water) ground speeds below this are cut by 10% each update. */
    private static final int WATER_SLOW_SPEED_LIMIT = 3360;
+   /** Least horizontal speed, mostly horizontal, to attach to a flag-256 (loop) segment. */
+   private static final int MIN_LOOP_ATTACH_SPEED = 3017;
+   /** Rising slower than this (horizontally, not spinning), the player does not attach to paths. */
+   private static final int MIN_RISING_ATTACH_SPEED_X = 896;
    /** Least speed for ANIM_WALK. */
    private static final int WALK_SPEED = 448;
    /** Least speed for ANIM_RUN. */
@@ -2498,15 +2502,19 @@ final class Player extends Actor {
       }
    }
 
+   /**
+    * Turns the player around (flips the sprite and the path direction). On a path it recomputes the
+    * slope pull, and if it was sliding back it keeps the travel direction and stops sliding.
+    */
    public final void reverseFacing() {
       super.drawFlags ^= DRAW_FLIP_X;
       super.pathForward = !super.pathForward;
       this.updateBoundingBox();
       if (this.isFollowingPath()) {
          this.updatePathSlopeAcceleration();
-         if (super.stateArg == 2) {
-            int var1 = this.selectPathAnimation(this.getAnim());
-            this.setAnim(var1);
+         if (super.stateArg == PATH_SLIDING_BACK) {
+            int pathAnim = this.selectPathAnimation(this.getAnim());
+            this.setAnim(pathAnim);
             this.updateBoundingBox();
             super.stateArg = 0;
             super.pathForward = !super.pathForward;
@@ -2514,6 +2522,10 @@ final class Player extends Actor {
       }
    }
 
+   /**
+    * Controls for states 1 and 2: on a PATH_FLAG_AUTO_SPIN path the player just spins facing its motion;
+    * otherwise the ground controls apply.
+    */
    private void handlePathControls() {
       if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_AUTO_SPIN) != 0) {
          this.setAnim(ANIM_SPIN, ANIM_KEEP_MOTION);
@@ -2524,10 +2536,17 @@ final class Player extends Actor {
       }
    }
 
+   /**
+    * Called by Actor's movement code after each small movement step of the player. On a path it moves on
+    * to the next segment when the current one is passed; off a path it resolves tile collisions and
+    * lethal tiles. Leaving the path's segment bounds makes the player fall (or land on solid ground).
+    * Returns false to stop the rest of this frame's movement.
+    */
    public final boolean resolveMovementStep() {
-      int var1 = super.xFixed / 4096;
-      int var2 = (super.yFixed + 512) / 4096;
+      int tileX = super.xFixed / TILE_SIZE_FIXED;
+      int tileY = (super.yFixed + 512) / TILE_SIZE_FIXED;
       if (this.isFollowingPath()) {
+         // Passed the end of the segment: carry the speed over to the next one
          if (Actor.tryAdvancePathSegment(super.pathXFixed, super.pathYFixed, super.pathIndex, super.pathSegmentIndex, super.pathForward, false)) {
             super.pathSpeedFixed = Actor.adjustSpeedForSegmentTransition(super.pathIndex, super.pathSegmentIndex, super.pathSpeedFixed, super.pathForward);
             if (super.pathSpeedFixed < 0) {
@@ -2561,15 +2580,16 @@ final class Player extends Actor {
       }
 
       switch (super.state) {
-         case 1:
-         case 2:
+         case STATE_ON_PATH:
+         case STATE_ON_KIND1_PATH:
+            // Ran off the path: fall, facing the motion, or stand if the tile below is solid
             if (super.pathIndex >= 0 && !Actor.isWithinSegmentBounds(super.pathXFixed, super.pathYFixed, super.pathIndex, super.pathSegmentIndex)) {
-               int var3 = super.stateArg;
+               int oldStateArg = super.stateArg;
                this.setPlayerState(STATE_AIRBORNE, 0);
                super.params[P_JUMP_START_ANIM] = 0;
                super.pathIndex = -1;
                Actor.pathSegmentTagFilter = -1;
-               if (super.velY > 0 && var3 != 2) {
+               if (super.velY > 0 && oldStateArg != PATH_SLIDING_BACK) {
                   if (super.velX < 0) {
                      super.drawFlags |= DRAW_FLIP_X;
                   } else {
@@ -2577,9 +2597,9 @@ final class Player extends Actor {
                   }
                }
 
-               if (Actor.isCollisionCodeOne(Game.getCollisionTileCode(var1, var2))) {
+               if (Actor.isCollisionCodeOne(Game.getCollisionTileCode(tileX, tileY))) {
                   this.setPlayerState(STATE_GROUND, 0);
-                  super.yFixed = (var2 << 12) - 256;
+                  super.yFixed = (tileY << 12) - 256;
                   super.velY = 0;
                }
 
@@ -2590,39 +2610,44 @@ final class Player extends Actor {
       }
    }
 
+   /**
+    * Resolves tile collisions off a path. On the ground with nothing below, the player starts to fall;
+    * otherwise it is snapped onto the tile grid (reaching further when standing still) and may start the
+    * ledge-balance pose. Returns the tile collision result (true when falling starts).
+    */
    public final boolean resolveGroundContact() {
       if (super.state == STATE_SWINGING) {
          return true;
       } else {
-         boolean var1 = this.resolveTileCollisions();
+         boolean collided = this.resolveTileCollisions();
          if (super.state == STATE_GROUND) {
-            byte[] var2;
-            if ((var2 = super.tileCollisionResults[2])[0] == 0) {
+            byte[] groundProbe;
+            if ((groundProbe = super.tileCollisionResults[2])[0] == 0) {
                if (Game.isAlternateModeStage(Game.levelIndex) && getBaseAnimationId(this.getAnim()) == ANIM_GROUND_POUND_LAND) {
                   return false;
                }
 
                this.setPlayerState(STATE_AIRBORNE, 0);
-               int var4;
-               if ((var4 = getBaseAnimationId(this.getAnim())) != 6 && var4 != 7) {
+               int baseAnim;
+               if ((baseAnim = getBaseAnimationId(this.getAnim())) != ANIM_SPIN && baseAnim != ANIM_SPIN_DASH_CHARGE) {
                   this.setAnim(ANIM_FALL, 0);
                }
 
                return true;
             }
 
-            short var5 = 256;
+            short snapReach = 256;
             if (super.type == TYPE_PLAYER && super.state == STATE_GROUND && super.velY == 0) {
-               var5 = 1024;
+               snapReach = 1024;
             }
 
-            super.yFixed = ((super.yFixed + super.bbox[3] + var5 >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
+            super.yFixed = ((super.yFixed + super.bbox[3] + snapReach >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
             if (hasAbilityFlag(ABILITY_BOOST) && (this.getAnim() == ANIM_WALK || this.getAnim() == ANIM_IDLE)) {
                this.tryLedgeBalance();
             }
          }
 
-         return var1;
+         return collided;
       }
    }
 
@@ -2668,197 +2693,208 @@ final class Player extends Actor {
       return false;
    }
 
-   public final int selectPathAnimation(int var1) {
+   /**
+    * The variant of {@code anim} that fits the current path segment's slope (or the loop animation on a
+    * flag-256 segment); animations without variants come back as their base id. Also leaves the
+    * drawFlags to use in Actor.scratchInts[0]. Called by Actor.setAnim for the player on a path.
+    */
+   public final int selectPathAnimation(int anim) {
       Actor.scratchInts[0] = super.drawFlags;
       if (super.pathIndex < 0 || super.pathSegmentIndex < 0) {
-         return var1;
+         return anim;
       }
 
-      int var2;
-      if ((var2 = getBaseAnimationId(var1)) != 2
-         && var2 != 3
-         && var2 != 4
-         && var2 != 6
-         && var2 != 69
-         && var2 != 10
-         && var2 != 11
-         && var2 != 82
-         && var2 != 95
-         && var2 != 108
-         && var2 != 134
-         && var2 != 121
-         && var2 != 147) {
-         return var2;
+      int baseAnim;
+      if ((baseAnim = getBaseAnimationId(anim)) != ANIM_WALK
+         && baseAnim != ANIM_RUN
+         && baseAnim != ANIM_DASH
+         && baseAnim != ANIM_SPIN
+         && baseAnim != 69
+         && baseAnim != 10
+         && baseAnim != 11
+         && baseAnim != 82
+         && baseAnim != 95
+         && baseAnim != 108
+         && baseAnim != 134
+         && baseAnim != 121
+         && baseAnim != 147) {
+         return baseAnim;
       } else {
          Actor.loadSegmentEndpoints(super.pathIndex, super.pathSegmentIndex);
-         boolean var3 = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 32768) != 0;
-         boolean var4 = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 256) != 0;
-         boolean var5 = (super.drawFlags & DRAW_FLIP_X) == 0;
-         int var6 = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
-         int var7 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
-         int var8 = 2;
-         int var9 = Actor.getSegmentOrientationCode(super.pathIndex, super.pathSegmentIndex);
-         if (var4) {
-            Player var10;
-            boolean var11 = (Actor.getSegmentFlags((var10 = this).pathIndex, var10.pathSegmentIndex) & 15) == 1;
-            Actor.loadSegmentEndpoints(var10.pathIndex, var10.pathSegmentIndex);
-            int var12 = Actor.getSegmentOrientationCode(var10.pathIndex, var10.pathSegmentIndex);
-            boolean var13 = (var10.drawFlags & DRAW_FLIP_X) == 0;
-            int var14 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed);
-            int var15 = Math.min(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
-            int var16 = Math.max(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
-            boolean var17 = var10.velY >= 0;
-            boolean var18 = var10.isOnSegmentFlag512();
-            int var19 = 0;
-            switch (var12) {
+         boolean invertedSegment = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 32768) != 0;
+         boolean loopSegment = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 256) != 0;
+         boolean facingRight = (super.drawFlags & DRAW_FLIP_X) == 0;
+         int segmentWidth = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
+         int segmentHeight = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
+         int slopeStep = 2;
+         int orientation = Actor.getSegmentOrientationCode(super.pathIndex, super.pathSegmentIndex);
+         if (loopSegment) {
+            // Loop segment (flag 256): one of the loop animations (83 to 159), chosen by the height
+            // within the segment, the facing, the direction of travel and segment flag 512
+            Player self;
+            boolean kind1Segment = (Actor.getSegmentFlags((self = this).pathIndex, self.pathSegmentIndex) & 15) == 1;
+            Actor.loadSegmentEndpoints(self.pathIndex, self.pathSegmentIndex);
+            int loopOrientation = Actor.getSegmentOrientationCode(self.pathIndex, self.pathSegmentIndex);
+            boolean selfFacingRight = (self.drawFlags & DRAW_FLIP_X) == 0;
+            int loopHeight = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed);
+            int loopTop = Math.min(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
+            int loopBottom = Math.max(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
+            boolean movingDown = self.velY >= 0;
+            boolean onFlag512Segment = self.isOnSegmentFlag512();
+            int loopAnim = 0;
+            switch (loopOrientation) {
                case 2:
                case 4:
-                  if (var11) {
-                     if (var17) {
-                        if (var13) {
-                           if (var18) {
-                              var19 = 154 + Math.abs(var10.yFixed - var15) * 6 / var14;
+                  if (kind1Segment) {
+                     if (movingDown) {
+                        if (selfFacingRight) {
+                           if (onFlag512Segment) {
+                              loopAnim = 154 + Math.abs(self.yFixed - loopTop) * 6 / loopHeight;
                            } else {
-                              var19 = 128 + Math.abs(var10.yFixed - var15) * 6 / var14;
+                              loopAnim = 128 + Math.abs(self.yFixed - loopTop) * 6 / loopHeight;
                            }
-                        } else if (var18) {
-                           var19 = 148 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                        } else if (onFlag512Segment) {
+                           loopAnim = 148 + Math.abs(self.yFixed - loopTop) * 5 / loopHeight;
                         } else {
-                           var19 = 122 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                           loopAnim = 122 + Math.abs(self.yFixed - loopTop) * 5 / loopHeight;
                         }
-                     } else if (var13) {
-                        if (var18) {
-                           var19 = 135 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                     } else if (selfFacingRight) {
+                        if (onFlag512Segment) {
+                           loopAnim = 135 + Math.abs(self.yFixed - loopBottom) * 6 / loopHeight;
                         } else {
-                           var19 = 109 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                           loopAnim = 109 + Math.abs(self.yFixed - loopBottom) * 6 / loopHeight;
                         }
-                     } else if (var18) {
-                        var19 = 141 + Math.abs(var10.yFixed - var16) * 5 / var14;
+                     } else if (onFlag512Segment) {
+                        loopAnim = 141 + Math.abs(self.yFixed - loopBottom) * 5 / loopHeight;
                      } else {
-                        var19 = 115 + Math.abs(var10.yFixed - var16) * 5 / var14;
+                        loopAnim = 115 + Math.abs(self.yFixed - loopBottom) * 5 / loopHeight;
                      }
-                  } else if (var13) {
-                     if (var18) {
-                        var19 = 83 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                  } else if (selfFacingRight) {
+                     if (onFlag512Segment) {
+                        loopAnim = 83 + Math.abs(self.yFixed - loopBottom) * 6 / loopHeight;
                      } else {
-                        var19 = 96 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                        loopAnim = 96 + Math.abs(self.yFixed - loopBottom) * 6 / loopHeight;
                      }
-                  } else if (var18) {
-                     var19 = 89 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                  } else if (onFlag512Segment) {
+                     loopAnim = 89 + Math.abs(self.yFixed - loopTop) * 5 / loopHeight;
                   } else {
-                     var19 = 102 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                     loopAnim = 102 + Math.abs(self.yFixed - loopTop) * 5 / loopHeight;
                   }
                   break;
                case 1:
                case 3:
-                  if (var11) {
-                     if (var17) {
-                        if (!var13) {
-                           if (var18) {
-                              var19 = 154 + Math.abs(var10.yFixed - var15) * 6 / var14;
+                  if (kind1Segment) {
+                     if (movingDown) {
+                        if (!selfFacingRight) {
+                           if (onFlag512Segment) {
+                              loopAnim = 154 + Math.abs(self.yFixed - loopTop) * 6 / loopHeight;
                            } else {
-                              var19 = 128 + Math.abs(var10.yFixed - var15) * 6 / var14;
+                              loopAnim = 128 + Math.abs(self.yFixed - loopTop) * 6 / loopHeight;
                            }
-                        } else if (var18) {
-                           var19 = 148 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                        } else if (onFlag512Segment) {
+                           loopAnim = 148 + Math.abs(self.yFixed - loopTop) * 5 / loopHeight;
                         } else {
-                           var19 = 122 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                           loopAnim = 122 + Math.abs(self.yFixed - loopTop) * 5 / loopHeight;
                         }
-                     } else if (!var13) {
-                        if (var18) {
-                           var19 = 135 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                     } else if (!selfFacingRight) {
+                        if (onFlag512Segment) {
+                           loopAnim = 135 + Math.abs(self.yFixed - loopBottom) * 6 / loopHeight;
                         } else {
-                           var19 = 109 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                           loopAnim = 109 + Math.abs(self.yFixed - loopBottom) * 6 / loopHeight;
                         }
-                     } else if (var18) {
-                        var19 = 141 + Math.abs(var10.yFixed - var16) * 5 / var14;
+                     } else if (onFlag512Segment) {
+                        loopAnim = 141 + Math.abs(self.yFixed - loopBottom) * 5 / loopHeight;
                      } else {
-                        var19 = 115 + Math.abs(var10.yFixed - var16) * 5 / var14;
+                        loopAnim = 115 + Math.abs(self.yFixed - loopBottom) * 5 / loopHeight;
                      }
-                  } else if (!var13) {
-                     if (var18) {
-                        var19 = 83 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                  } else if (!selfFacingRight) {
+                     if (onFlag512Segment) {
+                        loopAnim = 83 + Math.abs(self.yFixed - loopBottom) * 6 / loopHeight;
                      } else {
-                        var19 = 96 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                        loopAnim = 96 + Math.abs(self.yFixed - loopBottom) * 6 / loopHeight;
                      }
-                  } else if (var18) {
-                     var19 = 89 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                  } else if (onFlag512Segment) {
+                     loopAnim = 89 + Math.abs(self.yFixed - loopTop) * 5 / loopHeight;
                   } else {
-                     var19 = 102 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                     loopAnim = 102 + Math.abs(self.yFixed - loopTop) * 5 / loopHeight;
                   }
             }
 
-            return var19;
+            return loopAnim;
          } else {
-            if (var6 == 0) {
-               var8 = 2;
-               if (var3) {
-                  var8 = 7;
+            // Ordinary segment: slope step 0 (flat, up to 45 degrees), 1 (up to about 63) or 2 (steeper), +5 on
+            // inverted segments, mirrored for the orientation and the facing; steps 0 and 9 use the upright animation
+            if (segmentWidth == 0) {
+               slopeStep = 2;
+               if (invertedSegment) {
+                  slopeStep = 7;
                }
             } else {
-               if (var7 <= var6) {
-                  var8 = 0;
-               } else if (var7 <= var6 << 1) {
-                  var8 = 1;
+               if (segmentHeight <= segmentWidth) {
+                  slopeStep = 0;
+               } else if (segmentHeight <= segmentWidth << 1) {
+                  slopeStep = 1;
                }
 
-               if (var8 < 0) {
-                  var8 = 1 / 0;
+               // ORIGINAL BEHAVIOR: unreachable; would throw ArithmeticException.
+               if (slopeStep < 0) {
+                  slopeStep = 1 / 0;
                }
 
-               switch (var9) {
+               switch (orientation) {
                   case 2:
                   case 4:
-                     if (var3) {
-                        var8 = var8 + 5;
+                     if (invertedSegment) {
+                        slopeStep = slopeStep + 5;
                      }
                      break;
                   case 1:
                   case 3:
-                     if (var3) {
-                        var8 = var8 + 5;
+                     if (invertedSegment) {
+                        slopeStep = slopeStep + 5;
                      }
 
-                     var8 = 9 - var8;
+                     slopeStep = 9 - slopeStep;
                }
             }
 
-            if (var2 == 10 || var2 == 11) {
-               if (var5) {
-                  if (var9 == 2 || var9 == 4) {
+            // Tilted idle: 10 or 11 by facing and orientation
+            if (baseAnim == 10 || baseAnim == 11) {
+               if (facingRight) {
+                  if (orientation == 2 || orientation == 4) {
                      return 11;
                   }
 
                   return 10;
                }
 
-               if (var9 == 2 || var9 == 4) {
+               if (orientation == 2 || orientation == 4) {
                   return 10;
                }
 
                return 11;
             }
 
-            if (var8 == 0 || var8 == 9) {
-               return var2;
+            if (slopeStep == 0 || slopeStep == 9) {
+               return baseAnim;
             }
 
-            if (!var5) {
-               var8 = 9 - var8;
+            if (!facingRight) {
+               slopeStep = 9 - slopeStep;
             }
 
-            switch (var2) {
-               case 2:
-                  return var8 + 17 - 1;
-               case 3:
-                  return var8 + 26 - 1;
-               case 4:
-               case 6:
-                  return var8 + 35 - 1;
+            switch (baseAnim) {
+               case ANIM_WALK:
+                  return slopeStep + ANIM_WALK_SLOPED - 1;
+               case ANIM_RUN:
+                  return slopeStep + ANIM_RUN_SLOPED - 1;
+               case ANIM_DASH:
+               case ANIM_SPIN:
+                  return slopeStep + ANIM_DASH_SLOPED - 1;
                case 69:
-                  return var8 + 70 - 1;
+                  return slopeStep + ANIM_69_SLOPED - 1;
                default:
-                  return var2;
+                  return baseAnim;
             }
          }
       }
@@ -2869,32 +2905,38 @@ final class Player extends Actor {
       return (Actor.getPathFlags(path) & PATH_FLAG_NEEDS_SPEED) != 0;
    }
 
+   /**
+    * Looks for a path segment that the player's motion this frame crosses and, if one is found, attaches the
+    * player to it (state 1 or 2) with its speed projected onto the segment. Called by Actor's movement code.
+    * Returns whether it attached.
+    */
    public final boolean tryAttachToPath() {
       if (super.velY == 0 && super.velX == 0) {
          return false;
-      } else if (super.state == STATE_AIRBORNE && super.velY < 0 && this.getAnim() != ANIM_SPIN && Math.abs(super.velX) < 896) {
+      } else if (super.state == STATE_AIRBORNE && super.velY < 0 && this.getAnim() != ANIM_SPIN && Math.abs(super.velX) < MIN_RISING_ATTACH_SPEED_X) {
          return false;
       } else {
-         int var1 = -1;
-         int var2 = -1;
-         boolean var3 = (super.drawFlags & DRAW_FLIP_X) == 0;
-         int var4 = super.xFixed;
-         int var5 = super.yFixed;
-         int var6 = Actor.pathSegmentTagFilter;
+         int foundPath = -1;
+         int foundSegment = -1;
+         boolean facingRight = (super.drawFlags & DRAW_FLIP_X) == 0;
+         int x = super.xFixed;
+         int y = super.yFixed;
+         int tagFilter = Actor.pathSegmentTagFilter;
 
-         for (int var7 = 0; var7 < Actor.pathCount; var7++) {
-            int var8;
-            if (((var8 = Actor.getPathFlags(var7)) & PATH_FLAG_NO_ATTACH) != 16384
-               && Actor.pointInRect(var4, var5, Actor.pathData[var7][2], Actor.pathData[var7][3], Actor.pathData[var7][4], Actor.pathData[var7][5])) {
-               boolean var9 = (Actor.getPathFlags(var7) & PATH_FLAG_HANGING) != 0;
-               if (!pathHasFlag4096(var7) || Math.abs(super.velX / 3) >= Math.abs(super.velY) && Math.abs(super.velX) >= 3449) {
-                  boolean var11 = (var8 & 15) == 1;
+         for (int path = 0; path < Actor.pathCount; path++) {
+            int pathFlags;
+            if (((pathFlags = Actor.getPathFlags(path)) & PATH_FLAG_NO_ATTACH) != PATH_FLAG_NO_ATTACH
+               && Actor.pointInRect(x, y, Actor.pathData[path][2], Actor.pathData[path][3], Actor.pathData[path][4], Actor.pathData[path][5])) {
+               boolean hangingPath = (Actor.getPathFlags(path) & PATH_FLAG_HANGING) != 0;
+               if (!pathHasFlag4096(path) || Math.abs(super.velX / 3) >= Math.abs(super.velY) && Math.abs(super.velX) >= MIN_FLAG4096_PATH_SPEED) {
+                  boolean kind1Path = (pathFlags & PATH_KIND_MASK) == 1;
 
-                  for (int var12 = 0; var12 < Actor.pathData[var7][1]; var12++) {
-                     int var13;
-                     if (((var13 = Actor.getSegmentFlags(var7, var12)) & 32768) == 0) {
-                        if (var9) {
-                           Actor.loadSegmentEndpoints(var7, var12);
+                  for (int segment = 0; segment < Actor.pathData[path][1]; segment++) {
+                     int segmentFlags;
+                     if (((segmentFlags = Actor.getSegmentFlags(path, segment)) & 32768) == 0) {
+                        // Hanging path: catch it while falling through it
+                        if (hangingPath) {
+                           Actor.loadSegmentEndpoints(path, segment);
                            if (super.velY > 0
                               && Actor.rectsOverlap(
                                  super.xFixed,
@@ -2908,90 +2950,95 @@ final class Player extends Actor {
                               )) {
                               Actor.scratchInts[0] = super.xFixed;
                               Actor.scratchInts[1] = Actor.segmentStartYFixed;
-                              var1 = var7;
-                              var2 = var12;
+                              foundPath = path;
+                              foundSegment = segment;
                               break;
                            }
                         } else {
-                           if ((var13 & 256) != 0) {
-                              switch (Actor.getSegmentOrientationCode(var7, var12)) {
+                           // Loop segment: only from the right side and fast, mostly horizontal motion. ORIGINAL BEHAVIOR:
+                           // the segment's endpoints are not loaded here, so the test uses the last segment loaded.
+                           if ((segmentFlags & 256) != 0) {
+                              switch (Actor.getSegmentOrientationCode(path, segment)) {
                                  case 2:
                                  case 4:
-                                    int var15;
-                                    if (!var3) {
-                                       var15 = Math.abs(super.xFixed - Actor.segmentStartXFixed) > Math.abs(super.xFixed - Actor.segmentEndXFixed)
+                                    int farEndXWhenLeft;
+                                    if (!facingRight) {
+                                       farEndXWhenLeft = Math.abs(super.xFixed - Actor.segmentStartXFixed) > Math.abs(super.xFixed - Actor.segmentEndXFixed)
                                           ? Actor.segmentStartXFixed
                                           : Actor.segmentEndXFixed;
-                                       if (super.xFixed < var15) {
+                                       if (super.xFixed < farEndXWhenLeft) {
                                           continue;
                                        }
                                     }
                                     break;
                                  case 1:
                                  case 3:
-                                    int var16 = Math.abs(super.xFixed - Actor.segmentStartXFixed) > Math.abs(super.xFixed - Actor.segmentEndXFixed)
+                                    int farEndXWhenRight = Math.abs(super.xFixed - Actor.segmentStartXFixed) > Math.abs(super.xFixed - Actor.segmentEndXFixed)
                                        ? Actor.segmentStartXFixed
                                        : Actor.segmentEndXFixed;
-                                    if (var3 && super.xFixed > var16) {
+                                    if (facingRight && super.xFixed > farEndXWhenRight) {
                                        continue;
                                     }
                               }
 
-                              if (Math.abs(super.velX / 3) < Math.abs(super.velY) || Math.abs(super.velX) < 3017) {
+                              if (Math.abs(super.velX / 3) < Math.abs(super.velY) || Math.abs(super.velX) < MIN_LOOP_ATTACH_SPEED) {
                                  continue;
                               }
                            }
 
+                           // Otherwise attach where this frame's motion crosses the segment, skipping the segment just
+                           // jumped off and, on kind-1 paths, segments whose tag differs from the one left
                            if ((
-                                 !var11
-                                    || (var13 & 4096) != 0
-                                    || var6 < 0
-                                    || (Actor.getSegmentFlags(var7, var12) & 15) == var6
-                                    || excludedPathSegmentKey >> 16 != var7
+                                 !kind1Path
+                                    || (segmentFlags & 4096) != 0
+                                    || tagFilter < 0
+                                    || (Actor.getSegmentFlags(path, segment) & 15) == tagFilter
+                                    || excludedPathSegmentKey >> 16 != path
                               )
-                              && (excludedPathSegmentKey < 0 || excludedPathSegmentKey != (var7 << 16 | var12))
-                              && Actor.findMovementSegmentIntersection(var4, var5, var7, var12, super.velX, super.velY)) {
-                              var1 = var7;
-                              var2 = var12;
+                              && (excludedPathSegmentKey < 0 || excludedPathSegmentKey != (path << 16 | segment))
+                              && Actor.findMovementSegmentIntersection(x, y, path, segment, super.velX, super.velY)) {
+                              foundPath = path;
+                              foundSegment = segment;
                               break;
                            }
                         }
                      }
                   }
 
-                  if (var1 >= 0) {
+                  if (foundPath >= 0) {
                      break;
                   }
                }
             }
          }
 
-         if (var1 >= 0) {
-            int var17 = super.state;
+         // Attach: project the velocity onto the segment and set the travel direction and state
+         if (foundPath >= 0) {
+            int stateBefore = super.state;
             Actor.pathSegmentTagFilter = -1;
-            super.pathIndex = (short)var1;
-            super.pathSegmentIndex = (short)var2;
+            super.pathIndex = (short)foundPath;
+            super.pathSegmentIndex = (short)foundSegment;
             super.xFixed = Actor.scratchInts[0];
             super.yFixed = Actor.scratchInts[1];
             super.pathForward = (super.drawFlags & DRAW_FLIP_X) == 0;
             this.projectVelocityOntoPath(super.pathIndex, super.pathSegmentIndex, super.velX, super.velY, (super.drawFlags & DRAW_FLIP_X) == 0);
             super.pathSpeedFixed = Actor.scratchInts[0];
             this.updatePathSlopeAcceleration();
-            Actor.loadSegmentEndpoints(var1, 0);
+            Actor.loadSegmentEndpoints(foundPath, 0);
             if (Actor.segmentStartXFixed > Actor.segmentEndXFixed) {
                super.pathForward = !super.pathForward;
             }
 
-            boolean var18 = Actor.segmentStartXFixed > Actor.segmentEndXFixed;
-            Actor.loadSegmentEndpoints(var1, var2);
-            if (var18 != Actor.segmentStartXFixed > Actor.segmentEndXFixed) {
+            boolean firstSegmentRunsLeft = Actor.segmentStartXFixed > Actor.segmentEndXFixed;
+            Actor.loadSegmentEndpoints(foundPath, foundSegment);
+            if (firstSegmentRunsLeft != Actor.segmentStartXFixed > Actor.segmentEndXFixed) {
                super.pathForward = !super.pathForward;
             }
 
-            boolean var19 = false;
+            boolean autoSpin = false;
             if ((Actor.getPathFlags(super.pathIndex) & PATH_FLAG_AUTO_SPIN) != 0) {
                super.pathForward = this.getPathTraversalDirection(super.pathIndex, super.pathSegmentIndex);
-               var19 = true;
+               autoSpin = true;
             }
 
             if (this.requiresSlopeMotion()) {
@@ -3005,7 +3052,7 @@ final class Player extends Actor {
                   this.setPlayerState(STATE_ON_PATH, 0);
                }
 
-               if (var17 == 16 && !this.requiresSlopeMotion() && !var19) {
+               if (stateBefore == STATE_AIRBORNE && !this.requiresSlopeMotion() && !autoSpin) {
                   this.updateLandingAnimation();
                }
             }
@@ -3014,8 +3061,8 @@ final class Player extends Actor {
             super.pathYFixed = super.yFixed;
             super.velY = 0;
             if (this.isOnSegmentFlag512()) {
-               if (super.pathSpeedFixed < 1344) {
-                  super.pathSpeedFixed = 1344;
+               if (super.pathSpeedFixed < MIN_PATH_SPEED) {
+                  super.pathSpeedFixed = MIN_PATH_SPEED;
                }
 
                this.setAnim(69, ANIM_KEEP_MOTION);
@@ -3030,22 +3077,26 @@ final class Player extends Actor {
       }
    }
 
-   private boolean selectMoveAnimationBySpeed(int var1, boolean var2) {
-      if (var1 < 0) {
-         var1 = -var1;
+   /**
+    * Picks the dash, run or walk animation for {@code speed} (either sign), or idle below WALK_SPEED
+    * when {@code allowIdle}; does nothing while spinning. Returns whether it set an animation.
+    */
+   private boolean selectMoveAnimationBySpeed(int speed, boolean allowIdle) {
+      if (speed < 0) {
+         speed = -speed;
       }
 
       if (getBaseAnimationId(this.getAnim()) == ANIM_SPIN) {
          return false;
       } else {
-         if (var1 >= 4928) {
+         if (speed >= DASH_SPEED) {
             this.setAnim(ANIM_DASH, ANIM_KEEP_MOTION);
-         } else if (var1 >= 1792) {
+         } else if (speed >= RUN_SPEED) {
             this.setAnim(ANIM_RUN, ANIM_KEEP_MOTION);
-         } else if (var1 >= 448) {
+         } else if (speed >= WALK_SPEED) {
             this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
          } else {
-            if (var2) {
+            if (allowIdle) {
                 this.setAnim(ANIM_IDLE, 0);
             } else {
                return false;
@@ -3057,25 +3108,30 @@ final class Player extends Actor {
       }
    }
 
+   /**
+    * Picks the animation on landing (or attaching to a path from the air): keep moving if a direction is
+    * held or the speed allows, otherwise the landing pose, the ground pound landing (with a camera
+    * shake) or idle.
+    */
    private void updateLandingAnimation() {
-      int var1 = this.getSignedSpeed();
+      int speed = this.getSignedSpeed();
       this.setAnim(getBaseAnimationId(this.getAnim()), 0);
       Actor.pathSegmentTagFilter = -1;
       this.updateBoundingBox();
       if (this.isPressingBackward(true) && this.getAnim() != ANIM_GROUND_POUND_LAND && this.getAnim() != ANIM_GROUND_POUND_FALL) {
          this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
-         if (Math.abs(var1) < 448) {
-            this.setFacingRelativeSpeed(448, true);
-            var1 = 448;
+         if (Math.abs(speed) < WALK_SPEED) {
+            this.setFacingRelativeSpeed(WALK_SPEED, true);
+            speed = WALK_SPEED;
          }
 
-         this.selectMoveAnimationBySpeed(var1, false);
+         this.selectMoveAnimationBySpeed(speed, false);
          return;
       }
 
       if (hasAbilityFlag(ABILITY_BOOST) && (this.getAnim() == ANIM_FALL || this.getAnim() == ANIM_FALL_AFTER_JUMP)) {
          this.setAnim(ANIM_DASH, ANIM_KEEP_MOTION);
-         this.selectMoveAnimationBySpeed(var1, true);
+         this.selectMoveAnimationBySpeed(speed, true);
          return;
       }
 
@@ -3086,7 +3142,7 @@ final class Player extends Actor {
             || this.getAnim() == 69
             || this.getAnim() == 10
             || this.getAnim() == 11)
-         && this.selectMoveAnimationBySpeed(var1, false)) {
+         && this.selectMoveAnimationBySpeed(speed, false)) {
          return;
       }
 
@@ -3115,41 +3171,47 @@ final class Player extends Actor {
       }
    }
 
-   private void applyMeteredSpeedBoost(int var1) {
+   /**
+    * With ABILITY_BOOST: raises the top speed and the ground or path speed to at least {@code
+    * boostSpeed} in the facing direction, using one unit of energy (the boost stops at 0 energy). Also
+    * starts the camera catch-up and, on a new fire press, spawns the boost effect. Used by the boost
+    * (BOOST_SPEED) and the spin dash release (SPIN_DASH_SPEED).
+    */
+   private void applyMeteredSpeedBoost(int boostSpeed) {
       if (!hasAbilityFlag(ABILITY_BOOST)) {
          return;
       }
 
-      if (var1 > this.maxMoveSpeedFixed) {
-         this.maxMoveSpeedFixed = var1;
+      if (boostSpeed > this.maxMoveSpeedFixed) {
+         this.maxMoveSpeedFixed = boostSpeed;
       }
 
       super.params[P_ENERGY]--;
-      if (super.params[P_ENERGY] <= 0 && var1 == 7168) {
+      if (super.params[P_ENERGY] <= 0 && boostSpeed == BOOST_SPEED) {
          Game.cameraCatchupLatched = false;
          super.params[P_ENERGY] = 0;
          return;
       }
 
-      int var2 = this.isFollowingPath() ? super.pathSpeedFixed : super.velX;
+      int speed = this.isFollowingPath() ? super.pathSpeedFixed : super.velX;
       if (Game.cameraCatchupXFixed8 == 0 && !Game.cameraCatchupLatched) {
          Game.cameraCatchupElapsedMs = 0;
          Game.cameraCatchupXFixed8 = super.xFixed;
          Game.cameraCatchupLatched = true;
       }
 
-      if (Math.abs(var2) < var1) {
+      if (Math.abs(speed) < boostSpeed) {
          if ((super.drawFlags & DRAW_FLIP_X) == 0) {
-            var2 = var1;
+            speed = boostSpeed;
          } else {
-            var2 = -var1;
+            speed = -boostSpeed;
          }
       }
 
       if (this.isFollowingPath()) {
-         super.pathSpeedFixed = Math.abs(var2);
+         super.pathSpeedFixed = Math.abs(speed);
       } else {
-         super.velX = var2;
+         super.velX = speed;
       }
 
       if (Game.isKeyMaskActive(KEYS_FIRE, false)) {
@@ -3158,12 +3220,17 @@ final class Player extends Actor {
       }
    }
 
-   public final void dropUntilGroundContact(int var1) {
+   /**
+    * Unless already on the ground or a path, moves the player straight down, running whole updates,
+    * until it lands; then restores its animation. The argument is not used. Called by Actor (probably to
+    * place the player after a teleport).
+    */
+   public final void dropUntilGroundContact(int unusedDistance) {
       if (!(super.state != STATE_GROUND && !this.isFollowingPath())) {
           return;
       }
-      int var2 = this.getAnim();
-      super.yFixed -= 4096;
+      int animBefore = this.getAnim();
+      super.yFixed -= TILE_SIZE_FIXED;
       this.setPlayerState(STATE_AIRBORNE, 0);
       this.setAnim(ANIM_FALL, 0);
       super.velY = 16384;
@@ -3171,20 +3238,26 @@ final class Player extends Actor {
             this.moveWithCollisionChecks();
             this.updateActor();
          }
-      this.setAnim(var2, 0);
+      this.setAnim(animBefore, 0);
    }
 
+   /**
+    * Freezes the player in place (updateActor keeps restoring the previous position) until
+    * resumeControlUpdate.
+    */
    final void freezeControlUpdate() {
       super.params[P_FROZEN] = 1;
    }
 
+   /** Ends a freeze started by freezeControlUpdate. */
    final void resumeControlUpdate() {
       super.params[P_FROZEN] = 0;
    }
 
-   static void moveToTaskActorPosition(int var0) {
-      Actor.player.xFixed = Game.taskActors[var0].xFixed;
-      Actor.player.yFixed = Game.taskActors[var0].yFixed;
+   /** Moves the player to the position of Game.taskActors[{@code taskIndex}]. */
+   static void moveToTaskActorPosition(int taskIndex) {
+      Actor.player.xFixed = Game.taskActors[taskIndex].xFixed;
+      Actor.player.yFixed = Game.taskActors[taskIndex].yFixed;
    }
 
    final void onActorInteraction(Actor var1, int var2) {
