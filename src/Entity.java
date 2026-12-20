@@ -409,12 +409,12 @@ class Entity implements Runnable {
    }
 
    private static final void setLayerFlag(int var0, int var1, boolean var2) {
-      if (var2) {
-         layerInfo[var0][14] = layerInfo[var0][14] | var1;
-         return;
-      } else {
-         layerInfo[var0][14] = layerInfo[var0][14] & ~var1;
-      }
+       if (var2) {
+           layerInfo[var0][14] |= var1;
+           return;
+       } else {
+           layerInfo[var0][14] &= ~var1;
+       }
    }
 
    static void loadLayer(int var0, byte[] var1, byte[] var2, byte[] var3, Sprite var4, int var5, int var6, int var7, int var8) {

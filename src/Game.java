@@ -1710,29 +1710,25 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static void b(int var0, boolean var1) {
-      boolean var2 = false;
-
-      for (int var3 = 0; var3 < aM; var3++) {
-         if (aJ[var3] == var0) {
-            aJ[var3] = aJ[var3] | -2147483648;
-            var2 = true;
-         }
-
-         if (var2) {
-            aJ[var3] = aJ[var3 + 1];
-         }
-      }
-
-      if (var2) {
-         aM--;
-         if (aK > aM) {
-            aK = 0;
-         }
-
-         if (aK > aN - 1) {
-            aL = aK - (aN - 1);
-         }
-      }
+       boolean var2 = false;
+       for (int var3 = 0; var3 < aM; var3++) {
+           if (aJ[var3] == var0) {
+               aJ[var3] |= -2147483648;
+               var2 = true;
+           }
+           if (var2) {
+               aJ[var3] = aJ[var3 + 1];
+           }
+       }
+       if (var2) {
+           aM--;
+           if (aK > aM) {
+               aK = 0;
+           }
+           if (aK > aN - 1) {
+               aL = aK - (aN - 1);
+           }
+       }
    }
 
    private static void y() {

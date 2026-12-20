@@ -1,6 +1,6 @@
 # Match report
 
-**303 of 451 methods match (67.18%).**
+**312 of 451 methods match (69.18%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -8,13 +8,13 @@ never read.
 
 | Class | Matched | Total |
 | --- | --- | --- |
-| `Entity` | 35 | 43 |
+| `Entity` | 36 | 43 |
 | `Sprite` | 28 | 44 |
 | `Constants` | 1 | 1 |
 | `GameLib` | 58 | 68 |
-| `Actor` | 73 | 127 |
-| `Game` | 67 | 112 |
-| `Player` | 36 | 51 |
+| `Actor` | 79 | 127 |
+| `Game` | 68 | 112 |
+| `Player` | 37 | 51 |
 | `GloftSOUN` | 5 | 5 |
 
 ## Not matched
@@ -25,7 +25,6 @@ never read.
 | `Entity` | `loadSound(Ljava/lang/String;I)V` | MISMATCH | instruction 0: original ALOAD, rebuild ICONST_1 | **unexplained** |
 | `Entity` | `stopChannel(I)V` | MISMATCH | instruction 0: original ILOAD, rebuild ICONST_4 | **unexplained** |
 | `Entity` | `updateSound()V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
-| `Entity` | `setLayerFlag(IIZ)V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Entity` | `drawLayer(Ljavax/microedition/lcdui/Graphics;III)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | **unexplained** |
 | `Entity` | `drawLayerTiles(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 100: original IFEQ, rebuild IFNE | **unexplained** |
 | `Entity` | `setLayerScroll(III)V` | MISMATCH | instruction 9: original BIPUSH, rebuild ASTORE | **unexplained** |
@@ -58,9 +57,6 @@ never read.
 | `Actor` | `resetActor()V` | MISMATCH | instruction 70: original PUTFIELD, rebuild CHECKCAST | **unexplained** |
 | `Actor` | `updateVisibility()V` | MISMATCH | instruction 11: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
 | `Actor` | `initFromParams([S)V` | MISMATCH | instruction 40: original ALOAD, rebuild ALOAD (operands differ) | **unexplained** |
-| `Actor` | `p()[I` | MISMATCH | instruction 46: original GOTO, rebuild GOTO (operands differ) | **unexplained** |
-| `Actor` | `w(I)V` | MISMATCH | instruction 2: original IFNULL, rebuild IFNULL (operands differ) | **unexplained** |
-| `Actor` | `a(IZI)V` | MISMATCH | instruction 4: original DUP, rebuild ALOAD | **unexplained** |
 | `Actor` | `q()V` | MISMATCH | instruction 2: original IFNE, rebuild IFEQ | **unexplained** |
 | `Actor` | `r()V` | MISMATCH | instruction 2: original IFNONNULL, rebuild IFNONNULL (operands differ) | **unexplained** |
 | `Actor` | `q(I)V` | MISMATCH | instruction 5: original IFNONNULL, rebuild IFNULL | **unexplained** |
@@ -68,8 +64,6 @@ never read.
 | `Actor` | `t()Z` | MISMATCH | instruction 26: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Actor` | `u()Z` | MISMATCH | instruction 160: original ISTORE, rebuild ISTORE (operands differ) | **unexplained** |
 | `Actor` | `G()Z` | MISMATCH | instruction 22: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
-| `Actor` | `b(LActor;I)I` | MISMATCH | instruction 30: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | **unexplained** |
-| `Actor` | `a(LActor;Z)Z` | MISMATCH | instruction 7: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Actor` | `v()V` | MISMATCH | instruction 6: original IFNONNULL, rebuild IFNULL | **unexplained** |
 | `Actor` | `w()V` | MISMATCH | instruction 2: original IFEQ, rebuild IFNE | **unexplained** |
 | `Actor` | `d(II)I` | MISMATCH | instruction 15: original IFLE, rebuild IFLE (operands differ) | **unexplained** |
@@ -96,7 +90,6 @@ never read.
 | `Actor` | `W()V` | MISMATCH | instruction 58: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Actor` | `X()V` | MISMATCH | instruction 5: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Actor` | `Z()V` | MISMATCH | instruction 12: original IF_ICMPLE, rebuild IF_ICMPLE (operands differ) | **unexplained** |
-| `Actor` | `B()V` | MISMATCH | instruction 14: original DUP, rebuild ALOAD | **unexplained** |
 | `Actor` | `ab()V` | MISMATCH | instruction 24: original DUP2, rebuild ALOAD | **unexplained** |
 | `Actor` | `C()V` | MISMATCH | instruction 15: original ISTORE, rebuild ISTORE (operands differ) | **unexplained** |
 | `Actor` | `ac()V` | MISMATCH | instruction 44: original IF_ICMPEQ, rebuild IF_ICMPEQ (operands differ) | **unexplained** |
@@ -115,7 +108,6 @@ never read.
 | `Game` | `x(I)V` | MISMATCH | instruction 1: original TABLESWITCH, rebuild TABLESWITCH (operands differ) | **unexplained** |
 | `Game` | `a(Ljavax/microedition/lcdui/Graphics;)V` | MISMATCH | instruction 1: original IFLE, rebuild IFGT | **unexplained** |
 | `Game` | `a(I[II)V` | MISMATCH | instruction 18: original ILOAD, rebuild ICONST_5 | **unexplained** |
-| `Game` | `b(IZ)V` | MISMATCH | instruction 6: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Game` | `a(Ljavax/microedition/lcdui/Graphics;I)V` | MISMATCH | instruction 82: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | **unexplained** |
 | `Game` | `A()V` | MISMATCH | instruction 2: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
 | `Game` | `B()V` | MISMATCH | instruction 2: original IF_ICMPGT, rebuild IF_ICMPGT (operands differ) | **unexplained** |
@@ -166,6 +158,5 @@ never read.
 | `Player` | `X()V` | MISMATCH | instruction 48: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Player` | `D(I)V` | MISMATCH | instruction 2: original IFNE, rebuild IFEQ | **unexplained** |
 | `Player` | `a(LActor;I)V` | MISMATCH | instruction 2: original IFEQ, rebuild IFNE | **unexplained** |
-| `Player` | `aa()V` | MISMATCH | instruction 1: original IFEQ, rebuild IFNE | **unexplained** |
 | `Player` | `ab()I` | MISMATCH | instruction 43: original ALOAD, rebuild GETSTATIC | **unexplained** |
 | `Player` | `a(ZZ)LActor;` | MISMATCH | instruction 49: original IF_ICMPGE, rebuild IF_ICMPLT | **unexplained** |

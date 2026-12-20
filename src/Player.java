@@ -2740,16 +2740,17 @@ final class Player extends Actor {
    }
 
    private void aa() {
-      if (!Game.Y) {
-         super.params[20] = super.params[20] - (GameLib.frameDeltaMs << 1) / 3;
-         if (super.params[20] < 0) {
-            super.params[20] = 0;
-            Game.a(1, -1, false);
-            this.setAnim(80, 128);
-            this.i(20, 0);
-            super.F = null;
-         }
-      }
+       if (Game.Y) {
+           return;
+       }
+       super.params[20] -= (GameLib.frameDeltaMs << 1) / 3;
+       if (super.params[20] < 0) {
+           super.params[20] = 0;
+           Game.a(1, -1, false);
+           this.setAnim(80, 128);
+           this.i(20, 0);
+           super.F = null;
+       }
    }
 
    private int ab() {
