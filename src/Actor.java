@@ -2174,400 +2174,418 @@ public class Actor extends Entity {
    }
 
    void drawActor() {
-      if (super.sprite != null || this.type == 43 || this.type == 47 || this.type == 57) {
-         if ((super.drawFlags & 8388608) == 0) {
-            if ((super.drawFlags & 262144) == 0) {
-               if (this.type != 55 || !Game.taskRunning) {
-                  if ((this.type != 65543 || this.params[2] != 1 || Game.frameCounter % 2 != 1 || this.params[3] < player.params[22] * 3 / 5)
-                     && (this.type != 65542 || this.getAnim() != 9 && this.getAnim() != 7 || Game.frameCounter % 2 != 1)) {
-                     if (this.type == 42) {
-                        Graphics var1 = GameLib.graphics;
-                        Actor var2 = this;
-                        int var3 = (this.xFixed >> 8) - Game.cameraX;
-                        int var4 = (this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY);
-                        int var5 = this.params[6];
-                        int var6 = 2304 * GameLib.cos(var5 >> 8) >> 8;
-                        int var7 = 2304 * GameLib.sin(var5 >> 8) >> 8;
-                        int var8 = this.params[3] - 1;
-                        int var9 = var3 << 8;
-                        int var10 = var4 << 8;
-                        super.sprite.setPalette(this.params[4]);
-                        super.sprite
-                           .paintAFrame(
-                              var1,
-                              this.params[0],
-                              (Game.gameState != 13 ? 1 : Game.frameCounter) % super.sprite.getAFrameCount(this.params[0]),
-                              var3,
-                              var4,
-                              super.drawFlags,
-                              0,
-                              0
-                           );
-                        var10 = var10 + 2304;
+      if (super.sprite == null && this.type != 43 && this.type != 47 && this.type != 57) {
+         return;
+      }
 
-                        for (int var11 = 1; var11 <= var8; var11++) {
-                           var2.sprite.paintAFrame(var1, 1, 0, var9 >> 8, var10 >> 8, 0, 0, 0);
-                           int var12;
-                           var9 = (var12 = var9 + var6) - (var6 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
-                           int var13;
-                           var10 = (var13 = var10 + var7) + (var7 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
-                        }
-                     } else {
-                        int var14 = (this.xFixed >> 8) - Entity.getScrollX(1);
-                        int var15 = (this.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
-                        if (this.type != 65543 || this.params[5] != 1) {
-                           this.setPosition(var14, var15);
-                        }
+      if ((super.drawFlags & 8388608) != 0) {
+         return;
+      }
 
-                        if (this.type == 48 && this.params[11] == 1) {
-                           Actor var16;
-                           if ((var16 = this).params[10] <= 30) {
-                              var16.params[10]++;
-                           } else {
-                              var16.params[8] = var16.params[8];
-                              var16.params[9] = var16.params[9] + -2;
-                              if (var16.params[8] >= 88) {
-                                 var16.params[8] = 88;
-                              }
+      if ((super.drawFlags & 262144) != 0) {
+         return;
+      }
 
-                              if (var16.params[9] <= 30) {
-                                 var16.params[9] = 30;
-                              }
-                           }
+      if (this.type == 55 && Game.taskRunning) {
+         return;
+      }
 
-                           if (var16.sprite != null) {
-                              var16.sprite.paintAFrame(GameLib.graphics, 2, 0, var16.params[8], var16.params[9], 0, 0, 0);
-                           }
+      if (this.type == 65543 && this.params[2] == 1 && Game.frameCounter % 2 == 1 && this.params[3] >= player.params[22] * 3 / 5
+         || this.type == 65542 && (this.getAnim() == 9 || this.getAnim() == 7) && Game.frameCounter % 2 == 1) {
+         return;
+      }
 
-                           int var17 = var16.params[7] % 10;
-                           int var18 = var16.params[7] / 10;
-                           if (Game.sprites[22] != null) {
-                              Game.sprites[22].paintAFrame(GameLib.graphics, var17 + 12, 0, var16.params[8] + 9, var16.params[9] + 13, 0, 0, 0);
-                              Game.sprites[22].paintAFrame(GameLib.graphics, var18 + 12, 0, var16.params[8] - 9, var16.params[9] + 13, 0, 0, 0);
-                           }
+      if (this.type == 42) {
+         this.drawChain(GameLib.graphics);
+         return;
+      }
 
-                           if (var16.params[15] == 1) {
-                              var16.params[13] = var16.params[13] + 2;
-                              if (var16.params[13] >= 100) {
-                                 var16.params[13] = 100;
-                              }
+      int var14 = (this.xFixed >> 8) - Entity.getScrollX(1);
+      int var15 = (this.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
+      if (this.type != 65543 || this.params[5] != 1) {
+         this.setPosition(var14, var15);
+      }
 
-                              byte var19 = 0;
-                              if (var16.params[14] > 2) {
-                                 var19 = 1;
-                              }
+      if (this.type == 48 && this.params[11] == 1) {
+         this.drawScoreboardOverlay();
+      }
 
-                              int var20 = 0;
-                              if (var16.params[13] >= 100) {
-                                 var20 = player.posX - var16.params[12] >> 2;
-                              }
+      if (this.type == 48 && (this.state == 0 || this.state == 3)) {
+         return;
+      }
 
-                              var16.sprite.paintAFrame(GameLib.graphics, 3, var19, var16.params[12] + var20, var16.params[13], 0, 0, 0);
-                              var16.params[14]++;
-                              if (var16.params[14] >= 6) {
-                                 var16.params[14] = 0;
-                              }
-                           }
-                        }
+      if (this.type == 196608 && playerLinkActor != null && playerLinkActor.state != 0) {
+         Actor var21 = this;
+         int var22 = (playerLinkActor.xFixed >> 8) - Entity.getScrollX(1);
+         int var23 = (playerLinkActor.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
+         playerLinkActor.setPosition(var22, var23);
+         int var25;
+         if ((
+               var25 = getLinkAngleIndex(
+                  GameLib.atan2(Math.abs(player.xFixed - playerLinkActor.xFixed), Math.abs(playerLinkActor.yFixed - player.yFixed))
+               )
+            )
+            > 6) {
+            var25 = 6;
+         }
 
-                        if (this.type != 48 || this.state != 0 && this.state != 3) {
-                           if (this.type == 196608 && playerLinkActor != null && playerLinkActor.state != 0) {
-                              Actor var21 = this;
-                              int var22 = (playerLinkActor.xFixed >> 8) - Entity.getScrollX(1);
-                              int var23 = (playerLinkActor.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
-                              playerLinkActor.setPosition(var22, var23);
-                              int var25;
-                              if ((
-                                    var25 = getLinkAngleIndex(
-                                       GameLib.atan2(Math.abs(player.xFixed - playerLinkActor.xFixed), Math.abs(playerLinkActor.yFixed - player.yFixed))
-                                    )
-                                 )
-                                 > 6) {
-                                 var25 = 6;
-                              }
+         int var26 = player.xFixed < playerLinkActor.xFixed ? 1 : -1;
+         if (playerLinkActor.getAnim() == 10) {
+            var25 = 7;
+            var26 = (player.drawFlags & 1) == 0 ? 1 : -1;
+         }
 
-                              int var26 = player.xFixed < playerLinkActor.xFixed ? 1 : -1;
-                              if (playerLinkActor.getAnim() == 10) {
-                                 var25 = 7;
-                                 var26 = (player.drawFlags & 1) == 0 ? 1 : -1;
-                              }
+         int var27 = player.posX + (player.bbox[2] - player.bbox[0] >> 8);
+         if ((var21.drawFlags & 1) != 0) {
+            var27 = player.posX - (player.bbox[2] - player.bbox[0] >> 8);
+         }
 
-                              int var27 = player.posX + (player.bbox[2] - player.bbox[0] >> 8);
-                              if ((var21.drawFlags & 1) != 0) {
-                                 var27 = player.posX - (player.bbox[2] - player.bbox[0] >> 8);
-                              }
+         int var28 = player.posY - (player.bbox[3] - player.bbox[1] >> 8);
+         GameLib.graphics.setColor(1613039);
+         GameLib.fillTriangle(
+            var27 + var26 * playerLinkStartOffsets[var25][0],
+            var28 + playerLinkStartOffsets[var25][1],
+            playerLinkActor.posX + var26 * playerLinkFirstEndOffsets[var25 << 1][0],
+            playerLinkActor.posY + playerLinkFirstEndOffsets[var25 << 1][1],
+            playerLinkActor.posX + var26 * playerLinkFirstEndOffsets[(var25 << 1) + 1][0],
+            playerLinkActor.posY + playerLinkFirstEndOffsets[(var25 << 1) + 1][1]
+         );
+         GameLib.graphics.setColor(8421504);
+         GameLib.fillTriangle(
+            var27 + var26 * playerLinkStartOffsets[var25][0],
+            var28 + playerLinkStartOffsets[var25][1],
+            playerLinkActor.posX + var26 * playerLinkSecondEndOffsets[var25 << 1][0],
+            playerLinkActor.posY + playerLinkSecondEndOffsets[var25 << 1][1],
+            playerLinkActor.posX + var26 * playerLinkSecondEndOffsets[(var25 << 1) + 1][0],
+            playerLinkActor.posY + playerLinkSecondEndOffsets[(var25 << 1) + 1][1]
+         );
+      }
 
-                              int var28 = player.posY - (player.bbox[3] - player.bbox[1] >> 8);
-                              GameLib.graphics.setColor(1613039);
-                              GameLib.fillTriangle(
-                                 var27 + var26 * playerLinkStartOffsets[var25][0],
-                                 var28 + playerLinkStartOffsets[var25][1],
-                                 playerLinkActor.posX + var26 * playerLinkFirstEndOffsets[var25 << 1][0],
-                                 playerLinkActor.posY + playerLinkFirstEndOffsets[var25 << 1][1],
-                                 playerLinkActor.posX + var26 * playerLinkFirstEndOffsets[(var25 << 1) + 1][0],
-                                 playerLinkActor.posY + playerLinkFirstEndOffsets[(var25 << 1) + 1][1]
-                              );
-                              GameLib.graphics.setColor(8421504);
-                              GameLib.fillTriangle(
-                                 var27 + var26 * playerLinkStartOffsets[var25][0],
-                                 var28 + playerLinkStartOffsets[var25][1],
-                                 playerLinkActor.posX + var26 * playerLinkSecondEndOffsets[var25 << 1][0],
-                                 playerLinkActor.posY + playerLinkSecondEndOffsets[var25 << 1][1],
-                                 playerLinkActor.posX + var26 * playerLinkSecondEndOffsets[(var25 << 1) + 1][0],
-                                 playerLinkActor.posY + playerLinkSecondEndOffsets[(var25 << 1) + 1][1]
-                              );
-                           }
+      if (this.type == 61
+         && (
+            bossActor.state == 23
+               || bossActor.state == 24
+               || bossActor.state == 25
+               || bossActor.state == 26
+               || bossActor.state == 14
+               || bossActor.state == 15
+               || bossActor.state == 16
+               || bossActor.state == 29
+               || bossActor.state == 30
+               || bossActor.state == 31
+         )) {
+         Game.sprites[30].paintAFrame(GameLib.graphics, 34, 0, (bossActor.params[21] >> 8) - Game.cameraX + 63, 175, 0, 0, 0);
+      }
 
-                           if (this.type == 61
-                              && (
-                                 bossActor.state == 23
-                                    || bossActor.state == 24
-                                    || bossActor.state == 25
-                                    || bossActor.state == 26
-                                    || bossActor.state == 14
-                                    || bossActor.state == 15
-                                    || bossActor.state == 16
-                                    || bossActor.state == 29
-                                    || bossActor.state == 30
-                                    || bossActor.state == 31
-                              )) {
-                              Game.sprites[30].paintAFrame(GameLib.graphics, 34, 0, (bossActor.params[21] >> 8) - Game.cameraX + 63, 175, 0, 0, 0);
-                           }
+      this.paint();
+      if (this.type == 45 && this.state == 4) {
+         int var29 = (this.params[0] - this.params[3] / 2 + 1) / 3;
+         Game.fontSprites[0].drawString(GameLib.graphics, "" + var29, super.posX - 5, super.posY - 45, 0);
+      } else if (this.type == 65542 && (this.state == 256 || this.state == 512) && this.params[18] >= 1) {
+         Game.fontSprites[0].drawString(GameLib.graphics, "" + this.params[18], super.posX - 5, (this.bbox[1] >> 8) + super.posY - 20, 0);
+      } else if (this.type == 65539 && this.state == 4) {
+         if (this.params[16] != -1) {
+            GameLib.setColor(16711680);
+            GameLib.drawLine(
+               (this.params[5] >> 8) - Game.cameraX,
+               (this.params[6] >> 8) - Game.cameraY,
+               this.params[16] - Game.cameraX,
+               this.params[17] - Game.cameraY
+            );
+            GameLib.drawLine(
+               (this.params[5] >> 8) - Game.cameraX + 1,
+               (this.params[6] >> 8) - Game.cameraY,
+               this.params[16] - Game.cameraX + 1,
+               this.params[17] - Game.cameraY
+            );
+         }
 
-                           this.paint();
-                           if (this.type == 45 && this.state == 4) {
-                              int var29 = (this.params[0] - this.params[3] / 2 + 1) / 3;
-                              Game.fontSprites[0].drawString(GameLib.graphics, "" + var29, super.posX - 5, super.posY - 45, 0);
-                           } else if (this.type == 65542 && (this.state == 256 || this.state == 512) && this.params[18] >= 1) {
-                              Game.fontSprites[0].drawString(GameLib.graphics, "" + this.params[18], super.posX - 5, (this.bbox[1] >> 8) + super.posY - 20, 0);
-                           } else if (this.type == 65539 && this.state == 4) {
-                              if (this.params[16] != -1) {
-                                 GameLib.setColor(16711680);
-                                 GameLib.drawLine(
-                                    (this.params[5] >> 8) - Game.cameraX,
-                                    (this.params[6] >> 8) - Game.cameraY,
-                                    this.params[16] - Game.cameraX,
-                                    this.params[17] - Game.cameraY
-                                 );
-                                 GameLib.drawLine(
-                                    (this.params[5] >> 8) - Game.cameraX + 1,
-                                    (this.params[6] >> 8) - Game.cameraY,
-                                    this.params[16] - Game.cameraX + 1,
-                                    this.params[17] - Game.cameraY
-                                 );
-                              }
+         if (this.params[25] == 0) {
+            Game.sprites[14]
+               .paintAFrame(
+                  GameLib.graphics, 28, Game.frameCounter % 3, this.params[16] - Game.cameraX, this.params[17] - Game.cameraY, 0, 0, 0
+               );
+         } else if (this.params[25] == 1) {
+            Game.sprites[14]
+               .paintAFrame(
+                  GameLib.graphics, 27, Game.frameCounter % 3, this.params[16] - Game.cameraX, this.params[17] - Game.cameraY, 0, 0, 0
+               );
+         }
 
-                              if (this.params[25] == 0) {
-                                 Game.sprites[14]
-                                    .paintAFrame(
-                                       GameLib.graphics, 28, Game.frameCounter % 3, this.params[16] - Game.cameraX, this.params[17] - Game.cameraY, 0, 0, 0
-                                    );
-                              } else if (this.params[25] == 1) {
-                                 Game.sprites[14]
-                                    .paintAFrame(
-                                       GameLib.graphics, 27, Game.frameCounter % 3, this.params[16] - Game.cameraX, this.params[17] - Game.cameraY, 0, 0, 0
-                                    );
-                              }
+         if (this.params[25] == 1 && this.params[18] != -1) {
+            GameLib.setColor(16711680);
+            GameLib.drawLine(
+               (this.params[5] >> 8) - Game.cameraX,
+               (this.params[6] >> 8) - Game.cameraY,
+               this.params[18] - Game.cameraX,
+               this.params[19] - Game.cameraY
+            );
+            GameLib.drawLine(
+               (this.params[5] >> 8) - Game.cameraX + 1,
+               (this.params[6] >> 8) - Game.cameraY,
+               this.params[18] - Game.cameraX + 1,
+               this.params[19] - Game.cameraY
+            );
+            Game.sprites[14]
+               .paintAFrame(
+                  GameLib.graphics, 27, Game.frameCounter % 3, this.params[18] - Game.cameraX, this.params[19] - Game.cameraY, 0, 0, 0
+               );
+         }
+      } else if (this.type == 65539 && this.state == 16 && player.yFixed <= 45568) {
+         if (this.params[12] >= 0) {
+            int var30 = this.xFixed < 0 ? 10 : 230;
+            Game.sprites[22].paintAFrame(GameLib.graphics, 35, this.params[12], var30, 140, 0, 0, 0);
+         }
+      } else if (this.type == 65539
+         && (this.state == 7 || this.state == 8 || this.state == 9 || this.state == 11 || this.state == 10 || this.state == 6)) {
+         if (this.state == 9) {
+            Game.sprites[22].paintAFrame(GameLib.graphics, 32, this.params[11] % 4, super.posX, super.posY - 20, 0, 0, 0);
+         }
 
-                              if (this.params[25] == 1 && this.params[18] != -1) {
-                                 GameLib.setColor(16711680);
-                                 GameLib.drawLine(
-                                    (this.params[5] >> 8) - Game.cameraX,
-                                    (this.params[6] >> 8) - Game.cameraY,
-                                    this.params[18] - Game.cameraX,
-                                    this.params[19] - Game.cameraY
-                                 );
-                                 GameLib.drawLine(
-                                    (this.params[5] >> 8) - Game.cameraX + 1,
-                                    (this.params[6] >> 8) - Game.cameraY,
-                                    this.params[18] - Game.cameraX + 1,
-                                    this.params[19] - Game.cameraY
-                                 );
-                                 Game.sprites[14]
-                                    .paintAFrame(
-                                       GameLib.graphics, 27, Game.frameCounter % 3, this.params[18] - Game.cameraX, this.params[19] - Game.cameraY, 0, 0, 0
-                                    );
-                              }
-                           } else if (this.type == 65539 && this.state == 16 && player.yFixed <= 45568) {
-                              if (this.params[12] >= 0) {
-                                 int var30 = this.xFixed < 0 ? 10 : 230;
-                                 Game.sprites[22].paintAFrame(GameLib.graphics, 35, this.params[12], var30, 140, 0, 0, 0);
-                              }
-                           } else if (this.type == 65539
-                              && (this.state == 7 || this.state == 8 || this.state == 9 || this.state == 11 || this.state == 10 || this.state == 6)) {
-                              if (this.state == 9) {
-                                 Game.sprites[22].paintAFrame(GameLib.graphics, 32, this.params[11] % 4, super.posX, super.posY - 20, 0, 0, 0);
-                              }
+         Game.sprites[14].paintAFrame(GameLib.graphics, 15, this.params[11] % 18, super.posX, this.state == 6 ? super.posY : 50, 0, 0, 0);
+         this.params[11]++;
+      }
 
-                              Game.sprites[14].paintAFrame(GameLib.graphics, 15, this.params[11] % 18, super.posX, this.state == 6 ? super.posY : 50, 0, 0, 0);
-                              this.params[11]++;
-                           }
+      if (this.type == 65539 && (this.state == 36 || this.state == 38)) {
+         for (int var31 = 0; var31 < 7; var31++) {
+            Game.sprites[14]
+               .paintAFrame(
+                  GameLib.graphics, 16, Game.frameCounter % 3, (ae[var31] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
+               );
+         }
+      }
 
-                           if (this.type == 65539 && (this.state == 36 || this.state == 38)) {
-                              for (int var31 = 0; var31 < 7; var31++) {
-                                 Game.sprites[14]
-                                    .paintAFrame(
-                                       GameLib.graphics, 16, Game.frameCounter % 3, (ae[var31] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
-                                    );
-                              }
-                           }
+      if (this.type == 65539 && (this.state == 37 || this.state == 38 && player.params[17] == 50)) {
+         GameLib.setColor(16711680);
+         player.params[20] = 20000 - GameLib.frameDeltaMs;
 
-                           if (this.type == 65539 && (this.state == 37 || this.state == 38 && player.params[17] == 50)) {
-                              GameLib.setColor(16711680);
-                              player.params[20] = 20000 - GameLib.frameDeltaMs;
+         for (int var32 = 0; var32 < 7; var32++) {
+            if (encounterPositionEnabled[var32]) {
+               if (var32 != 0 && var32 != 6 && this.params[11] % 38 >= 0 && this.params[11] % 38 <= 18) {
+                  Game.sprites[14]
+                     .paintAFrame(
+                        GameLib.graphics, 30, Game.frameCounter % 3, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
+                     );
+               } else {
+                  GameLib.drawLine(
+                     (ae[var32] >> 8) - Game.cameraX,
+                     (ae[7] >> 8) - Game.cameraY,
+                     (ae[var32] >> 8) - Game.cameraX,
+                     (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY
+                  );
+                  GameLib.drawLine(
+                     (ae[var32] >> 8) - Game.cameraX + 1,
+                     (ae[7] >> 8) - Game.cameraY,
+                     (ae[var32] >> 8) - Game.cameraX + 1,
+                     (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY
+                  );
+                  Game.sprites[14]
+                     .paintAFrame(GameLib.graphics, 30, 0, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0);
+                  Game.sprites[14]
+                     .paintAFrame(
+                        GameLib.graphics,
+                        27,
+                        Game.frameCounter % 3,
+                        (ae[var32] >> 8) - Game.cameraX,
+                        (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY,
+                        0,
+                        0,
+                        0
+                     );
+               }
+            } else {
+               Game.sprites[14]
+                  .paintAFrame(
+                     GameLib.graphics, 16, Game.frameCounter % 3, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
+                  );
+            }
+         }
+      }
 
-                              for (int var32 = 0; var32 < 7; var32++) {
-                                 if (encounterPositionEnabled[var32]) {
-                                    if (var32 != 0 && var32 != 6 && this.params[11] % 38 >= 0 && this.params[11] % 38 <= 18) {
-                                       Game.sprites[14]
-                                          .paintAFrame(
-                                             GameLib.graphics, 30, Game.frameCounter % 3, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
-                                          );
-                                    } else {
-                                       GameLib.drawLine(
-                                          (ae[var32] >> 8) - Game.cameraX,
-                                          (ae[7] >> 8) - Game.cameraY,
-                                          (ae[var32] >> 8) - Game.cameraX,
-                                          (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY
-                                       );
-                                       GameLib.drawLine(
-                                          (ae[var32] >> 8) - Game.cameraX + 1,
-                                          (ae[7] >> 8) - Game.cameraY,
-                                          (ae[var32] >> 8) - Game.cameraX + 1,
-                                          (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY
-                                       );
-                                       Game.sprites[14]
-                                          .paintAFrame(GameLib.graphics, 30, 0, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0);
-                                       Game.sprites[14]
-                                          .paintAFrame(
-                                             GameLib.graphics,
-                                             27,
-                                             Game.frameCounter % 3,
-                                             (ae[var32] >> 8) - Game.cameraX,
-                                             (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY,
-                                             0,
-                                             0,
-                                             0
-                                          );
-                                    }
-                                 } else {
-                                    Game.sprites[14]
-                                       .paintAFrame(
-                                          GameLib.graphics, 16, Game.frameCounter % 3, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
-                                       );
-                                 }
-                              }
-                           }
+      if (this.type == 65539 && this.state == 39) {
+         for (int var33 = 0; var33 < 7; var33++) {
+            if (Game.frameCounter % 2 != 0) {
+               Game.sprites[14]
+                  .paintAFrame(GameLib.graphics, 16, 0, (ae[var33] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0);
+            }
+         }
+      }
 
-                           if (this.type == 65539 && this.state == 39) {
-                              for (int var33 = 0; var33 < 7; var33++) {
-                                 if (Game.frameCounter % 2 != 0) {
-                                    Game.sprites[14]
-                                       .paintAFrame(GameLib.graphics, 16, 0, (ae[var33] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0);
-                                 }
-                              }
-                           }
+      if (this.type == 196608 && bossActor != null && bossActor.state == 17) {
+         Game.sprites[35]
+            .paintAFrame(
+               GameLib.graphics,
+               0,
+               bossActor.params[15] % 5,
+               bossActor.params[16] - Game.cameraX,
+               bossActor.params[17] - Game.cameraY,
+               0,
+               0,
+               0
+            );
+      }
 
-                           if (this.type == 196608 && bossActor != null && bossActor.state == 17) {
-                              Game.sprites[35]
-                                 .paintAFrame(
-                                    GameLib.graphics,
-                                    0,
-                                    bossActor.params[15] % 5,
-                                    bossActor.params[16] - Game.cameraX,
-                                    bossActor.params[17] - Game.cameraY,
-                                    0,
-                                    0,
-                                    0
-                                 );
-                           }
+      if (this.type == 55 && this.state == 21) {
+         Game.sprites[30].paintAFrame(GameLib.graphics, 27, 0, this.params[7] - Game.cameraX, this.params[8], 0, 0, 0);
+      }
 
-                           if (this.type == 55 && this.state == 21) {
-                              Game.sprites[30].paintAFrame(GameLib.graphics, 27, 0, this.params[7] - Game.cameraX, this.params[8], 0, 0, 0);
-                           }
+      if (this.type == 55 && this.state == 22) {
+         Game.sprites[30]
+            .paintAFrame(GameLib.graphics, 9, 0, this.params[7] - Game.cameraX, this.params[8], this.params[25] == 0 ? 0 : 1, 0, 0);
+      }
 
-                           if (this.type == 55 && this.state == 22) {
-                              Game.sprites[30]
-                                 .paintAFrame(GameLib.graphics, 9, 0, this.params[7] - Game.cameraX, this.params[8], this.params[25] == 0 ? 0 : 1, 0, 0);
-                           }
-
-                           if (this.type == 196608 && Game.hasStageFlag2And512(Game.levelIndex) && (bossActor.state == 17 || bossActor.state == 4)) {
-                              for (int var34 = 0; var34 < 3; var34++) {
-                                 if (ae[var34 * 3] != 0) {
-                                    if (ae[var34 * 3 + 2] >= 0) {
-                                       Game.sprites[35]
-                                          .paintAFrame(
-                                             GameLib.graphics,
-                                             1,
-                                             ae[var34 * 3 + 2],
-                                             ae[var34 * 3] - (Game.cameraX << 8) >> 8,
-                                             ae[var34 * 3 + 1] - (Game.cameraY << 8) >> 8,
-                                             0,
-                                             0,
-                                             0
-                                          );
-                                       ae[var34 * 3 + 2]--;
-                                    } else {
-                                       Game.sprites[35]
-                                          .paintAFrame(
-                                             GameLib.graphics,
-                                             2,
-                                             0,
-                                             ae[var34 * 3] - (Game.cameraX << 8) >> 8,
-                                             ae[var34 * 3 + 1] - (Game.cameraX << 8) >> 8,
-                                             0,
-                                             0,
-                                             0
-                                          );
-                                    }
-                                 }
-                              }
-                           }
-
-                           if (Game.isDebugFlagSet(1)
-                              && (
-                                 this.type == 196608
-                                    || this.type == 65545
-                                    || this.type == 65542
-                                    || this.type == 65543
-                                    || this.type == 41
-                                    || this.type == 43
-                                    || this.type == 57
-                                    || this.type == 44
-                                    || this.type == 47
-                                    || this.type == 49
-                                    || this.type == 65538
-                                    || this.type == 53
-                                    || this.type == 55
-                                    || this.type == 60
-                              )) {
-                              this.updateBoundingBox();
-                              GameLib.graphics.setColor(16711680);
-                              GameLib.graphics
-                                 .drawRect(
-                                    (this.bbox[0] + this.xFixed >> 8) - Game.cameraX,
-                                    (this.bbox[1] + this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY),
-                                    this.bbox[2] - this.bbox[0] >> 8,
-                                    this.bbox[3] - this.bbox[1] >> 8
-                                 );
-                              GameLib.graphics.drawRect((this.xFixed >> 8) - Game.cameraX, (this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY), 1, 1);
-                              if (this.type == 65545 || this.type == 65542 || this.type == 43 || this.type == 47 || this.type == 53 || this.type == 57) {
-                                 GameLib.graphics.setColor(16711680);
-                                 GameLib.graphics
-                                    .drawRect(
-                                       (this.params[0] >> 8) - Game.cameraX,
-                                       (this.params[1] >> 8) - Game.cameraY,
-                                       this.params[2] - this.params[0] >> 8,
-                                       this.params[3] - this.params[1] >> 8
-                                    );
-                              }
-                           }
-                        }
-                     }
-                  }
+      if (this.type == 196608 && Game.hasStageFlag2And512(Game.levelIndex) && (bossActor.state == 17 || bossActor.state == 4)) {
+         for (int var34 = 0; var34 < 3; var34++) {
+            if (ae[var34 * 3] != 0) {
+               if (ae[var34 * 3 + 2] >= 0) {
+                  Game.sprites[35]
+                     .paintAFrame(
+                        GameLib.graphics,
+                        1,
+                        ae[var34 * 3 + 2],
+                        ae[var34 * 3] - (Game.cameraX << 8) >> 8,
+                        ae[var34 * 3 + 1] - (Game.cameraY << 8) >> 8,
+                        0,
+                        0,
+                        0
+                     );
+                  ae[var34 * 3 + 2]--;
+               } else {
+                  Game.sprites[35]
+                     .paintAFrame(
+                        GameLib.graphics,
+                        2,
+                        0,
+                        ae[var34 * 3] - (Game.cameraX << 8) >> 8,
+                        ae[var34 * 3 + 1] - (Game.cameraX << 8) >> 8,
+                        0,
+                        0,
+                        0
+                     );
                }
             }
          }
+      }
+
+      if (Game.isDebugFlagSet(1)
+         && (
+            this.type == 196608
+               || this.type == 65545
+               || this.type == 65542
+               || this.type == 65543
+               || this.type == 41
+               || this.type == 43
+               || this.type == 57
+               || this.type == 44
+               || this.type == 47
+               || this.type == 49
+               || this.type == 65538
+               || this.type == 53
+               || this.type == 55
+               || this.type == 60
+         )) {
+         this.updateBoundingBox();
+         GameLib.graphics.setColor(16711680);
+         GameLib.graphics
+            .drawRect(
+               (this.bbox[0] + this.xFixed >> 8) - Game.cameraX,
+               (this.bbox[1] + this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY),
+               this.bbox[2] - this.bbox[0] >> 8,
+               this.bbox[3] - this.bbox[1] >> 8
+            );
+         GameLib.graphics.drawRect((this.xFixed >> 8) - Game.cameraX, (this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY), 1, 1);
+         if (this.type == 65545 || this.type == 65542 || this.type == 43 || this.type == 47 || this.type == 53 || this.type == 57) {
+            GameLib.graphics.setColor(16711680);
+            GameLib.graphics
+               .drawRect(
+                  (this.params[0] >> 8) - Game.cameraX,
+                  (this.params[1] >> 8) - Game.cameraY,
+                  this.params[2] - this.params[0] >> 8,
+                  this.params[3] - this.params[1] >> 8
+               );
+         }
+      }
+   }
+
+   /** Draws the type-48 scoreboard overlay. Inlined by the original's optimizer. */
+   private void drawScoreboardOverlay() {
+      if (this.params[10] <= 30) {
+         this.params[10]++;
+      } else {
+         this.params[8] += 0; // the bytecode keeps a zero x-step here
+         this.params[9] += -2;
+         if (this.params[8] >= 88) {
+            this.params[8] = 88;
+         }
+
+         if (this.params[9] <= 30) {
+            this.params[9] = 30;
+         }
+      }
+
+      if (super.sprite != null) {
+         super.sprite.paintAFrame(GameLib.graphics, 2, 0, this.params[8], this.params[9], 0, 0, 0);
+      }
+
+      int var17 = this.params[7] % 10;
+      int var18 = this.params[7] / 10;
+      if (Game.sprites[22] != null) {
+         Game.sprites[22].paintAFrame(GameLib.graphics, var17 + 12, 0, this.params[8] + 9, this.params[9] + 13, 0, 0, 0);
+         Game.sprites[22].paintAFrame(GameLib.graphics, var18 + 12, 0, this.params[8] - 9, this.params[9] + 13, 0, 0, 0);
+      }
+
+      if (this.params[15] == 1) {
+         this.params[13] += 2;
+         if (this.params[13] >= 100) {
+            this.params[13] = 100;
+         }
+
+         byte var19 = 0;
+         if (this.params[14] > 2) {
+            var19 = 1;
+         }
+
+         int var20 = 0;
+         if (this.params[13] >= 100) {
+            var20 = player.posX - this.params[12] >> 2;
+         }
+
+         super.sprite.paintAFrame(GameLib.graphics, 3, var19, this.params[12] + var20, this.params[13], 0, 0, 0);
+         this.params[14]++;
+         if (this.params[14] >= 6) {
+            this.params[14] = 0;
+         }
+      }
+   }
+
+   /** Draws a type-42 chain: the head frame, then the links swinging along it. Inlined by the original's optimizer. */
+   private void drawChain(Graphics var1) {
+      int var3 = (this.xFixed >> 8) - Game.cameraX;
+      int var4 = (this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY);
+      int var5 = this.params[6];
+      int var6 = 2304 * GameLib.cos(var5 >> 8) >> 8;
+      int var7 = 2304 * GameLib.sin(var5 >> 8) >> 8;
+      int var8 = this.params[3] - 1;
+      int var9 = var3 << 8;
+      int var10 = var4 << 8;
+      super.sprite.setPalette(this.params[4]);
+      super.sprite
+         .paintAFrame(
+            var1,
+            this.params[0],
+            (Game.gameState != 13 ? 1 : Game.frameCounter) % super.sprite.getAFrameCount(this.params[0]),
+            var3,
+            var4,
+            super.drawFlags,
+            0,
+            0
+         );
+      var10 = var10 + 2304;
+
+      for (int var11 = 1; var11 <= var8; var11++) {
+         super.sprite.paintAFrame(var1, 1, 0, var9 >> 8, var10 >> 8, 0, 0, 0);
+         var9 = var9 + var6 - (var6 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
+         var10 = var10 + var7 + (var7 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
       }
    }
 
