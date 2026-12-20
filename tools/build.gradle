@@ -36,6 +36,7 @@ tasks.named('test') {
 configurations {
     decompilers
     stubs
+    optimizer
 }
 
 dependencies {
@@ -43,11 +44,14 @@ dependencies {
     decompilers 'org.benf:cfr:0.152'
     stubs 'org.microemu:cldcapi10:2.0.4'
     stubs 'org.microemu:midpapi20:2.0.4'
+    // ProGuard 4.3 (December 2008): the optimizer pass the original appears to have gone through
+    optimizer 'net.sf.proguard:proguard-base:4.3'
 }
 
 tasks.register('deps', Copy) {
     from configurations.decompilers
     from configurations.stubs
+    from configurations.optimizer
     into layout.buildDirectory.dir('deps')
     rename '(.*)-[0-9][0-9.]*\\.jar', '$1.jar'
 }

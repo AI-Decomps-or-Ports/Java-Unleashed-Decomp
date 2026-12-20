@@ -21,23 +21,30 @@ public final class Verifier {
 
     public static Report run(Path originalJar, Path rebuiltClassesDir, Mapping mapping, Path nonMatchingTsv)
             throws IOException {
-        Map<String, ClassNode> original = readJar(originalJar);
-        Path back = Files.createTempDirectory("unleashed-verify");
-        try {
-            JarRemapper.remapDir(rebuiltClassesDir, mapping.inverse(), back);
-            Map<String, ClassNode> rebuilt = readDir(back);
+        return run(originalJar, rebuiltClassesDir, null, mapping, nonMatchingTsv);
+    }
 
-            List<MethodResult> results = new ArrayList<>();
-            for (ClassNode o : original.values()) {
-                ClassNode r = rebuilt.remove(o.name);
-                results.addAll(r == null ? MethodComparator.compareMissingClass(o) : MethodComparator.compare(o, r));
-            }
-            for (ClassNode extra : rebuilt.values()) {
-                for (var m : extra.methods) {
-                    results.add(new MethodResult(extra.name, m.name, m.desc, MethodResult.Status.EXTRA, "class not in original"));
+    /**
+     * Like {@link #run(Path, Path, Mapping, Path)}; a method that differs in the plain javac build
+     * but matches in {@code optimizedClassesDir} (the same build after the ProGuard pass, may be
+     * null) counts as matched.
+     */
+    public static Report run(Path originalJar, Path rebuiltClassesDir, Path optimizedClassesDir, Mapping mapping,
+            Path nonMatchingTsv) throws IOException {
+        Map<String, ClassNode> original = readJar(originalJar);
+        List<MethodResult> results = compareAll(original, rebuiltClassesDir, mapping);
+        if (optimizedClassesDir != null && Files.isDirectory(optimizedClassesDir)) {
+            Map<String, MethodResult> opt = new java.util.HashMap<>();
+            for (MethodResult r : compareAll(original, optimizedClassesDir, mapping)) opt.put(r.owner() + "." + r.name() + r.desc(), r);
+            for (int i = 0; i < results.size(); i++) {
+                MethodResult r = results.get(i);
+                MethodResult o = opt.get(r.owner() + "." + r.name() + r.desc());
+                if (r.status() != MethodResult.Status.MATCH && o != null && o.status() == MethodResult.Status.MATCH) {
+                    results.set(i, new MethodResult(r.owner(), r.name(), r.desc(), MethodResult.Status.MATCH, OPTIMIZED));
                 }
             }
-            Map<String, String> reasons = readReasons(nonMatchingTsv);
+        }
+        Map<String, String> reasons = readReasons(nonMatchingTsv);
             List<Report.Entry> entries = new ArrayList<>();
             for (MethodResult r : results) {
                 String owner = mapping.mapClass(r.owner());
@@ -51,6 +58,28 @@ public final class Verifier {
                 entries.add(new Report.Entry(owner, name, desc, r.status(), r.detail(), reason));
             }
             return new Report(entries);
+    }
+
+    /** Detail of a method that matches only after the ProGuard pass. */
+    public static final String OPTIMIZED = "matches after the ProGuard pass";
+
+    private static List<MethodResult> compareAll(Map<String, ClassNode> original, Path classesDir, Mapping mapping)
+            throws IOException {
+        Path back = Files.createTempDirectory("unleashed-verify");
+        try {
+            JarRemapper.remapDir(classesDir, mapping.inverse(), back);
+            Map<String, ClassNode> rebuilt = readDir(back);
+            List<MethodResult> results = new ArrayList<>();
+            for (ClassNode o : original.values()) {
+                ClassNode r = rebuilt.remove(o.name);
+                results.addAll(r == null ? MethodComparator.compareMissingClass(o) : MethodComparator.compare(o, r));
+            }
+            for (ClassNode extra : rebuilt.values()) {
+                for (var m : extra.methods) {
+                    results.add(new MethodResult(extra.name, m.name, m.desc, MethodResult.Status.EXTRA, "class not in original"));
+                }
+            }
+            return results;
         } finally {
             try (Stream<Path> s = Files.walk(back)) {
                 s.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());

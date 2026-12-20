@@ -295,7 +295,7 @@ public final class Cli {
     private static int progress(String[] args, Path root) throws Exception {
         if (args.length != 2) return usage();
         if (!targetOk(Path.of(args[0]), root)) return 1;
-        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), loadMapping(root),
+        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), optimizedNextTo(Path.of(args[1])), loadMapping(root),
                 root.resolve("mappings/nonmatching.tsv"));
         Path docs = root.resolve("docs");
         r.writeMarkdown(docs.resolve("PROGRESS.md"));
@@ -313,14 +313,22 @@ public final class Cli {
             return usage();
         }
         if (!targetOk(Path.of(args[0]), root)) return 1;
-        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), loadMapping(root),
+        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), optimizedNextTo(Path.of(args[1])), loadMapping(root),
                 root.resolve("mappings/nonmatching.tsv"));
         r.writeJson(root.resolve("build/report.json"));
         r.writeMarkdown(root.resolve("build/report.md"));
         r.writeBadgeJson(root.resolve("build/progress.json"));
-        System.out.println(r.matched() + " of " + r.total() + " methods match (" + r.matchPercent() + "%); "
+        long viaPg = r.entries().stream().filter(e -> Verifier.OPTIMIZED.equals(e.detail())).count();
+        System.out.println(r.matched() + " of " + r.total() + " methods match (" + r.matchPercent() + "%"
+                + (viaPg > 0 ? ", " + viaPg + " of them after the ProGuard pass" : "") + "); "
                 + r.unexplained().size() + " unexplained.");
         return args.length == 3 && !r.unexplained().isEmpty() ? 1 : 0;
+    }
+
+    /** The ProGuard-optimized build, if scripts/rebuild.sh made one: a sibling "optimized" folder. */
+    private static Path optimizedNextTo(Path rebuilt) {
+        Path p = rebuilt.toAbsolutePath().normalize().resolveSibling("optimized");
+        return Files.isDirectory(p) ? p : null;
     }
 
     private static int usage() {

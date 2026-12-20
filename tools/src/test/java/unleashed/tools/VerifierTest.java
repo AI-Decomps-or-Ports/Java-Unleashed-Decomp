@@ -120,6 +120,33 @@ class VerifierTest {
     }
 
     @Test
+    void aMethodMayMatchInTheOptimizedBuildInstead() throws Exception {
+        // plain build: d differs (b * 3); optimized build: d matches but c differs
+        Path plain = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 1; } int d() { return b * 3; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b")));
+        Path optimized = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 2; } int d() { return b * 2; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b")));
+        Report r = Verifier.run(originalJar(), plain, optimized, Mapping.empty(), noReasons());
+        assertEquals(100.0, r.matchPercent());
+        assertEquals(1, r.entries().stream().filter(e -> "matches after the ProGuard pass".equals(e.detail())).count());
+        Report without = Verifier.run(originalJar(), plain, null, Mapping.empty(), noReasons());
+        assertTrue(without.matchPercent() < 100.0);
+    }
+
+    @Test
+    void cliUsesTheOptimizedBuildNextToTheRebuild() throws Exception {
+        Path root = Files.createDirectories(tmp.resolve("repo2"));
+        Files.createDirectories(root.resolve("docs"));
+        Files.writeString(root.resolve("docs/BUILD-TARGET.md"), "SHA-1: " + TargetCheck.sha1(originalJar()) + "\n");
+        Path plain = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 1; } int d() { return b * 3; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b")));
+        Path build = Files.createDirectories(tmp.resolve("build"));
+        Path rebuilt = Files.move(plain, build.resolve("rebuilt"));
+        Files.move(rebuiltDir(ORIGINAL), build.resolve("optimized"));
+        assertEquals(0, Cli.run(new String[] {"verify", originalJar().toString(), rebuilt.toString(), "--require-explained"}, root));
+    }
+
+    @Test
     void cliRejectsWrongBuild() throws Exception {
         Path root = Files.createDirectories(tmp.resolve("repo"));
         Files.createDirectories(root.resolve("docs"));
