@@ -18,7 +18,8 @@ not a finished game or platform port.
 ### What is included
 
 - Reconstructed source for all eight original classes, with descriptive names
-  where their roles are understood and uncertain names left for future review.
+  for all 927 original fields and methods, every local variable named, named constants for
+  game states, physics values and flags, and Javadoc on every method.
 - An automated method-level bytecode comparator, documented build scripts,
   optimizer replay and a record of matching and nonmatching methods.
 - A [platform API reference](PLATFORM.md), [porting guide](PORTING.md),
@@ -55,16 +56,20 @@ Four methods remain unmatched:
 | `Game.runStatePhase` | The optimizer removes or rewrites unused arguments left by inlining. |
 
 The project attributes these differences to compiler and optimizer behavior;
-these four methods are checked by inspection only, not proven to behave the same. In addition, 14 of
+these four methods are checked by inspection only, not proven to behave the same. In addition, 15 of
 the matching methods require explicitly marked `MATCHING AID (not original
 code)` helpers. These aids are intended to preserve otherwise harmless
 optimizer leftovers, not to claim recovery of Gameloft's original source.
 The complete [nonmatching and matching-aid list](NONMATCHING.md) documents
 both categories.
 
-The project reports a successful emulator boot smoke test, with a matching
-screen compared against the retail build. This is limited validation, not a
-complete gameplay playthrough or real-device compatibility guarantee.
+In the FreeJ2ME emulator the rebuild boots and shows the same screen as the
+original (checked on every push). A side-by-side play-test with identical
+inputs, from boot through the menus into the first stage, showed
+pixel-identical menus and the same gameplay path; differences were limited to
+emulator frame timing and a random loading tip. This is not a full
+playthrough or a real-device test. The standalone extractor, run locally on
+the retail file, read every pack with 0 errors.
 CI is configured to compile and check the repository, run the extractor's
 synthetic tests, and perform retail-file comparisons and the boot test where
 the maintainer's private verification setup is available.
