@@ -5346,45 +5346,40 @@ public class Actor extends Entity {
           case 1:
               this.setAnim(this.params[0], 6);
               switch(this.params[0]) {
+                  case 8:
+                      this.params[1] = 1;
+                      this.state = 2;
+                      break;
+                  case 3:
+                      this.params[1] = 2;
+                      this.state = 2;
+                      break;
+                  case 6:
+                      this.params[1] = 16;
+                      this.state = 2;
+                      break;
                   case 0:
                       this.params[1] = 4;
                       this.state = 2;
-                      return;
+                      break;
+                  case 13:
+                      this.params[1] = 32;
+                      this.state = 2;
+                      break;
+                  case 10:
+                      this.params[1] = 8;
+                      this.state = 2;
+                      break;
                   case 2:
                   case 5:
                   case 12:
                   case 15:
                   case 16:
                       this.state = 8;
-                  case 1:
-                  case 4:
-                  case 7:
-                  case 9:
-                  case 11:
-                  case 14:
                   default:
                       return;
-                  case 3:
-                      this.params[1] = 2;
-                      this.state = 2;
-                      return;
-                  case 6:
-                      this.params[1] = 16;
-                      this.state = 2;
-                      return;
-                  case 8:
-                      this.params[1] = 1;
-                      this.state = 2;
-                      return;
-                  case 10:
-                      this.params[1] = 8;
-                      this.state = 2;
-                      return;
-                  case 13:
-                      this.params[1] = 32;
-                      this.state = 2;
-                      return;
-                  }
+              }
+              break;
           case 2:
               this.updateBoundingBoxFromRect(0);
               if (this.params[2] == 1) {
