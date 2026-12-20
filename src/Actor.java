@@ -4275,7 +4275,7 @@ public class Actor extends Entity {
    }
 
    private void J() {
-      switch (this.state) {
+      outer: switch (this.state) {
          case 0:
             this.setAnim(this.params[1], 0);
             this.state = 1;
@@ -4283,20 +4283,19 @@ public class Actor extends Entity {
          case 1:
             switch (this.params[1]) {
                case 0:
-                  if (bossActor.state != 32) {
-                     return;
-                  }
+                  if (bossActor.state == 32) {
+                     this.state = 2;
+                     bossActor.velY = -3072;
+                     if (bossActor.xFixed >= this.xFixed - 3840 && bossActor.xFixed <= this.xFixed + 3840) {
+                        bossActor.velX = 0;
+                     } else {
+                        bossActor.velX = (this.xFixed - bossActor.xFixed) * bossActor.velY / (this.yFixed - bossActor.yFixed);
+                     }
 
-                  this.state = 2;
-                  bossActor.velY = -3072;
-                  if (bossActor.xFixed >= this.xFixed - 3840 && bossActor.xFixed <= this.xFixed + 3840) {
-                     bossActor.velX = 0;
-                  } else {
-                     bossActor.velX = (this.xFixed - bossActor.xFixed) * bossActor.velY / (this.yFixed - bossActor.yFixed);
+                     bossActor.flags &= -386;
+                     break outer;
                   }
-
-                  bossActor.flags &= -386;
-                  return;
+                  break;
                case 1:
                   if (movingActorsOverlap(this, player) && this.getAnim() == 1 && bossActor.state == 25) {
                      bossActor.state = 32;
@@ -4304,11 +4303,8 @@ public class Actor extends Entity {
                      this.state = 2;
                      bossActor.setAnim(10, 0);
                   }
-
-                  return;
-               default:
-                  return;
             }
+            return;
          case 2:
             switch (this.params[1]) {
                case 0:
