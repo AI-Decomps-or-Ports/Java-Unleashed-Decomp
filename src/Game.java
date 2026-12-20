@@ -5121,6 +5121,158 @@ public final class Game extends GameLib implements Constants {
       stopLevelTask();
    }
 
+   /** Runs a task script event. Inlined by the original's optimizer. */
+   private static void triggerTaskEvent(int group, int event) {
+      String var52 = "TriggerEvent(" + group + ", " + event + ")...";
+      System.out.println(var52);
+      if (group == 0) {
+         switch (event) {
+            case 0:
+               Player.disabledKeyMask = 0;
+               Player.disabledKeyFramesRemaining = 0;
+               break;
+            case 1:
+               Player.disabledKeyMask = 294910;
+               Player.disabledKeyFramesRemaining = -1;
+               clearKeyMask(-1);
+               Actor.player.setFacingRelativeSpeed(0, true);
+               break;
+            case 2:
+               Actor.player.drawFlags &= -8388609;
+               break;
+            case 3:
+               Actor.player.drawFlags |= 8388608;
+               Actor.player.velX = 0;
+               Actor.player.velY = 0;
+               break;
+            case 4:
+               Player.disabledKeyMask = 0;
+               Actor.player.drawFlags &= -8388609;
+               break;
+            case 5:
+               Actor.player.freezeControlUpdate();
+               break;
+            case 6:
+               Actor.player.resumeControlUpdate();
+         }
+      } else if (group == 4) {
+         switch (event) {
+            case 0:
+               letterboxState = 0;
+               letterboxTargetHeight = 0;
+               letterboxBarHeight = 0;
+               break;
+            case 4:
+               letterboxTargetHeight = 16;
+               letterboxState = 4;
+               letterboxBarHeight = 16;
+               break;
+            case 1:
+               letterboxTargetHeight = 70;
+               letterboxState = 1;
+               letterboxBarHeight = 70;
+               break;
+            case 5:
+               letterboxTargetHeight = 16;
+               letterboxState = 5;
+               break;
+            case 2:
+               letterboxTargetHeight = 70;
+               letterboxState = 2;
+               break;
+            case 6:
+               letterboxTargetHeight = 16;
+               letterboxState = 3;
+               break;
+            case 3:
+               letterboxTargetHeight = 70;
+               letterboxState = 3;
+               break;
+         }
+      } else if (group == 3) {
+         setSoftKeyLabels(-1, -1, true);
+         hudValuesDirty = true;
+         hudBackgroundDirty = true;
+         Actor var54;
+         if ((var54 = findLevelActorById(event)) != null) {
+            var54.activate();
+         }
+      } else if (group == 6) {
+         Actor var56;
+         if ((var56 = findLevelActorById(event)) != null) {
+            var56.deactivate();
+         }
+      } else if (group == 12) {
+         screenOverlayState = 1;
+         screenOverlayAmount = 80;
+      } else if (group == 13) {
+         screenOverlayState = 3;
+      } else if (group == 14) {
+         screenOverlayState = 2;
+      } else if (group == 2) {
+         cameraMode = event;
+         cameraLeadX = 0;
+         hudBackgroundDirty = true;
+         hudValuesDirty = true;
+      } else if (group == 10) {
+         Player.moveToTaskActorPosition(event);
+      } else if (group == 21) {
+         Actor.positionBossAtMarker(event);
+      } else if (group == 19) {
+         if (event == 0) {
+            taskSkipEnabled = false;
+            setSoftKeyLabels(-1, -1, true);
+         } else if (event == 1) {
+            taskSkipEnabled = true;
+            setSoftKeyLabels(-1, 154, true);
+         }
+      } else if (group == 18) {
+         if (event == 0) {
+            Actor.player.params[19] = 1;
+         } else if (event == 1) {
+            Actor.player.params[19] = 0;
+         }
+      } else if (group == 7) {
+         Actor var58;
+         if ((var58 = findLevelActorById(event)) != null) {
+            removeActorPermanently(var58);
+         }
+      } else if (group == 20) {
+         if (event == 0) {
+            pausePlayerMeterDrain = false;
+         } else if (event == 1) {
+            hudValuesDirty = true;
+            hudBackgroundDirty = true;
+            pausePlayerMeterDrain = true;
+         }
+      } else if (group == 22) {
+         startCameraShake(0, 3, event);
+      } else if (group == 23) {
+         Actor.player.forceBackwardInputForFrames(event);
+      } else if (group == 24) {
+         showTaskDialog(1, event);
+      } else if (group == 25) {
+         showTaskDialog(2, event);
+      } else if (group == 31) {
+         showTaskDialog(3, event);
+      } else if (group == 26) {
+         taskDialogWaitFrames = taskWaitFrames = event;
+         taskDialogWaiting = true;
+      } else if (group == 27) {
+         if (taskDialogActor != null) {
+            taskDialogActorLeaving = true;
+            taskDialogActor.velX = -taskDialogActor.velX;
+            taskDialogActor.velY = -taskDialogActor.velY;
+            taskDialogActorFrames = 0;
+            taskWaitFrames = taskDialogWaitFrames;
+            taskDialogWaiting = true;
+            taskDialogVisible = true;
+         } else {
+            taskDialogVisible = false;
+         }
+      }
+   }
+
    private static void stepLevelTask() {
       if (taskInstructionOffset == taskEndOffset && taskWaitFrames == 0) {
          stopLevelTask();
@@ -5145,360 +5297,217 @@ public final class Game extends GameLib implements Constants {
             }
          }
 
-         do {
-            if (taskDialogWaiting && taskWaitFrames <= 0 && taskDialogVisible && !taskFastForward) {
-               taskWaitFrames = taskDialogWaitFrames;
-            }
+         endOfScript: {
+            do {
+               if (taskDialogWaiting && taskWaitFrames <= 0 && taskDialogVisible && !taskFastForward) {
+                  taskWaitFrames = taskDialogWaitFrames;
+               }
 
-            if (taskWaitFrames > 0) {
-               taskWaitFrames--;
-               return;
-            }
+               if (taskWaitFrames > 0) {
+                  taskWaitFrames--;
+                  return;
+               }
 
-            if (taskDialogWaiting) {
-               taskDialogWaiting = false;
-               taskDialogVisible = false;
-            }
+               if (taskDialogWaiting) {
+                  taskDialogWaiting = false;
+                  taskDialogVisible = false;
+               }
 
-            if (taskInstructionOffset >= taskEndOffset) {
-               return;
-            }
+               if (taskInstructionOffset >= taskEndOffset) {
+                  break endOfScript;
+               }
 
-            int var2 = taskInstructionOffset;
-            byte var3 = levelTaskData[taskInstructionOffset++];
-            taskInstructionCount++;
-            switch (var3) {
-               case 11:
-                  short var4 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 2;
-                  short var5 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 2;
-                  int var6 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var7 = "Camera.MoveTo(" + var4 + ", " + var5 + ", " + var6 + ");";
-                  System.out.println(var7);
-                  taskCameraTargetXFixed8 = var4 << 8;
-                  taskCameraTargetYFixed8 = var5 << 8;
-                  if (var6 == 0) {
-                     taskCameraXFixed8 = taskCameraTargetXFixed8;
-                     taskCameraYFixed8 = taskCameraTargetYFixed8;
-                  }
+               int var2 = taskInstructionOffset;
+               byte var3 = levelTaskData[taskInstructionOffset++];
+               taskInstructionCount++;
+               switch (var3) {
+                  case 11:
+                     short var4 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 2;
+                     short var5 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 2;
+                     int var6 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var7 = "Camera.MoveTo(" + var4 + ", " + var5 + ", " + var6 + ");";
+                     System.out.println(var7);
+                     taskCameraTargetXFixed8 = var4 << 8;
+                     taskCameraTargetYFixed8 = var5 << 8;
+                     if (var6 == 0) {
+                        taskCameraXFixed8 = taskCameraTargetXFixed8;
+                        taskCameraYFixed8 = taskCameraTargetYFixed8;
+                     }
 
-                  taskCameraMoveFrames = var6;
-                  break;
-               case 12:
-               case 13:
-               case 14:
-               case 15:
-               case 16:
-               case 17:
-               case 18:
-               case 19:
-               case 20:
-               case 28:
-               case 32:
-               case 34:
-               case 35:
-               case 36:
-               case 37:
-               case 38:
-               case 39:
-               case 40:
-               case 44:
-               case 45:
-               default:
-                  String var65 = "ERROR !!! (Instr: " + taskInstructionCount + ",  OpCodePos: " + taskInstructionOffset + "/" + taskEndOffset + ")";
-                  System.out.println(var65);
-                  break;
-               case 21:
-                  int var8 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var9 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var10 = levelTaskData[taskInstructionOffset++] & 255;
-                  short var11 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 2;
-                  short var12 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 2;
-                  int var13 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var14 = "Sprite[" + var8 + "].New(" + var9 + ", " + var10 + ", " + var11 + ", " + var12 + ", " + var13 + ");";
-                  System.out.println(var14);
-                  taskActors[var8] = new Actor(var10, var11, var12, var13);
-                  break;
-               case 22:
-                  int var15 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var16 = "Sprite[" + var15 + "].Delete();";
-                  System.out.println(var16);
-                  taskActors[var15] = null;
-                  break;
-               case 23:
-                  int var17 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var18 = GameLib.readIntLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 4;
-                  String var19 = "Sprite[" + var17 + "].AddFlags(0x" + Integer.toHexString(var18) + ");";
-                  System.out.println(var19);
-                  taskActors[var17].drawFlags |= var18;
-                  break;
-               case 24:
-                  int var20 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var21 = GameLib.readIntLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 4;
-                  String var22 = "Sprite[" + var20 + "].RemoveFlags(0x" + Integer.toHexString(var21) + ");";
-                  System.out.println(var22);
-                  taskActors[var20].drawFlags &= ~var21;
-                  break;
-               case 25:
-                  int var23 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var24;
-                  if ((var24 = levelTaskData[taskInstructionOffset++] & 255) == 255) {
-                     var24 = -1;
-                  }
+                     taskCameraMoveFrames = var6;
+                     break;
+                  case 21:
+                     int var8 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var9 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var10 = levelTaskData[taskInstructionOffset++] & 255;
+                     short var11 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 2;
+                     short var12 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 2;
+                     int var13 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var14 = "Sprite[" + var8 + "].New(" + var9 + ", " + var10 + ", " + var11 + ", " + var12 + ", " + var13 + ");";
+                     System.out.println(var14);
+                     taskActors[var8] = new Actor(var10, var11, var12, var13);
+                     break;
+                  case 22:
+                     int var15 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var16 = "Sprite[" + var15 + "].Delete();";
+                     System.out.println(var16);
+                     taskActors[var15] = null;
+                     break;
+                  case 23:
+                     int var17 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var18 = GameLib.readIntLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 4;
+                     String var19 = "Sprite[" + var17 + "].AddFlags(0x" + Integer.toHexString(var18) + ");";
+                     System.out.println(var19);
+                     taskActors[var17].drawFlags |= var18;
+                     break;
+                  case 24:
+                     int var20 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var21 = GameLib.readIntLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 4;
+                     String var22 = "Sprite[" + var20 + "].RemoveFlags(0x" + Integer.toHexString(var21) + ");";
+                     System.out.println(var22);
+                     taskActors[var20].drawFlags &= ~var21;
+                     break;
+                  case 25:
+                     int var23 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var24;
+                     if ((var24 = levelTaskData[taskInstructionOffset++] & 255) == 255) {
+                        var24 = -1;
+                     }
 
-                  int var25;
-                  if ((var25 = levelTaskData[taskInstructionOffset++] & 255) == 255) {
-                     var25 = -1;
-                  }
+                     int var25;
+                     if ((var25 = levelTaskData[taskInstructionOffset++] & 255) == 255) {
+                        var25 = -1;
+                     }
 
-                  String var26 = "Sprite[" + var23 + "].SetModule(" + var24 + ", " + var25 + ");";
-                  System.out.println(var26);
-                  if (var24 < 0 && var25 < 0) {
-                     taskActors[var23].aframeTimer = 0;
-                  } else {
-                     taskActors[var23].setAnim(var24, 0);
-                     taskActors[var23].setAFrame(var25);
-                     taskActors[var23].aframeTimer = -1;
-                  }
-                  break;
-               case 26:
-                  int var27 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var28 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var29 = "Sprite[" + var27 + "].SetAnim(" + var28 + ");";
-                  System.out.println(var29);
-                  taskActors[var27].setAnim(var28, 0);
-                  break;
-               case 27:
-                  int var30 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var31 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var32 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var33 = "Sprite[" + var30 + "].SetAnimEx(" + var31 + ", " + var32 + ");";
-                  System.out.println(var33);
-                  taskActors[var30].setAnim(var31 + taskAnimationBases[var32], 0);
-                  break;
-               case 29:
-                  int var34 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var35 = "Sprite[" + var34 + "].ApplyAnimOff();";
-                  System.out.println(var35);
-                  taskActors[var34].moveWithCollisionChecks();
-                  break;
-               case 30:
-                  int var36 = levelTaskData[taskInstructionOffset++] & 255;
-                  short var37 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 2;
-                  short var38 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 2;
-                  String var39 = "Sprite[" + var36 + "].SetPos(" + var37 + ", " + var38 + ");";
-                  System.out.println(var39);
-                  taskActors[var36].xFixed = var37 << 8;
-                  taskActors[var36].yFixed = var38 << 8;
-                  break;
-               case 31:
-                  int var62 = levelTaskData[taskInstructionOffset++] & 255;
-                  short var63 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 2;
-                  short var64 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
-                  taskInstructionOffset += 2;
-                  if (taskActors[var62].params == null) {
-                     taskActors[var62].params = new int[2];
-                  }
-
-                  taskActors[var62].params[0] = var63 << 8;
-                  taskActors[var62].params[1] = var64 << 8;
-                  break;
-               case 33:
-                  int var40 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var41 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var42 = "Sprite[" + var40 + "].SetPalette(" + var41 + ");";
-                  System.out.println(var42);
-                  taskActors[var40].stateArg = var41;
-                  break;
-               case 41:
-                  int var43 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var44 = "WaitEndAnim(" + var43 + ");";
-                  System.out.println(var44);
-                  if (!taskActors[var43].hasAnimationCompleted() && !taskFastForward) {
-                     taskInstructionOffset = var2;
-                     taskInstructionCount--;
-                     return;
-                  }
-                  break;
-               case 42:
-                  int var45 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var46 = "Wait(" + var45 + ");";
-                  System.out.println(var46);
-                  taskWaitFrames = var45;
-                  break;
-               case 43:
-                  int var47 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var48 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var49 = "Event(" + var47 + ", " + var48 + ");";
-                  System.out.println(var49);
-                  String var52 = "TriggerEvent(" + var47 + ", " + var48 + ")...";
-                  System.out.println(var52);
-                  if (var47 == 0) {
-                     switch (var48) {
-                        case 0:
-                           Player.disabledKeyMask = 0;
-                           Player.disabledKeyFramesRemaining = 0;
-                           break;
-                        case 1:
-                           Player.disabledKeyMask = 294910;
-                           Player.disabledKeyFramesRemaining = -1;
-                           clearKeyMask(-1);
-                           Actor.player.setFacingRelativeSpeed(0, true);
-                           break;
-                        case 2:
-                           Actor.player.drawFlags &= -8388609;
-                           break;
-                        case 3:
-                           Actor.player.drawFlags |= 8388608;
-                           Actor.player.velX = 0;
-                           Actor.player.velY = 0;
-                           break;
-                        case 4:
-                           Player.disabledKeyMask = 0;
-                           Actor.player.drawFlags &= -8388609;
-                           break;
-                        case 5:
-                           Actor.player.freezeControlUpdate();
-                           break;
-                        case 6:
-                           Actor.player.resumeControlUpdate();
-                     }
-                  } else if (var47 == 4) {
-                     switch (var48) {
-                        case 0:
-                           letterboxState = 0;
-                           letterboxTargetHeight = 0;
-                           letterboxBarHeight = 0;
-                           break;
-                        case 1:
-                           letterboxTargetHeight = 70;
-                           letterboxState = 1;
-                           letterboxBarHeight = 70;
-                           break;
-                        case 2:
-                           letterboxTargetHeight = 70;
-                           letterboxState = 2;
-                           break;
-                        case 3:
-                           letterboxTargetHeight = 70;
-                           letterboxState = 3;
-                           break;
-                        case 4:
-                           letterboxTargetHeight = 16;
-                           letterboxState = 4;
-                           letterboxBarHeight = 16;
-                           break;
-                        case 5:
-                           letterboxTargetHeight = 16;
-                           letterboxState = 5;
-                           break;
-                        case 6:
-                           letterboxTargetHeight = 16;
-                           letterboxState = 3;
-                     }
-                  } else if (var47 == 3) {
-                     setSoftKeyLabels(-1, -1, true);
-                     hudValuesDirty = true;
-                     hudBackgroundDirty = true;
-                     Actor var54;
-                     if ((var54 = findLevelActorById(var48)) != null) {
-                        var54.activate();
-                     }
-                  } else if (var47 == 6) {
-                     Actor var56;
-                     if ((var56 = findLevelActorById(var48)) != null) {
-                        var56.deactivate();
-                     }
-                  } else if (var47 == 12) {
-                     screenOverlayState = 1;
-                     screenOverlayAmount = 80;
-                  } else if (var47 == 13) {
-                     screenOverlayState = 3;
-                  } else if (var47 == 14) {
-                     screenOverlayState = 2;
-                  } else if (var47 == 2) {
-                     cameraMode = var48;
-                     cameraLeadX = 0;
-                     hudBackgroundDirty = true;
-                     hudValuesDirty = true;
-                  } else if (var47 == 10) {
-                     Player.moveToTaskActorPosition(var48);
-                  } else if (var47 == 21) {
-                     Actor.positionBossAtMarker(var48);
-                  } else if (var47 == 19) {
-                     if (var48 == 0) {
-                        taskSkipEnabled = false;
-                        setSoftKeyLabels(-1, -1, true);
-                     } else if (var48 == 1) {
-                        taskSkipEnabled = true;
-                        setSoftKeyLabels(-1, 154, true);
-                     }
-                  } else if (var47 == 18) {
-                     if (var48 == 0) {
-                        Actor.player.params[19] = 1;
-                     } else if (var48 == 1) {
-                        Actor.player.params[19] = 0;
-                     }
-                  } else if (var47 == 7) {
-                     Actor var58;
-                     if ((var58 = findLevelActorById(var48)) != null) {
-                        removeActorPermanently(var58);
-                     }
-                  } else if (var47 == 20) {
-                     if (var48 == 0) {
-                        pausePlayerMeterDrain = false;
-                     } else if (var48 == 1) {
-                        hudValuesDirty = true;
-                        hudBackgroundDirty = true;
-                        pausePlayerMeterDrain = true;
-                     }
-                  } else if (var47 == 22) {
-                     startCameraShake(0, 3, var48);
-                  } else if (var47 == 23) {
-                     Actor.player.forceBackwardInputForFrames(var48);
-                  } else if (var47 == 24) {
-                     showTaskDialog(1, var48);
-                  } else if (var47 == 25) {
-                     showTaskDialog(2, var48);
-                  } else if (var47 == 31) {
-                     showTaskDialog(3, var48);
-                  } else if (var47 == 26) {
-                     taskWaitFrames = var48;
-                     taskDialogWaitFrames = var48;
-                     taskDialogWaiting = true;
-                  } else if (var47 == 27) {
-                     if (taskDialogActor != null) {
-                        taskDialogActorLeaving = true;
-                        taskDialogActor.velX = -taskDialogActor.velX;
-                        taskDialogActor.velY = -taskDialogActor.velY;
-                        taskDialogActorFrames = 0;
-                        taskWaitFrames = taskDialogWaitFrames;
-                        taskDialogWaiting = true;
-                        taskDialogVisible = true;
+                     String var26 = "Sprite[" + var23 + "].SetModule(" + var24 + ", " + var25 + ");";
+                     System.out.println(var26);
+                     if (var24 >= 0 || var25 >= 0) {
+                        ((Entity)taskActors[var23]).setAnim(var24, 0);
+                        taskActors[var23].setAFrame(var25);
+                        taskActors[var23].aframeTimer = -1;
                      } else {
-                        taskDialogVisible = false;
+                        taskActors[var23].aframeTimer = 0;
                      }
-                  }
-                  break;
-               case 46:
-                  int var59 = levelTaskData[taskInstructionOffset++] & 255;
-                  int var60 = levelTaskData[taskInstructionOffset++] & 255;
-                  String var61 = "SetAnimBase(" + var59 + ", " + var60 + ");";
-                  System.out.println(var61);
-                  taskAnimationBases[var59] = var60;
-            }
-         } while (taskInstructionOffset != taskEndOffset);
+                     break;
+                  case 26:
+                     int var27 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var28 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var29 = "Sprite[" + var27 + "].SetAnim(" + var28 + ");";
+                     System.out.println(var29);
+                     taskActors[var27].setAnim(var28, 0);
+                     break;
+                  case 27:
+                     int var30 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var31 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var32 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var33 = "Sprite[" + var30 + "].SetAnimEx(" + var31 + ", " + var32 + ");";
+                     System.out.println(var33);
+                     taskActors[var30].setAnim(var31 + taskAnimationBases[var32], 0);
+                     break;
+                  case 29:
+                     int var34 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var35 = "Sprite[" + var34 + "].ApplyAnimOff();";
+                     System.out.println(var35);
+                     taskActors[var34].moveWithCollisionChecks();
+                     break;
+                  case 30:
+                     int var36 = levelTaskData[taskInstructionOffset++] & 255;
+                     short var37 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 2;
+                     short var38 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 2;
+                     String var39 = "Sprite[" + var36 + "].SetPos(" + var37 + ", " + var38 + ");";
+                     System.out.println(var39);
+                     taskActors[var36].xFixed = var37 << 8;
+                     taskActors[var36].yFixed = var38 << 8;
+                     break;
+                  case 33:
+                     int var40 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var41 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var42 = "Sprite[" + var40 + "].SetPalette(" + var41 + ");";
+                     System.out.println(var42);
+                     taskActors[var40].stateArg = var41;
+                     break;
+                  case 41:
+                     int var43 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var44 = "WaitEndAnim(" + var43 + ");";
+                     System.out.println(var44);
+                     if (!taskActors[var43].hasAnimationCompleted() && !taskFastForward) {
+                        taskInstructionOffset = var2;
+                        taskInstructionCount--;
+                        return;
+                     }
+                     break;
+                  case 42:
+                     int var45 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var46 = "Wait(" + var45 + ");";
+                     System.out.println(var46);
+                     taskWaitFrames = var45;
+                     break;
+                  case 43:
+                     int var47 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var48 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var49 = "Event(" + var47 + ", " + var48 + ");";
+                     System.out.println(var49);
+                     triggerTaskEvent(var47, var48);
+                     break;
+                  case 46:
+                     int var59 = levelTaskData[taskInstructionOffset++] & 255;
+                     int var60 = levelTaskData[taskInstructionOffset++] & 255;
+                     String var61 = "SetAnimBase(" + var59 + ", " + var60 + ");";
+                     System.out.println(var61);
+                     taskAnimationBases[var59] = var60;
+                     break;
+                  case 31:
+                     int var62 = levelTaskData[taskInstructionOffset++] & 255;
+                     short var63 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 2;
+                     short var64 = GameLib.readShortLE(levelTaskData, taskInstructionOffset);
+                     taskInstructionOffset += 2;
+                     if (taskActors[var62].params == null) {
+                        taskActors[var62].params = new int[2];
+                     }
 
-         String var66 = "--- END ---";
-         System.out.println(var66);
+                     taskActors[var62].params[0] = var63 << 8;
+                     taskActors[var62].params[1] = var64 << 8;
+                     break;
+                  case 12:
+                  case 13:
+                  case 14:
+                  case 15:
+                  case 16:
+                  case 17:
+                  case 18:
+                  case 19:
+                  case 20:
+                  case 28:
+                  case 32:
+                  case 34:
+                  case 35:
+                  case 36:
+                  case 37:
+                  case 38:
+                  case 39:
+                  case 40:
+                  case 44:
+                  case 45:
+                  default:
+                     String var65 = "ERROR !!! (Instr: " + taskInstructionCount + ",  OpCodePos: " + taskInstructionOffset + "/" + taskEndOffset + ")";
+                     System.out.println(var65);
+                     break;
+               }
+            } while (taskInstructionOffset != taskEndOffset);
+
+            String var66 = "--- END ---";
+            System.out.println(var66);
+            return;
+         }
       }
    }
 
