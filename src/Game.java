@@ -3219,17 +3219,17 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static void initializeSpriteSlots() {
+      int var0;
       if (sprites == null) {
          sprites = new Sprite[64];
 
-         for (int var0 = 0; var0 < sprites.length; var0++) {
+         for (var0 = 0; var0 < sprites.length; var0++) {
             sprites[var0] = new Sprite();
          }
-         return;
       } else {
-         for (int var1 = 0; var1 < sprites.length; var1++) {
-            sprites[var1] = null;
-            sprites[var1] = new Sprite();
+         for (var0 = 0; var0 < sprites.length; var0++) {
+            sprites[var0] = null;
+            sprites[var0] = new Sprite();
          }
       }
    }
