@@ -3031,6 +3031,17 @@ public final class Game extends GameLib implements Constants {
    }
 
    final void onFrame() {
+      this.runFrame();
+   }
+
+   /** Clips drawing to a full-height band of the given width centered on the screen and returns the band's top edge (always 0; callers ignore it). Inlined by the original's optimizer. */
+   private static int clipToCenteredWidth(int width) {
+      GameLib.setClip(GameLib.getScreenWidth() - width >> 1, 0, width, GameLib.getScreenHeight());
+      return 0;
+   }
+
+   /** Runs one frame: input, the state machine, dialogs and frame pacing. Inlined by the original's optimizer. */
+   private void runFrame() {
       keysHeld = ~keysPressed & rawKeyMask;
       keysPressed = rawKeyMask;
       if (gameState == 13) {
@@ -3089,8 +3100,7 @@ public final class Game extends GameLib implements Constants {
             screenDirty = false;
             if (dialogVisible) {
                Graphics var2 = GameLib.graphics;
-               int var3 = GameLib.getScreenWidth();
-               GameLib.setClip(GameLib.getScreenWidth() - var3 >> 1, 0, var3, GameLib.getScreenHeight());
+               clipToCenteredWidth(GameLib.getScreenWidth());
                int var5 = dialogTextHeight + 32;
                if (dialogKind == 0) {
                   setRgbColor(11857407);
@@ -3722,10 +3732,7 @@ public final class Game extends GameLib implements Constants {
             short[] var4 = new short[(var3 = var0[var2++] & 255) + 2];
 
             for (int var5 = 2; var5 < var3 + 2; var5++) {
-               short var6 = (short)(var2 + 1);
-               int var10002 = var0[var2] & 255;
-               var2 = (short)(var6 + 1);
-               var4[var5] = (short)(var10002 | (var0[var6] & 255) << 8);
+               var4[var5] = (short)(var0[var2++] & 255 | (var0[var2++] & 255) << 8);
             }
 
             var4[1] = (short)(nextDynamicActorId++);
@@ -3736,19 +3743,19 @@ public final class Game extends GameLib implements Constants {
 
             short var7;
             if ((var7 = var4[2]) == 19 || var7 == 0) {
-               instantiateLevelActor(-1, var4);
+               spawnLevelActor(var4);
             } else if (var7 == 17) {
-               instantiateLevelActor(-1, var4);
+               spawnLevelActor(var4);
                var4[1] = -1;
             } else if (var7 == 100 || var7 == 101 || var7 == 105) {
-               var4[0] = (short)(var4[0] | 4);
-               instantiateLevelActor(-1, var4);
+               var4[0] |= 4;
+               spawnLevelActor(var4);
                var4[1] = -1;
             } else if (var7 == 106) {
                regionActorParams[regionActorCount++] = var4;
             } else if (var7 == 20) {
-               var4[4] = (short)(var4[4] + (var4[8] + var4[10]) / 2);
-               var4[5] = (short)(var4[5] + (var4[9] + var4[11]) / 2);
+               var4[4] += (var4[8] + var4[10]) / 2;
+               var4[5] += (var4[9] + var4[11]) / 2;
                requiredSpriteMask |= 1L << var7;
             } else {
                if (var7 == 6 && var4.length > 7 && var4[10] > 0) {
@@ -4196,6 +4203,11 @@ public final class Game extends GameLib implements Constants {
        }
    }
 
+   /** Spawns the actor described by a parameter record that has no dynamic slot. Inlined by the original's optimizer. */
+   private static void spawnLevelActor(short[] params) {
+      instantiateLevelActor(-1, params);
+   }
+
    private static void updateActorListsAndActors() {
       try {
          actorDrawCount = 0;
@@ -4233,7 +4245,7 @@ public final class Game extends GameLib implements Constants {
                         && Actor.player.yFixed > var6
                         && (var4[0] & 4) == 0
                         && (var4[0] & 2) == 0) {
-                        instantiateLevelActor(-1, var4);
+                        spawnLevelActor(var4);
                      }
                   }
                }
