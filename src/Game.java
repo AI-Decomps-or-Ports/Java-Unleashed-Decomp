@@ -1692,10 +1692,24 @@ public final class Game extends GameLib implements Constants {
          menuTextIds[var3] = var1[var3];
       }
 
-      byte var4 = 5;
+      restoreMenuSelection(var0, getMenuVisibleItemLimit());
+   }
+
+   /**
+    * MATCHING AID (not original code): returns the constant 5. Gameloft's optimizer kept the
+    * constant visible-item-limit parameter of restoreMenuSelection, but our ProGuard replay would
+    * propagate and delete it; passing it through this getter keeps it, so the bytecode matches.
+    * Behavior is unaffected and the optimizer removes the call.
+    */
+   private static int getMenuVisibleItemLimit() {
+      return 5;
+   }
+
+   /** Restores a menu's saved selection and scrolls it into view. Inlined by the original's optimizer. */
+   private static void restoreMenuSelection(int menuId, int visibleLimit) {
       menuFirstVisibleIndex = 0;
-      menuVisibleItemLimit = var4;
-      if ((menuSelectionIndex = var0 < 0 ? 0 : savedMenuSelectionIndices[var0]) > menuItemCount) {
+      menuVisibleItemLimit = visibleLimit;
+      if ((menuSelectionIndex = menuId < 0 ? 0 : savedMenuSelectionIndices[menuId]) > menuItemCount) {
          menuSelectionIndex = 0;
       }
 
