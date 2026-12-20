@@ -143,7 +143,13 @@ class VerifierTest {
         Path build = Files.createDirectories(tmp.resolve("build"));
         Path rebuilt = Files.move(plain, build.resolve("rebuilt"));
         Files.move(rebuiltDir(ORIGINAL), build.resolve("optimized"));
+        // without a stamp saying it was made from this rebuild, the optimized build is ignored
+        assertEquals(1, Cli.run(new String[] {"verify", originalJar().toString(), rebuilt.toString(), "--require-explained"}, root));
+        Files.writeString(build.resolve("optimized/.made-from"), Verifier.treeHash(rebuilt));
         assertEquals(0, Cli.run(new String[] {"verify", originalJar().toString(), rebuilt.toString(), "--require-explained"}, root));
+        // a later, different rebuild makes the stamp stale
+        Files.write(rebuilt.resolve("b.class"), Fixtures.compile(Map.of("b", "public class b { int f() { return 4; } }"), false).get("b"));
+        assertEquals(1, Cli.run(new String[] {"verify", originalJar().toString(), rebuilt.toString(), "--require-explained"}, root));
     }
 
     @Test

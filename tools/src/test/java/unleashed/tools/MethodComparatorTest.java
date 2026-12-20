@@ -226,4 +226,27 @@ class MethodComparatorTest {
         mb.instructions.add(new InsnNode(Opcodes.IRETURN));
         assertEquals(List.of(MethodResult.Status.MATCH), statuses(MethodComparator.compare(original, rebuilt)));
     }
+
+    @Test
+    void swappedParametersAreAMismatch() {
+        int S = Opcodes.ACC_STATIC;
+        ClassNode original = withMethod("f", "(II)I", S, v(Opcodes.ILOAD, 0), v(Opcodes.ILOAD, 1), Opcodes.ISUB, Opcodes.IRETURN);
+        ClassNode rebuilt = withMethod("f", "(II)I", S, v(Opcodes.ILOAD, 1), v(Opcodes.ILOAD, 0), Opcodes.ISUB, Opcodes.IRETURN);
+        assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
+
+    @Test
+    void readingADifferentParameterIsAMismatch() {
+        int S = Opcodes.ACC_STATIC;
+        ClassNode original = withMethod("f", "(II)I", S, v(Opcodes.ILOAD, 0), Opcodes.IRETURN);
+        ClassNode rebuilt = withMethod("f", "(II)I", S, v(Opcodes.ILOAD, 1), Opcodes.IRETURN);
+        assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
+
+    @Test
+    void differentMethodFlagsAreAMismatch() {
+        ClassNode original = withMethod("f", "()V", Opcodes.ACC_SYNCHRONIZED, Opcodes.RETURN);
+        ClassNode rebuilt = withMethod("f", "()V", 0, Opcodes.RETURN);
+        assertEquals(List.of(MethodResult.Status.MISMATCH), statuses(MethodComparator.compare(original, rebuilt)));
+    }
 }

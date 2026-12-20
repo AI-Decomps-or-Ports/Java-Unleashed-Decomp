@@ -31,6 +31,11 @@ public final class Cli {
             case "dump" -> dump(rest, root);
             case "keep-copies" -> keepCopies(rest, root);
             case "proguard-keeps" -> proguardKeeps(rest, root);
+            case "tree-hash" -> {
+                if (rest.length != 1) yield usage();
+                System.out.println(Verifier.treeHash(Path.of(rest[0])));
+                yield 0;
+            }
             case "tidy" -> {
                 if (rest.length != 1) yield usage();
                 int n = 0;
@@ -384,9 +389,15 @@ public final class Cli {
     }
 
     /** The ProGuard-optimized build, if scripts/rebuild.sh made one: a sibling "optimized" folder. */
-    private static Path optimizedNextTo(Path rebuilt) {
+    private static Path optimizedNextTo(Path rebuilt) throws java.io.IOException {
         Path p = rebuilt.toAbsolutePath().normalize().resolveSibling("optimized");
-        return Files.isDirectory(p) ? p : null;
+        if (!Files.isDirectory(p)) return null;
+        Path stamp = p.resolve(".made-from");
+        if (!Files.exists(stamp) || !Files.readString(stamp).strip().equals(Verifier.treeHash(rebuilt))) {
+            System.err.println("note: ignoring " + p + ": it was not made from the current rebuild (run scripts/rebuild.sh)");
+            return null;
+        }
+        return p;
     }
 
     private static int usage() {

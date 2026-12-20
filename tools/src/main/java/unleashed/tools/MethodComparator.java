@@ -44,6 +44,10 @@ import org.objectweb.asm.util.Printer;
 public final class MethodComparator {
     private MethodComparator() {}
 
+    /** Method flags that must be the same. */
+    static final int FLAGS = Opcodes.ACC_PUBLIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED | Opcodes.ACC_STATIC
+            | Opcodes.ACC_FINAL | Opcodes.ACC_SYNCHRONIZED | Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE;
+
     public static List<MethodResult> compare(ClassNode original, ClassNode rebuilt) {
         Map<String, MethodNode> rebuiltByKey = new LinkedHashMap<>();
         for (MethodNode m : rebuilt.methods) rebuiltByKey.put(m.name + m.desc, m);
@@ -54,7 +58,9 @@ public final class MethodComparator {
                 out.add(new MethodResult(original.name, o.name, o.desc, MethodResult.Status.MISSING, "not in rebuild"));
                 continue;
             }
-            String diff = firstDifference(normalize(o), normalize(r));
+            String diff = (o.access & FLAGS) != (r.access & FLAGS)
+                    ? "method flags differ (static, synchronized, visibility, final, abstract or native)"
+                    : firstDifference(normalize(o), normalize(r));
             out.add(new MethodResult(original.name, o.name, o.desc,
                     diff == null ? MethodResult.Status.MATCH : MethodResult.Status.MISMATCH, diff == null ? "" : diff));
         }
@@ -135,6 +141,10 @@ public final class MethodComparator {
         // Number the variables that remain by first use, so a removed unread store doesn't shift
         // the numbers of the variables after it.
         Map<Integer, Integer> canon = new HashMap<>();
+        // Parameters keep their own numbers (they are webs 0..P-1), so reading the wrong
+        // parameter is a difference; the other variables are numbered by first use.
+        int params = LiveRanges.paramSlots(m).size();
+        for (int k = 0; k < params; k++) canon.put(k, k);
         for (int i = 0; i < code.size(); i++) {
             AbstractInsnNode insn = code.get(i);
             if (kind[i] == null && (insn instanceof VarInsnNode || insn instanceof IincInsnNode)) {

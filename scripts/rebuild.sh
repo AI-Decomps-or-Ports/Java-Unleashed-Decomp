@@ -4,7 +4,7 @@
 # into build/rebuilt/, then runs the ProGuard pass (scripts/proguard.pro) into build/optimized/.
 source "$(dirname "$0")/common.sh"
 build_tools
-rm -rf "$ROOT/build/rebuilt"
+rm -rf "$ROOT/build/rebuilt" "$ROOT/build/optimized"
 mkdir -p "$ROOT/build/rebuilt"
 find "$ROOT/src" -name '*.java' > "$ROOT/build/sources.txt"
 "$JAVA8_HOME/bin/javac" -encoding UTF-8 -nowarn -Xmaxerrs 10000 -source 1.3 -target 1.1 \
@@ -18,4 +18,6 @@ rm -rf "$ROOT/build/optimized" "$ROOT/build/rebuilt.jar" "$ROOT/build/optimized.
   || { cat "$ROOT/build/proguard.log" >&2; exit 1; }
 mkdir -p "$ROOT/build/optimized"
 (cd "$ROOT/build/optimized" && unzip -q "$ROOT/build/optimized.jar" '*.class')
+# Record which rebuild this was made from; verify ignores a stale optimized build.
+"$TOOLS" tree-hash "$ROOT/build/rebuilt" > "$ROOT/build/optimized/.made-from"
 echo "Optimized copy in build/optimized/."

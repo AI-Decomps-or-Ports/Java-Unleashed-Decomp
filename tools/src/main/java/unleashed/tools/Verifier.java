@@ -62,6 +62,30 @@ public final class Verifier {
             return new Report(entries);
     }
 
+    /**
+     * Fingerprint of a folder of class files (paths and contents). scripts/rebuild.sh writes the
+     * rebuild's fingerprint into optimized/.made-from, so a stale optimized build is ignored.
+     */
+    public static String treeHash(Path dir) throws IOException {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            List<Path> files;
+            try (Stream<Path> s = Files.walk(dir)) {
+                files = s.filter(p -> p.toString().endsWith(".class")).sorted().toList();
+            }
+            for (Path p : files) {
+                md.update(dir.relativize(p).toString().replace('\\', '/').getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                md.update((byte) 0);
+                md.update(Files.readAllBytes(p));
+            }
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Detail of a method that matches only after the ProGuard pass. */
     public static final String OPTIMIZED = "matches after the ProGuard pass";
 
