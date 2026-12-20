@@ -6434,9 +6434,9 @@ public class Actor extends Entity {
                           player.params[13] = 0;
                       }
                       if (var3.uniqueId == 29999) {
-                          player.params[13] += Player.scatteredRingRecoveryCount;
+                          player.params[13] = player.params[13] + Player.scatteredRingRecoveryCount;
                       } else if (var3.uniqueId == 29998) {
-                          player.params[13] += 5;
+                          player.params[13] = player.params[13] + 5;
                       } else {
                           player.params[13]++;
                       }
@@ -6447,6 +6447,12 @@ public class Actor extends Entity {
                       if (player.params[15] > 100) {
                           player.params[15] = 100;
                       }
+                      break;
+                  case 16:
+                      var3.setAnim(7, 0);
+                      spawnHudPickupAnimation((short) 16);
+                      player.params[24] = 1;
+                      Game.playGameSound(1, -1, false);
                       break;
                   case 2:
                       var3.setAnim(4, 0);
@@ -6471,20 +6477,6 @@ public class Actor extends Entity {
                           player.params[15] = 100;
                       }
                       break;
-                  case 8:
-                      var3.setAnim(11, 0);
-                      spawnHudPickupAnimation((short) 12);
-                      player.params[25] = 200;
-                      Game.stopPrimarySound(0);
-                      Game.releasePrimarySound(0);
-                      Game.playGameSound(0, -1, false);
-                      break;
-                  case 16:
-                      var3.setAnim(7, 0);
-                      spawnHudPickupAnimation((short) 16);
-                      player.params[24] = 1;
-                      Game.playGameSound(1, -1, false);
-                      break;
                   case 32:
                       var3.setAnim(14, 0);
                       spawnHudPickupAnimation((short) 15);
@@ -6495,132 +6487,141 @@ public class Actor extends Entity {
                       if (player.params[14] > 99) {
                           player.params[14] = 99;
                       }
+                      break;
+                  case 8:
+                      var3.setAnim(11, 0);
+                      spawnHudPickupAnimation((short) 12);
+                      player.params[25] = 200;
+                      Game.stopPrimarySound(0);
+                      Game.releasePrimarySound(0);
+                      Game.playGameSound(0, -1, false);
+                      break;
                   }
               var3.state = 4;
               if (this.params[1] != 1) {
                   Game.scoreCounter300++;
-                  return;
               }
-              return;
+              break;
           case 65542:
-              if (this.state != 16 && this.state != 32 && this.state != 256 && this.getAnim() != 72) {
-                  if ((var2 != 0 || ag() || this.params[21] > 0) && var2 != 4) {
-                      if (var2 != 1 && !ag() && this.params[8] != 33) {
-                          if (var2 == 2) {
-                              this.setFacingFlipped((player.drawFlags & 1) == 0);
-                              if ((this.tileCollisionFlags & 128) != 0 && this.params[18] >= 1) {
-                                  if (player.getAnim() == 230 && this.getAnim() != this.params[22]) {
-                                      this.setAnim(this.params[22], 130);
-                                      this.params[18]--;
-                                  } else if (player.getAnim() == 231 && this.getAnim() != this.params[23]) {
-                                      this.setAnim(this.params[23], 130);
-                                      this.params[18]--;
-                                  } else if (player.getAnim() == 232 && this.getAnim() != this.params[24]) {
-                                      this.setAnim(this.params[24], 130);
-                                      this.params[18]--;
-                                  } else if (this.getAnim() != this.params[15] && (player.getAnim() == 226 || player.getAnim() == 227 || player.getAnim() == 228 || player.getAnim() == 229)) {
-                                      this.setAnim(this.params[15], 130);
-                                      this.params[18]--;
-                                  }
-                              } else if (this.params[18] >= 1) {
-                                  if (player.getAnim() == 226 && this.getAnim() != 9) {
-                                      this.setAnim(9, 130);
-                                      this.params[18]--;
-                                  } else if (player.getAnim() == 227 && this.getAnim() != 10) {
-                                      this.setAnim(10, 130);
-                                      this.params[18]--;
-                                  } else if (player.getAnim() == 228 && this.getAnim() != 11) {
-                                      this.setAnim(11, 130);
-                                      this.params[18]--;
-                                  } else if (player.getAnim() == 229 && this.getAnim() != 12) {
-                                      this.setAnim(12, 130);
-                                      this.params[18]--;
-                                  } else if (player.getAnim() == 232) {
-                                      this.params[18] = 0;
-                                  }
-                              }
-                              if (player.getAnim() != 226 && player.getAnim() != 227 && player.getAnim() != 228 && player.getAnim() != 229) {
-                                  ((Actor) player).writeWorldBoundsToScratch(0);
-                              }
-                              if (rectsOverlapScratch(scratchInts, 0, scratchInts, 4)) {
-                                  int var5 = (this.yFixed + this.bbox[1] - 256) / 4096;
-                                  if ((player.drawFlags & 1) != 0) {
-                                      if (this.xFixed > scratchInts[0] + 256) {
-                                          do {
-                                              this.xFixed -= 1536;
-                                          } while (Game.getCollisionTileCode((this.xFixed + this.bbox[0]) / 4096, var5) != 1 && this.xFixed >= scratchInts[0] + 256);
-                                          this.xFixed += 1536;
-                                      }
-                                  } else if (this.xFixed < scratchInts[2] - 256) {
-                                      do {
-                                          this.xFixed += 1536;
-                                      } while (Game.getCollisionTileCode((this.xFixed + this.bbox[2]) / 4096, var5) != 1 && this.xFixed <= scratchInts[2] - 256);
-                                      this.xFixed -= 1536;
-                                  }
-                              }
-                              this.state = 512;
-                              return;
-                          }
-                      } else {
-                          if (this.xFixed > var1.xFixed) {
-                              this.velX = 2048;
-                          } else {
-                              this.velX = -2048;
-                          }
-                          this.velY = 0;
-                          if (var1.params[4] >= 3 && this.params[8] != 33 && player.getAnim() != 197 && player.getAnim() != 199 && player.getAnim() != 200 && player.getAnim() != 201 && player.getAnim() != 202) {
-                              this.params[18] = 0;
-                              this.velX += (this.velX * (var1.params[4] - 3) >> 2);
-                              this.velY = 640;
-                          } else {
-                              this.params[18]--;
-                          }
-                          if (player.getAnim() == 197) {
-                              Game.startCameraShake(3, 3, 7);
-                              if (this.params[15] == 9) {
-                                  this.params[15] = 10;
-                              } else if (this.params[15] == 7) {
-                                  this.params[15] = 8;
-                              }
-                          } else if (this.params[15] == 10) {
-                              this.params[15] = 9;
-                          } else if (this.params[15] == 8) {
-                              this.params[15] = 7;
-                          }
-                          this.setAnim(this.params[15], 6);
-                      }
-                  } else {
-                      this.params[18] = 0;
-                      if ((var1.type != 196608 || var1.getAnim() != 6) && var2 != 4) {
-                          this.velX = (var1.velX * 6 / 5 << 3) / 10;
-                          this.velY = 1280;
-                          this.setAnim(this.params[14], 6);
-                      } else {
-                          this.velX = 0;
-                          this.velY = 0;
-                          this.setAnim(this.params[12], 134);
-                      }
-                  }
-                  if (this.params[18] >= 1) {
-                      this.state = 256;
-                  } else {
-                      this.state = 16;
-                      this.params[18] = 0;
-                  }
-                  if (player.getAnim() == 6) {
-                      if ((player.stateArg & 2048) != 0) {
-                          player.stateArg &= -2049;
-                          player.velX = (-player.params[11] + player.xFixed) / 2;
-                          player.velY = -player.params[12] + player.yFixed;
-                      }
-                      if (player.velY > 0) {
-                          player.velY = -player.velY;
-                      }
-                  }
-                  this.spawnContactEffect(var2);
-                  Game.playGameSound(1, -1, false);
+              if (this.state == 16 || this.state == 32 || this.state == 256 || this.getAnim() == 72) {
                   return;
               }
+              if (var2 == 0 && !ag() && this.params[21] <= 0 || var2 == 4) {
+                  this.params[18] = 0;
+                  if (var1.type == 196608 && var1.getAnim() == 6 || var2 == 4) {
+                      this.velX = 0;
+                      this.velY = 0;
+                      this.setAnim(this.params[12], 134);
+                  } else {
+                      this.velX = (var1.velX * 6 / 5 << 3) / 10;
+                      this.velY = 1280;
+                      this.setAnim(this.params[14], 6);
+                  }
+              } else {
+                  if (var2 == 1 || ag() || this.params[8] == 33) {
+                      if (this.xFixed > var1.xFixed) {
+                          this.velX = 2048;
+                      } else {
+                          this.velX = -2048;
+                      }
+                      this.velY = 0;
+                      if (var1.params[4] >= 3 && this.params[8] != 33 && player.getAnim() != 197 && player.getAnim() != 199 && player.getAnim() != 200 && player.getAnim() != 201 && player.getAnim() != 202) {
+                          this.params[18] = 0;
+                          this.velX += (this.velX * (var1.params[4] - 3) >> 2);
+                          this.velY = 640;
+                      } else {
+                          this.params[18]--;
+                      }
+                      if (player.getAnim() == 197) {
+                          Game.startCameraShake(3, 3, 7);
+                          if (this.params[15] == 9) {
+                              this.params[15] = 10;
+                          } else if (this.params[15] == 7) {
+                              this.params[15] = 8;
+                          }
+                      } else if (this.params[15] == 10) {
+                          this.params[15] = 9;
+                      } else if (this.params[15] == 8) {
+                          this.params[15] = 7;
+                      }
+                      this.setAnim(this.params[15], 6);
+                  } else {
+                      if (var2 == 2) {
+                          this.setFacingFlipped((player.drawFlags & 1) == 0);
+                          if ((this.tileCollisionFlags & 128) != 0 && this.params[18] >= 1) {
+                              if (player.getAnim() == 230 && this.getAnim() != this.params[22]) {
+                                  this.setAnim(this.params[22], 130);
+                                  this.params[18]--;
+                              } else if (player.getAnim() == 231 && this.getAnim() != this.params[23]) {
+                                  this.setAnim(this.params[23], 130);
+                                  this.params[18]--;
+                              } else if (player.getAnim() == 232 && this.getAnim() != this.params[24]) {
+                                  this.setAnim(this.params[24], 130);
+                                  this.params[18]--;
+                              } else if (this.getAnim() != this.params[15] && (player.getAnim() == 226 || player.getAnim() == 227 || player.getAnim() == 228 || player.getAnim() == 229)) {
+                                  this.setAnim(this.params[15], 130);
+                                  this.params[18]--;
+                              }
+                          } else if (this.params[18] >= 1) {
+                              if (player.getAnim() == 226 && this.getAnim() != 9) {
+                                  this.setAnim(9, 130);
+                                  this.params[18]--;
+                              } else if (player.getAnim() == 227 && this.getAnim() != 10) {
+                                  this.setAnim(10, 130);
+                                  this.params[18]--;
+                              } else if (player.getAnim() == 228 && this.getAnim() != 11) {
+                                  this.setAnim(11, 130);
+                                  this.params[18]--;
+                              } else if (player.getAnim() == 229 && this.getAnim() != 12) {
+                                  this.setAnim(12, 130);
+                                  this.params[18]--;
+                              } else if (player.getAnim() == 232) {
+                                  this.params[18] = 0;
+                              }
+                          }
+                          if (player.getAnim() != 226 && player.getAnim() != 227 && player.getAnim() != 228 && player.getAnim() != 229) {
+                              ((Actor) player).writeWorldBoundsToScratch(0);
+                          }
+                          if (rectsOverlapScratch(scratchInts, 0, scratchInts, 4)) {
+                              int var9 = 0;
+                              int var5 = (this.yFixed + this.bbox[1] - 256) / 4096;
+                              if ((player.drawFlags & 1) != 0) {
+                                  if (this.xFixed > scratchInts[0] + 256) {
+                                      do {
+                                          this.xFixed -= 1536;
+                                      } while (Game.getCollisionTileCode((this.xFixed + this.bbox[0]) / 4096, var5) != 1 && this.xFixed >= scratchInts[0] + 256);
+                                      this.xFixed += 1536;
+                                  }
+                              } else if (this.xFixed < scratchInts[2] - 256) {
+                                  do {
+                                      this.xFixed += 1536;
+                                  } while (Game.getCollisionTileCode((this.xFixed + this.bbox[2]) / 4096, var5) != 1 && this.xFixed <= scratchInts[2] - 256);
+                                  this.xFixed -= 1536;
+                              }
+                          }
+                          this.state = 512;
+                          return;
+                      }
+                  }
+              }
+              if (this.params[18] >= 1) {
+                  this.state = 256;
+              } else {
+                  this.state = 16;
+                  this.params[18] = 0;
+              }
+              if (player.getAnim() == 6) {
+                  if ((player.stateArg & 2048) != 0) {
+                      player.stateArg &= -2049;
+                      player.velX = (-player.params[11] + player.xFixed) / 2;
+                      player.velY = -player.params[12] + player.yFixed;
+                  }
+                  if (player.velY > 0) {
+                      player.velY = -player.velY;
+                  }
+              }
+              this.spawnContactEffect(var2);
+              Game.playGameSound(1, -1, false);
               return;
           case 65545:
               this.velY = 3840;
@@ -6631,14 +6632,14 @@ public class Actor extends Entity {
               Game.playGameSound(1, -1, false);
               return;
           case 65538:
-              if (var2 != 1 && var2 != 0) {
-                  Game.startCameraShake(3, 3, 7);
-                  Game.m(300);
-              } else {
+              if (var2 == 1 || var2 == 0) {
                   this.setAnim(this.params[1] + 1, 128);
                   Game.startCameraShake(3, 3, 7);
                   Game.m(300);
                   this.flags &= -262145;
+              } else {
+                  Game.startCameraShake(3, 3, 7);
+                  Game.m(300);
               }
               this.spawnContactEffect(var2);
               return;
@@ -6650,12 +6651,15 @@ public class Actor extends Entity {
               }
               this.params[1]--;
               this.setAnim(12, 128);
+              this.spawnContactEffect(var2);
               break;
           case 55:
               if (player.getAnim() == 6) {
                   label323: {
                       if (this.state == 30) {
-                          if (player.velY <= 0) {
+                          if (player.velY > 0) {
+                              // Bounce: falls through to the velY flip below.
+                          } else {
                               break label323;
                           }
                       } else if (player.xFixed + player.bbox[0] < bossAuxiliaryActor.xFixed + bossAuxiliaryActor.bbox[0] || player.xFixed + player.bbox[2] > bossAuxiliaryActor.xFixed + bossAuxiliaryActor.bbox[2]) {
@@ -6681,12 +6685,8 @@ public class Actor extends Entity {
                   this.state = 2;
                   this.params[12] = 0;
               }
-              break;
-          default:
-              return;
+              this.spawnContactEffect(var2);
           }
-
-      this.spawnContactEffect(var2);
    }
 
    private void spawnContactEffect(int var1) {
