@@ -3924,16 +3924,22 @@ public class Actor extends Entity {
       if ((getPathFlags(var0) & 32768) == 0) {
          return 0;
       } else {
-         int[] var10000 = pathData[var0];
-         int var2 = var1;
-         return var10000[var2 + 6 + 3 * pathData[var0][1] + 2];
+         return pathData[var0][segmentFlagsIndex(var0, var1)];
       }
    }
 
+   /** Index of segment {@code segment}'s flags in path {@code path}'s data. Inlined by the original's optimizer. */
+   private static int segmentFlagsIndex(int path, int segment) {
+      return segment + 6 + 3 * pathData[path][1] + 2;
+   }
+
    private static int getSegmentLengthFixed(int var0, int var1) {
-      int[] var10000 = pathData[var0];
-      int var2 = var1;
-      return var10000[var2 + 6 + 2 * pathData[var0][1] + 2];
+      return pathData[var0][segmentLengthIndex(var0, var1)];
+   }
+
+   /** Index of segment {@code segment}'s fixed-point length in path {@code path}'s data. Inlined by the original's optimizer. */
+   private static int segmentLengthIndex(int path, int segment) {
+      return segment + 6 + 2 * pathData[path][1] + 2;
    }
 
    public static boolean tryAdvancePathSegment(int var0, int var1, int var2, int var3, boolean var4, boolean var5) {
