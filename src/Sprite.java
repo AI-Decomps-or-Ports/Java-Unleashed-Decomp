@@ -1345,87 +1345,87 @@ public final class Sprite {
    }
 
    private void drawString(Graphics var1, String var2, int var3, int var4, int var5, boolean var6) {
-      boolean var7 = var6;
-      int var10 = var3;
-      String var12 = var2;
-      Graphics var13 = var1;
-      Sprite var14 = this;
-      if (var2 != null) {
-         int var15 = var4 + this.fontTop;
-         boolean var16 = var2 != null;
-         this.measureText(var2, null);
-         if ((var5 & 43) != 0) {
-            if ((var5 & 8) != 0) {
-               var10 = var3 - textWidth;
-            } else if ((var5 & 1) != 0) {
-               var10 = var3 - (textWidth >> 1);
+      this.drawText(var1, var2, null, var3, var4, var5, var6);
+   }
+
+   /** Draws {@code text} (or {@code chars} when it is null) at x, y with the given anchor. Inlined by the original's optimizer. */
+   private void drawText(Graphics g, String text, char[] chars, int x, int y, int anchor, boolean keepPalette) {
+      if (text != null) {
+         y += this.fontTop;
+         boolean isString = text != null;
+         this.measureText(text, chars);
+         if ((anchor & 43) != 0) {
+            if ((anchor & 8) != 0) {
+               x -= textWidth;
+            } else if ((anchor & 1) != 0) {
+               x -= textWidth >> 1;
             }
 
-            if ((var5 & 32) != 0) {
-               var15 -= textHeight;
-            } else if ((var5 & 2) != 0) {
-               var15 -= textHeight >> 1;
+            if ((anchor & 32) != 0) {
+               y -= textHeight;
+            } else if ((anchor & 2) != 0) {
+               y -= textHeight >> 1;
             }
          }
 
-         int var17 = var10;
-         int var18 = var15;
-         if (var7) {
+         int var17 = x;
+         int var18 = y;
+         if (keepPalette) {
             this.savedPalette = this.currentPalette;
          }
 
          int var19 = substringStart >= 0 ? substringStart : 0;
          int var20;
-         if (var16) {
-            var20 = substringEnd >= 0 ? substringEnd : var2.length();
+         if (isString) {
+            var20 = substringEnd >= 0 ? substringEnd : text.length();
          } else {
-            var20 = substringEnd >= 0 ? substringEnd : ((char[])null).length;
+            var20 = substringEnd >= 0 ? substringEnd : chars.length;
          }
 
          for (int var21 = var19; var21 < var20; var21++) {
             char var22;
-            if ((var22 = var16 ? var12.charAt(var21) : ((char[])null)[var21]) == '\\') {
+            if ((var22 = isString ? text.charAt(var21) : chars[var21]) == '\\') {
                var21++;
                char var23;
-               if ((var23 = var16 ? var12.charAt(var21) : ((char[])null)[var21]) == '_') {
-                  var14.underlineMode = !var14.underlineMode;
+               if ((var23 = isString ? text.charAt(var21) : chars[var21]) == '_') {
+                  this.underlineMode = !this.underlineMode;
                } else if (var23 == '^') {
-                  var14.caretMode = !var14.caretMode;
+                  this.caretMode = !this.caretMode;
                } else {
                   int var24 = var23 & 255;
-                  var14.setPalette(var24 - 48);
+                  this.setPalette(var24 - 48);
                }
             } else {
-               int var10000;
+               int var32;
                if (var22 > ' ') {
-                  var10000 = var14.getCharFrame(var22);
+                  var32 = this.getCharFrame(var22);
                } else {
                   if (var22 == ' ') {
-                     if (var14.underlineMode) {
-                        int var25 = var14.getCharFrame(95);
-                        int var27 = var17 + ((var14).spaceWidth - var14.getFrameFirstModuleX(var25, 0) >> 1);
-                        var14.paintFrame(var13, var25, var27, var18, 0);
+                     if (this.underlineMode) {
+                        int var25 = this.getCharFrame(95);
+                        int var27 = var17 + ((this).spaceWidth - this.getFrameFirstModuleX(var25, 0) >> 1);
+                        this.paintFrame(g, var25, var27, var18, 0);
                      }
 
-                     var17 += (var14).spaceWidth;
+                     var17 += (this).spaceWidth;
                      continue;
                   }
 
                   if (var22 == '\n') {
-                     var17 = var10;
-                     var18 += (var14).lineSpacing + (var14).lineHeight;
+                     var17 = x;
+                     var18 += (this).lineSpacing + (this).lineHeight;
                      continue;
                   }
 
                   if (var22 == 1) {
                      var21++;
                      char var31;
-                     if ((var31 = var16 ? var12.charAt(var21) : ((char[])null)[var21]) < var14.paletteCount) {
-                        var14.currentPalette = var31;
+                     if ((var31 = isString ? text.charAt(var21) : chars[var21]) < this.paletteCount) {
+                        this.currentPalette = var31;
                      }
 
                      if (var31 == 255) {
-                        var14.currentPalette = var14.savedPalette;
+                        this.currentPalette = this.savedPalette;
                      }
                      continue;
                   }
@@ -1435,71 +1435,72 @@ public final class Sprite {
                   }
 
                   var21++;
-                  var10000 = var16 ? var12.charAt(var21) : ((char[])null)[var21];
+                  var32 = isString ? text.charAt(var21) : chars[var21];
                }
 
-               int var32 = var10000;
-               var14.paintFrame(var13, var32, var17, var18, 0);
-               if (var14.underlineMode) {
-                  int var33 = var14.getCharFrame(95);
-                  int var34 = var17 + (var14.getFrameFirstModuleX(var32, 0) - var14.getFrameFirstModuleX(var33, 0) >> 1);
-                  var14.paintFrame(var13, var33, var34, var18, 0);
+               this.paintFrame(g, var32, var17, var18, 0);
+               if (this.underlineMode) {
+                  int var33 = this.getCharFrame(95);
+                  int var34 = var17 + (this.getFrameFirstModuleX(var32, 0) - this.getFrameFirstModuleX(var33, 0) >> 1);
+                  this.paintFrame(g, var33, var34, var18, 0);
                }
 
-               if (var14.caretMode) {
-                  var14.paintFrame(var13, var32, ++var17, var18, 0);
+               if (this.caretMode) {
+                  var17++;
+                  this.paintFrame(g, var32, var17, var18, 0);
                }
 
-               int var10001 = var14.getFrameFirstModuleX(var32, 0);
-               var17 += var10001;
+               var17 += adjustWidth(this.getFrameFirstModuleX(var32, 0), this);
             }
          }
 
-         if (var7) {
-            var14.currentPalette = var14.savedPalette;
+         if (keepPalette) {
+            this.currentPalette = this.savedPalette;
          }
       }
    }
 
    final void drawMultilineString(Graphics var1, String var2, int var3, int var4, int var5) {
-      int var6 = var2.length();
-      int var8 = var5;
-      int var9 = var4;
-      int var10 = var3;
-      String var11 = var2;
-      Graphics var12 = var1;
-      Sprite var13 = this;
-      int[] var14 = new int[100];
-      int[] var15 = var14;
-      int var17 = var6;
-      byte var18 = 0;
-      String var19 = var2;
-      int var20 = 0;
-      var15[0] = var18 - 1;
+      this.drawLines(var1, var2, var3, var4, var5, 0, var2.length());
+   }
 
-      for (int var21 = var18; var21 < var17; var21++) {
-         if (var19.charAt(var21) == '\n') {
-            var15[++var20] = var21;
-         }
+   /** Draws the lines of {@code text[start, end)} one below the other. Inlined by the original's optimizer. */
+   private void drawLines(Graphics g, String text, int x, int y, int anchor, int start, int end) {
+      int[] lineBounds = new int[100];
+      int lineCount = findSeparators(text, start, end, '\n', lineBounds);
+      int lineStep = (this).lineSpacing + (this).lineHeight;
+      if ((anchor & 32) != 0) {
+         y -= lineStep * (lineCount - 1);
+      } else if ((anchor & 2) != 0) {
+         y -= lineStep * (lineCount - 1) >> 1;
       }
 
-      var15[++var20] = var17;
-      int var22 = var20;
-      int var25 = (this).lineSpacing + (this).lineHeight;
-      if ((var5 & 32) != 0) {
-         var9 = var4 - var25 * (var20 - 1);
-      } else if ((var5 & 2) != 0) {
-         var9 = var4 - (var25 * (var20 - 1) >> 1);
-      }
-
-      for (int var26 = 0; var26 < var22; var26++) {
-         substringStart = var14[var26] + 1;
-         substringEnd = var14[var26 + 1];
-         var13.drawString(var12, var11, var10, var9 + var26 * var25, var8, false);
+      for (int i = 0; i < lineCount; i++) {
+         substringStart = lineBounds[i] + 1;
+         substringEnd = lineBounds[i + 1];
+         this.drawString(g, text, x, y + i * lineStep, anchor, false);
       }
 
       substringStart = -1;
       substringEnd = -1;
+   }
+
+   /**
+    * Stores {@code start - 1}, the index of each {@code separator} in {@code text[start, end)} and
+    * {@code end} in {@code bounds}; returns the number of segments. Inlined by the original's optimizer.
+    */
+   private static int findSeparators(String text, int start, int end, char separator, int[] bounds) {
+      int count = 0;
+      bounds[0] = start - 1;
+
+      for (int i = start; i < end; i++) {
+         if (text.charAt(i) == separator) {
+            bounds[++count] = i;
+         }
+      }
+
+      bounds[++count] = end;
+      return count;
    }
 
    final void setPalette(int var1) {
