@@ -24,7 +24,7 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 
 ## `Entity`
 
-10 methods, 30 J2ME API uses.
+13 methods, 32 J2ME API uses.
 
 | Method | J2ME APIs used |
 | --- | --- |
@@ -33,11 +33,14 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 | `initSound` | `media.Player` |
 | `isChannelPlaying` | `media.Player.getState` |
 | `loadLayer` | `lcdui.Image.createImage`, `lcdui.Image.getGraphics`, `lcdui.Image.getHeight`, `lcdui.Image.getWidth` |
+| `pauseQueuedSound` | `media.Player.stop` |
 | `prepareChannel` | `media.Manager.createPlayer`, `media.Player.prefetch`, `media.Player.realize` |
 | `releasePlayer` | `media.Player.close`, `media.Player.deallocate`, `media.Player.stop` |
 | `resetLayer` | `lcdui.Graphics`, `lcdui.Image` |
+| `resumeQueuedSound` | `media.Player.start` |
 | `setSoundVolume` | `media.Controllable.getControl`, `media.control.VolumeControl`, `media.control.VolumeControl.setLevel` |
-| `updateSound` | `media.Controllable.getControl`, `media.Player.setLoopCount`, `media.Player.start`, `media.Player.stop`, `media.control.VolumeControl`, `media.control.VolumeControl.setLevel` |
+| `startQueuedSound` | `media.Controllable.getControl`, `media.Player.setLoopCount`, `media.Player.start`, `media.control.VolumeControl`, `media.control.VolumeControl.setLevel` |
+| `stopQueuedSound` | `media.Player.stop` |
 
 ## `Game`
 

@@ -181,6 +181,21 @@ class VerifierTest {
     }
 
     @Test
+    void anyOfSeveralOptimizedBuildsMayMatch() throws Exception {
+        Path plain = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 2; } int d() { return b * 3; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b")));
+        Path opt3 = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 1; } int d() { return b * 4; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b")));
+        Path opt1 = rebuiltDir(Map.of("a", "public class a { int b; int c() { return b + 5; } int d() { return b * 2; } int e() { return 7; } }",
+                "b", ORIGINAL.get("b")));
+        Report r = Verifier.run(originalJar(), plain, java.util.List.of(opt3, opt1), java.util.List.of("pass A", "pass B"),
+                Mapping.empty(), noReasons());
+        assertEquals(100.0, r.matchPercent());
+        assertEquals(java.util.Set.of("matches after pass A", "matches after pass B"),
+                r.entries().stream().map(e -> e.detail()).filter(d -> d.startsWith("matches after")).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    @Test
     void cliRejectsWrongBuild() throws Exception {
         Path root = Files.createDirectories(tmp.resolve("repo"));
         Files.createDirectories(root.resolve("docs"));

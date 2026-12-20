@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="608" viewBox="0 0 720 608" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="384 of 451 methods match the original (85.14%)">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="608" viewBox="0 0 720 608" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="386 of 451 methods match the original (85.59%)">
 <style>
 .t1{fill:#191919}.t2{fill:#666666}.grid{stroke:#e5e5e5}.track{fill:#efefef}.line{stroke:#257de0;fill:none;stroke-width:2}.bar{fill:#257de0}.point{fill:#257de0;stroke:#ffffff;stroke-width:2}
 @media (prefers-color-scheme: dark){.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#30363d}.track{fill:#383838}.line{stroke:#338ced}.bar{fill:#338ced}.point{fill:#338ced;stroke:#0d1117}}
 </style>
-<text class="t1" x="24" y="52" font-size="40" font-weight="700" text-anchor="start">85.14%</text>
-<text class="t2" x="24" y="78" font-size="15" font-weight="400" text-anchor="start">384 of 451 methods match the original</text>
+<text class="t1" x="24" y="52" font-size="40" font-weight="700" text-anchor="start">85.59%</text>
+<text class="t2" x="24" y="78" font-size="15" font-weight="400" text-anchor="start">386 of 451 methods match the original</text>
 <text class="t2" x="696" y="78" font-size="12" font-weight="400" text-anchor="end">Updated 2026-12-20</text>
 <text class="t1" x="24" y="104" font-size="13" font-weight="600" text-anchor="start">Methods matched over time</text>
 <line class="grid" x1="64" x2="696" y1="280" y2="280" stroke-width="1"/>
@@ -17,20 +17,20 @@
 <text class="t2" x="56" y="164" font-size="11" font-weight="400" text-anchor="end">75%</text>
 <line class="grid" x1="64" x2="696" y1="120" y2="120" stroke-width="1"/>
 <text class="t2" x="56" y="124" font-size="11" font-weight="400" text-anchor="end">100%</text>
-<path class="line" d="M64 180L696 144" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="line" d="M64 180L696 143" stroke-linejoin="round" stroke-linecap="round"/>
 <circle class="point" cx="64" cy="180" r="4"><title>2026-12-19: 62.31% (281 of 451)</title></circle>
-<circle class="point" cx="696" cy="144" r="4"><title>2026-12-20: 85.14% (384 of 451)</title></circle>
+<circle class="point" cx="696" cy="143" r="4"><title>2026-12-20: 85.59% (386 of 451)</title></circle>
 <text class="t2" x="64" y="298" font-size="11" font-weight="400" text-anchor="start">2026-12-19</text>
 <text class="t2" x="696" y="298" font-size="11" font-weight="400" text-anchor="end">2026-12-20</text>
 <text class="t1" x="24" y="344" font-size="13" font-weight="600" text-anchor="start">Methods matched by class</text>
 <text class="t1" x="128" y="377" font-size="12" font-weight="400" text-anchor="end">Entity</text>
 <rect class="track" x="140" y="366" width="440" height="14" rx="4"/>
-<rect class="bar" x="140" y="366" width="379" height="14" rx="4"><title>Entity: 37 of 43</title></rect>
-<text class="t2" x="592" y="377" font-size="12" font-weight="400" text-anchor="start">37 / 43</text>
+<rect class="bar" x="140" y="366" width="389" height="14" rx="4"><title>Entity: 38 of 43</title></rect>
+<text class="t2" x="592" y="377" font-size="12" font-weight="400" text-anchor="start">38 / 43</text>
 <text class="t1" x="128" y="405" font-size="12" font-weight="400" text-anchor="end">Sprite</text>
 <rect class="track" x="140" y="394" width="440" height="14" rx="4"/>
-<rect class="bar" x="140" y="394" width="350" height="14" rx="4"><title>Sprite: 35 of 44</title></rect>
-<text class="t2" x="592" y="405" font-size="12" font-weight="400" text-anchor="start">35 / 44</text>
+<rect class="bar" x="140" y="394" width="360" height="14" rx="4"><title>Sprite: 36 of 44</title></rect>
+<text class="t2" x="592" y="405" font-size="12" font-weight="400" text-anchor="start">36 / 44</text>
 <text class="t1" x="128" y="433" font-size="12" font-weight="400" text-anchor="end">Constants</text>
 <rect class="track" x="140" y="422" width="440" height="14" rx="4"/>
 <rect class="bar" x="140" y="422" width="440" height="14" rx="4"><title>Constants: 1 of 1</title></rect>

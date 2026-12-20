@@ -31,18 +31,43 @@ public final class Verifier {
      */
     public static Report run(Path originalJar, Path rebuiltClassesDir, Path optimizedClassesDir, Mapping mapping,
             Path nonMatchingTsv) throws IOException {
+        return optimizedClassesDir == null
+                ? run(originalJar, rebuiltClassesDir, List.of(), List.of(), mapping, nonMatchingTsv)
+                : run(originalJar, rebuiltClassesDir, List.of(optimizedClassesDir), List.of("the ProGuard pass"), mapping, nonMatchingTsv);
+    }
+
+    /**
+     * Like {@link #run(Path, Path, Mapping, Path)}; a method that differs in the plain javac build
+     * but matches in one of the {@code variants} (the same build after a ProGuard run, labelled
+     * by {@code labels}) counts as matched, with detail "matches after " + its label.
+     */
+    public static Report run(Path originalJar, Path rebuiltClassesDir, List<Path> variants, List<String> labels,
+            Mapping mapping, Path nonMatchingTsv) throws IOException {
         Map<String, ClassNode> original = readJar(originalJar);
         List<MethodResult> results = compareAll(original, rebuiltClassesDir, mapping);
-        if (optimizedClassesDir != null && Files.isDirectory(optimizedClassesDir)) {
+        List<Map<String, MethodResult>> opts = new ArrayList<>();
+        List<String> optLabels = new ArrayList<>();
+        for (int vi = 0; vi < variants.size(); vi++) {
+            Path v = variants.get(vi);
+            if (v == null || !Files.isDirectory(v)) continue;
+            optLabels.add(labels.get(vi));
             Map<String, MethodResult> opt = new java.util.HashMap<>();
-            for (MethodResult r : compareAll(original, optimizedClassesDir, mapping)) opt.put(r.owner() + "." + r.name() + r.desc(), r);
+            for (MethodResult r : compareAll(original, v, mapping)) opt.put(r.owner() + "." + r.name() + r.desc(), r);
+            opts.add(opt);
+        }
+        if (!opts.isEmpty()) {
             // a helper only the source has, which the optimizer inlined away, is not an extra method
-            results.removeIf(r -> r.status() == MethodResult.Status.EXTRA && !opt.containsKey(r.owner() + "." + r.name() + r.desc()));
+            results.removeIf(r -> r.status() == MethodResult.Status.EXTRA
+                    && opts.stream().anyMatch(o -> !o.containsKey(r.owner() + "." + r.name() + r.desc())));
             for (int i = 0; i < results.size(); i++) {
                 MethodResult r = results.get(i);
-                MethodResult o = opt.get(r.owner() + "." + r.name() + r.desc());
-                if (r.status() != MethodResult.Status.MATCH && o != null && o.status() == MethodResult.Status.MATCH) {
-                    results.set(i, new MethodResult(r.owner(), r.name(), r.desc(), MethodResult.Status.MATCH, OPTIMIZED));
+                if (r.status() == MethodResult.Status.MATCH) continue;
+                for (int k = 0; k < opts.size(); k++) {
+                    MethodResult o = opts.get(k).get(r.owner() + "." + r.name() + r.desc());
+                    if (o != null && o.status() == MethodResult.Status.MATCH) {
+                        results.set(i, new MethodResult(r.owner(), r.name(), r.desc(), MethodResult.Status.MATCH, "matches after " + optLabels.get(k)));
+                        break;
+                    }
                 }
             }
         }
@@ -88,6 +113,11 @@ public final class Verifier {
 
     /** Detail of a method that matches only after the ProGuard pass. */
     public static final String OPTIMIZED = "matches after the ProGuard pass";
+
+    /** True for the detail of a method that matched only in an optimized build. */
+    public static boolean afterOptimizer(String detail) {
+        return detail != null && detail.startsWith("matches after ");
+    }
 
     private static List<MethodResult> compareAll(Map<String, ClassNode> original, Path classesDir, Mapping mapping)
             throws IOException {

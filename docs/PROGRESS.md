@@ -1,6 +1,6 @@
 # Match report
 
-**384 of 451 methods match (85.14%).**
+**386 of 451 methods match (85.59%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -8,8 +8,8 @@ never read.
 
 | Class | Matched | Total |
 | --- | --- | --- |
-| `Entity` | 37 | 43 |
-| `Sprite` | 35 | 44 |
+| `Entity` | 38 | 43 |
+| `Sprite` | 36 | 44 |
 | `Constants` | 1 | 1 |
 | `GameLib` | 67 | 68 |
 | `Actor` | 99 | 127 |
@@ -21,15 +21,13 @@ never read.
 
 | Class | Method | Status | Detail | Reason |
 | --- | --- | --- | --- | --- |
-| `Entity` | `loadSound(Ljava/lang/String;I)V` | MISMATCH | instruction 0: original ALOAD, rebuild GETSTATIC | The original's inliner stored a local while other values were still on the operand stack (5 place(s)); javac never compiles Java source to that shape. |
+| `Entity` | `loadSound(Ljava/lang/String;I)V` | MISMATCH | instruction 3: original POP, rebuild INVOKESTATIC | The original's inliner stored a local while other values were still on the operand stack (5 place(s)); javac never compiles Java source to that shape. |
 | `Entity` | `stopChannel(I)V` | MISMATCH | instruction 2: original POP, rebuild ICONST_M1 | The retail bytecode stores the constant 4 into a local that is never read, a leftover of ProGuard inlining a helper in its final pass (reproduced with a test helper and one optimization pass). Most likely Gameloft's source had a second call to that helper in never-run code that the optimizer deleted first; that code is not recreated. Behavior is identical. |
-| `Entity` | `updateSound()V` | MISMATCH | instruction 1: original IFEQ, rebuild IFEQ (operands differ) | **unexplained** |
 | `Entity` | `drawLayer(Ljavax/microedition/lcdui/Graphics;III)V` | MISMATCH | instruction 1: original IFNE, rebuild IFEQ | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
 | `Entity` | `drawLayerTiles(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 100: original IFEQ, rebuild IFNE | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. |
 | `Entity` | `setLayerScroll(III)V` | MISMATCH | instruction 9: original BIPUSH, rebuild ASTORE | The original's inliner stored a local while other values were still on the operand stack (1 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `load([BI)V` | MISMATCH | instruction 0: original ALOAD, rebuild ICONST_0 | The original's inliner stored a local while other values were still on the operand stack (20 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `getAFrameBounds([IIIIII)V` | MISMATCH | instruction 10: original ALOAD, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (6 place(s)); javac never compiles Java source to that shape. |
-| `Sprite` | `paintAFrame(Ljavax/microedition/lcdui/Graphics;IIIIIII)V` | MISMATCH | instruction 27: original ICONST_0, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `paintModule(Ljavax/microedition/lcdui/Graphics;IIII)V` | MISMATCH | instruction 227: original IF_ICMPLE, rebuild IF_ICMPLE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (10 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `decodePixels([BIII)V` | MISMATCH | instruction 11: original ACONST_NULL, rebuild ALOAD | The original's inliner stored a local while other values were still on the operand stack (4 place(s)); javac never compiles Java source to that shape. |
 | `Sprite` | `wrapText(Ljava/lang/String;I)Ljava/lang/String;` | MISMATCH | instruction 4: original ALOAD, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (11 place(s)); javac never compiles Java source to that shape. |

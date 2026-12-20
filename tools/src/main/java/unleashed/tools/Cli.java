@@ -358,7 +358,7 @@ public final class Cli {
     private static int progress(String[] args, Path root) throws Exception {
         if (args.length != 2) return usage();
         if (!targetOk(Path.of(args[0]), root)) return 1;
-        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), optimizedNextTo(Path.of(args[1])), loadMapping(root),
+        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), optimizedNextTo(Path.of(args[1])), VARIANT_LABELS, loadMapping(root),
                 root.resolve("mappings/nonmatching.tsv"));
         Path docs = root.resolve("docs");
         r.writeMarkdown(docs.resolve("PROGRESS.md"));
@@ -376,12 +376,12 @@ public final class Cli {
             return usage();
         }
         if (!targetOk(Path.of(args[0]), root)) return 1;
-        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), optimizedNextTo(Path.of(args[1])), loadMapping(root),
+        Report r = Verifier.run(Path.of(args[0]), Path.of(args[1]), optimizedNextTo(Path.of(args[1])), VARIANT_LABELS, loadMapping(root),
                 root.resolve("mappings/nonmatching.tsv"));
         r.writeJson(root.resolve("build/report.json"));
         r.writeMarkdown(root.resolve("build/report.md"));
         r.writeBadgeJson(root.resolve("build/progress.json"));
-        long viaPg = r.entries().stream().filter(e -> Verifier.OPTIMIZED.equals(e.detail())).count();
+        long viaPg = r.entries().stream().filter(e -> Verifier.afterOptimizer(e.detail())).count();
         System.out.println(r.matched() + " of " + r.total() + " methods match (" + r.matchPercent() + "%"
                 + (viaPg > 0 ? ", " + viaPg + " of them after the ProGuard pass" : "") + "); "
                 + r.unexplained().size() + " unexplained.");
@@ -389,15 +389,30 @@ public final class Cli {
     }
 
     /** The ProGuard-optimized build, if scripts/rebuild.sh made one: a sibling "optimized" folder. */
-    private static Path optimizedNextTo(Path rebuilt) throws java.io.IOException {
-        Path p = rebuilt.toAbsolutePath().normalize().resolveSibling("optimized");
-        if (!Files.isDirectory(p)) return null;
-        Path stamp = p.resolve(".made-from");
-        if (!Files.exists(stamp) || !Files.readString(stamp).strip().equals(Verifier.treeHash(rebuilt))) {
-            System.err.println("note: ignoring " + p + ": it was not made from the current rebuild (run scripts/rebuild.sh)");
-            return null;
+    /** ProGuard runs made by scripts/rebuild.sh, as sibling folders of build/rebuilt, and their labels. */
+    static final List<String> VARIANTS = List.of("optimized", "optimized-1pass");
+    static final List<String> VARIANT_LABELS = List.of("the ProGuard pass", "the 1-pass ProGuard run");
+
+    /** The optimized builds next to the rebuild; one not made from the current rebuild is skipped. */
+    private static List<Path> optimizedNextTo(Path rebuilt) throws java.io.IOException {
+        List<Path> out = new java.util.ArrayList<>();
+        String hash = null;
+        for (String v : VARIANTS) {
+            Path p = rebuilt.toAbsolutePath().normalize().resolveSibling(v);
+            if (!Files.isDirectory(p)) {
+                out.add(null);
+                continue;
+            }
+            if (hash == null) hash = Verifier.treeHash(rebuilt);
+            Path stamp = p.resolve(".made-from");
+            if (!Files.exists(stamp) || !Files.readString(stamp).strip().equals(hash)) {
+                System.err.println("note: ignoring " + p + ": it was not made from the current rebuild (run scripts/rebuild.sh)");
+                out.add(null);
+            } else {
+                out.add(p);
+            }
         }
-        return p;
+        return out;
     }
 
     private static int usage() {
