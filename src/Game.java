@@ -194,6 +194,20 @@ public final class Game extends GameLib implements Constants {
    private static final int SOUND_LEVEL_CLEAR = 2;
    /** Level failed jingle. */
    private static final int SOUND_LEVEL_FAILED = 3;
+   /** Music of the day stages with tileset 0. */
+   private static final int MUSIC_TILESET0 = 7;
+   /** Music of the Werehog (night) stages. */
+   private static final int MUSIC_WEREHOG = 8;
+   /** Music of the boss stage with tileset 1. */
+   private static final int MUSIC_BOSS_TILESET1 = 4;
+   /** Music of the boss stage with tileset 2. */
+   private static final int MUSIC_BOSS_TILESET2 = 9;
+   /** Music of the day stages with tileset 1. */
+   private static final int MUSIC_TILESET1 = 6;
+   /** Music of the day stages with tileset 2. */
+   private static final int MUSIC_TILESET2 = 5;
+   /** Number of sound ids (0 to 9). */
+   private static final int SOUND_COUNT = 10;
    /** Primary sound channel (music). */
    private static final int CHANNEL_MUSIC = 0;
    /** Secondary sound channel (effects). */
@@ -459,12 +473,12 @@ public final class Game extends GameLib implements Constants {
    private static int selectedStageGroup = 0;
    private static int maxSelectableStageGroup = -1;
    private static int[] stageTabColors = new int[]{14835037, 1201877, 16371768, 4249262};
-   private static int[] mainMenuTextIds = new int[]{91, 69, 152, 72, 73, 75, 77};
+   private static int[] mainMenuTextIds = new int[]{TEXT_CONTINUE, TEXT_NEW_GAME, TEXT_TIME_ATTACK, TEXT_OPTIONS, TEXT_HELP, TEXT_ABOUT, TEXT_EXIT};
    /** A second copy of the main menu's entries that nothing reads; the original's optimizer removed the field but kept its initializer. */
-   private static int[] spareMainMenuTextIds = new int[]{91, 69, 152, 72, 73, 75, 77};
-   private static int[] pauseMenuTextIds = new int[]{92, 93, 223, 73, 68, 77};
+   private static int[] spareMainMenuTextIds = new int[]{TEXT_CONTINUE, TEXT_NEW_GAME, TEXT_TIME_ATTACK, TEXT_OPTIONS, TEXT_HELP, TEXT_ABOUT, TEXT_EXIT};
+   private static int[] pauseMenuTextIds = new int[]{TEXT_RESUME, TEXT_RESTART, TEXT_SOUND_OFF, TEXT_HELP, TEXT_MAIN_MENU, TEXT_EXIT};
    private static int[] levelTitleTextIds = new int[]{141, 142, 143, 144, 145, 146, 147, 148};
-   private static int[] timeTrialResultMenuTextIds = new int[]{215, 214, 216};
+   private static int[] timeTrialResultMenuTextIds = new int[]{TEXT_TRY_AGAIN, TEXT_SELECT_STAGE, TEXT_QUIT};
    private static int[] stageGroup0TextIds = new int[]{162, 163};
    private static int[] stageGroup1TextIds = new int[]{162, 163, 165};
    private static int[] stageGroup2TextIds = new int[]{162, 163, 165};
@@ -507,7 +521,7 @@ public final class Game extends GameLib implements Constants {
    private static int helpPageIndex = 0;
    private static int helpSectionIndex = 0;
    private static int resultsDismissedState = 0;
-   private static int nextStageRoute = 0;
+   private static int nextStageRoute = ROUTE_ENDING;
    private static boolean timeTrialMode = false;
    private int newTimeRankIndex;
    private static long resultTimeMs = 0L;
@@ -538,7 +552,7 @@ public final class Game extends GameLib implements Constants {
    private static int spriteLoadIndex;
    private static int levelPackBaseId = Integer.parseInt("/12".substring("/12".indexOf(47) + 1, "/12".length()));
    private static int tilesetPackBaseId = Integer.parseInt("/8".substring("/8".indexOf(47) + 1, "/8".length()));
-   private static int[] stageTypeFlags = new int[]{0, 256, 1, 1, 513, 2, 258, 514};
+   private static int[] stageTypeFlags = new int[]{0, STAGE_FLAG_WEREHOG, 1, 1, STAGE_FLAG_BOSS | 1, 2, STAGE_FLAG_WEREHOG | 2, STAGE_FLAG_BOSS | 2};
    private static byte[][] layerEntryPayloads;
    public static Actor[] levelActors;
    public static Actor[] actorPool;
@@ -650,10 +664,10 @@ public final class Game extends GameLib implements Constants {
       interruptedSoundId = -1;
 
       try {
-         if (currentSoundId >= 0 && Entity.isChannelPlaying(0)) {
+         if (currentSoundId >= 0 && Entity.isChannelPlaying(CHANNEL_MUSIC)) {
             interruptedSoundId = currentSoundId;
             resumeSoundLoop = true;
-            if (currentSoundId == 2 || currentSoundId == 3) {
+            if (currentSoundId == SOUND_LEVEL_CLEAR || currentSoundId == SOUND_LEVEL_FAILED) {
                resumeSoundLoop = false;
             }
          }
@@ -663,13 +677,13 @@ public final class Game extends GameLib implements Constants {
          interruptedSoundId = -1;
       }
 
-      stopPrimarySound(0);
+      stopPrimarySound(CHANNEL_MUSIC);
       GameLib.pause();
    }
 
    public final void showNotify() {
       (this).resume();
-      playGameSound(0, interruptedSoundId, resumeSoundLoop);
+      playGameSound(CHANNEL_MUSIC, interruptedSoundId, resumeSoundLoop);
       clearKeyMask(KEYMASK_ALL);
    }
 
@@ -688,39 +702,39 @@ public final class Game extends GameLib implements Constants {
 
    /** Starts the stage's music track when the music channel is idle. Inlined by the original's optimizer. */
    private static void startLevelMusicIfIdle() {
-      if (!Entity.isChannelPlaying(0)) {
+      if (!Entity.isChannelPlaying(CHANNEL_MUSIC)) {
          if (isBaseTilesetStageZero(levelIndex)) {
-            playGameSound(0, 7, true);
+            playGameSound(CHANNEL_MUSIC, MUSIC_TILESET0, true);
             return;
          }
 
          if (isAlternateModeStage(levelIndex)) {
-            playGameSound(0, 8, true);
+            playGameSound(CHANNEL_MUSIC, MUSIC_WEREHOG, true);
             return;
          }
 
          if (hasStageFlag1And512(levelIndex)) {
-            playGameSound(0, 4, true);
+            playGameSound(CHANNEL_MUSIC, MUSIC_BOSS_TILESET1, true);
             return;
          }
 
          if (hasStageFlag2And512(levelIndex)) {
-            playGameSound(0, 9, true);
+            playGameSound(CHANNEL_MUSIC, MUSIC_BOSS_TILESET2, true);
             return;
          }
 
          if (isTilesetStageOne(levelIndex)) {
-            playGameSound(0, 6, true);
+            playGameSound(CHANNEL_MUSIC, MUSIC_TILESET1, true);
             return;
          }
 
          if (isTilesetStageTwo(levelIndex)) {
-            playGameSound(0, 5, true);
+            playGameSound(CHANNEL_MUSIC, MUSIC_TILESET2, true);
             return;
          }
 
          if (isTilesetStageThree(levelIndex)) {
-            playGameSound(0, -1, true);
+            playGameSound(CHANNEL_MUSIC, SOUND_NONE, true);
          }
       }
    }
@@ -731,12 +745,13 @@ public final class Game extends GameLib implements Constants {
       try {
          System.out.println("s_snd_maxNbSoundSlot : " + Entity.soundSlotCount);
          GameLib.loadStringTable("/0");
-         Entity.initSound(10);
+         Entity.initSound(SOUND_COUNT);
          Entity.setSoundVolume(soundVolumeLevels[3]);
          System.out.println("s_snd_maxNbSoundSlot : " + Entity.soundSlotCount);
 
-         for (int sound = 0; sound < 10; sound++) {
-            if (sound != 7 && sound != 8 && sound != 4 && sound != 9 && sound != 6 && sound != 5 && sound != -1) {
+         for (int sound = 0; sound < SOUND_COUNT; sound++) {
+            // Every sound but the stage music; loadLevelMusic loads the one track a stage needs.
+            if (sound != MUSIC_TILESET0 && sound != MUSIC_WEREHOG && sound != MUSIC_BOSS_TILESET1 && sound != MUSIC_BOSS_TILESET2 && sound != MUSIC_TILESET1 && sound != MUSIC_TILESET2 && sound != SOUND_NONE) {
                Entity.loadSound("/3", sound);
             }
          }
@@ -746,7 +761,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    static void playGameSound(int channel, int soundId, boolean loop) {
-      if (soundId == -1) {
+      if (soundId == SOUND_NONE) {
          return;
       }
 
@@ -780,7 +795,7 @@ public final class Game extends GameLib implements Constants {
 
    static void stopPrimarySound(int unusedChannel) {
       if (soundEnabled) {
-         Entity.stopChannel(0);
+         Entity.stopChannel(CHANNEL_MUSIC);
          musicLoopStartMs = -1L;
       }
    }
@@ -792,14 +807,14 @@ public final class Game extends GameLib implements Constants {
 
    static void releasePrimarySound(int unusedChannel) {
       if (soundEnabled) {
-         Entity.releaseChannel(0);
+         Entity.releaseChannel(CHANNEL_MUSIC);
       }
    }
 
    private static boolean isPrimarySoundPlaying(int unusedChannel) {
       if (soundEnabled) {
          try {
-            return Entity.isChannelPlaying(0);
+            return Entity.isChannelPlaying(CHANNEL_MUSIC);
          } catch (Exception e) {
             return false;
          }
@@ -928,7 +943,7 @@ public final class Game extends GameLib implements Constants {
 
             try {
                GameLib.loadText("/" + GameLib.getLanguageCode(0), 0);
-               startupTextLines = splitTextLines(GameLib.getText(202).toUpperCase());
+               startupTextLines = splitTextLines(GameLib.getText(TEXT_COPYRIGHT).toUpperCase());
                GameLib.openPack("/2");
                fontSprites[0] = loadSpriteFromPack(0, 7, false, false);
                fontSprites[0].useImageCachePool(0);
@@ -1023,7 +1038,7 @@ public final class Game extends GameLib implements Constants {
    private void runSoundPromptPhase(int phase) {
       if (phase == PHASE_ENTER) {
          setSoftKeyLabels(-1, -1, false);
-         prepareConfirmationDialog(51, 1, false);
+         prepareConfirmationDialog(TEXT_ASK_SOUND, 1, false);
          dialogVisible = true;
          menuTransitionDirection = 1;
          menuTransitionElapsedMs = 0L;
@@ -1032,12 +1047,12 @@ public final class Game extends GameLib implements Constants {
       if (phase == PHASE_UPDATE) {
          if (dialogResultPending) {
             dialogResultPending = false;
-            if (dialogTextId == 51) {
+            if (dialogTextId == TEXT_ASK_SOUND) {
                if (dialogSelection == 1) {
                   soundEnabled = true;
                   an = 2;
                   am = 2;
-                  playGameSound(0, 0, true);
+                  playGameSound(CHANNEL_MUSIC, SOUND_TITLE_MUSIC, true);
                   saveProgressRecord();
                } else {
                   soundEnabled = false;
@@ -1061,7 +1076,7 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (!dialogVisible && (System.currentTimeMillis() & 512L) != 0L) {
-            this.drawCenteredText(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
+            this.drawCenteredText(0, 0, GameLib.getText(TEXT_PRESS_5).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
          }
       }
    }
@@ -1171,7 +1186,7 @@ public final class Game extends GameLib implements Constants {
          drawLoadingProgress = true;
          aC = true;
          loadingTipState = 0;
-         stopPrimarySound(0);
+         stopPrimarySound(CHANNEL_MUSIC);
          if (activeLoadKind == LOAD_LEVEL) {
             titleBackgroundSprite = null;
          }
@@ -1218,7 +1233,7 @@ public final class Game extends GameLib implements Constants {
                   menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 0, 0, 0);
                   fontSprites[0].setPalette(4);
                   Sprite font = fontSprites[0];
-                  font.drawString(GameLib.graphics, GameLib.getText(197).toUpperCase(), GameLib.getScreenWidth() >> 1, 25, 3);
+                  font.drawString(GameLib.graphics, GameLib.getText(TEXT_SONIC_CONTROLS).toUpperCase(), GameLib.getScreenWidth() >> 1, 25, 3);
                }
 
                if (activeLoadKind != LOAD_MENU) {
@@ -1231,7 +1246,7 @@ public final class Game extends GameLib implements Constants {
                   GameLib.fillRect(118, 172, 15, 8);
                   fontSprites[0].setPalette(1);
                   Sprite font2 = fontSprites[0];
-                  font2.drawString(GameLib.graphics, GameLib.getText(61).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 10, 176, 3);
+                  font2.drawString(GameLib.graphics, GameLib.getText(TEXT_LOADING).toUpperCase(), (GameLib.getScreenWidth() >> 1) - 10, 176, 3);
                   fontSprites[0]
                      .drawString(GameLib.graphics, "" + screenStepOrScrollY * (100 / loadStepCount), (GameLib.getScreenWidth() >> 1) + 40, 176, 3);
                }
@@ -1287,20 +1302,20 @@ public final class Game extends GameLib implements Constants {
       fontSprites[0].setLineSpacing(5);
       if (phase == PHASE_ENTER) {
          if (restartMenuMusic == 1) {
-            playGameSound(0, 0, true);
+            playGameSound(CHANNEL_MUSIC, SOUND_TITLE_MUSIC, true);
             restartMenuMusic = 0;
          }
 
-         initializeMenuItems(0, mainMenuTextIds, 5);
+         initializeMenuItems(MENU_SLOT_MAIN, mainMenuTextIds, MENU_VISIBLE_ROWS);
          if (!hasSavedLevel()) {
-            removeMenuItem(91, true);
+            removeMenuItem(TEXT_CONTINUE, true);
          }
 
          if ((unlockedRewardBits & 1) == 0) {
-            removeMenuItem(152, true);
+            removeMenuItem(TEXT_TIME_ATTACK, true);
          }
 
-         setSoftKeyLabels(-1, 39, false);
+         setSoftKeyLabels(-1, TEXT_SELECT, false);
          timeTrialMode = false;
          menuTransitionDirection = 1;
          menuTransitionElapsedMs = 0L;
@@ -1310,13 +1325,13 @@ public final class Game extends GameLib implements Constants {
       }
 
       if (phase == PHASE_EXIT) {
-         savedMenuSelectionIndices[0] = menuSelectionIndex;
+         savedMenuSelectionIndices[MENU_SLOT_MAIN] = menuSelectionIndex;
          showMenuScrollArrows = false;
       }
 
       if (phase == PHASE_UPDATE) {
          if (isDebugFlagSet(DEBUG_UNLOCK_ALL)) {
-            highestUnlockedLevel = levelIndex = 7;
+            highestUnlockedLevel = levelIndex = LAST_LEVEL_INDEX;
             unlockedRewardBits = 127;
          }
 
@@ -1324,12 +1339,12 @@ public final class Game extends GameLib implements Constants {
             dialogResultPending = false;
             menuTransitionElapsedMs = 0L;
             menuTransitionDirection = 1;
-            if (dialogTextId == 64 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_EXIT && dialogSelection == 1) {
                GameLib.requestExit();
                return;
             }
 
-            if (dialogTextId == 87 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_RESET && dialogSelection == 1) {
                resetProgress();
                levelIndex = 0;
                saveProgressRecord();
@@ -1339,35 +1354,35 @@ public final class Game extends GameLib implements Constants {
          } else {
             updateMenuSelection();
             if (isKeyMaskActive(KEYS_SELECT, false)) {
-               if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 69) {
+               if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_NEW_GAME) {
                   if (hasSavedLevel()) {
                      pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
-                     prepareConfirmationDialog(87, 0, true);
+                     prepareConfirmationDialog(TEXT_ASK_RESET, 0, true);
                   } else {
                      pendingMenuAction = MENU_ACTION_CHANGE_STATE;
                      deferredGameState = STATE_STAGE_INTRO;
                      levelIndex = 0;
                      highestUnlockedLevel = 0;
                   }
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 72) {
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_OPTIONS) {
                   pendingMenuAction = MENU_ACTION_CHANGE_STATE;
                   deferredGameState = STATE_OPTIONS;
                   menuReturnState = STATE_MAIN_MENU;
                   savedMenuSelectionIndices[2] = 0;
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 73) {
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_HELP) {
                   pendingMenuAction = MENU_ACTION_CHANGE_STATE;
                   deferredGameState = STATE_HELP;
                   menuReturnState = STATE_MAIN_MENU;
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 75) {
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_ABOUT) {
                   pendingMenuAction = MENU_ACTION_CHANGE_STATE;
                   deferredGameState = STATE_CREDITS;
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 91) {
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_CONTINUE) {
                   pendingMenuAction = MENU_ACTION_CHANGE_STATE;
                   deferredGameState = STATE_STAGE_SELECT;
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 77) {
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_EXIT) {
                   pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
-                  prepareConfirmationDialog(64, 0, true);
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 152) {
+                  prepareConfirmationDialog(TEXT_ASK_EXIT, 0, true);
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_TIME_ATTACK) {
                   pendingMenuAction = MENU_ACTION_CHANGE_STATE;
                   deferredGameState = STATE_TIME_ATTACK_SELECT;
                }
@@ -1378,7 +1393,7 @@ public final class Game extends GameLib implements Constants {
       }
 
       if (phase == PHASE_DRAW) {
-         if (dialogResultPending && dialogTextId == 64 && dialogSelection == 1) {
+         if (dialogResultPending && dialogTextId == TEXT_ASK_EXIT && dialogSelection == 1) {
             GameLib.requestExit();
          } else if (screenDirty || GameLib.justResumed) {
             drawMenuBackground();
@@ -1386,7 +1401,7 @@ public final class Game extends GameLib implements Constants {
                menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
                fontSprites[0].setPalette(0);
                Sprite font = fontSprites[0];
-               font.drawString(GameLib.graphics, GameLib.getText(68).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+               font.drawString(GameLib.graphics, GameLib.getText(TEXT_MAIN_MENU).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                drawMenuItems(GameLib.graphics, 114);
                menuSprites.paintAFrame(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight(), 0, 0, 0);
                GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
@@ -1402,7 +1417,7 @@ public final class Game extends GameLib implements Constants {
       this.keepReceiver();
       if (phase == PHASE_ENTER) {
          settingsSelectionIndex = 0;
-         setSoftKeyLabels(41, 39, false);
+         setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, false);
          screenDirty = true;
       }
 
@@ -1420,11 +1435,11 @@ public final class Game extends GameLib implements Constants {
             dialogResultPending = false;
             menuTransitionElapsedMs = 0L;
             menuTransitionDirection = 1;
-            if (dialogTextId == 87 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_RESET && dialogSelection == 1) {
                resetProgress();
                saveProgressRecord();
-               savedMenuSelectionIndices[0] = 1;
-               String message = GameLib.getText(88).toUpperCase();
+               savedMenuSelectionIndices[MENU_SLOT_MAIN] = 1;
+               String message = GameLib.getText(TEXT_GAME_RESET).toUpperCase();
                dialogKind = 0;
                dialogTextId = -1;
                dialogRawText = message;
@@ -1453,8 +1468,8 @@ public final class Game extends GameLib implements Constants {
 
             if (isKeyMaskActive(KEYMASK_SOFT_RIGHT, false)) {
                pendingMenuAction = MENU_ACTION_CHANGE_STATE;
-               if ((deferredGameState = menuReturnState) == STATE_MAIN_MENU && !isPrimarySoundPlaying(0)) {
-                  playGameSound(0, 0, true);
+               if ((deferredGameState = menuReturnState) == STATE_MAIN_MENU && !isPrimarySoundPlaying(CHANNEL_MUSIC)) {
+                  playGameSound(CHANNEL_MUSIC, SOUND_TITLE_MUSIC, true);
                }
             }
 
@@ -1464,7 +1479,7 @@ public final class Game extends GameLib implements Constants {
                      soundEnabled = !soundEnabled;
                      screenDirty = true;
                      if (soundEnabled) {
-                        playGameSound(1, 1, false);
+                        playGameSound(CHANNEL_EFFECTS, SOUND_MENU_CONFIRM, false);
                         restartMenuMusic = 1;
                      } else {
                         stopGameSounds();
@@ -1475,7 +1490,7 @@ public final class Game extends GameLib implements Constants {
                case 1:
                   if (isKeyMaskActive(KEYS_SELECT, false)) {
                      pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
-                     prepareConfirmationDialog(87, 0, true);
+                     prepareConfirmationDialog(TEXT_ASK_RESET, 0, true);
                      screenDirty = true;
                   }
             }
@@ -1498,11 +1513,11 @@ public final class Game extends GameLib implements Constants {
    /** Runs one phase of the stage selection (state 10). Inlined by the original's optimizer. */
    private void runStageSelectPhase(int phase) {
       if (phase == PHASE_ENTER) {
-         setSoftKeyLabels(41, 39, false);
+         setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, false);
          menuTransitionDirection = 1;
          menuTransitionElapsedMs = 0L;
          selectedStageGroup = getStageGroupForLevel(levelIndex);
-         savedMenuSelectionIndices[8] = getLevelRowInSelectedGroup(levelIndex);
+         savedMenuSelectionIndices[MENU_SLOT_STAGE_SELECT] = getLevelRowInSelectedGroup(levelIndex);
          maxSelectableStageGroup = getStageGroupForLevel(highestUnlockedLevel);
          initializeStageSelectionMenu();
          screenDirty = true;
@@ -1535,12 +1550,12 @@ public final class Game extends GameLib implements Constants {
    private void runPauseMenuPhase(int phase) {
       this.keepReceiver();
       if (phase == PHASE_ENTER) {
-         initializeMenuItems(5, pauseMenuTextIds, 5);
+         initializeMenuItems(MENU_SLOT_PAUSE, pauseMenuTextIds, MENU_VISIBLE_ROWS);
          if (soundEnabled) {
-            menuTextIds[2] = 224;
+            menuTextIds[2] = TEXT_SOUND_ON;
          }
 
-         setSoftKeyLabels(41, 39, false);
+         setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, false);
          stopGameSounds();
          menuTransitionDirection = 1;
          menuTransitionElapsedMs = 0L;
@@ -1555,7 +1570,7 @@ public final class Game extends GameLib implements Constants {
             showMenuScrollArrows = false;
          }
 
-         savedMenuSelectionIndices[5] = menuSelectionIndex;
+         savedMenuSelectionIndices[MENU_SLOT_PAUSE] = menuSelectionIndex;
       }
 
       if (phase == PHASE_UPDATE) {
@@ -1563,7 +1578,7 @@ public final class Game extends GameLib implements Constants {
             dialogResultPending = false;
             menuTransitionElapsedMs = 0L;
             menuTransitionDirection = 1;
-            if (dialogTextId == 94 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_MAIN_MENU && dialogSelection == 1) {
                requestedLoadKind = LOAD_UNLOAD_LEVEL;
                deferredGameState = STATE_MAIN_MENU;
                restartMenuMusic = 1;
@@ -1571,7 +1586,7 @@ public final class Game extends GameLib implements Constants {
                return;
             }
 
-            if ((dialogTextId == 93 || dialogTextId == 95) && dialogSelection == 1) {
+            if ((dialogTextId == TEXT_RESTART || dialogTextId == TEXT_ASK_TRY_AGAIN) && dialogSelection == 1) {
                savedPlayerState = null;
                levelElapsedMs = 0L;
                restartLevelState(0);
@@ -1579,14 +1594,14 @@ public final class Game extends GameLib implements Constants {
                return;
             }
 
-            if (dialogTextId == 64 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_EXIT && dialogSelection == 1) {
                GameLib.requestExit();
                return;
             }
          } else {
             updateMenuSelection();
             if (isKeyMaskActive(KEYS_SELECT, false)) {
-               if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 92) {
+               if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_RESUME) {
                   clearKeyMask(KEYMASK_ALL);
                   hudBackgroundDirty = true;
                   hudValuesDirty = true;
@@ -1594,28 +1609,28 @@ public final class Game extends GameLib implements Constants {
                   return;
                }
 
-               if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 93) {
+               if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_RESTART) {
                   pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
-                  prepareConfirmationDialog(95, 0, true);
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 224 || (menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 223) {
+                  prepareConfirmationDialog(TEXT_ASK_TRY_AGAIN, 0, true);
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_SOUND_ON || (menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_SOUND_OFF) {
                   screenDirty = true;
                   if (soundEnabled = !soundEnabled) {
-                     menuTextIds[2] = 224;
-                     playGameSound(1, 1, false);
+                     menuTextIds[2] = TEXT_SOUND_ON;
+                     playGameSound(CHANNEL_EFFECTS, SOUND_MENU_CONFIRM, false);
                   } else {
                      stopGameSounds();
-                     menuTextIds[2] = 223;
+                     menuTextIds[2] = TEXT_SOUND_OFF;
                   }
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 73) {
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_HELP) {
                   pendingMenuAction = MENU_ACTION_CHANGE_STATE;
                   deferredGameState = STATE_HELP;
                   menuReturnState = STATE_PAUSE_MENU;
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 68) {
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_MAIN_MENU) {
                   pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
-                  prepareConfirmationDialog(94, 0, true);
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 77) {
+                  prepareConfirmationDialog(TEXT_ASK_MAIN_MENU, 0, true);
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_EXIT) {
                   pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
-                  prepareConfirmationDialog(64, 0, true);
+                  prepareConfirmationDialog(TEXT_ASK_EXIT, 0, true);
                }
             } else if (isKeyMaskActive(KEYMASK_SOFT_RIGHT, false)) {
                hudBackgroundDirty = true;
@@ -1630,12 +1645,12 @@ public final class Game extends GameLib implements Constants {
 
       if (phase == PHASE_DRAW) {
          if (dialogResultPending) {
-            if (dialogTextId == 64 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_EXIT && dialogSelection == 1) {
                GameLib.requestExit();
                return;
             }
 
-            if (dialogTextId == 95 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_TRY_AGAIN && dialogSelection == 1) {
                return;
             }
          }
@@ -1645,7 +1660,7 @@ public final class Game extends GameLib implements Constants {
                drawLevelAndHud();
             }
 
-            setSoftKeyLabels(41, 39, false);
+            setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, false);
             if (!dialogVisible) {
                GameLib.graphics.setColor(COLOR_PANEL);
                GameLib.fillRect(20, 25, GameLib.getScreenWidth() - 40, GameLib.getScreenHeight() - 51);
@@ -1655,7 +1670,7 @@ public final class Game extends GameLib implements Constants {
                menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
                fontSprites[0].setPalette(0);
                Sprite font = fontSprites[0];
-               font.drawString(GameLib.graphics, GameLib.getText(89).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+               font.drawString(GameLib.graphics, GameLib.getText(TEXT_PAUSED).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
                drawMenuItems(GameLib.graphics, 114);
                GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
             } else {
@@ -1676,8 +1691,8 @@ public final class Game extends GameLib implements Constants {
          if (phase == PHASE_ENTER) {
             resultsDismissedState = 0;
             setSoftKeyLabels(-2, -1, false);
-            stopPrimarySound(0);
-            releasePrimarySound(0);
+            stopPrimarySound(CHANNEL_MUSIC);
+            releasePrimarySound(CHANNEL_MUSIC);
             requestedLoadKind = LOAD_NONE;
          }
 
@@ -1756,7 +1771,7 @@ public final class Game extends GameLib implements Constants {
       if (phase == PHASE_ENTER) {
          helpPageIndex = 0;
          helpSectionIndex = 0;
-         setSoftKeyLabels(41, 43, false);
+         setSoftKeyLabels(TEXT_BACK, TEXT_NEXT, false);
          screenDirty = true;
       }
 
@@ -1792,7 +1807,7 @@ public final class Game extends GameLib implements Constants {
          menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
          fontSprites[0].setPalette(0);
          Sprite font = fontSprites[0];
-         font.drawString(GameLib.graphics, GameLib.getText(73).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+         font.drawString(GameLib.graphics, GameLib.getText(TEXT_HELP).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
          fontSprites[0].setPalette(4);
          int characterTextId;
          fontSprites[0]
@@ -1810,7 +1825,7 @@ public final class Game extends GameLib implements Constants {
    /** Runs one phase of the level results (state 18). Inlined by the original's optimizer. */
    private void runLevelResultsPhase(int phase) {
       if (phase == PHASE_ENTER) {
-         setSoftKeyLabels(-1, 43, false);
+         setSoftKeyLabels(-1, TEXT_NEXT, false);
          menuTransitionDirection = 1;
          menuTransitionElapsedMs = 0L;
          if (levelElapsedMs >= slowerTimeScoreThresholdMs) {
@@ -1862,7 +1877,7 @@ public final class Game extends GameLib implements Constants {
          }
 
          screenDirty = true;
-         playGameSound(0, 2, false);
+         playGameSound(CHANNEL_MUSIC, SOUND_LEVEL_CLEAR, false);
       }
 
       if (phase == PHASE_UPDATE) {
@@ -1875,7 +1890,7 @@ public final class Game extends GameLib implements Constants {
             deferredGameState = STATE_MAIN_MENU;
             requestGameState(STATE_LOADING);
             restartMenuMusic = 1;
-            if (!timeTrialMode && levelIndex == highestUnlockedLevel && highestUnlockedLevel < 7) {
+            if (!timeTrialMode && levelIndex == highestUnlockedLevel && highestUnlockedLevel < LAST_LEVEL_INDEX) {
                highestUnlockedLevel++;
                saveProgressRecord();
             }
@@ -1886,7 +1901,7 @@ public final class Game extends GameLib implements Constants {
 
       if (phase == PHASE_DRAW && (screenDirty || GameLib.justResumed)) {
          drawLevelAndHud();
-         int revealWidth = (int)(GameLib.getScreenWidth() * menuTransitionElapsedMs / 300L);
+         int revealWidth = (int)(GameLib.getScreenWidth() * menuTransitionElapsedMs / MENU_TRANSITION_MS);
          GameLib.setClip(GameLib.getScreenWidth() - revealWidth >> 1, 0, revealWidth, GameLib.getScreenHeight());
          if (resultsDismissedState != 1) {
             GameLib.graphics.setColor(0);
@@ -1897,15 +1912,15 @@ public final class Game extends GameLib implements Constants {
             menuSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
             menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 20, 0, 0, 0);
             Sprite font = fontSprites[0];
-            font.drawMultilineString(GameLib.graphics, GameLib.getText(155).toUpperCase(), GameLib.getScreenWidth() >> 1, 64, 3);
+            font.drawMultilineString(GameLib.graphics, GameLib.getText(TEXT_DEBRIEFING).toUpperCase(), GameLib.getScreenWidth() >> 1, 64, 3);
             font = fontSprites[0];
-            font.drawString(GameLib.graphics, GameLib.getText(156).toUpperCase(), 10, 90, 4);
+            font.drawString(GameLib.graphics, GameLib.getText(TEXT_TIME_BONUS).toUpperCase(), 10, 90, 4);
             font = fontSprites[0];
-            font.drawString(GameLib.graphics, GameLib.getText(157).toUpperCase(), 10, 106, 4);
+            font.drawString(GameLib.graphics, GameLib.getText(TEXT_TRICK_BONUS).toUpperCase(), 10, 106, 4);
             font = fontSprites[0];
-            font.drawString(GameLib.graphics, GameLib.getText(158).toUpperCase(), 10, 122, 4);
+            font.drawString(GameLib.graphics, GameLib.getText(TEXT_RING_BONUS).toUpperCase(), 10, 122, 4);
             font = fontSprites[0];
-            font.drawString(GameLib.graphics, GameLib.getText(159).toUpperCase(), 10, 138, 4);
+            font.drawString(GameLib.graphics, GameLib.getText(TEXT_RANK).toUpperCase(), 10, 138, 4);
             fontSprites[0].drawString(GameLib.graphics, "" + elapsedTimeScore, (GameLib.getScreenWidth() >> 1) + 20, 90, 4);
             fontSprites[0].drawString(GameLib.graphics, "" + actorInteractionScore, (GameLib.getScreenWidth() >> 1) + 20, 106, 4);
             fontSprites[0].drawString(GameLib.graphics, "" + collectedItemScore, (GameLib.getScreenWidth() >> 1) + 20, 122, 4);
@@ -1924,14 +1939,14 @@ public final class Game extends GameLib implements Constants {
    private void runStageClearPhase(int phase) {
       this.keepReceiver();
       if (phase == PHASE_ENTER) {
-         setSoftKeyLabels(-1, 39, false);
+         setSoftKeyLabels(-1, TEXT_SELECT, false);
          menuTransitionDirection = 1;
          menuTransitionElapsedMs = 0L;
          screenDirty = true;
          pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
          StringBuffer buffer = new StringBuffer();
-         buffer = buffer.append(GameLib.getText(160).toUpperCase()).append("       ");
-         String question = buffer.append(GameLib.getText(93).toUpperCase()).append("? ").toString();
+         buffer = buffer.append(GameLib.getText(TEXT_SONIC_LOST).toUpperCase()).append("       ");
+         String question = buffer.append(GameLib.getText(TEXT_RESTART).toUpperCase()).append("? ").toString();
          prepareTextDialog(question, 0, false);
       }
 
@@ -1968,8 +1983,8 @@ public final class Game extends GameLib implements Constants {
    /** Runs one phase of the time trial results (state 23). Inlined by the original's optimizer. */
    private void runTimeTrialResultPhase(int phase) {
       if (phase == PHASE_ENTER) {
-         initializeMenuItems(0, timeTrialResultMenuTextIds, 5);
-         setSoftKeyLabels(-1, 39, false);
+         initializeMenuItems(MENU_SLOT_MAIN, timeTrialResultMenuTextIds, MENU_VISIBLE_ROWS);
+         setSoftKeyLabels(-1, TEXT_SELECT, false);
          ensureTitleBackgroundLoaded();
          this.newTimeRankIndex = insertBestLevelTime(resultTimeMs);
          if (this.newTimeRankIndex >= 0) {
@@ -1986,7 +2001,7 @@ public final class Game extends GameLib implements Constants {
             dialogResultPending = false;
             menuTransitionElapsedMs = 0L;
             menuTransitionDirection = 1;
-            if (dialogTextId == 95 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_TRY_AGAIN && dialogSelection == 1) {
                deferredGameState = STATE_LEVEL;
                requestedLoadKind = LOAD_LEVEL;
                requestGameState(STATE_LOADING);
@@ -1994,7 +2009,7 @@ public final class Game extends GameLib implements Constants {
                return;
             }
 
-            if (dialogTextId == 94 && dialogSelection == 1) {
+            if (dialogTextId == TEXT_ASK_MAIN_MENU && dialogSelection == 1) {
                requestGameState(STATE_MAIN_MENU);
                timeTrialMode = false;
                return;
@@ -2002,15 +2017,15 @@ public final class Game extends GameLib implements Constants {
          } else {
             updateMenuSelection();
             if (isKeyMaskActive(KEYS_SELECT, false)) {
-               if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 214) {
+               if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_SELECT_STAGE) {
                   pendingMenuAction = MENU_ACTION_CHANGE_STATE;
                   deferredGameState = STATE_TIME_ATTACK_SELECT;
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 215) {
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_TRY_AGAIN) {
                   pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
-                  prepareConfirmationDialog(95, 0, true);
-               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == 216) {
+                  prepareConfirmationDialog(TEXT_ASK_TRY_AGAIN, 0, true);
+               } else if ((menuTextIds[menuSelectionIndex] & MENU_TEXT_ID_MASK) == TEXT_QUIT) {
                   pendingMenuAction = MENU_ACTION_OPEN_DIALOG;
-                  prepareConfirmationDialog(94, 0, true);
+                  prepareConfirmationDialog(TEXT_ASK_MAIN_MENU, 0, true);
                }
             }
          }
@@ -2018,7 +2033,7 @@ public final class Game extends GameLib implements Constants {
          updateMenuTransition(true);
       }
 
-      if (phase == PHASE_DRAW && (screenDirty || GameLib.justResumed) && (!dialogResultPending || dialogTextId != 95 || dialogSelection != 1)) {
+      if (phase == PHASE_DRAW && (screenDirty || GameLib.justResumed) && (!dialogResultPending || dialogTextId != TEXT_ASK_TRY_AGAIN || dialogSelection != 1)) {
          drawMenuBackground();
          if (!dialogVisible) {
             drawMenuBackground();
@@ -2031,18 +2046,18 @@ public final class Game extends GameLib implements Constants {
             fontSprites[0].drawString(GameLib.graphics, GameLib.getText(titleTextId).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
             fontSprites[0].setPalette(1);
             StringBuffer buffer = new StringBuffer();
-            String timeLine = buffer.append(GameLib.getText(206).toUpperCase()).append("    ").append(formatRecordTime(resultTimeMs)).toString();
+            String timeLine = buffer.append(GameLib.getText(TEXT_YOUR_TIME).toUpperCase()).append("    ").append(formatRecordTime(resultTimeMs)).toString();
             fontSprites[0].drawString(GameLib.graphics, timeLine, GameLib.getScreenWidth() >> 1, 48, 3);
             String rankLine;
             if (!timeTrialFailed && this.newTimeRankIndex >= 0) {
                buffer = new StringBuffer();
                int placeTextId;
-               rankLine = buffer.append(GameLib.getText(207).toUpperCase())
+               rankLine = buffer.append(GameLib.getText(TEXT_YOUR_RANK).toUpperCase())
                   .append("    ")
                   .append(GameLib.getText(placeTextId = 209 + this.newTimeRankIndex).toUpperCase())
                   .toString();
             } else {
-               rankLine = GameLib.getText(222).toUpperCase();
+               rankLine = GameLib.getText(TEXT_RANK_NOT_REACHED).toUpperCase();
             }
 
             fontSprites[0].drawString(GameLib.graphics, rankLine, GameLib.getScreenWidth() >> 1, 78, 3);
@@ -2097,7 +2112,7 @@ public final class Game extends GameLib implements Constants {
       if (phase == PHASE_DRAW) {
          drawMenuBackground();
          if ((System.currentTimeMillis() & 512L) != 0L) {
-            this.drawCenteredText(0, 0, GameLib.getText(63).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
+            this.drawCenteredText(0, 0, GameLib.getText(TEXT_PRESS_5).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() - 18, 3);
          }
 
          menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
@@ -2117,7 +2132,7 @@ public final class Game extends GameLib implements Constants {
    /** Runs one phase of the ending text (state 26). Inlined by the original's optimizer. */
    private static void runEndingPhase(int phase) {
       if (phase == PHASE_ENTER) {
-         setSoftKeyLabels(-1, 44, true);
+         setSoftKeyLabels(-1, TEXT_SKIP, true);
          creditsAdvanceRequested = false;
          ensureTitleBackgroundLoaded();
       }
@@ -2133,7 +2148,7 @@ public final class Game extends GameLib implements Constants {
          }
 
          Sprite font = fontSprites[0];
-         String wrappedText = font.wrapText(GameLib.getText(182).toUpperCase(), GameLib.getScreenWidth() - 40);
+         String wrappedText = font.wrapText(GameLib.getText(TEXT_ENDING_STORY).toUpperCase(), GameLib.getScreenWidth() - 40);
          fontSprites[0].drawMultilineString(GameLib.graphics, wrappedText, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
          if (isKeyMaskActive(KEYMASK_SOFT_LEFT, false)) {
             creditsAdvanceRequested = true;
@@ -2335,8 +2350,8 @@ public final class Game extends GameLib implements Constants {
       if (menuTransitionDirection > 0) {
          menuTransitionElapsedMs = menuTransitionElapsedMs + GameLib.frameDeltaMs;
          screenDirty = true;
-         if (menuTransitionElapsedMs > 300L) {
-            menuTransitionElapsedMs = 300L;
+         if (menuTransitionElapsedMs > MENU_TRANSITION_MS) {
+            menuTransitionElapsedMs = MENU_TRANSITION_MS;
             menuTransitionDirection = 0;
             return true;
          }
@@ -2404,7 +2419,7 @@ public final class Game extends GameLib implements Constants {
                frame = frameBase + 2;
                fontSprites[0].setPalette(2);
             } else if (row + menuFirstVisibleIndex == menuSelectionIndex) {
-               if ((menuTextIds[item] & MENU_TEXT_ID_MASK) == 70) {
+               if ((menuTextIds[item] & MENU_TEXT_ID_MASK) == TEXT_MORE_GAMES) {
                   fontSprites[0].setPalette(6);
                } else {
                   fontSprites[0].setPalette(1);
@@ -2415,7 +2430,7 @@ public final class Game extends GameLib implements Constants {
                   pressedFrame = 1;
                }
             } else {
-               if ((menuTextIds[item] & MENU_TEXT_ID_MASK) == 70) {
+               if ((menuTextIds[item] & MENU_TEXT_ID_MASK) == TEXT_MORE_GAMES) {
                   fontSprites[0].setPalette(6);
                } else {
                   fontSprites[0].setPalette(0);
@@ -2427,7 +2442,7 @@ public final class Game extends GameLib implements Constants {
             menuSprites.paintAFrame(g, frame, pressedFrame, GameLib.getScreenWidth() >> 1, rowY - 15, 0, 0, 0);
             fontSprites[0].drawString(g, label.toUpperCase(), (GameLib.getScreenWidth() >> 1) - textOffsetX, rowY - 5, 3);
             if (gameState == STATE_STAGE_SELECT) {
-               fontSprites[0].drawString(g, GameLib.getText(159).toUpperCase(), (GameLib.getScreenWidth() >> 1) + 15, rowY - 5, 3);
+               fontSprites[0].drawString(g, GameLib.getText(TEXT_RANK).toUpperCase(), (GameLib.getScreenWidth() >> 1) + 15, rowY - 5, 3);
                if (bestLevelRanks[getLevelIndexForGroupRow(row)] != 0) {
                   if (row + menuFirstVisibleIndex != menuSelectionIndex) {
                      fontSprites[0].setPalette(4);
@@ -2478,9 +2493,9 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (gameState == STATE_TIME_ATTACK_SELECT) {
-            savedMenuSelectionIndices[9] = 0;
+            savedMenuSelectionIndices[MENU_SLOT_TIME_ATTACK_SELECT] = 0;
          } else {
-            savedMenuSelectionIndices[8] = 0;
+            savedMenuSelectionIndices[MENU_SLOT_STAGE_SELECT] = 0;
          }
 
          initializeStageSelectionMenu();
@@ -2493,9 +2508,9 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (gameState == STATE_TIME_ATTACK_SELECT) {
-            savedMenuSelectionIndices[9] = 0;
+            savedMenuSelectionIndices[MENU_SLOT_TIME_ATTACK_SELECT] = 0;
          } else {
-            savedMenuSelectionIndices[8] = 0;
+            savedMenuSelectionIndices[MENU_SLOT_STAGE_SELECT] = 0;
          }
 
          initializeStageSelectionMenu();
@@ -2548,7 +2563,7 @@ public final class Game extends GameLib implements Constants {
       GameLib.graphics.fillRect(x + 1, y + 3, 43, 17);
       menuSprites.paintAFrame(GameLib.graphics, 12, 0, x, y, 0, 0, 0);
       StringBuffer buffer = new StringBuffer();
-      String label = buffer.append(GameLib.getText(161).toUpperCase()).append(group + 1).toString();
+      String label = buffer.append(GameLib.getText(TEXT_ZONE).toUpperCase()).append(group + 1).toString();
       fontSprites[0].setPalette(0);
       fontSprites[0].drawString(GameLib.graphics, label, x + 7, y + 8, 0);
    }
@@ -2822,7 +2837,7 @@ public final class Game extends GameLib implements Constants {
 
          if (Actor.bossActor != null) {
             hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 8;
-            if (levelIndex == 7 && hasStageFlag512(levelIndex)) {
+            if (levelIndex == LAST_LEVEL_INDEX && hasStageFlag512(levelIndex)) {
                hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 6;
             }
 
@@ -2879,7 +2894,7 @@ public final class Game extends GameLib implements Constants {
             break;
          case 1:
          case 4:
-            setSoftKeyLabels(-1, 154, true);
+            setSoftKeyLabels(-1, TEXT_SKIP_CUTSCENE, true);
             GameLib.graphics.setColor(0);
             GameLib.graphics.setClip(0, 0, viewWidth, GameLib.getScreenHeight());
             GameLib.graphics.fillRect(0, 0, viewWidth, letterboxTargetHeight << 1);
@@ -3051,24 +3066,24 @@ public final class Game extends GameLib implements Constants {
    private static void drawSettingsMenu() {
       menuSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, 0, 0, 0, 0);
       fontSprites[0].setPalette(0);
-      fontSprites[0].drawString(GameLib.graphics, GameLib.getText(72).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
+      fontSprites[0].drawString(GameLib.graphics, GameLib.getText(TEXT_OPTIONS).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
       fontSprites[0].setPalette(4);
-      fontSprites[0].drawString(GameLib.graphics, GameLib.getText(52).toUpperCase(), GameLib.getScreenWidth() >> 1, Constants.soundOptionLabelYPositions[0], 3);
+      fontSprites[0].drawString(GameLib.graphics, GameLib.getText(TEXT_SOUND).toUpperCase(), GameLib.getScreenWidth() >> 1, Constants.soundOptionLabelYPositions[0], 3);
 
       for (int option = 0; option <= 1; option++) {
          String label = null;
          if (option == 0) {
             if (!soundEnabled) {
                StringBuffer buffer = new StringBuffer();
-               StringBuffer soundOffLabel = buffer.append(GameLib.getText(52).toUpperCase()).append("  < ");
-               label = soundOffLabel.append(GameLib.getText(60).toUpperCase()).append(" >").toString();
+               StringBuffer soundOffLabel = buffer.append(GameLib.getText(TEXT_SOUND).toUpperCase()).append("  < ");
+               label = soundOffLabel.append(GameLib.getText(TEXT_OFF).toUpperCase()).append(" >").toString();
             } else {
                StringBuffer buffer2 = new StringBuffer();
-               StringBuffer soundOnLabel = buffer2.append(GameLib.getText(52).toUpperCase()).append("  < ");
-               label = soundOnLabel.append(GameLib.getText(59).toUpperCase()).append(" >").toString();
+               StringBuffer soundOnLabel = buffer2.append(GameLib.getText(TEXT_SOUND).toUpperCase()).append("  < ");
+               label = soundOnLabel.append(GameLib.getText(TEXT_ON).toUpperCase()).append(" >").toString();
             }
          } else if (option == 1) {
-            label = GameLib.getText(85).toUpperCase();
+            label = GameLib.getText(TEXT_RESET_GAME).toUpperCase();
             if (menuReturnState == STATE_PAUSE_MENU || !hasSavedLevel()) {
                if (!hasSavedLevel()) {
                   settingsSelectionIndex = 0;
@@ -3164,13 +3179,13 @@ public final class Game extends GameLib implements Constants {
    private void runCreditsPhase(int phase) {
       if (phase == PHASE_ENTER) {
          creditsTextLines = splitTextLines(
-            currentWrappedText = formatText(currentWrappedText = getUpperCaseText(136), GameLib.midlet.getAppProperty("MIDlet-Version"))
+            currentWrappedText = formatText(currentWrappedText = getUpperCaseText(TEXT_ABOUT_TEXT), GameLib.midlet.getAppProperty("MIDlet-Version"))
          );
          creditsAdvanceRequested = false;
          if (creditsAdvanceRequested) {
-            setSoftKeyLabels(-1, 43, false);
+            setSoftKeyLabels(-1, TEXT_NEXT, false);
          } else {
-            setSoftKeyLabels(41, -1, false);
+            setSoftKeyLabels(TEXT_BACK, -1, false);
          }
 
          fontSprites[0].measureText(currentWrappedText);
@@ -3187,8 +3202,8 @@ public final class Game extends GameLib implements Constants {
          if (isKeyMaskActive(KEYMASK_SOFT_RIGHT, false) && !creditsAdvanceRequested) {
             pendingMenuAction = MENU_ACTION_CHANGE_STATE;
             deferredGameState = STATE_MAIN_MENU;
-            if (!isPrimarySoundPlaying(0)) {
-               playGameSound(0, 0, true);
+            if (!isPrimarySoundPlaying(CHANNEL_MUSIC)) {
+               playGameSound(CHANNEL_MUSIC, SOUND_TITLE_MUSIC, true);
             }
 
             requestGameState(STATE_MAIN_MENU);
@@ -3220,7 +3235,7 @@ public final class Game extends GameLib implements Constants {
          if (this.showAlternateAboutText) {
             GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
             GameLib.fillRect(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
-            currentWrappedText = getUpperCaseText(225);
+            currentWrappedText = getUpperCaseText(TEXT_ALL_LEVELS_FINISHED);
             currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 40);
             fontSprites[0].measureText(currentWrappedText);
             currentTextHeight = Sprite.getTextHeight();
@@ -3229,7 +3244,7 @@ public final class Game extends GameLib implements Constants {
                .drawMultilineString(
                   GameLib.graphics, currentWrappedText, GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() - currentTextHeight >> 1) - 5, 3
                );
-            currentWrappedText = getUpperCaseText(226);
+            currentWrappedText = getUpperCaseText(TEXT_OTHER_GAMES);
             currentWrappedText = fontSprites[0].wrapText(currentWrappedText, GameLib.getScreenWidth() - 40);
             fontSprites[0].measureText(currentWrappedText);
             currentTextHeight = Sprite.getTextHeight();
@@ -3243,7 +3258,7 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (screenDirty || GameLib.justResumed) {
-            fontSprites[0].drawString(GameLib.graphics, getUpperCaseText(75), GameLib.getScreenWidth() >> 1, 8, 3);
+            fontSprites[0].drawString(GameLib.graphics, getUpperCaseText(TEXT_ABOUT), GameLib.getScreenWidth() >> 1, 8, 3);
          }
 
          GameLib.setClip(0, 28, GameLib.getScreenWidth(), GameLib.getScreenHeight() - 56);
@@ -3266,14 +3281,14 @@ public final class Game extends GameLib implements Constants {
    }
 
    private void advanceStageRoute() {
-      if (nextStageRoute != 2
+      if (nextStageRoute != ROUTE_EMERALD_REWARD
          && levelRewardAnimationIds[levelIndex][0] > 0
          && (unlockedRewardBits >> (levelRewardAnimationIds[levelIndex][0] - 17 >> 1) & 1) == 0) {
-         nextStageRoute = 2;
+         nextStageRoute = ROUTE_EMERALD_REWARD;
          dispatchStageRoute();
          return;
       } else if (levelIndex >= levelTitleTextIds.length - 1) {
-         nextStageRoute = 0;
+         nextStageRoute = ROUTE_ENDING;
          dispatchStageRoute();
          return;
       } else {
@@ -3299,10 +3314,10 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (levelIndex > levelTitleTextIds.length - 1) {
-            nextStageRoute = 0;
+            nextStageRoute = ROUTE_ENDING;
             dispatchStageRoute();
          } else {
-            nextStageRoute = 1;
+            nextStageRoute = ROUTE_NEXT_STAGE;
             dispatchStageRoute();
          }
       }
@@ -3327,7 +3342,7 @@ public final class Game extends GameLib implements Constants {
 
    private void runTimeTrialSelectionPhase(int phase) {
       if (phase == PHASE_ENTER) {
-         setSoftKeyLabels(41, 39, false);
+         setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, false);
          menuTransitionDirection = 1;
          menuTransitionElapsedMs = 0L;
          timeTrialMode = true;
@@ -3351,7 +3366,7 @@ public final class Game extends GameLib implements Constants {
          }
 
          selectedStageGroup = getStageGroupForLevel(timeTrialLevelIndex);
-         savedMenuSelectionIndices[9] = getLevelRowInSelectedGroup(timeTrialLevelIndex);
+         savedMenuSelectionIndices[MENU_SLOT_TIME_ATTACK_SELECT] = getLevelRowInSelectedGroup(timeTrialLevelIndex);
          maxSelectableStageGroup = getStageGroupForLevel(highestTimeTrialLevel);
          initializeStageSelectionMenu();
          screenDirty = true;
@@ -3383,7 +3398,7 @@ public final class Game extends GameLib implements Constants {
 
    private static void runTimeTrialRecordPhase(int phase) {
       if (phase == PHASE_ENTER) {
-         setSoftKeyLabels(41, 43, false);
+         setSoftKeyLabels(TEXT_BACK, TEXT_NEXT, false);
          ensureTitleBackgroundLoaded();
          screenDirty = true;
       }
@@ -3409,7 +3424,7 @@ public final class Game extends GameLib implements Constants {
             .drawString(GameLib.graphics, GameLib.getText(titleTextId = levelTitleTextIds[timeTrialLevelIndex]).toUpperCase(), GameLib.getScreenWidth() >> 1, 8, 3);
          int y = 48;
          fontSprites[0].setPalette(4);
-         fontSprites[0].drawString(GameLib.graphics, GameLib.getText(208).toUpperCase(), GameLib.getScreenWidth() >> 1, 48, 3);
+         fontSprites[0].drawString(GameLib.graphics, GameLib.getText(TEXT_BEST_TIME).toUpperCase(), GameLib.getScreenWidth() >> 1, 48, 3);
          y += 30;
 
          for (int place = 0; place < 5; place++) {
@@ -3481,7 +3496,7 @@ public final class Game extends GameLib implements Constants {
       try {
          if (phase == PHASE_ENTER) {
             ensureTitleBackgroundLoaded();
-            setSoftKeyLabels(-1, 43, false);
+            setSoftKeyLabels(-1, TEXT_NEXT, false);
             if (rewardDisplayActor == null) {
                rewardDisplayActor = new Actor();
                GameLib.openPack("/7");
@@ -3489,7 +3504,7 @@ public final class Game extends GameLib implements Constants {
                GameLib.closePack();
             }
 
-            rewardDisplayState = 3;
+            rewardDisplayState = REWARD_NEXT;
             screenDirty = true;
          }
 
@@ -3498,14 +3513,14 @@ public final class Game extends GameLib implements Constants {
          }
 
          if (phase == PHASE_UPDATE) {
-            if (isKeyMaskActive(KEYMASK_SOFT_LEFT, false) && rewardDisplayState != 2 && rewardDisplayState != 4) {
+            if (isKeyMaskActive(KEYMASK_SOFT_LEFT, false) && rewardDisplayState != REWARD_DONE && rewardDisplayState != REWARD_UNLOCK_MESSAGE) {
                for (int i = 0; i < levelRewardAnimationIds[levelIndex].length; i++) {
                   if ((unlockedRewardBits >> (levelRewardAnimationIds[levelIndex][i] - 17 >> 1) & 1) == 0) {
                      unlockedRewardBits = unlockedRewardBits | 1 << (levelRewardAnimationIds[levelIndex][i] - 17 >> 1);
                   }
                }
 
-               rewardDisplayState = 2;
+               rewardDisplayState = REWARD_DONE;
                return;
             }
 
@@ -3515,7 +3530,7 @@ public final class Game extends GameLib implements Constants {
                requestGameState(STATE_LOADING);
                titleBackgroundSprite = null;
                restartMenuMusic = 1;
-               if (!timeTrialMode && levelIndex == highestUnlockedLevel && highestUnlockedLevel < 7) {
+               if (!timeTrialMode && levelIndex == highestUnlockedLevel && highestUnlockedLevel < LAST_LEVEL_INDEX) {
                   highestUnlockedLevel++;
                   saveProgressRecord();
                }
@@ -3526,18 +3541,18 @@ public final class Game extends GameLib implements Constants {
                 case 3:
                     for (int i2 = 0; i2 < levelRewardAnimationIds[levelIndex].length; i2++) {
                         if ((unlockedRewardBits >> (levelRewardAnimationIds[levelIndex][i2] - 17 >> 1) & 1) == 0) {
-                            rewardDisplayState = 0;
+                            rewardDisplayState = REWARD_REVEAL;
                             rewardDisplayActor.setAnim(levelRewardAnimationIds[levelIndex][i2] + 1, 0);
                             rewardRevealAnimationId = levelRewardAnimationIds[levelIndex][i2] + 1;
                             return;
                         }
                     }
-                    rewardDisplayState = 2;
+                    rewardDisplayState = REWARD_DONE;
                     break;
                 case 0:
                     if (rewardDisplayActor.getClampedAFrame() == rewardDisplayActor.getAFrameCount() - 1) {
                         rewardDisplayActor.setAnim(rewardRevealAnimationId, 0);
-                        rewardDisplayState = 1;
+                        rewardDisplayState = REWARD_TO_SLOT;
                         for (slot = 0; slot < rewardSlotAnimationIds.length; slot++) {
                             rewardSlotX = 28 + slot * 20;
                             if (rewardSlotAnimationIds[slot] == rewardRevealAnimationId) {
@@ -3549,13 +3564,13 @@ public final class Game extends GameLib implements Constants {
                 case 1:
                     if (rewardDisplayActor.getClampedAFrame() == rewardDisplayActor.getAFrameCount() - 1) {
                         unlockedRewardBits = unlockedRewardBits | 1 << (rewardRevealAnimationId - 1 - 17 >> 1);
-                        rewardDisplayState = 3;
+                        rewardDisplayState = REWARD_NEXT;
                     }
                     break;
                 case 2:
                     if (isKeyMaskActive(KEYMASK_SOFT_LEFT, false)) {
-                        rewardDisplayState = 4;
-                        setSoftKeyLabels(-1, 43, false);
+                        rewardDisplayState = REWARD_UNLOCK_MESSAGE;
+                        setSoftKeyLabels(-1, TEXT_NEXT, false);
                     }
                     break;
                 case 4:
@@ -3575,8 +3590,8 @@ public final class Game extends GameLib implements Constants {
             menuSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
             menuSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
             fontSprites[0].setPalette(4);
-            fontSprites[0].drawString(GameLib.graphics, GameLib.getText(198).toUpperCase(), GameLib.getScreenWidth() >> 1, 65, 3);
-            if (rewardDisplayState != 4) {
+            fontSprites[0].drawString(GameLib.graphics, GameLib.getText(TEXT_GOT_EMERALD).toUpperCase(), GameLib.getScreenWidth() >> 1, 65, 3);
+            if (rewardDisplayState != REWARD_UNLOCK_MESSAGE) {
                for (int slot2 = 0; slot2 < rewardSlotAnimationIds.length; slot2++) {
                   int slotX = 28 + slot2 * 20;
                   if ((unlockedRewardBits >> slot2 & 1) == 0) {
@@ -3587,18 +3602,18 @@ public final class Game extends GameLib implements Constants {
                }
             }
 
-            if (rewardDisplayState == 0) {
+            if (rewardDisplayState == REWARD_REVEAL) {
                rewardDisplayActor.setPosition(GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1);
                rewardDisplayActor.paint();
-            } else if (rewardDisplayState == 1) {
+            } else if (rewardDisplayState == REWARD_TO_SLOT) {
                rewardDisplayActor.setPosition(rewardSlotX, 146);
                rewardDisplayActor.paint();
-            } else if (rewardDisplayState == 2) {
+            } else if (rewardDisplayState == REWARD_DONE) {
                fontSprites[0].drawString(
-                  GameLib.graphics, GameLib.getText(199).toUpperCase(), GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 3
+                  GameLib.graphics, GameLib.getText(TEXT_EMERALD_CONGRATULATIONS).toUpperCase(), GameLib.getScreenWidth() >> 1, (GameLib.getScreenHeight() >> 1) - 10, 3
                );
-            } else if (rewardDisplayState == 4) {
-               fontSprites[0].drawString(GameLib.graphics, GameLib.getText(221).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
+            } else if (rewardDisplayState == REWARD_UNLOCK_MESSAGE) {
+               fontSprites[0].drawString(GameLib.graphics, GameLib.getText(TEXT_TIME_ATTACK_UNLOCKED).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
             }
          }
       } catch (Exception e) { e.printStackTrace(); } // one line: see the note above saveProgressRecord
@@ -3720,7 +3735,7 @@ public final class Game extends GameLib implements Constants {
                   int textY = 110 - (panelHeight >> 1) + 16 + (dialogTextHeight >> 1);
                   fontSprites[0].drawMultilineString(g, currentWrappedText, GameLib.getScreenWidth() >> 1, textY + 10, 17);
                   int buttonY = textY + ((dialogTextHeight >> 1) + 16 + 30 - 10);
-                  fontSprites[0].measureText(GameLib.getText(45).toUpperCase());
+                  fontSprites[0].measureText(GameLib.getText(TEXT_YES).toUpperCase());
                   byte yesPressedFrame = 0;
                   byte noPressedFrame = 0;
                   if (pendingMenuAction == MENU_ACTION_CLOSE_DIALOG && frameCounter % 2 == 1) {
@@ -3733,11 +3748,11 @@ public final class Game extends GameLib implements Constants {
 
                   menuSprites.paintAFrame(g, dialogSelection == 1 ? 15 : 16, yesPressedFrame, GameLib.getScreenWidth() >> 1, buttonY, 0, 0, 0);
                   fontSprites[0].setPalette(dialogSelection == 1 ? 1 : 0);
-                  fontSprites[0].drawString(g, GameLib.getText(45).toUpperCase(), GameLib.getScreenWidth() >> 1, buttonY + 1, 3);
+                  fontSprites[0].drawString(g, GameLib.getText(TEXT_YES).toUpperCase(), GameLib.getScreenWidth() >> 1, buttonY + 1, 3);
                   buttonY += 30;
                   menuSprites.paintAFrame(g, dialogSelection == 0 ? 15 : 16, noPressedFrame, GameLib.getScreenWidth() >> 1, buttonY, 0, 0, 0);
                   fontSprites[0].setPalette(dialogSelection == 0 ? 1 : 0);
-                  fontSprites[0].drawString(g, GameLib.getText(46).toUpperCase(), GameLib.getScreenWidth() >> 1, buttonY + 1, 3);
+                  fontSprites[0].drawString(g, GameLib.getText(TEXT_NO).toUpperCase(), GameLib.getScreenWidth() >> 1, buttonY + 1, 3);
                }
 
                if (gameState == STATE_PAUSE_MENU || gameState == STATE_LEVEL_FAILED) {
@@ -3752,12 +3767,12 @@ public final class Game extends GameLib implements Constants {
                boolean savedSoftKeyFlag = aG;
                if (dialogKind == 1) {
                   if (dialogAllowsCancel) {
-                     setSoftKeyLabels(41, 39, true);
+                     setSoftKeyLabels(TEXT_BACK, TEXT_SELECT, true);
                   } else {
-                     setSoftKeyLabels(-1, 39, true);
+                     setSoftKeyLabels(-1, TEXT_SELECT, true);
                   }
                } else {
-                  setSoftKeyLabels(-1, 40, true);
+                  setSoftKeyLabels(-1, TEXT_OK, true);
                }
 
                drawSoftKeyLabels(g2);
@@ -3793,7 +3808,7 @@ public final class Game extends GameLib implements Constants {
       try {
          Entity.updateSound();
          if (musicLoopStartMs != -1L && System.currentTimeMillis() - musicLoopStartMs > musicDurationSeconds[currentSoundId] * 1000) {
-            releasePrimarySound(0);
+            releasePrimarySound(CHANNEL_MUSIC);
             Thread.currentThread();
             Thread.sleep(10L);
             playGameSound(0, currentSoundId, true);
@@ -3897,7 +3912,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static boolean isBaseTilesetStageZero(int stage) {
-      if ((stageTypeFlags[stage] & 0xFF) == 0 && !isAlternateModeStage(stage)) {
+      if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 0 && !isAlternateModeStage(stage)) {
           return true;
       } else {
           return false;
@@ -3913,7 +3928,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    static boolean isAlternateModeStage(int stage) {
-      if ((stageTypeFlags[stage] & 256) != 0) {
+      if ((stageTypeFlags[stage] & STAGE_FLAG_WEREHOG) != 0) {
           return true;
       } else {
           return false;
@@ -3921,7 +3936,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static boolean isTilesetStageOne(int stage) {
-      if ((stageTypeFlags[stage] & 0xFF) == 1) {
+      if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 1) {
           return true;
       } else {
           return false;
@@ -3929,7 +3944,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static boolean isTilesetStageTwo(int stage) {
-      if ((stageTypeFlags[stage] & 0xFF) == 2) {
+      if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 2) {
           return true;
       } else {
           return false;
@@ -3938,7 +3953,7 @@ public final class Game extends GameLib implements Constants {
 
    /** Tells whether a stage uses tileset 3. Inlined by the original's optimizer. */
    private static boolean isTilesetStageThree(int stage) {
-      if ((stageTypeFlags[stage] & 0xFF) == 3) {
+      if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 3) {
           return true;
       } else {
           return false;
@@ -3946,7 +3961,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    static boolean hasStageFlag512(int stage) {
-      if ((stageTypeFlags[stage] & 512) != 0) {
+      if ((stageTypeFlags[stage] & STAGE_FLAG_BOSS) != 0) {
           return true;
       } else {
           return false;
@@ -3954,7 +3969,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    static boolean hasStageFlag2And512(int stage) {
-      if ((stageTypeFlags[stage] & 2) != 0 && (stageTypeFlags[stage] & 512) != 0) {
+      if ((stageTypeFlags[stage] & 2) != 0 && (stageTypeFlags[stage] & STAGE_FLAG_BOSS) != 0) {
           return true;
       } else {
           return false;
@@ -3963,8 +3978,8 @@ public final class Game extends GameLib implements Constants {
 
    /** Unloads every level music track. Inlined by the original's optimizer. */
    private static void unloadLevelMusic() {
-      for (int sound = 0; sound < 10; sound++) {
-         if (sound == 7 || sound == 8 || sound == 4 || sound == 9 || sound == 6 || sound == 5 || sound == -1) {
+      for (int sound = 0; sound < SOUND_COUNT; sound++) {
+         if (sound == MUSIC_TILESET0 || sound == MUSIC_WEREHOG || sound == MUSIC_BOSS_TILESET1 || sound == MUSIC_BOSS_TILESET2 || sound == MUSIC_TILESET1 || sound == MUSIC_TILESET2 || sound == SOUND_NONE) {
             try {
                Entity.unloadSound(sound);
             } catch (Exception e) {
@@ -3978,17 +3993,17 @@ public final class Game extends GameLib implements Constants {
    private static void loadLevelMusic() {
       try {
          if (isBaseTilesetStageZero(levelIndex)) {
-            Entity.loadSound("/3", 7);
+            Entity.loadSound("/3", MUSIC_TILESET0);
          } else if (isAlternateModeStage(levelIndex)) {
-            Entity.loadSound("/3", 8);
+            Entity.loadSound("/3", MUSIC_WEREHOG);
          } else if (hasStageFlag1And512(levelIndex)) {
-            Entity.loadSound("/3", 4);
+            Entity.loadSound("/3", MUSIC_BOSS_TILESET1);
          } else if (hasStageFlag2And512(levelIndex)) {
-            Entity.loadSound("/3", 9);
+            Entity.loadSound("/3", MUSIC_BOSS_TILESET2);
          } else if (isTilesetStageOne(levelIndex)) {
-            Entity.loadSound("/3", 6);
+            Entity.loadSound("/3", MUSIC_TILESET1);
          } else if (isTilesetStageTwo(levelIndex)) {
-            Entity.loadSound("/3", 5);
+            Entity.loadSound("/3", MUSIC_TILESET2);
          }
       } catch (Exception e) {
          e.printStackTrace();
@@ -4106,7 +4121,7 @@ public final class Game extends GameLib implements Constants {
       } else if (screenStepOrScrollY == 88) {
          loadStatusText = "Open TileSet PACK --";
          int stage = levelIndex;
-         int tileset = stageTypeFlags[stage] & 0xFF;
+         int tileset = stageTypeFlags[stage] & STAGE_TILESET_MASK;
          GameLib.openPack("/" + (tilesetPackBaseId + tileset));
          return;
       } else {
@@ -4208,17 +4223,17 @@ public final class Game extends GameLib implements Constants {
       }
 
       short[][] records = levelActorParams;
-      if (actor.uniqueId > 20000) {
+      if (actor.uniqueId > DYNAMIC_ID_BASE) {
          records = dynamicActorParams;
       }
 
-      actor.drawFlags |= 262144;
+      actor.drawFlags |= DRAW_FLAG_REMOVED;
       if (actor.dynamicSlot != -1 && records[actor.dynamicSlot] != null) {
-         records[actor.dynamicSlot][0] |= 4;
+         records[actor.dynamicSlot][0] |= RECORD_REMOVED;
       }
 
       removeLevelActor(actor);
-      if (actor.uniqueId > 20000) {
+      if (actor.uniqueId > DYNAMIC_ID_BASE) {
          if (actor.dynamicSlot != -1) {
             records[actor.dynamicSlot] = null;
          }
@@ -4238,7 +4253,7 @@ public final class Game extends GameLib implements Constants {
          return;
       }
       short[][] records = levelActorParams;
-      if (actor.uniqueId > 20000) {
+      if (actor.uniqueId > DYNAMIC_ID_BASE) {
          records = dynamicActorParams;
       }
 
@@ -4248,7 +4263,7 @@ public final class Game extends GameLib implements Constants {
       }
       levelActors[listIndex] = levelActors[levelActorCount - 1];
       if (actor.dynamicSlot != -1 && records[actor.dynamicSlot] != null) {
-         records[actor.dynamicSlot][0] &= -3;
+         records[actor.dynamicSlot][0] &= ~RECORD_SPAWNED;
       }
 
       usedActorSlot[levelActors[listIndex].poolIndex] = listIndex;
@@ -4367,7 +4382,7 @@ public final class Game extends GameLib implements Constants {
                spawnLevelActor(record);
                record[1] = -1;
             } else if (kind == 100 || kind == 101 || kind == 105) {
-               record[0] |= 4;
+               record[0] |= RECORD_REMOVED;
                spawnLevelActor(record);
                record[1] = -1;
             } else if (kind == 106) {
@@ -4437,7 +4452,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static Actor instantiateLevelActor(int dynamicSlot, short[] record) {
-      record[0] |= 2;
+      record[0] |= RECORD_SPAWNED;
       int pos = 2;
       short kind = record[pos++];
       int actorId = record[pos++];
@@ -4452,10 +4467,10 @@ public final class Game extends GameLib implements Constants {
 
       Actor actor = null;
       if (kind == 106 && dynamicSlot != -1) {
-         record[0] &= -3;
+         record[0] &= ~RECORD_SPAWNED;
          return null;
       } else {
-         if ((record[0] & 4) == 0) {
+         if ((record[0] & RECORD_REMOVED) == 0) {
             byte poolSlot = findFreeActorSlot();
             if (kind == 19 || kind == 0) {
                poolSlot = 0;
@@ -4469,7 +4484,7 @@ public final class Game extends GameLib implements Constants {
             }
          }
 
-         if (actor == null && (record[0] & 4) == 0) {
+         if (actor == null && (record[0] & RECORD_REMOVED) == 0) {
             System.out.println(" error no available actor");
             actor = new Actor();
          }
@@ -4785,7 +4800,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    public static boolean shouldUpdateActor(Actor actor) {
-      if ((actor.drawFlags & 262144) != 0) {
+      if ((actor.drawFlags & DRAW_FLAG_REMOVED) != 0) {
          return false;
       } else if (actor.visibilityFlags == 0) {
          return false;
@@ -4803,7 +4818,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    private static boolean shouldDrawActor(Actor actor) {
-       if ((actor.drawFlags & 262144) != 0) {
+       if ((actor.drawFlags & DRAW_FLAG_REMOVED) != 0) {
            return false;
        } else if (actor.visibilityFlags == 0) {
            return false;
@@ -4864,8 +4879,8 @@ public final class Game extends GameLib implements Constants {
                   if (record[2] != 106
                      && recordY - Actor.player.yFixed > -(viewHeight << 8)
                      && recordY - Actor.player.yFixed < viewHeight << 8
-                     && (record[0] & 4) == 0
-                     && (record[0] & 2) == 0) {
+                     && (record[0] & RECORD_REMOVED) == 0
+                     && (record[0] & RECORD_SPAWNED) == 0) {
                      Actor spawned = instantiateLevelActor(index, record);
                      spawned = null;
                   }
@@ -4900,8 +4915,8 @@ public final class Game extends GameLib implements Constants {
                   if (record2[2] != 106
                      && recordY2 - Actor.player.yFixed > -(viewHeight << 8)
                      && recordY2 - Actor.player.yFixed < viewHeight << 8
-                     && (record2[0] & 4) == 0
-                     && (record2[0] & 2) == 0) {
+                     && (record2[0] & RECORD_REMOVED) == 0
+                     && (record2[0] & RECORD_SPAWNED) == 0) {
                      Actor spawned = instantiateLevelActor(index2, record2);
                      spawned = null;
                   }
@@ -4968,8 +4983,8 @@ public final class Game extends GameLib implements Constants {
                         && Actor.player.xFixed > regionX
                         && Actor.player.yFixed < regionY + regionHeight
                         && Actor.player.yFixed > regionY
-                        && (region[0] & 4) == 0
-                        && (region[0] & 2) == 0) {
+                        && (region[0] & RECORD_REMOVED) == 0
+                        && (region[0] & RECORD_SPAWNED) == 0) {
                         spawnLevelActor(region);
                      }
                   }
@@ -4987,8 +5002,8 @@ public final class Game extends GameLib implements Constants {
                      if (recordX - Actor.player.xFixed < viewWidth << 8
                         && recordY - Actor.player.yFixed > -(viewHeight << 8)
                         && recordY - Actor.player.yFixed < viewHeight << 8
-                        && (record[0] & 4) == 0
-                        && (record[0] & 2) == 0) {
+                        && (record[0] & RECORD_REMOVED) == 0
+                        && (record[0] & RECORD_SPAWNED) == 0) {
                         instantiateLevelActor(slot2, record);
                      }
                   }
@@ -5011,7 +5026,7 @@ public final class Game extends GameLib implements Constants {
                      insertActorInDrawOrder(actor);
                   }
 
-                  if ((actor.drawFlags & 262144) == 0
+                  if ((actor.drawFlags & DRAW_FLAG_REMOVED) == 0
                      && (
                         shouldUpdateActor(actor)
                            || actor == Actor.bossActor
@@ -5577,7 +5592,7 @@ public final class Game extends GameLib implements Constants {
       savedPlayerState = Actor.player.saveState();
 
       for (int i = 0; i < 360; i++) {
-         if (levelActorParams[i] != null && (levelActorParams[i][0] & 4) != 0) {
+         if (levelActorParams[i] != null && (levelActorParams[i][0] & RECORD_REMOVED) != 0) {
             savedActorRemovedFlags[i] = 1;
          }
       }
@@ -5592,7 +5607,7 @@ public final class Game extends GameLib implements Constants {
       savedCameraState[8] = cameraMaxY;
       savedCameraState[5] = cameraMinX;
       savedCameraState[7] = cameraMinY;
-      playGameSound(1, -1, false);
+      playGameSound(CHANNEL_EFFECTS, SOUND_NONE, false);
    }
 
    static void clearActiveCameraRegion() {
@@ -5677,8 +5692,8 @@ public final class Game extends GameLib implements Constants {
 
             for (int i = 0; i < 360; i++) {
                short[] record;
-               if (levelActorParams[i] != null && ((record = levelActorParams[i])[0] & 4) != 0 && savedActorRemovedFlags[i] == 0) {
-                  record[0] &= -5;
+               if (levelActorParams[i] != null && ((record = levelActorParams[i])[0] & RECORD_REMOVED) != 0 && savedActorRemovedFlags[i] == 0) {
+                  record[0] &= ~RECORD_REMOVED;
                }
             }
 
@@ -5709,8 +5724,8 @@ public final class Game extends GameLib implements Constants {
       Player.clearInputBlock();
       updateFollowCamera(true);
       actorScanFrameInterval = 1;
-      stopPrimarySound(0);
-      releasePrimarySound(0);
+      stopPrimarySound(CHANNEL_MUSIC);
+      releasePrimarySound(CHANNEL_MUSIC);
    }
 
    static boolean startLevelTask(int taskIndex) {
@@ -5900,7 +5915,7 @@ public final class Game extends GameLib implements Constants {
             setSoftKeyLabels(-1, -1, true);
          } else if (event == 1) {
             taskSkipEnabled = true;
-            setSoftKeyLabels(-1, 154, true);
+            setSoftKeyLabels(-1, TEXT_SKIP_CUTSCENE, true);
          }
       } else if (group == 18) {
          if (event == 0) {
@@ -6222,13 +6237,13 @@ public final class Game extends GameLib implements Constants {
       taskDialogWidth = 48;
       taskDialogHeight = 7;
       int messageTextId = dialogMessageTextId;
-      String text = "\\4" + GameLib.getText(217).toUpperCase() + " \\1" + GameLib.getText(messageTextId).toUpperCase();
+      String text = "\\4" + GameLib.getText(TEXT_SPEAKER_SONIC).toUpperCase() + " \\1" + GameLib.getText(messageTextId).toUpperCase();
       if (dialogSpeakerSlot == 1 && (Player.abilityFlags & 1) != 0) {
-         text = "\\4" + GameLib.getText(218).toUpperCase() + " \\1" + GameLib.getText(messageTextId).toUpperCase();
+         text = "\\4" + GameLib.getText(TEXT_SPEAKER_WEREHOG).toUpperCase() + " \\1" + GameLib.getText(messageTextId).toUpperCase();
       } else if (dialogSpeakerSlot == 2) {
-         text = "\\4" + GameLib.getText(220).toUpperCase() + " \\1" + GameLib.getText(messageTextId).toUpperCase();
+         text = "\\4" + GameLib.getText(TEXT_SPEAKER_EGGMAN).toUpperCase() + " \\1" + GameLib.getText(messageTextId).toUpperCase();
       } else if (dialogSpeakerSlot == 3) {
-         text = "\\4" + GameLib.getText(219).toUpperCase() + " \\1" + GameLib.getText(messageTextId).toUpperCase();
+         text = "\\4" + GameLib.getText(TEXT_SPEAKER_CHIP).toUpperCase() + " \\1" + GameLib.getText(messageTextId).toUpperCase();
       }
 
       currentWrappedText = text;
@@ -6376,8 +6391,8 @@ public final class Game extends GameLib implements Constants {
          requestGameState(STATE_LOADING);
          return;
       } else {
-         stopPrimarySound(0);
-         releasePrimarySound(0);
+         stopPrimarySound(CHANNEL_MUSIC);
+         releasePrimarySound(CHANNEL_MUSIC);
          requestGameState(STATE_LEVEL_RESULTS);
       }
    }
@@ -6391,9 +6406,9 @@ public final class Game extends GameLib implements Constants {
          requestGameState(STATE_LOADING);
          return;
       } else {
-         stopPrimarySound(0);
-         releasePrimarySound(0);
-         playGameSound(0, 3, false);
+         stopPrimarySound(CHANNEL_MUSIC);
+         releasePrimarySound(CHANNEL_MUSIC);
+         playGameSound(CHANNEL_MUSIC, SOUND_LEVEL_FAILED, false);
          requestGameState(STATE_LEVEL_FAILED);
       }
    }
