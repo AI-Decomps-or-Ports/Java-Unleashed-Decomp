@@ -194,6 +194,18 @@ public class Actor extends Entity {
    private static final int DRAW_DISABLED = 262144;
    /** drawFlags bit: actor is activated (updated and drawn when near the camera). */
    private static final int DRAW_ACTIVE = 2097152;
+   /** drawFlags bit: actor is not drawn (scripted tasks use it to hide the player). */
+   private static final int DRAW_HIDDEN = 8388608;
+   /** drawFlags bit: the current animation plays once and holds its last frame (ANIM_ONCE). */
+   private static final int DRAW_PLAY_ONCE = 4096;
+   /** drawFlags bit: the current animation plays backward (ANIM_REVERSE). */
+   private static final int DRAW_PLAY_BACKWARD = 8192;
+   /** drawFlags bit: a non-player actor moves along its path (pathIndex) instead of freely. */
+   private static final int DRAW_FOLLOWS_PATH = 2048;
+   /** drawFlags bit: the actor moves (moveWithCollisionChecks) on each animation frame step. */
+   private static final int DRAW_MOVE_WITH_ANIM = 33554432;
+   /** drawFlags bit: the animation clock is stopped. */
+   private static final int DRAW_ANIM_PAUSED = 536870912;
    /** drawFlags bit: actor is updated and drawn even when not near the camera. */
    private static final int DRAW_ACTIVE_ANYWHERE = 4194304;
    /** drawFlags bit: actor is updated whenever it is visible, even when not activated. */
@@ -210,6 +222,60 @@ public class Actor extends Entity {
    private static final int KEYS_LEFT = 4242;
    /** Key mask (Game key bits): right d-pad plus the 3, 6 and 9 keys. */
    private static final int KEYS_RIGHT = 8776;
+
+   /** setAnim option: restart the animation even if it is already playing. */
+   private static final int ANIM_RESTART = 1;
+   /** setAnim option: keep velX (otherwise it is set to 0). */
+   private static final int ANIM_KEEP_VEL_X = 2;
+   /** setAnim option: keep velY (otherwise it is set to 0). */
+   private static final int ANIM_KEEP_VEL_Y = 4;
+   /** setAnim option: keep pathSpeedFixed (otherwise it is set to 0). */
+   private static final int ANIM_KEEP_PATH_SPEED = 8;
+   /** setAnim option: move the actor down by the bottom of its bbox before and after the change. */
+   private static final int ANIM_SHIFT_BY_BBOX_BOTTOM = 32;
+   /** setAnim option: play backward, starting from the last frame. */
+   private static final int ANIM_REVERSE = 64;
+   /** setAnim option: play once and hold the last frame instead of looping. */
+   private static final int ANIM_ONCE = 128;
+   /** setAnim option (player only): do not swap in the path-following variant of the animation. */
+   private static final int ANIM_NO_PATH_VARIANT = 256;
+
+   /** tileCollisionFlags bit: sample the wall tiles ahead when moving horizontally. */
+   private static final int TILE_TEST_WALLS = 1;
+   /** tileCollisionFlags bit: sample the tiles below when falling and above when rising. */
+   private static final int TILE_TEST_VERTICAL = 2;
+   /** tileCollisionFlags bit: always sample the tiles under the feet (TILE_ROW_GROUND). */
+   private static final int TILE_TEST_GROUND = 4;
+   /** tileCollisionFlags bit: hitting a wall sets velX to 0. */
+   private static final int TILE_STOP_AT_WALL = 8;
+   /** tileCollisionFlags bit: hitting a floor or ceiling sets velY to 0. */
+   private static final int TILE_STOP_AT_FLOOR = 16;
+   /** tileCollisionFlags bit: on a wall hit, snap the actor's side to the tile edge. */
+   private static final int TILE_SNAP_TO_WALL = 32;
+   /** tileCollisionFlags bit: on a floor or ceiling hit, snap the actor to the tile edge. */
+   private static final int TILE_SNAP_TO_FLOOR = 64;
+
+   /** tileCollisionResults row: tiles at the leading side (walls). */
+   private static final int TILE_ROW_WALL = 0;
+   /** tileCollisionResults row: tiles below (falling) or above (rising). */
+   private static final int TILE_ROW_VERTICAL = 1;
+   /** tileCollisionResults row: tiles under the feet. */
+   private static final int TILE_ROW_GROUND = 2;
+   /** tileCollisionResults summary bit: a solid tile (code 1) was found. */
+   private static final int TILE_HIT_SOLID = 16;
+   /** tileCollisionResults summary bit: a platform tile (code 2, solid from above) was found. */
+   private static final int TILE_HIT_PLATFORM = 32;
+
+   /** Contact side bit (getActorContactMask, low bits of flags): other is on top. */
+   private static final int CONTACT_TOP = 1;
+   /** Contact side bit: other is underneath. */
+   private static final int CONTACT_BOTTOM = 2;
+   /** Contact side bit: other is in front (the side this actor faces). */
+   private static final int CONTACT_FRONT = 4;
+   /** Contact side bit: other is behind. */
+   private static final int CONTACT_BACK = 8;
+   /** Contact option bit: test the sides even when the actors are not moving toward each other. */
+   private static final int CONTACT_ALWAYS_TEST = 16;
 
    /** Speed-limit argument meaning "no limit" (adjustFacingRelativeVelocityX). */
    private static final int NO_SPEED_LIMIT = 2139062143;
@@ -2471,12 +2537,18 @@ public class Actor extends Entity {
       }
    }
 
+   /**
+    * Draws the actor for this frame, called by the game's draw loop in layer order. Besides the
+    * sprite, it draws type-specific extras: the tether rope between the player and
+    * playerLinkActor, the boss lasers and beam markers, the lift's countdown, an enemy's
+    * remaining hits, and debug boxes when debug flag 1 is set. Player overrides this.
+    */
    void drawActor() {
       if (super.sprite == null && this.type != 43 && this.type != 47 && this.type != 57) {
          return;
       }
 
-      if ((super.drawFlags & 8388608) != 0) {
+      if ((super.drawFlags & DRAW_HIDDEN) != 0) {
          return;
       }
 
@@ -2488,6 +2560,7 @@ public class Actor extends Entity {
          return;
       }
 
+      // Blink: scattered rings near the end of their life, and enemies in hit animations 7 and 9.
       if (this.type == TYPE_COLLECTIBLE && this.params[2] == 1 && Game.frameCounter % 2 == 1 && this.params[3] >= player.params[22] * 3 / 5
          || this.type == TYPE_ENEMY && (this.getAnim() == 9 || this.getAnim() == 7) && Game.frameCounter % 2 == 1) {
          return;
@@ -2498,10 +2571,10 @@ public class Actor extends Entity {
          return;
       }
 
-      int var14 = (this.xFixed >> 8) - Entity.getScrollX(1);
-      int var15 = (this.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
+      int screenX = (this.xFixed >> 8) - Entity.getScrollX(1);
+      int screenY = (this.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
       if (this.type != TYPE_COLLECTIBLE || this.params[5] != 1) {
-         this.setPosition(var14, var15);
+         this.setPosition(screenX, screenY);
       }
 
       if (this.type == TYPE_ENCOUNTER_ZONE && this.params[11] == 1) {
@@ -2512,50 +2585,51 @@ public class Actor extends Entity {
          return;
       }
 
+      // The tether rope between the player and playerLinkActor: two filled triangles.
       if (this.type == TYPE_PLAYER && playerLinkActor != null && playerLinkActor.state != 0) {
-         Actor var21 = this;
-         int var22 = (playerLinkActor.xFixed >> 8) - Entity.getScrollX(1);
-         int var23 = (playerLinkActor.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
-         playerLinkActor.setPosition(var22, var23);
-         int var25;
+         Actor self = this;
+         int linkScreenX = (playerLinkActor.xFixed >> 8) - Entity.getScrollX(1);
+         int linkScreenY = (playerLinkActor.yFixed >> 8) - (Entity.getScrollY(1) - Game.viewOffsetY);
+         playerLinkActor.setPosition(linkScreenX, linkScreenY);
+         int angleIndex;
          if ((
-               var25 = getLinkAngleIndex(
+               angleIndex = getLinkAngleIndex(
                   GameLib.atan2(Math.abs(player.xFixed - playerLinkActor.xFixed), Math.abs(playerLinkActor.yFixed - player.yFixed))
                )
             )
             > 6) {
-            var25 = 6;
+            angleIndex = 6;
          }
 
-         int var26 = player.xFixed < playerLinkActor.xFixed ? 1 : -1;
+         int sideSign = player.xFixed < playerLinkActor.xFixed ? 1 : -1;
          if (playerLinkActor.getAnim() == 10) {
-            var25 = 7;
-            var26 = (player.drawFlags & DRAW_FLIP_X) == 0 ? 1 : -1;
+            angleIndex = 7;
+            sideSign = (player.drawFlags & DRAW_FLIP_X) == 0 ? 1 : -1;
          }
 
-         int var27 = player.posX + (player.bbox[2] - player.bbox[0] >> 8);
-         if ((var21.drawFlags & DRAW_FLIP_X) != 0) {
-            var27 = player.posX - (player.bbox[2] - player.bbox[0] >> 8);
+         int ropeStartX = player.posX + (player.bbox[2] - player.bbox[0] >> 8);
+         if ((self.drawFlags & DRAW_FLIP_X) != 0) {
+            ropeStartX = player.posX - (player.bbox[2] - player.bbox[0] >> 8);
          }
 
-         int var28 = player.posY - (player.bbox[3] - player.bbox[1] >> 8);
+         int ropeStartY = player.posY - (player.bbox[3] - player.bbox[1] >> 8);
          GameLib.graphics.setColor(1613039);
          GameLib.fillTriangle(
-            var27 + var26 * playerLinkStartOffsets[var25][0],
-            var28 + playerLinkStartOffsets[var25][1],
-            playerLinkActor.posX + var26 * playerLinkFirstEndOffsets[var25 << 1][0],
-            playerLinkActor.posY + playerLinkFirstEndOffsets[var25 << 1][1],
-            playerLinkActor.posX + var26 * playerLinkFirstEndOffsets[(var25 << 1) + 1][0],
-            playerLinkActor.posY + playerLinkFirstEndOffsets[(var25 << 1) + 1][1]
+            ropeStartX + sideSign * playerLinkStartOffsets[angleIndex][0],
+            ropeStartY + playerLinkStartOffsets[angleIndex][1],
+            playerLinkActor.posX + sideSign * playerLinkFirstEndOffsets[angleIndex << 1][0],
+            playerLinkActor.posY + playerLinkFirstEndOffsets[angleIndex << 1][1],
+            playerLinkActor.posX + sideSign * playerLinkFirstEndOffsets[(angleIndex << 1) + 1][0],
+            playerLinkActor.posY + playerLinkFirstEndOffsets[(angleIndex << 1) + 1][1]
          );
          GameLib.graphics.setColor(8421504);
          GameLib.fillTriangle(
-            var27 + var26 * playerLinkStartOffsets[var25][0],
-            var28 + playerLinkStartOffsets[var25][1],
-            playerLinkActor.posX + var26 * playerLinkSecondEndOffsets[var25 << 1][0],
-            playerLinkActor.posY + playerLinkSecondEndOffsets[var25 << 1][1],
-            playerLinkActor.posX + var26 * playerLinkSecondEndOffsets[(var25 << 1) + 1][0],
-            playerLinkActor.posY + playerLinkSecondEndOffsets[(var25 << 1) + 1][1]
+            ropeStartX + sideSign * playerLinkStartOffsets[angleIndex][0],
+            ropeStartY + playerLinkStartOffsets[angleIndex][1],
+            playerLinkActor.posX + sideSign * playerLinkSecondEndOffsets[angleIndex << 1][0],
+            playerLinkActor.posY + playerLinkSecondEndOffsets[angleIndex << 1][1],
+            playerLinkActor.posX + sideSign * playerLinkSecondEndOffsets[(angleIndex << 1) + 1][0],
+            playerLinkActor.posY + playerLinkSecondEndOffsets[(angleIndex << 1) + 1][1]
          );
       }
 
@@ -2576,9 +2650,10 @@ public class Actor extends Entity {
       }
 
       this.paint();
+      // Extras drawn over the sprite: lift countdown, enemy hit count, laser boss effects.
       if (this.type == TYPE_LIFT && this.state == 4) {
-         int var29 = (this.params[0] - this.params[3] / 2 + 1) / 3;
-         Game.fontSprites[0].drawString(GameLib.graphics, "" + var29, super.posX - 5, super.posY - 45, 0);
+         int countdown = (this.params[0] - this.params[3] / 2 + 1) / 3;
+         Game.fontSprites[0].drawString(GameLib.graphics, "" + countdown, super.posX - 5, super.posY - 45, 0);
       } else if (this.type == TYPE_ENEMY && (this.state == 256 || this.state == 512) && this.params[18] >= 1) {
          Game.fontSprites[0].drawString(GameLib.graphics, "" + this.params[18], super.posX - 5, (this.bbox[1] >> 8) + super.posY - 20, 0);
       } else if (this.type == TYPE_LASER_BOSS && this.state == 4) {
@@ -2631,8 +2706,8 @@ public class Actor extends Entity {
          }
       } else if (this.type == TYPE_LASER_BOSS && this.state == 16 && player.yFixed <= 45568) {
          if (this.params[12] >= 0) {
-            int var30 = this.xFixed < 0 ? 10 : 230;
-            Game.sprites[22].paintAFrame(GameLib.graphics, 35, this.params[12], var30, 140, 0, 0, 0);
+            int warningX = this.xFixed < 0 ? 10 : 230;
+            Game.sprites[22].paintAFrame(GameLib.graphics, 35, this.params[12], warningX, 140, 0, 0, 0);
          }
       } else if (this.type == TYPE_LASER_BOSS
          && (this.state == 7 || this.state == 8 || this.state == 9 || this.state == 11 || this.state == 10 || this.state == 6)) {
@@ -2644,11 +2719,12 @@ public class Actor extends Entity {
          this.params[11]++;
       }
 
+      // Laser boss beam phase: 7 beam markers (ae[0..6] x positions, ae[7] y).
       if (this.type == TYPE_LASER_BOSS && (this.state == 36 || this.state == 38)) {
-         for (int var31 = 0; var31 < 7; var31++) {
+         for (int i = 0; i < 7; i++) {
             Game.sprites[14]
                .paintAFrame(
-                  GameLib.graphics, 16, Game.frameCounter % 3, (ae[var31] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
+                  GameLib.graphics, 16, Game.frameCounter % 3, (ae[i] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
                );
          }
       }
@@ -2657,34 +2733,34 @@ public class Actor extends Entity {
          GameLib.setColor(16711680);
          player.params[20] = 20000 - GameLib.frameDeltaMs;
 
-         for (int var32 = 0; var32 < 7; var32++) {
-            if (encounterPositionEnabled[var32]) {
-               if (var32 != 0 && var32 != 6 && this.params[11] % 38 >= 0 && this.params[11] % 38 <= 18) {
+         for (int i2 = 0; i2 < 7; i2++) {
+            if (encounterPositionEnabled[i2]) {
+               if (i2 != 0 && i2 != 6 && this.params[11] % 38 >= 0 && this.params[11] % 38 <= 18) {
                   Game.sprites[14]
                      .paintAFrame(
-                        GameLib.graphics, 30, Game.frameCounter % 3, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
+                        GameLib.graphics, 30, Game.frameCounter % 3, (ae[i2] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
                      );
                } else {
                   GameLib.drawLine(
-                     (ae[var32] >> 8) - Game.cameraX,
+                     (ae[i2] >> 8) - Game.cameraX,
                      (ae[7] >> 8) - Game.cameraY,
-                     (ae[var32] >> 8) - Game.cameraX,
+                     (ae[i2] >> 8) - Game.cameraX,
                      (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY
                   );
                   GameLib.drawLine(
-                     (ae[var32] >> 8) - Game.cameraX + 1,
+                     (ae[i2] >> 8) - Game.cameraX + 1,
                      (ae[7] >> 8) - Game.cameraY,
-                     (ae[var32] >> 8) - Game.cameraX + 1,
+                     (ae[i2] >> 8) - Game.cameraX + 1,
                      (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY
                   );
                   Game.sprites[14]
-                     .paintAFrame(GameLib.graphics, 30, 0, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0);
+                     .paintAFrame(GameLib.graphics, 30, 0, (ae[i2] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0);
                   Game.sprites[14]
                      .paintAFrame(
                         GameLib.graphics,
                         27,
                         Game.frameCounter % 3,
-                        (ae[var32] >> 8) - Game.cameraX,
+                        (ae[i2] >> 8) - Game.cameraX,
                         (Game.activeCameraRegionActor.bbox[1] >> 8) + 178 - Game.cameraY,
                         0,
                         0,
@@ -2694,17 +2770,17 @@ public class Actor extends Entity {
             } else {
                Game.sprites[14]
                   .paintAFrame(
-                     GameLib.graphics, 16, Game.frameCounter % 3, (ae[var32] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
+                     GameLib.graphics, 16, Game.frameCounter % 3, (ae[i2] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0
                   );
             }
          }
       }
 
       if (this.type == TYPE_LASER_BOSS && this.state == 39) {
-         for (int var33 = 0; var33 < 7; var33++) {
+         for (int i3 = 0; i3 < 7; i3++) {
             if (Game.frameCounter % 2 != 0) {
                Game.sprites[14]
-                  .paintAFrame(GameLib.graphics, 16, 0, (ae[var33] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0);
+                  .paintAFrame(GameLib.graphics, 16, 0, (ae[i3] >> 8) - Game.cameraX, (ae[7] >> 8) - Game.cameraY, 0, 0, 0);
             }
          }
       }
@@ -2732,30 +2808,32 @@ public class Actor extends Entity {
             .paintAFrame(GameLib.graphics, 9, 0, this.params[7] - Game.cameraX, this.params[8], this.params[25] == 0 ? 0 : 1, 0, 0);
       }
 
+      // Scrolling boss grab attack: the three remembered target markers (ae[3*i .. 3*i+2]).
+      // ORIGINAL BEHAVIOR: the second paintAFrame below uses cameraX for the y position.
       if (this.type == TYPE_PLAYER && Game.hasStageFlag2And512(Game.levelIndex) && (bossActor.state == 17 || bossActor.state == 4)) {
-         for (int var34 = 0; var34 < 3; var34++) {
-            if (ae[var34 * 3] != 0) {
-               if (ae[var34 * 3 + 2] >= 0) {
+         for (int target = 0; target < 3; target++) {
+            if (ae[target * 3] != 0) {
+               if (ae[target * 3 + 2] >= 0) {
                   Game.sprites[35]
                      .paintAFrame(
                         GameLib.graphics,
                         1,
-                        ae[var34 * 3 + 2],
-                        ae[var34 * 3] - (Game.cameraX << 8) >> 8,
-                        ae[var34 * 3 + 1] - (Game.cameraY << 8) >> 8,
+                        ae[target * 3 + 2],
+                        ae[target * 3] - (Game.cameraX << 8) >> 8,
+                        ae[target * 3 + 1] - (Game.cameraY << 8) >> 8,
                         0,
                         0,
                         0
                      );
-                  ae[var34 * 3 + 2]--;
+                  ae[target * 3 + 2]--;
                } else {
                   Game.sprites[35]
                      .paintAFrame(
                         GameLib.graphics,
                         2,
                         0,
-                        ae[var34 * 3] - (Game.cameraX << 8) >> 8,
-                        ae[var34 * 3 + 1] - (Game.cameraX << 8) >> 8,
+                        ae[target * 3] - (Game.cameraX << 8) >> 8,
+                        ae[target * 3 + 1] - (Game.cameraX << 8) >> 8,
                         0,
                         0,
                         0
@@ -2765,6 +2843,7 @@ public class Actor extends Entity {
          }
       }
 
+      // Debug: draw bounding boxes and patrol regions.
       if (Game.isDebugFlagSet(1)
          && (
             this.type == TYPE_PLAYER
@@ -2825,11 +2904,11 @@ public class Actor extends Entity {
          super.sprite.paintAFrame(GameLib.graphics, 2, 0, this.params[8], this.params[9], 0, 0, 0);
       }
 
-      int var17 = this.params[7] % 10;
-      int var18 = this.params[7] / 10;
+      int ones = this.params[7] % 10;
+      int tens = this.params[7] / 10;
       if (Game.sprites[22] != null) {
-         Game.sprites[22].paintAFrame(GameLib.graphics, var17 + 12, 0, this.params[8] + 9, this.params[9] + 13, 0, 0, 0);
-         Game.sprites[22].paintAFrame(GameLib.graphics, var18 + 12, 0, this.params[8] - 9, this.params[9] + 13, 0, 0, 0);
+         Game.sprites[22].paintAFrame(GameLib.graphics, ones + 12, 0, this.params[8] + 9, this.params[9] + 13, 0, 0, 0);
+         Game.sprites[22].paintAFrame(GameLib.graphics, tens + 12, 0, this.params[8] - 9, this.params[9] + 13, 0, 0, 0);
       }
 
       if (this.params[15] == 1) {
@@ -2838,17 +2917,17 @@ public class Actor extends Entity {
             this.params[13] = 100;
          }
 
-         byte var19 = 0;
+         byte frame = 0;
          if (this.params[14] > 2) {
-            var19 = 1;
+            frame = 1;
          }
 
-         int var20 = 0;
+         int followOffset = 0;
          if (this.params[13] >= 100) {
-            var20 = player.posX - this.params[12] >> 2;
+            followOffset = player.posX - this.params[12] >> 2;
          }
 
-         super.sprite.paintAFrame(GameLib.graphics, 3, var19, this.params[12] + var20, this.params[13], 0, 0, 0);
+         super.sprite.paintAFrame(GameLib.graphics, 3, frame, this.params[12] + followOffset, this.params[13], 0, 0, 0);
          this.params[14]++;
          if (this.params[14] >= 6) {
             this.params[14] = 0;
@@ -2857,63 +2936,70 @@ public class Actor extends Entity {
    }
 
    /** Draws a type-42 chain: the head frame, then the links swinging along it. Inlined by the original's optimizer. */
-   private void drawChain(Graphics var1) {
-      int var3 = (this.xFixed >> 8) - Game.cameraX;
-      int var4 = (this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY);
-      int var5 = this.params[6];
-      int var6 = 2304 * GameLib.cos(var5 >> 8) >> 8;
-      int var7 = 2304 * GameLib.sin(var5 >> 8) >> 8;
-      int var8 = this.params[3] - 1;
-      int var9 = var3 << 8;
-      int var10 = var4 << 8;
+   private void drawChain(Graphics g) {
+      int screenX = (this.xFixed >> 8) - Game.cameraX;
+      int screenY = (this.yFixed >> 8) - (Game.cameraY - Game.viewOffsetY);
+      int swingAngle = this.params[6];
+      int linkStepX = 2304 * GameLib.cos(swingAngle >> 8) >> 8;
+      int linkStepY = 2304 * GameLib.sin(swingAngle >> 8) >> 8;
+      int linkCount = this.params[3] - 1;
+      int linkXFixed = screenX << 8;
+      int linkYFixed = screenY << 8;
       super.sprite.setPalette(this.params[4]);
       super.sprite
          .paintAFrame(
-            var1,
+            g,
             this.params[0],
             (Game.gameState != 13 ? 1 : Game.frameCounter) % super.sprite.getAFrameCount(this.params[0]),
-            var3,
-            var4,
+            screenX,
+            screenY,
             super.drawFlags,
             0,
             0
          );
-      var10 = var10 + 2304;
+      linkYFixed = linkYFixed + 2304;
 
-      for (int var11 = 1; var11 <= var8; var11++) {
-         super.sprite.paintAFrame(var1, 1, 0, var9 >> 8, var10 >> 8, 0, 0, 0);
-         var9 = var9 + var6 - (var6 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
-         var10 = var10 + var7 + (var7 * GameLib.sin((var11 - 1 << 7) / var8) >> 10);
+      for (int link = 1; link <= linkCount; link++) {
+         super.sprite.paintAFrame(g, 1, 0, linkXFixed >> 8, linkYFixed >> 8, 0, 0, 0);
+         linkXFixed = linkXFixed + linkStepX - (linkStepX * GameLib.sin((link - 1 << 7) / linkCount) >> 10);
+         linkYFixed = linkYFixed + linkStepY + (linkStepY * GameLib.sin((link - 1 << 7) / linkCount) >> 10);
       }
    }
 
-   public static void drawPathSegments(Graphics var0) {
-      var0.setClip(0, Game.viewOffsetY, Game.viewWidth, Game.viewHeight);
+   /** Debug view: draws every path segment as a red/yellow/blue line. */
+   public static void drawPathSegments(Graphics g) {
+      g.setClip(0, Game.viewOffsetY, Game.viewWidth, Game.viewHeight);
 
-      for (int var1 = 0; var1 < pathCount; var1++) {
-         for (int var2 = 0; var2 < pathData[var1][1]; var2++) {
-            loadSegmentEndpoints(var1, var2);
-            int var3 = segmentStartXFixed >> 8;
-            int var4 = segmentStartYFixed >> 8;
-            int var5 = segmentEndXFixed >> 8;
-            int var6 = segmentEndYFixed >> 8;
-            int var7 = Game.cameraX;
-            int var8 = Game.cameraY;
-            int var9 = var3 - var7;
-            int var10 = var5 - var7;
-            int var11 = var4 - var8;
-            int var12 = var6 - var8;
-            var0.setColor(16711680);
-            var0.drawLine(var9, var11 - 1 + Game.viewOffsetY, var10, var12 - 1 + Game.viewOffsetY);
-            var0.setColor(16776960);
-            var0.drawLine(var9, var11 + Game.viewOffsetY, var10, var12 + Game.viewOffsetY);
-            var0.setColor(255);
-            var0.drawLine(var9, var11 + 1 + Game.viewOffsetY, var10, var12 + 1 + Game.viewOffsetY);
+      for (int path = 0; path < pathCount; path++) {
+         for (int segment = 0; segment < pathData[path][1]; segment++) {
+            loadSegmentEndpoints(path, segment);
+            int startX = segmentStartXFixed >> 8;
+            int startY = segmentStartYFixed >> 8;
+            int endX = segmentEndXFixed >> 8;
+            int endY = segmentEndYFixed >> 8;
+            int camX = Game.cameraX;
+            int camY = Game.cameraY;
+            int screenStartX = startX - camX;
+            int screenEndX = endX - camX;
+            int screenStartY = startY - camY;
+            int screenEndY = endY - camY;
+            g.setColor(16711680);
+            g.drawLine(screenStartX, screenStartY - 1 + Game.viewOffsetY, screenEndX, screenEndY - 1 + Game.viewOffsetY);
+            g.setColor(16776960);
+            g.drawLine(screenStartX, screenStartY + Game.viewOffsetY, screenEndX, screenEndY + Game.viewOffsetY);
+            g.setColor(255);
+            g.drawLine(screenStartX, screenStartY + 1 + Game.viewOffsetY, screenEndX, screenEndY + 1 + Game.viewOffsetY);
          }
       }
    }
 
-   final void advanceAnimation(int var1) {
+   /**
+    * Advances the animation clock by elapsedMs and steps frames (forward, or backward with
+    * DRAW_PLAY_BACKWARD). At the end the animation loops, or holds its last frame with
+    * DRAW_PLAY_ONCE, and animationCompleted is set. Actors with DRAW_MOVE_WITH_ANIM move
+    * (moveWithCollisionChecks) once per frame step. Called every game frame.
+    */
+   final void advanceAnimation(int elapsedMs) {
       this.animationCompleted = false;
       if (super.sprite == null) {
          return;
@@ -2923,7 +3009,7 @@ public class Actor extends Entity {
          return;
       }
 
-      if ((super.drawFlags & 536870912) != 0) {
+      if ((super.drawFlags & DRAW_ANIM_PAUSED) != 0) {
          return;
       }
 
@@ -2931,35 +3017,35 @@ public class Actor extends Entity {
          return;
       }
 
-      super.aframeTimer += var1;
-      int var2;
-      if ((var2 = this.getAFrameDurationMs()) > super.aframeTimer && (super.drawFlags & 33554432) != 0) {
+      super.aframeTimer += elapsedMs;
+      int frameDurationMs;
+      if ((frameDurationMs = this.getAFrameDurationMs()) > super.aframeTimer && (super.drawFlags & DRAW_MOVE_WITH_ANIM) != 0) {
          this.moveWithCollisionChecks();
       }
 
-      int var3;
-      while (super.aframeTimer >= var2) {
-         super.aframeTimer -= var2;
-         var3 = this.getAFrame();
-         if ((super.drawFlags & 8192) == 0) {
-            var3++;
+      int nextFrame;
+      while (super.aframeTimer >= frameDurationMs) {
+         super.aframeTimer -= frameDurationMs;
+         nextFrame = this.getAFrame();
+         if ((super.drawFlags & DRAW_PLAY_BACKWARD) == 0) {
+            nextFrame++;
          } else {
-            var3--;
+            nextFrame--;
          }
 
-         if (var3 >= this.getAFrameCount() || var3 < 0) {
+         if (nextFrame >= this.getAFrameCount() || nextFrame < 0) {
             this.animationCompleted = true;
-            if ((super.drawFlags & 4096) != 0) {
-               if ((super.drawFlags & 8192) == 0) {
-                  this.setAFrame(var3 - 1);
+            if ((super.drawFlags & DRAW_PLAY_ONCE) != 0) {
+               if ((super.drawFlags & DRAW_PLAY_BACKWARD) == 0) {
+                  this.setAFrame(nextFrame - 1);
                } else {
                   this.setAFrame(0);
                }
             } else {
-               if ((super.drawFlags & 8192) == 0) {
+               if ((super.drawFlags & DRAW_PLAY_BACKWARD) == 0) {
                   this.setAFrame(0);
                } else {
-                  this.setAFrame(var3 - 1);
+                  this.setAFrame(nextFrame - 1);
                }
 
                this.aframeOffsetXFixed = 0;
@@ -2967,13 +3053,13 @@ public class Actor extends Entity {
                this.updateBoundingBox();
             }
 
-            if ((super.drawFlags & 33554432) != 0) {
+            if ((super.drawFlags & DRAW_MOVE_WITH_ANIM) != 0) {
                this.moveWithCollisionChecks();
             }
          } else {
-            this.setAFrame(var3);
+            this.setAFrame(nextFrame);
             this.updateBoundingBox();
-            if ((super.drawFlags & 33554432) != 0) {
+            if ((super.drawFlags & DRAW_MOVE_WITH_ANIM) != 0) {
                this.moveWithCollisionChecks();
             }
          }
@@ -2984,59 +3070,70 @@ public class Actor extends Entity {
       }
    }
 
+   /**
+    * Returns true if the current animation reached its end during the last advanceAnimation
+    * call.
+    */
    final boolean hasAnimationCompleted() {
       return this.animationCompleted;
    }
 
-   final void setAnim(int var1, int var2) {
+   /**
+    * Starts animation animId (if it is not already playing, or always with ANIM_RESTART). By
+    * default the velocities and path speed are cleared; the ANIM_KEEP_* options keep them.
+    * ANIM_ONCE holds the last frame instead of looping and ANIM_REVERSE plays backward. For the
+    * player on a path, the animation is first swapped for its path variant unless
+    * ANIM_NO_PATH_VARIANT is set.
+    */
+   final void setAnim(int animId, int options) {
       switch (this.type) {
          case TYPE_PLAYER:
-            if ((var2 & 256) == 0 && player.isFollowingPath()) {
-               if ((var1 == 0 || var1 == 10 || var1 == 11) && Player.getBaseAnimationId(this.getAnim()) != this.getAnim()) {
+            if ((options & ANIM_NO_PATH_VARIANT) == 0 && player.isFollowingPath()) {
+               if ((animId == 0 || animId == 10 || animId == 11) && Player.getBaseAnimationId(this.getAnim()) != this.getAnim()) {
                   return;
                } else {
-                  var1 = player.selectPathAnimation(var1);
+                  animId = player.selectPathAnimation(animId);
                   super.drawFlags = scratchInts[0];
                }
             }
          default:
-            if (var1 != super.getAnim() || (var2 & 1) != 0) {
+            if (animId != super.getAnim() || (options & ANIM_RESTART) != 0) {
                this.animationCompleted = false;
-               if ((var2 & 32) != 0) {
+               if ((options & ANIM_SHIFT_BY_BBOX_BOTTOM) != 0) {
                   this.yFixed += this.bbox[3];
                }
 
-               super.setAnim(var1, -1);
+               super.setAnim(animId, -1);
                this.setAFrame(0);
                super.aframeTimer = 0;
                this.aframeOffsetXFixed = 0;
                this.aframeOffsetYFixed = 0;
-               if ((var2 & 2) == 0) {
+               if ((options & ANIM_KEEP_VEL_X) == 0) {
                   this.velX = 0;
                }
 
-               if ((var2 & 4) == 0) {
+               if ((options & ANIM_KEEP_VEL_Y) == 0) {
                   this.velY = 0;
                }
 
-               if ((var2 & 8) == 0) {
+               if ((options & ANIM_KEEP_PATH_SPEED) == 0) {
                   this.pathSpeedFixed = 0;
                }
 
-               super.drawFlags &= -4097;
-               if ((var2 & 128) != 0) {
-                  super.drawFlags |= 4096;
+               super.drawFlags &= ~DRAW_PLAY_ONCE;
+               if ((options & ANIM_ONCE) != 0) {
+                  super.drawFlags |= DRAW_PLAY_ONCE;
                }
 
-               super.drawFlags &= -8193;
-               if ((var2 & 64) != 0) {
-                  super.drawFlags |= 8192;
+               super.drawFlags &= ~DRAW_PLAY_BACKWARD;
+               if ((options & ANIM_REVERSE) != 0) {
+                  super.drawFlags |= DRAW_PLAY_BACKWARD;
                   this.setAFrame(super.sprite.getAFrameCount(this.getAFrame()) - 1);
                }
             }
 
             this.updateBoundingBox();
-            if ((var2 & 32) != 0) {
+            if ((options & ANIM_SHIFT_BY_BBOX_BOTTOM) != 0) {
                this.yFixed += this.bbox[3];
             }
 
@@ -3046,6 +3143,12 @@ public class Actor extends Entity {
       }
    }
 
+   /**
+    * Contact checks run at the start of updateActor. Removes the actor if
+    * FLAG_REMOVE_WHEN_ANIM_DONE is set and its animation has ended; checks tethers and hazards
+    * for actors with the matching flags; then resolves solid contact with the player. Returns
+    * true if the actor was removed or its update should be skipped.
+    */
    public final boolean handleActorCollisions() {
       if ((this.flags & 1073741824) != 0 && this.animationCompleted) {
          Game.removeActorPermanently(this);
@@ -3056,8 +3159,8 @@ public class Actor extends Entity {
          }
 
          if ((this.flags & 495) != 0) {
-            Player var5 = player;
-            if (this.collideWithActor(var5, this.flags)) {
+            Player thePlayer = player;
+            if (this.collideWithActor(thePlayer, this.flags)) {
                return true;
             }
          }
@@ -3111,7 +3214,7 @@ public class Actor extends Entity {
     * Inlined by the original's optimizer.
     */
    private boolean collideWithActor(Actor other, int flags) {
-      if ((other.drawFlags & 8388608) == 0 && this != other && (this.bbox[1] > 0 || this.type != TYPE_LIFT)) {
+      if ((other.drawFlags & DRAW_HIDDEN) == 0 && this != other && (this.bbox[1] > 0 || this.type != TYPE_LIFT)) {
          if (this.bbox[2] <= this.bbox[0] || this.bbox[3] <= this.bbox[1]) {
             return false;
          }
@@ -3159,6 +3262,7 @@ public class Actor extends Entity {
                }
             }
 
+            // Bits 5..13 of flags are the solid sides: push the player out of them.
             flags = (flags >>= 5) & 511;
             if (collisionProbeActor.velX * other.velX < 0) {
                collisionProbeActor.velX = other.velX;
@@ -3175,7 +3279,7 @@ public class Actor extends Entity {
                }
 
                boolean facingRight = (super.drawFlags & DRAW_FLIP_X) == 0;
-               if ((mask & 12) != 0 && other.attachedActor != this) {
+               if ((mask & (CONTACT_FRONT | CONTACT_BACK)) != 0 && other.attachedActor != this) {
                   if ((this.flags & 32768) == 0) {
                      player.setFacingRelativeSpeed(0, true);
                   } else if (Math.abs(player.getSignedSpeed()) > 1792) {
@@ -3183,7 +3287,7 @@ public class Actor extends Entity {
                   }
 
                   int targetX = 2139062143;
-                  if ((mask & 4) != 0) {
+                  if ((mask & CONTACT_FRONT) != 0) {
                      if (facingRight) {
                         targetX = this.xFixed + this.bbox[2] - player.bbox[0] + 512;
                      } else {
@@ -3191,7 +3295,7 @@ public class Actor extends Entity {
                      }
                   }
 
-                  if ((mask & 8) != 0) {
+                  if ((mask & CONTACT_BACK) != 0) {
                      if (!facingRight) {
                         targetX = this.xFixed + this.bbox[2] - player.bbox[0] + 512;
                      } else {
@@ -3210,16 +3314,16 @@ public class Actor extends Entity {
                   }
                }
 
-               if (other == player && (mask & 3) != 0) {
+               if (other == player && (mask & (CONTACT_TOP | CONTACT_BOTTOM)) != 0) {
                   int overlapY = player.yFixed + player.bbox[3] - (this.yFixed + this.bbox[1]);
-                  if ((mask & 1) != 0 && player.attachedActor != this && (overlapY <= 0 || overlapY < this.velY + player.velY)) {
+                  if ((mask & CONTACT_TOP) != 0 && player.attachedActor != this && (overlapY <= 0 || overlapY < this.velY + player.velY)) {
                      player.handleActorContactMode(this, 1, 0);
                      if ((this.flags & 65536) == 0) {
                         player.velY = 0;
                      }
                   }
 
-                  if ((mask & 2) != 0) {
+                  if ((mask & CONTACT_BOTTOM) != 0) {
                      player.yFixed = this.yFixed + this.bbox[3] - player.bbox[1];
                      if ((this.flags & 65536) == 0) {
                         player.velY = 0;
@@ -3233,16 +3337,21 @@ public class Actor extends Entity {
       return false;
    }
 
+   /**
+    * Reacts to the results of sampleTileCollisions(): snaps the actor against walls, floors and
+    * ceilings and stops its velocity, as its tileCollisionFlags ask. Bouncing scattered rings
+    * lose half their speed instead of stopping. Returns true if the actor hit something.
+    */
    public final boolean resolveTileCollisions() {
-      boolean var1 = false;
+      boolean collided = false;
       if (this.tileCollisionResults == null) {
          return false;
       } else {
-         byte[] var2;
-         if (((var2 = this.tileCollisionResults[0])[0] & 16) != 0
+         byte[] wallResults;
+         if (((wallResults = this.tileCollisionResults[TILE_ROW_WALL])[0] & TILE_HIT_SOLID) != 0
             && this.velX != 0
-            && (this.tileCollisionResults[0][2] != 0 || this.tileCollisionResults[2][0] != 0)) {
-            if ((this.tileCollisionFlags & 32) != 0) {
+            && (this.tileCollisionResults[TILE_ROW_WALL][2] != 0 || this.tileCollisionResults[TILE_ROW_GROUND][0] != 0)) {
+            if ((this.tileCollisionFlags & TILE_SNAP_TO_WALL) != 0) {
                if (this.velX > 0) {
                   if (this.velX >= 4096) {
                      this.xFixed = ((this.xFixed + this.bbox[2] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[2] - (this.velX - 4096 >> 2);
@@ -3254,20 +3363,20 @@ public class Actor extends Entity {
                }
             }
 
-            if ((this.tileCollisionFlags & 8) != 0) {
+            if ((this.tileCollisionFlags & TILE_STOP_AT_WALL) != 0) {
                this.velX = 0;
-               var1 = true;
+               collided = true;
             } else {
-               var1 = this.handleTileCollisionCallback(true);
+               collided = this.handleTileCollisionCallback(true);
             }
 
             this.sampleTileCollisions();
          }
 
-         byte[] var4;
-         byte var5;
-         if (((var5 = (var4 = this.tileCollisionResults[1])[0]) & 16) != 0) {
-            if ((this.tileCollisionFlags & 64) != 0) {
+         byte[] verticalResults;
+         byte verticalHit;
+         if (((verticalHit = (verticalResults = this.tileCollisionResults[TILE_ROW_VERTICAL])[0]) & 16) != 0) {
+            if ((this.tileCollisionFlags & TILE_SNAP_TO_FLOOR) != 0) {
                if (this.velY > 0) {
                   this.yFixed = ((this.yFixed + this.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[3];
                } else {
@@ -3275,7 +3384,7 @@ public class Actor extends Entity {
                }
             }
 
-            if ((this.tileCollisionFlags & 16) != 0) {
+            if ((this.tileCollisionFlags & TILE_STOP_AT_FLOOR) != 0) {
                if (this.type == TYPE_COLLECTIBLE) {
                   if (this.params[2] == 1 && this.velY > 0) {
                      this.velY = -(this.velY - (this.velY >> 1));
@@ -3286,24 +3395,29 @@ public class Actor extends Entity {
                   this.velY = 0;
                }
 
-               var1 = true;
+               collided = true;
             } else {
-               var1 = this.handleTileCollisionCallback(false);
+               collided = this.handleTileCollisionCallback(false);
             }
-         } else if ((var5 & 32) != 0) {
+         } else if ((verticalHit & 32) != 0) {
             return false;
          }
 
-         return var1;
+         return collided;
       }
    }
 
-   private boolean handleTileCollisionCallback(boolean var1) {
+   /**
+    * Default reaction to a tile hit when the TILE_STOP_* flag is not set: a walking or path-
+    * following player that hits a wall stops. Guarded against re-entry. Always returns true
+    * unless re-entered.
+    */
+   private boolean handleTileCollisionCallback(boolean horizontal) {
       if (isHandlingTileCollision) {
          return false;
       } else {
          isHandlingTileCollision = true;
-         if (this.type == TYPE_PLAYER && var1 && (this.state == 0 || this.state == 3 || player.isFollowingPath())) {
+         if (this.type == TYPE_PLAYER && horizontal && (this.state == 0 || this.state == 3 || player.isFollowingPath())) {
             this.velX = 0;
          }
 
@@ -3312,36 +3426,41 @@ public class Actor extends Entity {
       }
    }
 
+   /**
+    * Checks whether this frame's movement (velX, velY) crosses a path segment; if it does,
+    * snaps the actor onto the path, converts its velocity to path speed and returns true. The
+    * player ignores paths with path flag 16384.
+    */
    private boolean tryAttachToPath() {
       if (this.velY == 0 && this.velX == 0) {
          return false;
       } else {
-         int var1 = -1;
-         int var2 = -1;
-         int var3 = this.xFixed;
-         int var4 = this.yFixed;
+         int hitPath = -1;
+         int hitSegment = -1;
+         int x = this.xFixed;
+         int y = this.yFixed;
 
-         for (int var5 = 0; var5 < pathCount; var5++) {
-            int var6 = getPathFlags(var5);
-            if ((this.type != TYPE_PLAYER || (var6 & 16384) != 16384)
-               && pointInRect(var3, var4, pathData[var5][2], pathData[var5][3], pathData[var5][4], pathData[var5][5])) {
-               for (int var7 = 0; var7 < pathData[var5][1]; var7++) {
-                  if (findMovementSegmentIntersection(var3, var4, var5, var7, this.velX, this.velY) && (var3 != scratchInts[0] || var4 != scratchInts[1])) {
-                     var1 = var5;
-                     var2 = var7;
+         for (int path = 0; path < pathCount; path++) {
+            int pathFlags = getPathFlags(path);
+            if ((this.type != TYPE_PLAYER || (pathFlags & 16384) != 16384)
+               && pointInRect(x, y, pathData[path][2], pathData[path][3], pathData[path][4], pathData[path][5])) {
+               for (int segment = 0; segment < pathData[path][1]; segment++) {
+                  if (findMovementSegmentIntersection(x, y, path, segment, this.velX, this.velY) && (x != scratchInts[0] || y != scratchInts[1])) {
+                     hitPath = path;
+                     hitSegment = segment;
                      break;
                   }
                }
 
-               if (var1 >= 0) {
+               if (hitPath >= 0) {
                   break;
                }
             }
          }
 
-         if (var1 >= 0) {
-            this.pathIndex = (short)var1;
-            this.pathSegmentIndex = (short)var2;
+         if (hitPath >= 0) {
+            this.pathIndex = (short)hitPath;
+            this.pathSegmentIndex = (short)hitSegment;
             this.xFixed = scratchInts[0];
             this.yFixed = scratchInts[1];
             this.pathForward = (super.drawFlags & DRAW_FLIP_X) == 0;
@@ -3363,161 +3482,176 @@ public class Actor extends Entity {
       }
    }
 
-   private void copyCollisionStateFrom(Actor var1) {
-      this.pathIndex = var1.pathIndex;
-      this.pathSegmentIndex = var1.pathSegmentIndex;
-      this.pathForward = var1.pathForward;
-      this.pathXFixed = var1.pathXFixed;
-      this.pathYFixed = var1.pathYFixed;
-      this.xFixed = var1.xFixed;
-      this.yFixed = var1.yFixed;
-      this.velX = var1.velX;
-      this.velY = var1.velY;
+   /**
+    * Copies position, velocity, path state and bbox from source; used to set up
+    * collisionProbeActor for trial moves.
+    */
+   private void copyCollisionStateFrom(Actor source) {
+      this.pathIndex = source.pathIndex;
+      this.pathSegmentIndex = source.pathSegmentIndex;
+      this.pathForward = source.pathForward;
+      this.pathXFixed = source.pathXFixed;
+      this.pathYFixed = source.pathYFixed;
+      this.xFixed = source.xFixed;
+      this.yFixed = source.yFixed;
+      this.velX = source.velX;
+      this.velY = source.velY;
 
-      for (int var2 = 0; var2 < 4; var2++) {
-         this.bbox[var2] = var1.bbox[var2];
+      for (int i = 0; i < 4; i++) {
+         this.bbox[i] = source.bbox[i];
       }
    }
 
-   private int getActorContactMask(Actor var1, int var2) {
-       boolean var3 = false;
-       boolean var4 = false;
-       int var5 = 0;
-       if ((var2 & 7) == 0) {
+   /**
+    * Tests which sides of this actor other touches, sweeping both boxes by their velocities
+    * along the tested axis. sides holds the sides to test (CONTACT_* bits) plus
+    * CONTACT_ALWAYS_TEST to test even when the actors are not moving toward each other. Returns
+    * the CONTACT_* bits that touch.
+    */
+   private int getActorContactMask(Actor other, int sides) {
+       boolean unusedA = false;
+       boolean unusedB = false;
+       int mask = 0;
+       // ORIGINAL BEHAVIOR: a request for CONTACT_BACK alone returns 0 here.
+       if ((sides & (CONTACT_TOP | CONTACT_BOTTOM | CONTACT_FRONT)) == 0) {
            return 0;
        } else {
-           ((Actor) var1).writeWorldBoundsToScratch(0);
+           ((Actor) other).writeWorldBoundsToScratch(0);
            this.writeWorldBoundsToScratch(4);
-           boolean var6 = (var2 & 16) != 0;
-           if ((var2 & 4) == 4) {
-               boolean var7;
-               byte var8;
-               byte var9;
+           boolean alwaysTest = (sides & CONTACT_ALWAYS_TEST) != 0;
+           if ((sides & CONTACT_FRONT) == CONTACT_FRONT) {
+               boolean approachingFront;
+               byte otherEdge;
+               byte thisEdge;
                if ((super.drawFlags & DRAW_FLIP_X) == 0) {
-                   var7 = (var1.velX < 0 || this.velX > 0) && var1.xFixed >= this.xFixed;
-                   var8 = 0;
-                   var9 = 6;
+                   approachingFront = (other.velX < 0 || this.velX > 0) && other.xFixed >= this.xFixed;
+                   otherEdge = 0;
+                   thisEdge = 6;
                } else {
-                   var7 = (var1.velX > 0 || this.velX < 0) && var1.xFixed <= this.xFixed;
-                   var8 = 2;
-                   var9 = 4;
+                   approachingFront = (other.velX > 0 || this.velX < 0) && other.xFixed <= this.xFixed;
+                   otherEdge = 2;
+                   thisEdge = 4;
                }
-               if (var6 || var7) {
-                   if (var7) {
-                       scratchInts[var8] += var1.velX;
-                       scratchInts[var9] += this.velX;
+               if (alwaysTest || approachingFront) {
+                   if (approachingFront) {
+                       scratchInts[otherEdge] += other.velX;
+                       scratchInts[thisEdge] += this.velX;
                    }
                    if (rectsOverlapScratch(scratchInts, 0, scratchInts, 4)) {
-                       var5 = 4;
+                       mask = CONTACT_FRONT;
                    }
-                   if (var7) {
-                       scratchInts[var8] -= var1.velX;
-                       scratchInts[var9] -= this.velX;
+                   if (approachingFront) {
+                       scratchInts[otherEdge] -= other.velX;
+                       scratchInts[thisEdge] -= this.velX;
                    }
                }
            }
-           if ((var2 & 8) == 8) {
-               boolean var10;
-               byte var11;
-               byte var12;
+           if ((sides & CONTACT_BACK) == CONTACT_BACK) {
+               boolean approachingBack;
+               byte otherEdge2;
+               byte thisEdge2;
                if ((super.drawFlags & DRAW_FLIP_X) == 0) {
-                   var10 = (var1.velX > 0 || this.velX < 0) && var1.xFixed <= this.xFixed;
-                   var11 = 2;
-                   var12 = 4;
+                   approachingBack = (other.velX > 0 || this.velX < 0) && other.xFixed <= this.xFixed;
+                   otherEdge2 = 2;
+                   thisEdge2 = 4;
                } else {
-                   var10 = (var1.velX < 0 || this.velX > 0) && var1.xFixed >= this.xFixed;
-                   var11 = 0;
-                   var12 = 6;
+                   approachingBack = (other.velX < 0 || this.velX > 0) && other.xFixed >= this.xFixed;
+                   otherEdge2 = 0;
+                   thisEdge2 = 6;
                }
-               if (var6 || var10) {
-                   if (var10) {
-                       scratchInts[var11] += var1.velX;
-                       scratchInts[var12] += this.velX;
+               if (alwaysTest || approachingBack) {
+                   if (approachingBack) {
+                       scratchInts[otherEdge2] += other.velX;
+                       scratchInts[thisEdge2] += this.velX;
                    }
                    if (rectsOverlapScratch(scratchInts, 0, scratchInts, 4)) {
-                       var5 |= 8;
+                       mask |= CONTACT_BACK;
                    }
-                   if (var10) {
-                       scratchInts[var11] -= var1.velX;
-                       scratchInts[var12] -= this.velX;
+                   if (approachingBack) {
+                       scratchInts[otherEdge2] -= other.velX;
+                       scratchInts[thisEdge2] -= this.velX;
                    }
                }
            }
-           if ((var2 & 1) == 1) {
-               boolean var13 = (var1.velY > 0 || this.velY < 0) && this.yFixed + (this.bbox[1] + this.bbox[3]) / 2 >= var1.yFixed + var1.bbox[3];
-               if (var6 || var13) {
-                   if (var13) {
-                       scratchInts[3] += var1.velY;
+           if ((sides & CONTACT_TOP) == CONTACT_TOP) {
+               boolean approachingFromAbove = (other.velY > 0 || this.velY < 0) && this.yFixed + (this.bbox[1] + this.bbox[3]) / 2 >= other.yFixed + other.bbox[3];
+               if (alwaysTest || approachingFromAbove) {
+                   if (approachingFromAbove) {
+                       scratchInts[3] += other.velY;
                        scratchInts[5] += this.velY;
                    }
                    if (rectsOverlapScratch(scratchInts, 0, scratchInts, 4)) {
-                       var5 |= 1;
+                       mask |= CONTACT_TOP;
                    }
-                   if (var13) {
-                       scratchInts[3] -= var1.velY;
+                   if (approachingFromAbove) {
+                       scratchInts[3] -= other.velY;
                        scratchInts[5] -= this.velY;
                    }
                }
            }
-           if ((var2 & 2) == 2) {
-               boolean var14 = (var1.velY < 0 || this.velY > 0) && this.yFixed + (this.bbox[3] + this.bbox[1]) / 2 <= var1.yFixed + var1.bbox[1];
-               if (var6 || var14) {
-                   if (var14) {
-                       scratchInts[1] += var1.velY;
+           if ((sides & CONTACT_BOTTOM) == CONTACT_BOTTOM) {
+               boolean approachingFromBelow = (other.velY < 0 || this.velY > 0) && this.yFixed + (this.bbox[3] + this.bbox[1]) / 2 <= other.yFixed + other.bbox[1];
+               if (alwaysTest || approachingFromBelow) {
+                   if (approachingFromBelow) {
+                       scratchInts[1] += other.velY;
                        scratchInts[7] += this.velY;
                    }
                    if (rectsOverlapScratch(scratchInts, 0, scratchInts, 4)) {
-                       var5 |= 2;
+                       mask |= CONTACT_BOTTOM;
                    }
-                   if (var14) {
-                       scratchInts[1] -= var1.velY;
+                   if (approachingFromBelow) {
+                       scratchInts[1] -= other.velY;
                        scratchInts[7] -= this.velY;
                    }
                }
            }
-           return var5;
+           return mask;
        }
    }
 
-   public final boolean moveTowardPosition(int var1, int var2, int var3) {
-      int var4 = approxDistance(var1 - this.xFixed, var2 - this.yFixed);
-      int var5;
-      if ((var5 = Math.abs(var3)) > var4) {
-         var5 = var4;
+   /**
+    * Moves the actor straight toward (targetX, targetY) by at most speed (8.8 fixed point)
+    * without overshooting. Returns true once it is there (to the pixel).
+    */
+   public final boolean moveTowardPosition(int targetX, int targetY, int speed) {
+      int distance = approxDistance(targetX - this.xFixed, targetY - this.yFixed);
+      int step;
+      if ((step = Math.abs(speed)) > distance) {
+         step = distance;
       }
 
-      if (var4 >> 8 == 0) {
+      if (distance >> 8 == 0) {
          return true;
-      } else if (var5 == 0) {
-         if (this.xFixed == var1 && this.yFixed == var2) {
+      } else if (step == 0) {
+         if (this.xFixed == targetX && this.yFixed == targetY) {
              return true;
          } else {
              return false;
          }
       } else {
-         int var6 = var5 * (var1 - this.xFixed >> 8) / (var4 >> 8);
-         int var7 = var5 * (var2 - this.yFixed >> 8) / (var4 >> 8);
-         if (var6 == 0) {
-            this.xFixed = var1;
+         int stepX = step * (targetX - this.xFixed >> 8) / (distance >> 8);
+         int stepY = step * (targetY - this.yFixed >> 8) / (distance >> 8);
+         if (stepX == 0) {
+            this.xFixed = targetX;
          }
 
-         if (var7 == 0) {
-            this.yFixed = var2;
+         if (stepY == 0) {
+            this.yFixed = targetY;
          }
 
-         int var8 = var6 + this.xFixed;
-         int var9 = var7 + this.yFixed;
-         if (this.xFixed <= var1 != var8 <= var1) {
-            var8 = var1;
+         int newX = stepX + this.xFixed;
+         int newY = stepY + this.yFixed;
+         if (this.xFixed <= targetX != newX <= targetX) {
+            newX = targetX;
          }
 
-         if (this.yFixed <= var2 != var9 <= var2) {
-            var9 = var2;
+         if (this.yFixed <= targetY != newY <= targetY) {
+            newY = targetY;
          }
 
-         this.xFixed = var8;
-         this.yFixed = var9;
-         if (var8 >> 8 == var1 >> 8 && var9 >> 8 == var2 >> 8) {
+         this.xFixed = newX;
+         this.yFixed = newY;
+         if (newX >> 8 == targetX >> 8 && newY >> 8 == targetY >> 8) {
              return true;
          } else {
              return false;
@@ -3525,48 +3659,69 @@ public class Actor extends Entity {
       }
    }
 
-   public final boolean overlapsActorWithVerticalAdjustment(Actor var1, boolean var2) {
-       ((Actor) var1).writeWorldBoundsToScratch(0);
+   /**
+    * Returns true if the boxes overlap. With useOtherVelocity, other's box is first stretched
+    * downward by its velY; otherwise its bottom is moved to one pixel above this actor's
+    * bottom.
+    */
+   public final boolean overlapsActorWithVerticalAdjustment(Actor other, boolean useOtherVelocity) {
+       ((Actor) other).writeWorldBoundsToScratch(0);
        this.writeWorldBoundsToScratch(4);
-       if (var2) {
-           scratchInts[3] += var1.velY;
+       if (useOtherVelocity) {
+           scratchInts[3] += other.velY;
        } else {
            scratchInts[3] = this.yFixed + this.bbox[3] - 256;
        }
        return rectsOverlapScratch(scratchInts, 0, scratchInts, 4);
    }
 
-   private boolean overlapsActorBounds(Actor var1, boolean var2) {
-      ((Actor)var1).writeWorldBoundsToScratch(0);
+   /**
+    * Returns true if the world bounding boxes of this actor and other overlap. The flag is not
+    * used.
+    */
+   private boolean overlapsActorBounds(Actor other, boolean unused) {
+      ((Actor)other).writeWorldBoundsToScratch(0);
       this.writeWorldBoundsToScratch(4);
       return rectsOverlapScratch(scratchInts, 0, scratchInts, 4);
    }
 
-   private void writeWorldBoundsToScratch(int var1) {
+   /**
+    * Writes this actor's world bounding box to scratchInts[offset .. offset+3] (type 47 keeps
+    * world bounds in bbox already).
+    */
+   private void writeWorldBoundsToScratch(int offset) {
       if (this.type == 47) {
-         scratchInts[var1] = this.bbox[0];
-         scratchInts[var1 + 1] = this.bbox[1];
-         scratchInts[var1 + 2] = this.bbox[2];
-         scratchInts[var1 + 3] = this.bbox[3];
+         scratchInts[offset] = this.bbox[0];
+         scratchInts[offset + 1] = this.bbox[1];
+         scratchInts[offset + 2] = this.bbox[2];
+         scratchInts[offset + 3] = this.bbox[3];
          return;
       } else {
-         scratchInts[var1] = this.xFixed + this.bbox[0];
-         scratchInts[var1 + 1] = this.yFixed + this.bbox[1];
-         scratchInts[var1 + 2] = this.xFixed + this.bbox[2];
-         scratchInts[var1 + 3] = this.yFixed + this.bbox[3];
+         scratchInts[offset] = this.xFixed + this.bbox[0];
+         scratchInts[offset + 1] = this.yFixed + this.bbox[1];
+         scratchInts[offset + 2] = this.xFixed + this.bbox[2];
+         scratchInts[offset + 3] = this.yFixed + this.bbox[3];
       }
    }
 
+   /**
+    * Reads the collision tiles along the edges the actor is moving into and stores them in
+    * tileCollisionResults: row TILE_ROW_WALL (the leading side when velX != 0),
+    * TILE_ROW_VERTICAL (below when falling, above when rising) and TILE_ROW_GROUND (below the
+    * feet, always with TILE_TEST_GROUND). Element 0 of a row is a summary: the number of tiles
+    * read, plus TILE_HIT_SOLID / TILE_HIT_PLATFORM, or 0 if every tile was empty; elements 1..
+    * hold the tile codes (0 empty, 1 solid, 2 platform that is solid only from above).
+    */
    public final void sampleTileCollisions() {
-      byte var1 = -1;
-      byte var2 = -1;
+      byte downRow = -1;
+      byte groundRow = -1;
       if (this.tileCollisionResults == null) {
          return;
       }
 
-      for (int var3 = 0; var3 < 3; var3++) {
-         for (int var4 = 0; var4 < 8; var4++) {
-            this.tileCollisionResults[var3][var4] = 0;
+      for (int row = 0; row < 3; row++) {
+         for (int col = 0; col < 8; col++) {
+            this.tileCollisionResults[row][col] = 0;
          }
       }
 
@@ -3574,144 +3729,152 @@ public class Actor extends Entity {
          return;
       }
 
-      if ((this.tileCollisionFlags & 2) != 0 && this.velY > 0) {
-         var1 = 1;
+      if ((this.tileCollisionFlags & TILE_TEST_VERTICAL) != 0 && this.velY > 0) {
+         downRow = TILE_ROW_VERTICAL;
       }
 
-      if ((this.tileCollisionFlags & 4) != 0) {
-         var2 = 2;
+      if ((this.tileCollisionFlags & TILE_TEST_GROUND) != 0) {
+         groundRow = TILE_ROW_GROUND;
       }
 
-      if (var1 >= 0 || var2 >= 0) {
-         int var5 = 0;
-         boolean var6 = true;
-         int var7 = 0;
-         short var8 = 256;
+      if (downRow >= 0 || groundRow >= 0) {
+         int count = 0;
+         boolean allEmpty = true;
+         int hitBits = 0;
+         short probeDepth = 256;
          if (this.type == TYPE_PLAYER && this.state == 0 && this.velY == 0) {
-            var8 = 1024;
+            probeDepth = 1024;
          }
 
-         int var9 = (this.yFixed + this.bbox[3] + var8 >> 8) / 16;
-         int var10 = (this.xFixed + this.bbox[0] >> 8) / 16;
-         int var11 = (this.xFixed + this.bbox[2] + 4096 - 256 >> 8) / 16;
-         if (var10 == var11 && this.bbox[0] != this.bbox[2]) {
-            var11++;
+         int tileY = (this.yFixed + this.bbox[3] + probeDepth >> 8) / 16;
+         int firstTileX = (this.xFixed + this.bbox[0] >> 8) / 16;
+         int endTileX = (this.xFixed + this.bbox[2] + 4096 - 256 >> 8) / 16;
+         if (firstTileX == endTileX && this.bbox[0] != this.bbox[2]) {
+            endTileX++;
          }
 
-         for (int var12 = var10; var12 < var11; var12++) {
-            int var13 = Game.getCollisionTileCode(var12, var9);
-            if (var5 + 1 >= 8) {
-               var5 = 1 / 0;
+         for (int tileX = firstTileX; tileX < endTileX; tileX++) {
+            int code = Game.getCollisionTileCode(tileX, tileY);
+            if (count + 1 >= 8) {
+               // ORIGINAL BEHAVIOR: deliberately throws (more tiles than the results row holds).
+               count = 1 / 0;
             }
 
-            var5++;
-            if (var1 >= 0) {
-               this.tileCollisionResults[var1][var5] = (byte)var13;
+            count++;
+            if (downRow >= 0) {
+               this.tileCollisionResults[downRow][count] = (byte)code;
             }
 
-            if (var2 >= 0) {
-               this.tileCollisionResults[var2][var5] = (byte)var13;
+            if (groundRow >= 0) {
+               this.tileCollisionResults[groundRow][count] = (byte)code;
             }
 
-            if (var13 != 0) {
-               var6 = false;
-               if (var13 == 1) {
-                  var7 |= 16;
-               } else if (var13 == 2) {
-                  var7 |= 32;
+            if (code != 0) {
+               allEmpty = false;
+               if (code == 1) {
+                  hitBits |= TILE_HIT_SOLID;
+               } else if (code == 2) {
+                  hitBits |= TILE_HIT_PLATFORM;
                }
             }
          }
 
-         int var14 = var5 | var7;
-         if (var6) {
-            var14 = 0;
+         int summary = count | hitBits;
+         if (allEmpty) {
+            summary = 0;
          }
 
-         if (var1 >= 0) {
-            this.tileCollisionResults[var1][0] = (byte)var14;
+         if (downRow >= 0) {
+            this.tileCollisionResults[downRow][0] = (byte)summary;
          }
 
-         if (var2 >= 0) {
-            this.tileCollisionResults[var2][0] = (byte)var14;
+         if (groundRow >= 0) {
+            this.tileCollisionResults[groundRow][0] = (byte)summary;
          }
       }
 
-      if ((this.tileCollisionFlags & 2) != 0 && this.velY < 0) {
-         int var15 = 0;
-         boolean var16 = true;
-         int var17 = 0;
-         int var18 = (this.yFixed + this.bbox[1] - 256 >> 8) / 16;
-         int var19 = (this.xFixed + this.bbox[0] >> 8) / 16;
-         int var20 = (this.xFixed + this.bbox[2] + 4096 - 256 >> 8) / 16;
-         if (var19 == var20 && this.bbox[0] != this.bbox[2]) {
-            var20++;
+      if ((this.tileCollisionFlags & TILE_TEST_VERTICAL) != 0 && this.velY < 0) {
+         int upCount = 0;
+         boolean upAllEmpty = true;
+         int upHitBits = 0;
+         int upTileY = (this.yFixed + this.bbox[1] - 256 >> 8) / 16;
+         int upFirstTileX = (this.xFixed + this.bbox[0] >> 8) / 16;
+         int upEndTileX = (this.xFixed + this.bbox[2] + 4096 - 256 >> 8) / 16;
+         if (upFirstTileX == upEndTileX && this.bbox[0] != this.bbox[2]) {
+            upEndTileX++;
          }
 
-         for (int var21 = var19; var21 < var20; var21++) {
-            int var22 = Game.getCollisionTileCode(var21, var18);
-            this.tileCollisionResults[1][++var15] = (byte)var22;
-            if (var22 != 0) {
-               var16 = false;
-               if (var22 == 1) {
-                  var17 |= 16;
+         for (int upTileX = upFirstTileX; upTileX < upEndTileX; upTileX++) {
+            int upCode = Game.getCollisionTileCode(upTileX, upTileY);
+            this.tileCollisionResults[TILE_ROW_VERTICAL][++upCount] = (byte)upCode;
+            if (upCode != 0) {
+               upAllEmpty = false;
+               if (upCode == 1) {
+                  upHitBits |= TILE_HIT_SOLID;
                }
             }
          }
 
-         int var23 = var15 | var17;
-         if (var16) {
-            var23 = 0;
+         int upSummary = upCount | upHitBits;
+         if (upAllEmpty) {
+            upSummary = 0;
          }
 
-         this.tileCollisionResults[1][0] = (byte)var23;
+         this.tileCollisionResults[TILE_ROW_VERTICAL][0] = (byte)upSummary;
       }
 
-      if ((this.tileCollisionFlags & 1) != 0 && this.velX != 0) {
-         int var24 = 0;
-         boolean var25 = true;
-         int var26 = 0;
-         int var27;
+      if ((this.tileCollisionFlags & TILE_TEST_WALLS) != 0 && this.velX != 0) {
+         int wallCount = 0;
+         boolean wallAllEmpty = true;
+         int wallHitBits = 0;
+         int wallTileX;
          if (this.velX > 0) {
-            var27 = (this.xFixed + this.bbox[2] + 256 >> 8) / 16;
+            wallTileX = (this.xFixed + this.bbox[2] + 256 >> 8) / 16;
          } else {
-            int var28;
-            var27 = (var28 = this.xFixed + this.bbox[0] - 256 >> 8) / 16;
-            if (var28 < 0 && var27 == 0) {
-               var27 = -1;
+            int wallEdgeX;
+            wallTileX = (wallEdgeX = this.xFixed + this.bbox[0] - 256 >> 8) / 16;
+            if (wallEdgeX < 0 && wallTileX == 0) {
+               wallTileX = -1;
             }
          }
 
-         int var29 = (this.yFixed + this.bbox[1] >> 8) / 16;
-         int var30 = (this.yFixed + this.bbox[3] + 4096 - 256 >> 8) / 16;
-         if (var29 == var30 && this.bbox[1] != this.bbox[3]) {
-            var30++;
+         int firstTileY = (this.yFixed + this.bbox[1] >> 8) / 16;
+         int endTileY = (this.yFixed + this.bbox[3] + 4096 - 256 >> 8) / 16;
+         if (firstTileY == endTileY && this.bbox[1] != this.bbox[3]) {
+            endTileY++;
          }
 
-         for (int var31 = var29; var31 < var30; var31++) {
-            int var32 = Game.getCollisionTileCode(var27, var31);
-            if (var24 + 1 >= 8) {
-               var24 = 1 / 0;
+         for (int wallTileY = firstTileY; wallTileY < endTileY; wallTileY++) {
+            int wallCode = Game.getCollisionTileCode(wallTileX, wallTileY);
+            if (wallCount + 1 >= 8) {
+               // ORIGINAL BEHAVIOR: deliberately throws (more tiles than the results row holds).
+               wallCount = 1 / 0;
             }
 
-            this.tileCollisionResults[0][++var24] = (byte)var32;
-            if (var32 != 0) {
-               var25 = false;
-               if (var32 == 1) {
-                  var26 |= 16;
+            this.tileCollisionResults[TILE_ROW_WALL][++wallCount] = (byte)wallCode;
+            if (wallCode != 0) {
+               wallAllEmpty = false;
+               if (wallCode == 1) {
+                  wallHitBits |= TILE_HIT_SOLID;
                }
             }
          }
 
-         int var33 = var24 | var26;
-         if (var25) {
-            var33 = 0;
+         int wallSummary = wallCount | wallHitBits;
+         if (wallAllEmpty) {
+            wallSummary = 0;
          }
 
-         this.tileCollisionResults[0][0] = (byte)var33;
+         this.tileCollisionResults[TILE_ROW_WALL][0] = (byte)wallSummary;
       }
    }
 
+   /**
+    * Moves the actor by (velX, velY) in steps of at most 15 pixels, sampling and resolving tile
+    * collisions after each step. Path followers move along their path instead; the player may
+    * also latch onto a path. Platforms with FLAG_CARRIES_PLAYER drag an attached player along.
+    * Guarded against re-entry by isUpdatingMotion.
+    */
    public final void moveWithCollisionChecks() {
       if (this.isUpdatingMotion) {
          return;
@@ -3729,124 +3892,124 @@ public class Actor extends Entity {
             this.isUpdatingMotion = false;
             return;
          }
-      } else if (this.pathIndex >= 0 && (super.drawFlags & 2048) != 0) {
+      } else if (this.pathIndex >= 0 && (super.drawFlags & DRAW_FOLLOWS_PATH) != 0) {
          this.advanceAlongPath(this.pathSpeedFixed, 0);
          this.isUpdatingMotion = false;
          return;
       }
 
-      if (this.velX == 0 && this.velY == 0 && (this.tileCollisionFlags & 4) == 0) {
+      if (this.velX == 0 && this.velY == 0 && (this.tileCollisionFlags & TILE_TEST_GROUND) == 0) {
          this.isUpdatingMotion = false;
          return;
       }
 
-      int var3 = 0;
-      int var4 = 0;
-      var3 = this.velX;
-      var4 = this.velY;
-      int var5;
-      if ((var5 = Math.abs(var3)) < Math.abs(var4)) {
-         var5 = Math.abs(var4);
+      int remainingX = 0;
+      int remainingY = 0;
+      remainingX = this.velX;
+      remainingY = this.velY;
+      int maxComponent;
+      if ((maxComponent = Math.abs(remainingX)) < Math.abs(remainingY)) {
+         maxComponent = Math.abs(remainingY);
       }
 
-      short var6 = 3840;
-      short var7 = 3840;
-      int var8 = var5 / 3840;
-      int var9 = this.xFixed;
-      int var10 = this.yFixed;
-      int var11 = var9;
+      short stepSizeX = 3840;
+      short stepSizeY = 3840;
+      int stepCount = maxComponent / 3840;
+      int lastX = this.xFixed;
+      int lastY = this.yFixed;
+      int startX = lastX;
       if (this.type == TYPE_PLAYER) {
          if (player.tryAttachToPath()) {
-            var8 = -1;
+            stepCount = -1;
             Player.excludedPathSegmentKey = -1;
          } else {
             Player.excludedPathSegmentKey |= 65535;
          }
 
-         if (var8 < 0) {
+         if (stepCount < 0) {
             this.isUpdatingMotion = false;
             return;
          }
       }
 
-      int var13;
-      int var14;
-      for (int var12 = 0; var12 < var8 + 1; var12++) {
-         var13 = var6;
-         if (var3 < 0) {
-            var13 = -var6;
+      int stepX;
+      int stepY;
+      for (int i = 0; i < stepCount + 1; i++) {
+         stepX = stepSizeX;
+         if (remainingX < 0) {
+            stepX = -stepSizeX;
          }
 
-         if (Math.abs(var3) < Math.abs(var13)) {
-            var13 = var3;
+         if (Math.abs(remainingX) < Math.abs(stepX)) {
+            stepX = remainingX;
          }
 
-         var3 -= var13;
-         this.xFixed += var13;
-         var14 = var7;
-         if (var4 < 0) {
-            var14 = -var7;
+         remainingX -= stepX;
+         this.xFixed += stepX;
+         stepY = stepSizeY;
+         if (remainingY < 0) {
+            stepY = -stepSizeY;
          }
 
-         if (Math.abs(var4) < Math.abs(var14)) {
-            var14 = var4;
+         if (Math.abs(remainingY) < Math.abs(stepY)) {
+            stepY = remainingY;
          }
 
-         var4 -= var14;
-         this.yFixed += var14;
+         remainingY -= stepY;
+         this.yFixed += stepY;
          this.sampleTileCollisions();
          if (this.type == TYPE_PLAYER) {
             if (!player.resolveMovementStep()) {
                break;
             }
          } else {
-            if ((super.drawFlags & 2048) != 0 && this.tryAttachToPath()) {
+            if ((super.drawFlags & DRAW_FOLLOWS_PATH) != 0 && this.tryAttachToPath()) {
                break;
             }
 
             this.resolveTileCollisions();
             if ((this.flags & 1024) != 0 && player.attachedActor == this) {
-               player.xFixed += (this.xFixed - var9);
-               player.yFixed += (this.yFixed - var10);
+               player.xFixed += (this.xFixed - lastX);
+               player.yFixed += (this.yFixed - lastY);
             }
          }
 
          if (this.velX == 0) {
-            var3 = 0;
-            var6 = 0;
+            remainingX = 0;
+            stepSizeX = 0;
          }
 
          if (this.velY == 0) {
-            var4 = 0;
-            var7 = 0;
+            remainingY = 0;
+            stepSizeY = 0;
          }
 
-         if (var3 == 0 && var4 == 0) {
+         if (remainingX == 0 && remainingY == 0) {
             break;
          }
 
-         var9 = this.xFixed;
-         var10 = this.yFixed;
+         lastX = this.xFixed;
+         lastY = this.yFixed;
       }
 
-      if (this.xFixed != var11 && this.type == TYPE_PLAYER) {
+      if (this.xFixed != startX && this.type == TYPE_PLAYER) {
          collisionProbeActor.copyCollisionStateFrom(this);
          collisionProbeActor.tileCollisionFlags = 33;
-         collisionProbeActor.velX = collisionProbeActor.xFixed - var11;
-         int var15 = 256;
+         collisionProbeActor.velX = collisionProbeActor.xFixed - startX;
+         int nudge = 256;
          if (256 > Math.abs(collisionProbeActor.velX)) {
-            var15 = Math.abs(collisionProbeActor.velX);
+            nudge = Math.abs(collisionProbeActor.velX);
          }
 
-         int var16;
-         int var17 = -((var16 = collisionProbeActor.velX) < 0 ? -1 : (var16 > 0 ? 1 : 0)) * var15;
-         collisionProbeActor.xFixed += var17;
-         int var18 = collisionProbeActor.xFixed;
+         int probeVelX;
+         int nudgeX = -((probeVelX = collisionProbeActor.velX) < 0 ? -1 : (probeVelX > 0 ? 1 : 0)) * nudge;
+         collisionProbeActor.xFixed += nudgeX;
+         int nudgedX = collisionProbeActor.xFixed;
          collisionProbeActor.velY = 0;
          collisionProbeActor.pathIndex = -1;
          collisionProbeActor.sampleTileCollisions();
          collisionProbeActor.resolveTileCollisions();
-         if (var18 != collisionProbeActor.xFixed) {
+         if (nudgedX != collisionProbeActor.xFixed) {
             this.xFixed = collisionProbeActor.xFixed;
          }
       }
@@ -3854,73 +4017,80 @@ public class Actor extends Entity {
       this.isUpdatingMotion = false;
    }
 
-   public final int advanceAlongPath(int var1, int var2) {
-      int var3 = this.pathXFixed;
-      int var4 = this.pathYFixed;
-      int var5 = this.xFixed;
-      int var6 = this.yFixed;
-      int var7 = 0;
-      if (var1 <= 0 || this.pathIndex < 0) {
+   /**
+    * Moves the actor distance (8.8 fixed point) along its current path, in small steps. When it
+    * passes the end of a segment it moves to the next one, recalculating speed for the slope,
+    * and recurses with the leftover distance. When it leaves the path: endMode 0 or 1 lets it
+    * drop off the path; with bits 2 or 4 it snaps to the nearest endpoint (bit 4 keeps the
+    * direction) and endMode is returned. Returns 0 otherwise.
+    */
+   public final int advanceAlongPath(int distance, int endMode) {
+      int startPathX = this.pathXFixed;
+      int startPathY = this.pathYFixed;
+      int startX = this.xFixed;
+      int startY = this.yFixed;
+      int result = 0;
+      if (distance <= 0 || this.pathIndex < 0) {
          return 0;
       } else {
-         writePositionAlongSegment(this.pathXFixed, this.pathYFixed, var1, this.pathIndex, this.pathSegmentIndex, this.pathForward);
-         int var8 = scratchInts[0] - this.pathXFixed;
-         int var9 = scratchInts[1] - this.pathYFixed;
-         this.velX = var8;
-         this.velY = var9;
-         int var10 = this.velX;
-         int var11 = this.velY;
-         byte var12 = 2;
-         int var13;
-         if ((var13 = Math.max(Math.abs(var8), Math.abs(var9)) >> 8) > 16) {
-            var12 = 8;
-         } else if (var13 > 32) {
-            var12 = 16;
-         } else if (var13 > 64) {
-            var12 = 32;
+         writePositionAlongSegment(this.pathXFixed, this.pathYFixed, distance, this.pathIndex, this.pathSegmentIndex, this.pathForward);
+         int remainingX = scratchInts[0] - this.pathXFixed;
+         int remainingY = scratchInts[1] - this.pathYFixed;
+         this.velX = remainingX;
+         this.velY = remainingY;
+         int expectedVelX = this.velX;
+         int expectedVelY = this.velY;
+         byte stepDivisor = 2;
+         int maxPixels;
+         if ((maxPixels = Math.max(Math.abs(remainingX), Math.abs(remainingY)) >> 8) > 16) {
+            stepDivisor = 8;
+         } else if (maxPixels > 32) {
+            stepDivisor = 16;
+         } else if (maxPixels > 64) {
+            stepDivisor = 32;
          }
 
-         int var14 = Math.abs(var8 / var12);
-         int var15 = Math.abs(var9 / var12);
-         if (var14 == 0) {
-            var8 = 0;
+         int stepSizeX = Math.abs(remainingX / stepDivisor);
+         int stepSizeY = Math.abs(remainingY / stepDivisor);
+         if (stepSizeX == 0) {
+            remainingX = 0;
          }
 
-         if (var15 == 0) {
-            var9 = 0;
+         if (stepSizeY == 0) {
+            remainingY = 0;
          }
 
-         if (var14 == 0 && var15 == 0) {
+         if (stepSizeX == 0 && stepSizeY == 0) {
             return 0;
          } else {
-            int var16;
-            int var17;
-            while (var8 != 0 || var9 != 0) {
-               var16 = var14;
-               if (var8 < 0) {
-                  var16 = -var14;
+            int stepX;
+            int stepY;
+            while (remainingX != 0 || remainingY != 0) {
+               stepX = stepSizeX;
+               if (remainingX < 0) {
+                  stepX = -stepSizeX;
                }
 
-               if (Math.abs(var8) < Math.abs(var16)) {
-                  var16 = var8;
+               if (Math.abs(remainingX) < Math.abs(stepX)) {
+                  stepX = remainingX;
                }
 
-               var8 -= var16;
-               this.xFixed += var16;
-               this.pathXFixed += var16;
-               var17 = var15;
-               if (var9 < 0) {
-                  var17 = -var15;
+               remainingX -= stepX;
+               this.xFixed += stepX;
+               this.pathXFixed += stepX;
+               stepY = stepSizeY;
+               if (remainingY < 0) {
+                  stepY = -stepSizeY;
                }
 
-               if (Math.abs(var9) < Math.abs(var17)) {
-                  var17 = var9;
+               if (Math.abs(remainingY) < Math.abs(stepY)) {
+                  stepY = remainingY;
                }
 
-               var9 -= var17;
-               this.yFixed += var17;
-               this.pathYFixed += var17;
-               if (tryAdvancePathSegment(this.pathXFixed, this.pathYFixed, this.pathIndex, this.pathSegmentIndex, this.pathForward, (var2 & 1) != 0)) {
+               remainingY -= stepY;
+               this.yFixed += stepY;
+               this.pathYFixed += stepY;
+               if (tryAdvancePathSegment(this.pathXFixed, this.pathYFixed, this.pathIndex, this.pathSegmentIndex, this.pathForward, (endMode & 1) != 0)) {
                   if (this.type != TYPE_PLAYER || !player.hasCurrentSegmentFlag256() && !player.hasNextSegmentFlag256()) {
                      this.pathSpeedFixed = adjustSpeedForSegmentTransition(this.pathIndex, this.pathSegmentIndex, this.pathSpeedFixed, this.pathForward);
                   }
@@ -3948,15 +4118,15 @@ public class Actor extends Entity {
                   this.pathYFixed = scratchInts[2];
                   this.xFixed = this.pathXFixed;
                   this.yFixed = this.pathYFixed;
-                  int var19 = var1 - approxDistance(var3 - this.pathXFixed, var4 - this.pathYFixed) + this.pathSlopeAccelerationFixed;
+                  int leftover = distance - approxDistance(startPathX - this.pathXFixed, startPathY - this.pathYFixed) + this.pathSlopeAccelerationFixed;
                   if ((this.flags & 1024) != 0 && player.attachedActor == this) {
-                     player.xFixed += (this.xFixed - var5);
-                     player.yFixed += (this.yFixed - var6);
+                     player.xFixed += (this.xFixed - startX);
+                     player.yFixed += (this.yFixed - startY);
                   }
 
-                  int var20 = this.advanceAlongPath(var19, var2);
+                  int nestedResult = this.advanceAlongPath(leftover, endMode);
                   this.clearPathOnModeOne(2);
-                  return var20;
+                  return nestedResult;
                }
 
                if ((this.tileCollisionFlags & 3) != 0) {
@@ -3968,11 +4138,11 @@ public class Actor extends Entity {
                   }
                }
 
-               if (var10 != this.velX || var11 != this.velY) {
-                  this.xFixed -= var16;
-                  this.pathXFixed -= var16;
-                  this.yFixed -= var17;
-                  this.pathYFixed -= var17;
+               if (expectedVelX != this.velX || expectedVelY != this.velY) {
+                  this.xFixed -= stepX;
+                  this.pathXFixed -= stepX;
+                  this.yFixed -= stepY;
+                  this.pathYFixed -= stepY;
                   this.pathSpeedFixed = 0;
                   break;
                }
@@ -3982,16 +4152,16 @@ public class Actor extends Entity {
                      break;
                   }
                } else if (!isWithinSegmentBounds(this.pathXFixed, this.pathYFixed, this.pathIndex, this.pathSegmentIndex)) {
-                  if ((var2 & 6) != 0) {
-                     boolean var21 = this.pathForward;
+                  if ((endMode & 6) != 0) {
+                     boolean wasForward = this.pathForward;
                      this.attachToNearestPathEndpoint(this.pathIndex);
                      this.xFixed = this.pathXFixed;
                      this.yFixed = this.pathYFixed;
-                     if ((var2 & 4) != 0) {
-                        this.pathForward = var21;
+                     if ((endMode & 4) != 0) {
+                        this.pathForward = wasForward;
                      }
 
-                     var7 = var2;
+                     result = endMode;
                   } else {
                      this.clearPathOnModeOne(1);
                   }
@@ -4000,27 +4170,32 @@ public class Actor extends Entity {
             }
 
             if ((this.flags & 1024) != 0 && player.attachedActor == this) {
-               player.xFixed += (this.xFixed - var5);
-               player.yFixed += (this.yFixed - var6);
+               player.xFixed += (this.xFixed - startX);
+               player.yFixed += (this.yFixed - startY);
             }
 
-            return var7;
+            return result;
          }
       }
    }
 
-   public final void setFacingRelativeSpeed(int var1, boolean var2) {
+   /**
+    * Sets the speed in the facing direction (forward=true) or against it: path speed on a path,
+    * otherwise velX.
+    */
+   public final void setFacingRelativeSpeed(int speed, boolean forward) {
       if (this.pathIndex < 0) {
-         this.velX = var1;
-         if (var2 && (super.drawFlags & DRAW_FLIP_X) != 0 || !var2 && (super.drawFlags & DRAW_FLIP_X) == 0) {
-            this.velX = -var1;
+         this.velX = speed;
+         if (forward && (super.drawFlags & DRAW_FLIP_X) != 0 || !forward && (super.drawFlags & DRAW_FLIP_X) == 0) {
+            this.velX = -speed;
             return;
          }
       } else {
-         this.pathSpeedFixed = var1;
+         this.pathSpeedFixed = speed;
       }
    }
 
+   /** Returns velX, or the path speed signed by the path direction when on a path. */
    public final int getSignedSpeed() {
       if (this.pathIndex < 0) {
          return this.velX;
@@ -4033,8 +4208,9 @@ public class Actor extends Entity {
       }
    }
 
-   private void clearPathOnModeOne(int var1) {
-      if (var1 == 1) {
+   /** Leaves the path when mode is 1 (other modes do nothing). */
+   private void clearPathOnModeOne(int mode) {
+      if (mode == 1) {
          this.pathIndex = -1;
       }
    }
