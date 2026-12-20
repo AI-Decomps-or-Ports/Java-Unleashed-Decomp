@@ -5612,37 +5612,38 @@ public class Actor extends Entity {
       int var7 = this.params[0] % 10;
 
       for (int var8 = 0; var8 < 3; var8++) {
-         if (var7 != 0 && var7 != 3) {
-            if (var7 != 4 && var7 != 1) {
-               if ((var7 == 5 || var7 == 2) && this.params[var8 + 1] >= 0) {
-                  if (var1[var8] == null || var1[var8].isActivated()) {
-                     var4 = false;
-                     break;
-                  }
-
+         if (var7 == 0 || var7 == 3) {
+            if (this.params[var8 + 1] >= 0) {
+               if (var1[var8] == null || var1[var8].z()) {
                   var4 = true;
-               }
-            } else if (this.params[var8 + 1] >= 0) {
-               if (var1[var8] == null || !var1[var8].isActivated()) {
+               } else {
                   var4 = false;
                   break;
                }
-
-               var4 = true;
             }
-         } else if (this.params[var8 + 1] >= 0) {
-            if (var1[var8] != null && !var1[var8].z()) {
+         } else if (var7 == 4 || var7 == 1) {
+            if (this.params[var8 + 1] >= 0) {
+               if (var1[var8] != null && var1[var8].isActivated()) {
+                  var4 = true;
+               } else {
+                  var4 = false;
+                  break;
+               }
+            }
+         } else if ((var7 == 5 || var7 == 2) && this.params[var8 + 1] >= 0) {
+            if (var1[var8] != null && !var1[var8].isActivated()) {
+               var4 = true;
+            } else {
                var4 = false;
                break;
             }
-
-            var4 = true;
          }
       }
 
       if (var4) {
+         int var9;
          if (var6) {
-            for (int var9 = 0; var9 < 3; var9++) {
+            for (var9 = 0; var9 < 3; var9++) {
                var2[var9] = Game.findLevelActorById(this.params[var9 + 4]);
                if (var2[var9] != null) {
                   if (var5) {
