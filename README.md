@@ -145,7 +145,7 @@ containing AI-produced changes carry an `AI-assisted:` trailer naming the model.
 
 ### What I did
 
-I directed the project, reviewed the work, and tested it on real devices.
+I directed the project, reviewed the work, and decided what goes public.
 
 ### How correctness is checked
 
