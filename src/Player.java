@@ -1,6 +1,6 @@
 final class Player extends Actor {
-   // Units: positions and speeds are fixed point with 8 fractional bits (256 = 1 pixel, or 1 pixel
-   // per frame for a speed); one tile is 16 pixels (4096). Speeds are in those units per update.
+   // Units: positions and speeds are fixed point with 8 fractional bits (256 = 1 pixel); one tile is
+   // 16 pixels (4096). A speed is the distance added each time Actor's movement code moves the player.
 
    // ---- Player states (Actor.state) ----
    /** State: on the ground, not following a path. */
@@ -47,7 +47,7 @@ final class Player extends Actor {
    private static final int AIR_HOMING_READY = 1024;
    /** Airborne stateArg bit: a homing attack is under way toward params[P_HOMING_TARGET_X/Y]. */
    private static final int AIR_HOMING = 2048;
-   /** Airborne stateArg bit: weak air control while moving up (set by other actors). */
+   /** Airborne stateArg bit: weak air control while moving up. Not set in this class. */
    private static final int AIR_WEAK_RISE_CONTROL = 16384;
    /** Airborne stateArg bit: inside a level region; probably water (lower gravity, splash, air timer). */
    private static final int AIR_IN_WATER = 32768;
