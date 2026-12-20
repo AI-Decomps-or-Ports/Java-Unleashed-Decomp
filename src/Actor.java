@@ -5755,14 +5755,15 @@ public class Actor extends Entity {
    }
 
    private void updateParallaxPosition() {
+      // The vertical parallax factor is 0 in the original (cameraY * 0).
       this.setAnimationFromParams();
       if (Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles > (Game.mapHeightTiles << 4) - Game.viewWidth) {
          this.xFixed = this.params[2] - ((Game.mapHeightTiles << 4) - Game.viewWidth) + Game.cameraX << 8;
-         this.yFixed = this.params[3] - 0 / Game.layerHeightTiles + Game.cameraY << 8;
+         this.yFixed = this.params[3] - Game.cameraY * 0 / Game.layerHeightTiles + Game.cameraY << 8;
          return;
       } else {
          this.xFixed = this.params[2] - Game.cameraX * Game.mapHeightTiles / Game.mapWidthTiles + Game.cameraX << 8;
-         this.yFixed = this.params[3] - 0 / Game.layerHeightTiles + Game.cameraY << 8;
+         this.yFixed = this.params[3] - Game.cameraY * 0 / Game.layerHeightTiles + Game.cameraY << 8;
       }
    }
 
