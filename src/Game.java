@@ -2510,14 +2510,14 @@ public final class Game extends GameLib implements Constants {
 
       for (int var5 = 0; var5 < 200; var5++) {
          int var6;
-         if ((var6 = var3.indexOf(var2)) == -1) {
+         if ((var6 = var3.indexOf(var2)) != -1) {
+            String var7 = var3.substring(0, var6);
+            var3 = var3.substring(var6 + 1);
+            var1[var4++] = var7;
+         } else {
             var1[var4++] = var3;
             break;
          }
-
-         String var7 = var3.substring(0, var6);
-         var3 = var3.substring(var6 + 1);
-         var1[var4++] = var7;
       }
 
       String[] var8 = new String[var4];
@@ -5065,7 +5065,7 @@ public final class Game extends GameLib implements Constants {
             taskEndOffset = GameLib.readShortLE(levelTaskData, taskStartOffset)
          ) {
             taskScanIndex++;
-            taskStartOffset = taskStartOffset + 2 + taskEndOffset;
+            taskStartOffset += 2 + taskEndOffset;
          }
 
          taskStartOffset += 2;
@@ -5651,11 +5651,7 @@ public final class Game extends GameLib implements Constants {
       }
 
       timedIdSlots = var2;
-      if (var3 != timedIdSlots.length) {
-         timedIdSlots[var3][0] = var0;
-         timedIdSlots[var3][1] = 3000;
-         return;
-      } else {
+      if (var3 == timedIdSlots.length) {
          int var5 = 0;
 
          for (int var6 = 1; var6 < timedIdSlots.length; var6++) {
@@ -5666,6 +5662,9 @@ public final class Game extends GameLib implements Constants {
          var2[var5][0] = var0;
          var2[var5][1] = 3000;
          timedIdSlots = var2;
+      } else {
+         timedIdSlots[var3][0] = var0;
+         timedIdSlots[var3][1] = 3000;
       }
    }
 
