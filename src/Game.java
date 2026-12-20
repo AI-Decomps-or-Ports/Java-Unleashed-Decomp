@@ -2059,7 +2059,8 @@ public final class Game extends GameLib implements Constants {
       GameLib.setClip(var4, var5, var6, var7);
    }
 
-   // Note on one-line catch clauses (here, in runRewardDisplayPhase and in playGameSound): the
+   // Note on one-line catch clauses (here, in playGameSound, drawLevelAndHud and
+   // runRewardDisplayPhase): the
    // instructions are the same either way, but with the handler body on its own line javac puts a
    // line-number entry inside the handler, and the verify tool counts that entry as a jump
    // target, so it can't tell that the handler's "dup; astore" store is never read. On one line
@@ -2173,318 +2174,342 @@ public final class Game extends GameLib implements Constants {
       fontSprites[0].drawString(GameLib.graphics, var3, var4, var5, 3);
    }
 
+   // "hudValuesDirty == true" below: the original compares the flag with 1 (iconst_1; if_icmpne).
    private static void drawLevelAndHud() {
       if (levelDrawWarmupCounter == 0) {
          levelDrawWarmupCounter = 1;
       }
 
-      if (levelDrawWarmupCounter++ >= 3 || levelDrawWarmupCounter <= 1) {
-         levelDrawWarmupCounter = -1;
-         GameLib.setClip(0, viewOffsetY, viewWidth, viewHeight);
+      if (levelDrawWarmupCounter++ < 3 && levelDrawWarmupCounter > 1) {
+         return;
+      }
 
-         try {
-            boolean var0 = false;
+      levelDrawWarmupCounter = -1;
+      GameLib.setClip(0, viewOffsetY, viewWidth, viewHeight);
 
-            for (int var1 = 0; var1 < actorDrawCount; var1++) {
-               Actor var2 = actorDrawList[var1];
-               if (!var0 && var2.layer > -10) {
-                  Entity.drawLayer(GameLib.graphics, 0, 16, 0);
-                  Entity.drawLayer(GameLib.graphics, 0, 16, 1);
-                  var0 = true;
-               }
+      try {
+         boolean var0 = false;
 
-               var2.drawActor();
-            }
-
-            if (!var0) {
+         for (int var1 = 0; var1 < actorDrawCount; var1++) {
+            Actor var2 = actorDrawList[var1];
+            if (!var0 && var2.layer > -10) {
+               Entity.drawLayer(GameLib.graphics, 0, 16, 0);
                Entity.drawLayer(GameLib.graphics, 0, 16, 1);
+               var0 = true;
             }
 
-            if (isDebugFlagSet(1)) {
-               int var3 = cameraY;
-               int var4 = cameraX;
-               int var5 = cameraX / 16;
-               int var6 = (var3 + viewOffsetY) / 16;
-               int var7 = (var4 + viewWidth) / 16;
-               int var8 = (var3 + viewHeight + viewOffsetY) / 16;
-               int var9 = (var5 << 4) - var4;
+            var2.drawActor();
+         }
 
-               for (int var10 = var5; var10 <= var7; var10++) {
-                  int var11 = (var6 << 4) - var3;
-
-                  for (int var12 = var6; var12 <= var8; var12++) {
-                     int var13 = var11;
-                     int var15 = getCollisionTileCode((var9 + cameraX) / 16, (var13 + cameraY) / 16);
-                     GameLib.graphics.setColor(1613039);
-                     GameLib.graphics.drawRect(var9, var13, 16, 16);
-                     GameLib.graphics.drawString("" + var15, var9 + 8, var13 + 8, 0);
-                     var11 += 16;
-                  }
-
-                  var9 += 16;
-               }
-            }
-         } catch (Exception var45) {
-            var45.printStackTrace();
+         if (!var0) {
+            Entity.drawLayer(GameLib.graphics, 0, 16, 1);
          }
 
          if (isDebugFlagSet(1)) {
-            Actor.drawPathSegments(GameLib.graphics);
+            drawCollisionOverlay(cameraX, cameraY);
+         }
+      } catch (Exception var45) { var45.printStackTrace(); } // one line: see the note above saveProgressRecord
+
+      if (isDebugFlagSet(1)) {
+         Actor.drawPathSegments(GameLib.graphics);
+      }
+
+      GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+      if (!taskDialogVisible && gameState == 13) {
+         hudSprites.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+         if (hudBackgroundDirty) {
+            GameLib.setColor(0);
+            GameLib.fillRect(0, 0, GameLib.getScreenWidth(), viewOffsetY);
+            GameLib.fillRect(0, viewOffsetY + viewHeight, GameLib.getScreenWidth(), GameLib.getScreenHeight() - viewOffsetY - viewHeight);
+            if (Actor.bossActor != null) {
+               hudSprites.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            } else {
+               hudSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            }
+
+            hudBackgroundDirty = false;
          }
 
-         GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-         if (!taskDialogVisible && gameState == 13) {
-            hudSprites.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-            if (hudBackgroundDirty) {
-               GameLib.setColor(0);
-               GameLib.fillRect(0, 0, GameLib.getScreenWidth(), viewOffsetY);
-               GameLib.fillRect(0, viewOffsetY + viewHeight, GameLib.getScreenWidth(), GameLib.getScreenHeight() - viewOffsetY - viewHeight);
-               if (Actor.bossActor != null) {
-                  hudSprites.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               } else {
-                  hudSprites.paintAFrame(GameLib.graphics, 0, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               }
+         if (gameState == 13) {
+            levelElapsedMs = levelElapsedMs + GameLib.frameDeltaMs;
+         }
 
-               hudBackgroundDirty = false;
-            }
+         if (levelElapsedMs > 599000L) {
+            levelElapsedMs = 599000L;
+         }
 
-            if (gameState == 13) {
-               levelElapsedMs = levelElapsedMs + GameLib.frameDeltaMs;
-            }
-
-            if (levelElapsedMs > 599000L) {
-               levelElapsedMs = 599000L;
-            }
-
-            levelTimerText = formatElapsedTime(levelElapsedMs);
+         levelTimerText = formatElapsedTime(levelElapsedMs);
+         GameLib.setColor(5524879);
+         GameLib.fillRect(70, 7, 45, 8);
+         fontSprites[0].drawString(GameLib.graphics, levelTimerText, 70, 7, 0);
+         if (lastHudParam14 != Actor.player.params[14] || hudValuesDirty == true) {
             GameLib.setColor(5524879);
-            GameLib.fillRect(70, 7, 45, 8);
-            fontSprites[0].drawString(GameLib.graphics, levelTimerText, 70, 7, 0);
-            if (lastHudParam14 != Actor.player.params[14] || hudValuesDirty) {
-               GameLib.setColor(5524879);
-               GameLib.fillRect(30, 5, 5, 8);
-               fontSprites[0].drawString(GameLib.graphics, "" + Actor.player.params[14], 30, 5, 0);
-               lastHudParam14 = Actor.player.params[14];
+            GameLib.fillRect(30, 5, 5, 8);
+            fontSprites[0].drawString(GameLib.graphics, "" + Actor.player.params[14], 30, 5, 0);
+            lastHudParam14 = Actor.player.params[14];
+         }
+
+         int var17 = Math.abs(Actor.player.velX >> 8);
+         int var18 = Math.abs(Actor.player.velY >> 8);
+         int var19 = var17 * var17 + var18 * var18;
+         int var20;
+         if (Actor.bossActor == null) {
+            if ((var20 = var19 * 125 / 484) != lastSpeedMeterWidth || hudValuesDirty == true) {
+               hudSprites.paintAFrame(GameLib.graphics, 10, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               GameLib.graphics.setClip(38, 213, var20, 5);
+               hudSprites.paintAFrame(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               lastSpeedMeterWidth = var20;
+            }
+         } else if ((hudBarWidthScratch = var19 * 80 / 484) != lastSpeedMeterWidth || hudValuesDirty == true) {
+            hudSprites.paintAFrame(GameLib.graphics, 13, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            GameLib.graphics.setClip(38, 213, hudBarWidthScratch, 5);
+            hudSprites.paintAFrame(GameLib.graphics, 8, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            lastSpeedMeterWidth = hudBarWidthScratch;
+         }
+
+         if (Actor.player.params[13] >= 999) {
+            Actor.player.params[13] = 999;
+         }
+
+         int[] var21;
+         (var21 = new int[3])[0] = Actor.player.params[13] % 10;
+         var21[1] = Actor.player.params[13] / 10 % 10;
+         var21[2] = Actor.player.params[13] / 100;
+         String var22 = "" + var21[2] + var21[1] + var21[0];
+         if (!lastHudCounterText.equals(var22) || hudValuesDirty == true) {
+            GameLib.graphics.setClip(17, GameLib.getScreenHeight() - 9, 25, 8);
+            hudSprites.paintAFrame(GameLib.graphics, 11, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            fontSprites[0].setPalette(0);
+            fontSprites[0].drawString(GameLib.graphics, var22, 21, 212, 0);
+            lastHudCounterText = var22;
+         }
+
+         if (Actor.bossActor != null) {
+            hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 8;
+            if (levelIndex == 7 && hasStageFlag512(levelIndex)) {
+               hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 6;
             }
 
-            int var17 = Math.abs(Actor.player.velX >> 8);
-            int var18 = Math.abs(Actor.player.velY >> 8);
-            int var19 = var17 * var17 + var18 * var18;
-            if (Actor.bossActor == null) {
-               int var20;
-               if ((var20 = var19 * 125 / 484) != lastSpeedMeterWidth || hudValuesDirty) {
-                  hudSprites.paintAFrame(GameLib.graphics, 10, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-                  GameLib.graphics.setClip(38, 213, var20, 5);
-                  hudSprites.paintAFrame(GameLib.graphics, 1, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-                  lastSpeedMeterWidth = var20;
-               }
-            } else if ((hudBarWidthScratch = var19 * 80 / 484) != lastSpeedMeterWidth || hudValuesDirty) {
-               hudSprites.paintAFrame(GameLib.graphics, 13, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               GameLib.graphics.setClip(38, 213, hudBarWidthScratch, 5);
-               hudSprites.paintAFrame(GameLib.graphics, 8, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               lastSpeedMeterWidth = hudBarWidthScratch;
+            if (hudBarWidthScratch != lastOtherActorMeterWidth || hudValuesDirty == true) {
+               GameLib.graphics.setClip(90, 207, 45, 5);
+               hudSprites.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               GameLib.graphics.setClip(90 + (37 - hudBarWidthScratch), 207, 47, 5);
+               hudSprites.paintAFrame(GameLib.graphics, 6, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               lastOtherActorMeterWidth = hudBarWidthScratch;
             }
 
-            if (Actor.player.params[13] >= 999) {
-               Actor.player.params[13] = 999;
-            }
-
-            int[] var21;
-            (var21 = new int[3])[0] = Actor.player.params[13] % 10;
-            var21[1] = Actor.player.params[13] / 10 % 10;
-            var21[2] = Actor.player.params[13] / 100;
-            String var22 = "" + var21[2] + var21[1] + var21[0];
-            if (!lastHudCounterText.equals(var22) || hudValuesDirty) {
-               GameLib.graphics.setClip(17, GameLib.getScreenHeight() - 9, 25, 8);
-               hudSprites.paintAFrame(GameLib.graphics, 11, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               fontSprites[0].setPalette(0);
-               fontSprites[0].drawString(GameLib.graphics, var22, 21, 212, 0);
-               lastHudCounterText = var22;
-            }
-
-            if (Actor.bossActor != null) {
-               hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 8;
-               if (levelIndex == 7 && hasStageFlag512(levelIndex)) {
-                  hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 6;
-               }
-
-               if (hudBarWidthScratch != lastOtherActorMeterWidth || hudValuesDirty) {
-                  GameLib.graphics.setClip(90, 207, 45, 5);
-                  hudSprites.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-                  GameLib.graphics.setClip(90 + (37 - hudBarWidthScratch), 207, 47, 5);
-                  hudSprites.paintAFrame(GameLib.graphics, 6, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-                  lastOtherActorMeterWidth = hudBarWidthScratch;
-               }
-
-               if ((hudBarWidthScratch = 37 * Actor.player.params[15] / 100) != lastPlayerNarrowMeterWidth || hudValuesDirty) {
-                  GameLib.graphics.setClip(42, 207, 45, 5);
-                  hudSprites.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-                  GameLib.graphics.setClip(42, 207, hudBarWidthScratch, 5);
-                  hudSprites.paintAFrame(GameLib.graphics, 7, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-                  lastPlayerNarrowMeterWidth = hudBarWidthScratch;
-                  hudValuesDirty = false;
-               }
-            } else if ((hudBarWidthScratch = 122 * Actor.player.params[15] / 100) != lastPlayerMeterWidth || hudValuesDirty) {
-               GameLib.graphics.setClip(42, GameLib.getScreenHeight() - 13, 125, 5);
-               hudSprites.paintAFrame(GameLib.graphics, 12, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               GameLib.graphics.setClip(42, GameLib.getScreenHeight() - 13, hudBarWidthScratch, 5);
-               hudSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               lastPlayerMeterWidth = hudBarWidthScratch;
+            if ((hudBarWidthScratch = 37 * Actor.player.params[15] / 100) != lastPlayerNarrowMeterWidth || hudValuesDirty == true) {
+               GameLib.graphics.setClip(42, 207, 45, 5);
+               hudSprites.paintAFrame(GameLib.graphics, 5, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               GameLib.graphics.setClip(42, 207, hudBarWidthScratch, 5);
+               hudSprites.paintAFrame(GameLib.graphics, 7, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+               lastPlayerNarrowMeterWidth = hudBarWidthScratch;
                hudValuesDirty = false;
             }
-
-            int var23 = 53 * Actor.player.params[20] / 20000;
-            if (Actor.player.params[20] < 20000) {
-               GameLib.graphics.setClip(0, 18, 55, 31);
-               hudSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-               GameLib.graphics.setClip(0, 18, var23, 31);
-               hudSprites.paintAFrame(GameLib.graphics, 4, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
-            }
+         } else if ((hudBarWidthScratch = 122 * Actor.player.params[15] / 100) != lastPlayerMeterWidth || hudValuesDirty == true) {
+            GameLib.graphics.setClip(42, GameLib.getScreenHeight() - 13, 125, 5);
+            hudSprites.paintAFrame(GameLib.graphics, 12, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            GameLib.graphics.setClip(42, GameLib.getScreenHeight() - 13, hudBarWidthScratch, 5);
+            hudSprites.paintAFrame(GameLib.graphics, 2, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            lastPlayerMeterWidth = hudBarWidthScratch;
+            hudValuesDirty = false;
          }
 
-         if (cameraShakeElapsedMs < cameraShakeDurationMs) {
-            cameraShakeOffsetX = cameraShakeOffsetX == cameraShakeAmplitudeX ? -cameraShakeAmplitudeX : cameraShakeAmplitudeX;
-            cameraShakeOffsetY = cameraShakeOffsetY == cameraShakeAmplitudeY ? -cameraShakeAmplitudeY : cameraShakeAmplitudeY;
-            cameraShakeElapsedMs = cameraShakeElapsedMs + GameLib.frameDeltaMs;
-         } else {
-            cameraShakeDurationMs = 0;
-            cameraShakeOffsetX = 0;
-            cameraShakeOffsetY = 0;
-         }
-
-         if (screenOverlayState != 0) {
-            int var24 = screenOverlayAmount;
-            Graphics var25 = GameLib.graphics;
-            Graphics var28 = GameLib.graphics;
-            GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
-            if (var24 != 0) {
-               if (var24 == 100) {
-                  int var29 = viewHeight;
-                  int var30 = viewWidth;
-                  int var31 = viewOffsetY;
-                  byte var32 = 0;
-                  byte var33 = 21;
-                  GameLib.graphics.setColor(var33);
-                  GameLib.fillRect(var32, var31, var30, var29);
-               } else {
-                  int var34 = viewHeight;
-                  int var35 = viewWidth;
-                  int var36 = viewOffsetY;
-                  byte var37 = 0;
-                  byte var39 = 21;
-                  GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
-                  setRgbColor(var24 * 255 / 100 << 24 | var39 & 16777215);
-                  fillClippedRect(var37, var36, var35, var34);
-               }
-            }
-         }
-
-         switch (letterboxState) {
-            case 0:
-            default:
-               break;
-            case 1:
-            case 4:
-               setSoftKeyLabels(-1, 154, true);
-               GameLib.graphics.setColor(0);
-               GameLib.graphics.setClip(0, 0, viewWidth, GameLib.getScreenHeight());
-               GameLib.graphics.fillRect(0, 0, viewWidth, letterboxTargetHeight << 1);
-               GameLib.graphics.fillRect(0, GameLib.getScreenHeight() - letterboxTargetHeight, viewWidth, letterboxTargetHeight << 1);
-               break;
-            case 2:
-            case 5:
-               if (letterboxBarHeight > 0) {
-                  letterboxBarHeight--;
-               } else {
-                  letterboxState = 0;
-               }
-
-               GameLib.graphics.setColor(0);
-               GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
-               GameLib.graphics.fillRect(0, viewOffsetY, viewWidth, letterboxBarHeight);
-               GameLib.graphics.fillRect(0, viewOffsetY + viewHeight - letterboxBarHeight, viewWidth, letterboxBarHeight);
-               break;
-            case 3:
-            case 6:
-               if (letterboxBarHeight < letterboxTargetHeight) {
-                  letterboxBarHeight++;
-               } else {
-                  letterboxState = 1;
-               }
-
-               GameLib.graphics.setColor(0);
-               GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
-               GameLib.graphics.fillRect(0, viewOffsetY, viewWidth, letterboxBarHeight);
-               GameLib.graphics.fillRect(0, viewOffsetY + viewHeight - letterboxBarHeight, viewWidth, letterboxBarHeight);
-         }
-
-         if (taskDialogVisible) {
-            if (taskRunning && taskDialogVisible && (taskDialogActorFrames >= 16 || dialogSpeakerSlot < 3) && !taskDialogActorLeaving) {
-               if (taskDialogX > 0 && taskDialogY > 0 && taskDialogPage == 0) {
-                  taskDialogX = taskDialogX + taskDialogStepX;
-                  taskDialogY = taskDialogY + taskDialogStepY;
-                  taskDialogWidth += 18;
-                  taskDialogHeight += 4;
-               } else {
-                  taskDialogX = 0;
-                  taskDialogY = 0;
-                  taskDialogWidth = 176;
-                  taskDialogHeight = 41;
-               }
-            } else if (taskDialogActor != null) {
-               taskDialogActor.xFixed = taskDialogActor.xFixed + taskDialogActor.velX;
-               taskDialogActor.yFixed = taskDialogActor.yFixed + taskDialogActor.velY;
-               taskDialogActorFrames++;
-               if (taskDialogActorLeaving) {
-                  taskDialogActor.setFacingFlipped(true);
-               }
-
-               taskDialogActor.setAnim(0, 6);
-            }
-
-            if (taskDialogActorFrames >= 16 && taskDialogActorLeaving) {
-               if (taskDialogActor != null) {
-                  removeActorPermanently(taskDialogActor);
-                  taskDialogActor = null;
-               }
-
-               taskDialogWaiting = false;
-               taskDialogVisible = false;
-               taskWaitFrames = 0;
-            } else if ((taskDialogActorFrames >= 16 || dialogSpeakerSlot < 3) && !taskDialogActorLeaving) {
-               int var10001 = taskDialogY + 3;
-               int var40 = taskDialogHeight;
-               int var41 = taskDialogWidth;
-               int var42 = var10001;
-               int var43 = taskDialogX;
-               GameLib.setClip(taskDialogX, var42, var41, var40);
-               drawRoundedPanel(GameLib.graphics, var43, var42, var41, var40, 255);
-               drawRoundedPanel(GameLib.graphics, var43 + 1, var42 + 1, var41 - 3, var40 - 3, 0);
-               drawRoundedPanel(GameLib.graphics, var43 + 2, var42 + 2, var41 - 5, var40 - 5, 16777215);
-               if (taskDialogX == 0 && taskDialogY == 0) {
-                  int var44 = fontSprites[0].getLineSpacing();
-                  fontSprites[0].setLineSpacing(var44 + 2);
-                  fontSprites[0].setPalette(1);
-                  fontSprites[0].drawString(GameLib.graphics, taskDialogPages[taskDialogPage], var43 + 6, var42 + 8, 20);
-                  fontSprites[0].setLineSpacing(var44);
-               }
-
-               if (frameCounter % 4 > 1) {
-                  fontSprites[0].drawString(GameLib.graphics, taskDialogContinueLabel, var43 + var41 - 3, var42 + var40 - 3, 40);
-               }
-
-               GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
-            }
-
-            hudBackgroundDirty = true;
-            hudValuesDirty = true;
-            if (gameState != 13) {
-               return;
-            }
-
-            hudSprites.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+         int var23 = 53 * Actor.player.params[20] / 20000;
+         if (Actor.player.params[20] < 20000) {
+            GameLib.graphics.setClip(0, 18, 55, 31);
+            hudSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+            GameLib.graphics.setClip(0, 18, var23, 31);
+            hudSprites.paintAFrame(GameLib.graphics, 4, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
          }
       }
+
+      if (cameraShakeElapsedMs < cameraShakeDurationMs) {
+         cameraShakeOffsetX = cameraShakeOffsetX == cameraShakeAmplitudeX ? -cameraShakeAmplitudeX : cameraShakeAmplitudeX;
+         cameraShakeOffsetY = cameraShakeOffsetY == cameraShakeAmplitudeY ? -cameraShakeAmplitudeY : cameraShakeAmplitudeY;
+         cameraShakeElapsedMs = cameraShakeElapsedMs + GameLib.frameDeltaMs;
+      } else {
+         cameraShakeDurationMs = 0;
+         cameraShakeOffsetX = 0;
+         cameraShakeOffsetY = 0;
+      }
+
+      if (screenOverlayState != 0) {
+         drawScreenOverlay(GameLib.graphics, screenOverlayAmount);
+      }
+
+      switch (letterboxState) {
+         case 0:
+            break;
+         case 1:
+         case 4:
+            setSoftKeyLabels(-1, 154, true);
+            GameLib.graphics.setColor(0);
+            GameLib.graphics.setClip(0, 0, viewWidth, GameLib.getScreenHeight());
+            GameLib.graphics.fillRect(0, 0, viewWidth, letterboxTargetHeight << 1);
+            GameLib.graphics.fillRect(0, GameLib.getScreenHeight() - letterboxTargetHeight, viewWidth, letterboxTargetHeight << 1);
+            break;
+         case 3:
+         case 6:
+            if (letterboxBarHeight < letterboxTargetHeight) {
+               letterboxBarHeight++;
+            } else {
+               letterboxState = 1;
+            }
+
+            GameLib.graphics.setColor(0);
+            GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
+            GameLib.graphics.fillRect(0, viewOffsetY, viewWidth, letterboxBarHeight);
+            GameLib.graphics.fillRect(0, viewOffsetY + viewHeight - letterboxBarHeight, viewWidth, letterboxBarHeight);
+            break;
+         case 2:
+         case 5:
+            if (letterboxBarHeight > 0) {
+               letterboxBarHeight--;
+            } else {
+               letterboxState = 0;
+            }
+
+            GameLib.graphics.setColor(0);
+            GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
+            GameLib.graphics.fillRect(0, viewOffsetY, viewWidth, letterboxBarHeight);
+            GameLib.graphics.fillRect(0, viewOffsetY + viewHeight - letterboxBarHeight, viewWidth, letterboxBarHeight);
+      }
+
+      if (taskDialogVisible) {
+         if (taskRunning && taskDialogVisible && (taskDialogActorFrames >= 16 || dialogSpeakerSlot < 3) && !taskDialogActorLeaving) {
+            if (taskDialogX > 0 && taskDialogY > 0 && taskDialogPage == 0) {
+               taskDialogX = taskDialogX + taskDialogStepX;
+               taskDialogY = taskDialogY + taskDialogStepY;
+               taskDialogWidth += 18;
+               taskDialogHeight += 4;
+            } else {
+               taskDialogX = 0;
+               taskDialogY = 0;
+               taskDialogWidth = 176;
+               taskDialogHeight = 41;
+            }
+         } else if (taskDialogActor != null) {
+            taskDialogActor.xFixed += taskDialogActor.velX;
+            taskDialogActor.yFixed += taskDialogActor.velY;
+            taskDialogActorFrames++;
+            if (taskDialogActorLeaving) {
+               taskDialogActor.setFacingFlipped(true);
+            }
+
+            taskDialogActor.setAnim(0, 6);
+         }
+
+         if (taskDialogActorFrames >= 16 && taskDialogActorLeaving) {
+            if (taskDialogActor != null) {
+               removeActorPermanently(taskDialogActor);
+               taskDialogActor = null;
+            }
+
+            taskDialogWaiting = false;
+            taskDialogVisible = false;
+            taskWaitFrames = 0;
+         } else if ((taskDialogActorFrames >= 16 || dialogSpeakerSlot < 3) && !taskDialogActorLeaving) {
+            drawTaskDialogPanel(taskDialogX, taskDialogY + 3, taskDialogWidth, taskDialogHeight);
+         }
+
+         hudBackgroundDirty = true;
+         hudValuesDirty = true;
+         if (gameState != 13) {
+            return;
+         }
+
+         hudSprites.paintAFrame(GameLib.graphics, 14, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
+      }
+   }
+
+   /** Draws the task dialog panel with its current page and the blinking continue label. Inlined by the original's optimizer. */
+   private static void drawTaskDialogPanel(int x, int y, int width, int height) {
+      GameLib.setClip(x, y, width, height);
+      drawRoundedPanel(GameLib.graphics, x, y, width, height, 255);
+      drawRoundedPanel(GameLib.graphics, x + 1, y + 1, width - 3, height - 3, 0);
+      drawRoundedPanel(GameLib.graphics, x + 2, y + 2, width - 5, height - 5, 16777215);
+      if (taskDialogX == 0 && taskDialogY == 0) {
+         int lineSpacing = fontSprites[0].getLineSpacing();
+         fontSprites[0].setLineSpacing(lineSpacing + 2);
+         fontSprites[0].setPalette(1);
+         fontSprites[0].drawString(GameLib.graphics, taskDialogPages[taskDialogPage], x + 6, y + 8, 20);
+         fontSprites[0].setLineSpacing(lineSpacing);
+      }
+
+      if (frameCounter % 4 > 1) {
+         fontSprites[0].drawString(GameLib.graphics, taskDialogContinueLabel, x + width - 3, y + height - 3, 40);
+      }
+
+      GameLib.setClip(0, 0, GameLib.getScreenWidth(), GameLib.getScreenHeight());
+   }
+
+   /** Draws the screen overlay at the given strength (0-100). Inlined by the original's optimizer. */
+   private static void drawScreenOverlay(Graphics g, int amount) {
+      fillViewOverlay(g, amount, 21);
+   }
+
+   /** Covers the level view with a color at the given strength (0-100). Inlined by the original's optimizer. */
+   private static void fillViewOverlay(Graphics g, int amount, int color) {
+      g.setClip(0, viewOffsetY, viewWidth, viewHeight);
+      if (amount != 0) {
+         if (amount == 100) {
+            fillSolidRect(color, getViewLeft(), viewOffsetY, viewWidth, viewHeight);
+         } else {
+            fillTranslucentRect(color, amount, getViewLeft(), viewOffsetY, viewWidth, viewHeight);
+         }
+      }
+   }
+
+   /**
+    * MATCHING AID (not original code): returns the constant 0, the level view's left edge.
+    * Gameloft's optimizer kept this 0 as a stored parameter of the two fill helpers below, but our
+    * ProGuard replay would propagate a literal 0 into them; going through this getter keeps the
+    * original's shape. Behavior is unaffected and the optimizer removes the call.
+    */
+   private static int getViewLeft() {
+      return 0;
+   }
+
+   /** Fills a rectangle with a solid color. Inlined by the original's optimizer. */
+   private static void fillSolidRect(int color, int x, int y, int width, int height) {
+      GameLib.graphics.setColor(color);
+      GameLib.fillRect(x, y, width, height);
+   }
+
+   /** Fills a rectangle of the level view with a color at the given strength (0-100). Inlined by the original's optimizer. */
+   private static void fillTranslucentRect(int color, int amount, int x, int y, int width, int height) {
+      GameLib.graphics.setClip(0, viewOffsetY, viewWidth, viewHeight);
+      setRgbColor(amount * 255 / 100 << 24 | color & 16777215);
+      fillClippedRect(x, y, width, height);
+   }
+
+   /** Draws the collision tile codes over the visible part of the level (debug view). Inlined by the original's optimizer. */
+   private static void drawCollisionOverlay(int camX, int camY) {
+      int firstCol = camX / 16;
+      int firstRow = (camY + viewOffsetY) / 16;
+      int lastCol = (camX + viewWidth) / 16;
+      int lastRow = (camY + viewHeight + viewOffsetY) / 16;
+      int x = (firstCol << 4) - camX;
+
+      for (int col = firstCol; col <= lastCol; col++) {
+         int y = (firstRow << 4) - camY;
+
+         for (int row = firstRow; row <= lastRow; row++) {
+            drawCollisionTile(x, y);
+            y += 16;
+         }
+
+         x += 16;
+      }
+   }
+
+   /** Draws one collision tile's outline and code at a screen position (debug view). Inlined by the original's optimizer. */
+   private static void drawCollisionTile(int x, int y) {
+      int code = getCollisionTileCode((x + cameraX) / 16, (y + cameraY) / 16);
+      GameLib.graphics.setColor(1613039);
+      GameLib.graphics.drawRect(x, y, 16, 16);
+      GameLib.graphics.drawString("" + code, x + 8, y + 8, 0);
    }
 
    private static void drawSettingsMenu() {
