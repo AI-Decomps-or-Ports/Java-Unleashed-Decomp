@@ -3064,7 +3064,7 @@ public final class Game extends GameLib implements Constants {
                fontSprites[0].drawString(GameLib.graphics, GameLib.getText(221).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
             }
          }
-      } catch (Exception var11) { var11.printStackTrace(); } // one line: see the note at saveProgressRecord
+      } catch (Exception var11) { var11.printStackTrace(); } // one line: see the note above saveProgressRecord
    }
 
    Game(Object var1, Object var2) {
