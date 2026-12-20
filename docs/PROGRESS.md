@@ -1,6 +1,6 @@
 # Match report
 
-**435 of 451 methods match (96.45%).**
+**437 of 451 methods match (96.9%).**
 
 A method matches when its instructions and exception handlers are identical to the original game's,
 ignoring only which local-variable slots hold each value and stores into local variables that are
@@ -14,7 +14,7 @@ never read.
 | `GameLib` | 68 | 68 |
 | `Actor` | 122 | 127 |
 | `Game` | 106 | 112 |
-| `Player` | 49 | 51 |
+| `Player` | 51 | 51 |
 | `GloftSOUN` | 5 | 5 |
 
 ## Not matched
@@ -35,5 +35,3 @@ never read.
 | `Game` | `drawLevelAndHud()V` | MISMATCH | instruction 10: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (17 place(s)); javac never compiles Java source to that shape. |
 | `Game` | `runCreditsPhase(I)V` | MISMATCH | instruction 1: original IFNE, rebuild IFNE (operands differ) | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. |
 | `Game` | `runRewardDisplayPhase(I)V` | MISMATCH | instruction 34: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. |
-| `Player` | `updateActor()V` | MISMATCH | instruction 196: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. |
-| `Player` | `handleGroundControls()V` | MISMATCH | instruction 52: original ALOAD, rebuild ILOAD | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. |

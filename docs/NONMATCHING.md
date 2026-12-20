@@ -9,7 +9,7 @@ tools, not from the source; the source is still not proven exact. "Not solved ye
 nobody has found the matching source yet. If your port behaves differently from the original,
 look at these methods first.
 
-435 of 451 methods match; 16 are listed here.
+437 of 451 methods match; 14 are listed here.
 
 | Class | Method | Why it differs | First difference |
 | --- | --- | --- | --- |
@@ -27,8 +27,6 @@ look at these methods first.
 | `Game` | `drawLevelAndHud()V` | The original's inliner stored a local while other values were still on the operand stack (17 place(s)); javac never compiles Java source to that shape. | instruction 10: original IF_ICMPGE, rebuild IF_ICMPGE (operands differ) |
 | `Game` | `runCreditsPhase(I)V` | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. | instruction 1: original IFNE, rebuild IFNE (operands differ) |
 | `Game` | `runRewardDisplayPhase(I)V` | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. | instruction 34: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) |
-| `Player` | `updateActor()V` | The original's optimizer turned 'if (...) break;' / 'continue;' (a conditional jump over a goto) into one inverted jump; javac always emits both, and no source form avoids it here. | instruction 196: original IF_ICMPNE, rebuild IF_ICMPNE (operands differ) |
-| `Player` | `handleGroundControls()V` | The original's inliner stored a local while other values were still on the operand stack (2 place(s)); javac never compiles Java source to that shape. | instruction 52: original ALOAD, rebuild ILOAD |
 
 ## Matched with a matching aid ("fake matches")
 
