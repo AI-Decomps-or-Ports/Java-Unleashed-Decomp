@@ -3370,6 +3370,40 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
+   /** Unloads every level music track. Inlined by the original's optimizer. */
+   private static void unloadLevelMusic() {
+      for (int sound = 0; sound < 10; sound++) {
+         if (sound == 7 || sound == 8 || sound == 4 || sound == 9 || sound == 6 || sound == 5 || sound == -1) {
+            try {
+               Entity.unloadSound(sound);
+            } catch (Exception e) {
+               e.printStackTrace();
+            }
+         }
+      }
+   }
+
+   /** Loads the current stage's music track from the open sound pack. Inlined by the original's optimizer. */
+   private static void loadLevelMusic() {
+      try {
+         if (isBaseTilesetStageZero(levelIndex)) {
+            Entity.loadSound("/3", 7);
+         } else if (isAlternateModeStage(levelIndex)) {
+            Entity.loadSound("/3", 8);
+         } else if (hasStageFlag1And512(levelIndex)) {
+            Entity.loadSound("/3", 4);
+         } else if (hasStageFlag2And512(levelIndex)) {
+            Entity.loadSound("/3", 9);
+         } else if (isTilesetStageOne(levelIndex)) {
+            Entity.loadSound("/3", 6);
+         } else if (isTilesetStageTwo(levelIndex)) {
+            Entity.loadSound("/3", 5);
+         }
+      } catch (Exception e) {
+         e.printStackTrace();
+      }
+   }
+
    private void loadLevelStep() {
       if (screenStepOrScrollY == 1) {
          initializeSpriteSlots();
@@ -3389,35 +3423,8 @@ public final class Game extends GameLib implements Constants {
          }
       } else if (screenStepOrScrollY == 2) {
          GameLib.openPack("/3");
-
-         for (int var1 = 0; var1 < 10; var1++) {
-            if (var1 == 7 || var1 == 8 || var1 == 4 || var1 == 9 || var1 == 6 || var1 == 5 || var1 == -1) {
-               try {
-                  Entity.unloadSound(var1);
-               } catch (Exception var7) {
-                  var7.printStackTrace();
-               }
-            }
-         }
-
-         try {
-            if (isBaseTilesetStageZero(levelIndex)) {
-               Entity.loadSound("/3", 7);
-            } else if (isAlternateModeStage(levelIndex)) {
-               Entity.loadSound("/3", 8);
-            } else if (hasStageFlag1And512(levelIndex)) {
-               Entity.loadSound("/3", 4);
-            } else if (hasStageFlag2And512(levelIndex)) {
-               Entity.loadSound("/3", 9);
-            } else if (isTilesetStageOne(levelIndex)) {
-               Entity.loadSound("/3", 6);
-            } else if (isTilesetStageTwo(levelIndex)) {
-               Entity.loadSound("/3", 5);
-            }
-         } catch (Exception var6) {
-            var6.printStackTrace();
-         }
-
+         unloadLevelMusic();
+         loadLevelMusic();
          GameLib.closePack();
          return;
       } else if (screenStepOrScrollY == 7) {
@@ -3443,38 +3450,40 @@ public final class Game extends GameLib implements Constants {
          return;
       } else if (screenStepOrScrollY >= 20 && screenStepOrScrollY < 84) {
          loadStatusText = "SPRITES --" + spriteLoadIndex;
-         if ((requiredSpriteMask & 1L << spriteLoadIndex) == 0L || spriteLoadIndex >= 42) {
-            sprites[spriteLoadIndex] = null;
-         } else if (spriteLoadIndex == 0 || spriteLoadIndex == 6 || spriteLoadIndex == 4 || spriteLoadIndex == 7 || spriteLoadIndex == 19) {
-            sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, true, true);
-         } else if (spriteLoadIndex == 12) {
-            sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 3, true, true);
-         } else if (spriteLoadIndex == 14) {
-            sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 15, true, true);
-         } else if (spriteLoadIndex == 13) {
-            sprites[spriteLoadIndex] = loadSpriteFromPack(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
-         } else if (spriteLoadIndex != 24) {
-            if (spriteLoadIndex == 1
-               || spriteLoadIndex == 11
-               || spriteLoadIndex == 23
-               || spriteLoadIndex == 31
-               || spriteLoadIndex == 32
-               || spriteLoadIndex == 33) {
-               sprites[spriteLoadIndex] = loadSpriteFromPackInto(
-                  sprites[spriteLoadIndex], spriteLoadIndex, isAlternateModeStage(levelIndex) ? 2 : 1, false, false
-               );
-               sprites[spriteLoadIndex].setPalette(isAlternateModeStage(levelIndex) ? 1 : 0);
-            } else if (spriteLoadIndex == 4) {
-               if (isAlternateModeStage(levelIndex)) {
-                  sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
+         if ((requiredSpriteMask & 1L << spriteLoadIndex) != 0L && spriteLoadIndex < 42) {
+            if (spriteLoadIndex == 0 || spriteLoadIndex == 6 || spriteLoadIndex == 4 || spriteLoadIndex == 7 || spriteLoadIndex == 19) {
+               sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, true, true);
+            } else if (spriteLoadIndex == 12) {
+               sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 3, true, true);
+            } else if (spriteLoadIndex == 14) {
+               sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 15, true, true);
+            } else if (spriteLoadIndex == 13) {
+               sprites[spriteLoadIndex] = loadSpriteFromPack(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
+            } else if (spriteLoadIndex != 24) {
+               if (spriteLoadIndex == 1
+                  || spriteLoadIndex == 11
+                  || spriteLoadIndex == 23
+                  || spriteLoadIndex == 31
+                  || spriteLoadIndex == 32
+                  || spriteLoadIndex == 33) {
+                  sprites[spriteLoadIndex] = loadSpriteFromPackInto(
+                     sprites[spriteLoadIndex], spriteLoadIndex, isAlternateModeStage(levelIndex) ? 2 : 1, false, false
+                  );
+                  sprites[spriteLoadIndex].setPalette(isAlternateModeStage(levelIndex) ? 1 : 0);
+               } else if (spriteLoadIndex == 4) {
+                  if (isAlternateModeStage(levelIndex)) {
+                     sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
+                  } else {
+                     sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
+                  }
+               } else if (spriteLoadIndex == 15) {
+                  sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 3, false, false);
                } else {
                   sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
                }
-            } else if (spriteLoadIndex == 15) {
-               sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 3, false, false);
-            } else {
-               sprites[spriteLoadIndex] = loadSpriteFromPackInto(sprites[spriteLoadIndex], spriteLoadIndex, 1, false, false);
             }
+         } else {
+            sprites[spriteLoadIndex] = null;
          }
 
          spriteLoadIndex++;
