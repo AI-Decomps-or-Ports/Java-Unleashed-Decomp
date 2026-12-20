@@ -683,3 +683,120 @@ and uses only `taskDialogWaitFrames`; `do_` was the earlier escaped name
 and appears to be a stale mapping alias. Verify the original descriptor
 and remove the stale alias in the mapping source through the maintainer's
 normal review process; do not edit generated MAPPING.md by hand.
+
+## Prioritized current review — 67326b504913ddab88496af112432c36759b6885
+
+The earlier tables are preserved as historical research. This review uses the
+hand-maintained source at `67326b504913ddab88496af112432c36759b6885`, after
+members received Javadoc and constants. Line references below refer to **that
+revision**. The list concerns original members only, not new reconstruction
+helpers or `MATCHING AID (not original code)` methods. No rename is applied
+here. `Agree` means the code supports the proposed descriptor, not that it
+establishes Gameloft's original terminology; `Disagree` identifies a narrower
+alternative or a misleading assumption; `Unsure` is not a recommendation to
+apply the name without further evidence. Only the three proposals explicitly
+supplied by the user are attributed to Claude. No other Claude proposal list
+was supplied for this review.
+
+### Priority 1 — fix misleading input names (review as a coordinated group)
+
+The first three rows review the **user-supplied Claude examples**. The other
+rows are complementary ChatGPT proposals derived from the same input path.
+
+| Class | Current declaration | Proposed name | Review and evidence |
+| --- | --- | --- | --- |
+| Game | `keysHeld: int` | `keysNewlyPressed` | **Agree.** `runFrame()` computes `~keysPressed & rawKeyMask` before replacing `keysPressed` (Game.java:4033–4036); `hasNewKeyInput(boolean)` tests this mask (5906–5913), and `isKeyMaskActive(mask, false)` reads it (5920–5933). This is an edge mask against the previous effective snapshot, not held keys. Both masks can be suppressed/cleared (4053–4055, 5937–5941). |
+| Game | `keysPressed: int` | `keysDown` | **Agree.** Copied from `rawKeyMask` at frame entry (Game.java:4033–4036); the true branch of `isKeyMaskActive` reads it (5920–5926). It is the currently effective down mask, not necessarily raw hardware state: the game masks disabled inputs (4053–4055) and `Player.updateActor()` can synthesize bits (Player.java:1476–1486). |
+| Actor | `isPressingForward(boolean): boolean` | `isPressingAgainstFacing` | **Agree, with override caveat.** The unflipped actor tests `KEYS_LEFT`, the flipped actor tests `KEYS_RIGHT` (Actor.java:762–782). `currentlyDown` selects the down or edge mask. Player's override tests against the path's travel direction when following a path and always uses currently-down input in that branch, regardless of the boolean (Player.java:1859–1874). Rename base and override together; preserve that special case. |
+| Player | `isPressingForward(boolean): boolean` | `isPressingAgainstFacing` | **Agree as coordinated override.** Same contract as the base except path travel direction and held-only path test (Player.java:1859–1874); the movement caller applies braking/turning after this result (1120–1140). Document facing-or-path direction, not exclusively facing. |
+| Actor | `isPressingBackward(boolean): boolean` | `isPressingTowardFacing` | **Agree.** The companion method reverses the checks: left when flipped, right when unflipped (Actor.java:784–804). Rename with Player's override. |
+| Player | `isPressingBackward(boolean): boolean` | `isPressingTowardFacing` | **Agree as coordinated override.** Returns true during forced input, otherwise follows path travel direction on held keys or delegates to Actor (Player.java:1876–1894). Caller accelerates in this case (1125–1128). Name describes effective input; a real key need not be pressed. |
+| Player | `forceBackwardInputForFrames(int): void` | `forceTowardFacingInputForFrames` | **Agree.** Writes `P_FORCED_INPUT_FRAMES` (Player.java:1851–1857), decremented by the player update (1438–1439) and makes the toward-facing test true (1881–1885). Rename together with the direction predicates, without changing the forcing behavior. |
+
+The facing-based names describe the ordinary actor implementation and the
+existing movement terminology. If the maintainer prefers a direction-neutral
+pair, `isPressingAgainstTravelDirection` / `isPressingAlongTravelDirection`
+are less tied to visual facing, but can imply actual movement when the actor
+is stationary. Use one consistent pair; do not assign different names to the
+Actor and Player methods. The path override's held-only test and forced-input
+shortcut are original behavior, not bugs to fix during a rename. Update the
+existing field/method Javadoc and affected callers/comments along with the
+names. `Game.rawKeyMask`, `Game.releasedBeforeFrameMask`, and
+`Game.isKeyMaskActive(int, boolean)` already describe distinct roles; no rename
+is proposed for them.
+
+### Priority 2 — remaining short names with established roles
+
+These are ChatGPT's previous follow-up proposals, rechecked against the current
+source. The new `TYPE_*` names and method documentation corroborate the
+following dispatch responsibilities. Some proposed names are refined to match
+those established constant names rather than guess a specific object identity.
+
+| Class | Current declaration | Proposed name | Review and evidence |
+| --- | --- | --- | --- |
+| Actor | `H(): void` | `updateTouchHazard` | **Agree.** Dispatch for `TYPE_TOUCH_HAZARD` (Actor.java:1676–1678); initializes animation, checks contact and conditionally times out (4905–4928). |
+| Actor | `I(): void` | `updateBreakableActor` | **Agree.** Dispatch for `TYPE_BREAKABLE` (Actor.java:1700–1702); contact and attack/animation handling (4930–4966); related hit handler at 7497–7508. |
+| Actor | `J(): void` | `updateEncounterSwitch` | **Agree, refine earlier `updateBossInteractionTrigger`.** `TYPE_ENCOUNTER_SWITCH` dispatch (Actor.java:1705–1707) and two variants coordinate boss end states/contact (4968–4974, 4975–5040). Align with the current type constant. |
+| Actor | `L(): void` | `prepareScrollingBossState` | **Agree.** Called when the pending scrolling-boss state is selected (Actor.java:2478); initializes state-specific animation/motion and companion state (5194–5271). |
+| Actor | `M(): void` | `updateScrollingBossEncounterStates` | **Agree.** State-specific dispatcher call at Actor.java:2565; updates scrolling-boss states including movement, interaction, spawned hazards, and final states (5273–5529). |
+| Actor | `N(): void` | `updateEncounterFallingHazard` | **Agree.** `TYPE_BOSS_FALLING_HAZARD` dispatch (Actor.java:1621–1623); grouped/ungrouped activation, fall, and completion (5532–5631). |
+| Actor | `P(): void` | `updateEncounterHorizontalHazard` | **Agree.** `TYPE_BOSS_MOVING_HAZARD` dispatch (Actor.java:1624–1626); waits for boss landing, moves sideways and removes on bounds/timeout (5653–5705). |
+| Actor | `Q(): void` | `updateBossAuxiliaryActor` | **Agree.** `TYPE_BOSS_COMPANION` dispatch (Actor.java:1627–1629); follows and coordinates boss states (5707–5810). Consistent with `bossAuxiliaryActor` field. |
+| Actor | `S(): boolean` | `isSpecialAttackOrEnemyComboHit` | **Agree, refine earlier `isComboOrEnemyHitReaction`.** A specific subset of player animations (226–228, 230–233), a player state/argument pair, or the receiver's `TYPE_ENEMY`/`ENEMY_STATE_COMBO_HIT` combination (Actor.java:5836–5854). It is not a general check for every player attack, nor a player-only predicate. |
+| Actor | `T(): void` | `updatePatrollingEnemy` | **Agree.** `TYPE_ENEMY` dispatch (Actor.java:1630–1632), contact/hit behavior and patrol/charge/reaction state machine (5900–6210). |
+| Actor | `V(): void` | `updateLeapingEnemy` | **Agree.** `TYPE_LEAPING_ENEMY` dispatch (Actor.java:1679–1681); contact/region checks, jump/descent and defeat handling (6230–6286, 7489–7496). |
+| Actor | `ad(): void` | `updateLiftingActor` | **Agree.** `TYPE_LIFT` dispatch (Actor.java:1664–1666); attaches player, blocks input, carries and rearms (6863–6926). |
+| Actor | `d(Actor): void` | `attachPlayerLinkToActor` | **Agree.** Sets tether attachment/anchor, special swing-chain state and corresponding player state (Actor.java:6928–6950). |
+| Actor | `ag(): boolean` | `isPlayerSpecialContactAnimation` | **Agree.** Explicit action-animation subset (Actor.java:7579–7596), used in breakable and patrolling-enemy contact logic (4944, 5913–5917). Not all attacks. |
+| Actor | `ak(): void` | `updateFallingHazardEmitter` | **Agree.** `TYPE_HAZARD_EMITTER` dispatch (Actor.java:1691–1693); on animation completion spawns `TYPE_FALLING_HAZARD` and updates remaining count (7766–7798). |
+| Actor | `am(): void` | `updateProjectile` | **Agree, refine earlier `updateMovingHazard`.** Already dispatched as `TYPE_PROJECTILE` (Actor.java:1697–1699), with straight/arcing movement, contact, impact and cleanup (7818–7867). No visual identity inferred. |
+| Actor | `ae: int[]` | `bossEffectData` | **Agree.** Stores seven X coordinates plus shared Y for one effect (Actor.java:2181–2188, 2206–2213); stores position/position/frame-counter triples in another boss phase (2600–2611). Draw consumes both layouts (2818–2823, 2907–2924). Mixed units; do not call it simply a position array. |
+| Actor | `X: int` | `cameraSmoothingCountdown` | **Agree.** Set to 0 or 10 at boss transitions (Actor.java:5080, 5091); post-decremented when evaluated in the smoothed-camera condition (Game.java:5725–5741). Can become negative; short-circuiting means it is not necessarily decremented every frame. |
+| Game | `aC: boolean` | `showLoadingBackground` | **Agree with caveat.** Set on loading entry, then gates the loading background draw together with `loadingScreenDirty`; resume can draw independently (Game.java:1388–1390, 1413–1417). No clear path found in this revision. |
+| Game | `m(int): void` | `unusedBreakableHitHook` | **Agree.** Empty body (Game.java:3442–3444), both call sites follow camera shake when `TYPE_BREAKABLE` is hit (Actor.java:7497–7508). Name only the observed no-op hook, not an unverified vibration/debug feature. |
+| Player | `ak: int` | `syntheticDirectionInputFlags` | **Agree with caveat.** Bit 0 enables conditional synthesis of the effective directional input, otherwise clears itself (Player.java:1476–1487). No setter identified; origin and other bits are unverified. |
+
+### Priority 3 — useful refinements to other already named original members
+
+| Class | Current declaration | Proposed name | Review and evidence |
+| --- | --- | --- | --- |
+| Entity | `soundFormat: int[]` | `soundMediaTypeIndex` | **Agree.** `setSoundData` stores the pack tag per slot (Entity.java:314–328), and `prepareChannel` passes its string-table lookup to `Manager.createPlayer` (386–403). It is a table index, not a codec enumeration. Actual codecs are unverified without the retail data. |
+| Actor | `spawnedType58Actors: Actor[]` | `bossSpawnedHazards` | **Agree.** Shared by `TYPE_BOSS_FALLING_HAZARD` creation (Actor.java:5637–5650) and `TYPE_BOSS_MOVING_HAZARD` creation (5396–5409). `Game.cullDistantActors()` tests membership (Game.java:4741–4745). The current type-58-only name is misleading. |
+| Actor | `spawnType58Actors(): void` | `spawnBossFallingHazards` | **Agree.** Creates and tracks three `TYPE_BOSS_FALLING_HAZARD` instances (Actor.java:5634–5651), paired with the shared-array refinement. |
+| Actor | `isCollisionCodeOne(int): boolean` | `isSolidCollisionCode` | **Agree.** Tests precisely code 1 (Actor.java:559–566); collision sampling maps this code to `TILE_HIT_SOLID`, separately from code 2 (3871–3877, 3910–3913, 3954–3958). Code 2 marks a lethal player ground contact rather than a one-way solid platform (Player.java:3349–3355). |
+| Actor | `isCollisionCodeZero(int): boolean` | `isEmptyCollisionCode` | **Agree.** Tests code 0 (Actor.java:568–575); collision sampling treats it as empty (3871–3884); Player tests empty ahead and solid behind (Player.java:2694). |
+| Game | `scoreCounter300: int` | `scoredRewardPickupCount` | **Agree.** Increments for collected non-ordinary-ring reward kinds (Actor.java:7359–7362); result calculation multiplies it by 300 (Game.java:2071). It counts score-crediting reward events, not every ring or pickup. |
+| Game | `scoreCounter200: int` | `scoredEnemyDefeatCount` | **Agree with caveat.** Increments on selected patrolling-enemy defeat transitions and the leaping-enemy hit/defeat branch (Actor.java:5998–6005, 6080–6086, 7489–7496). Result calculation multiplies the count by 200 (Game.java:2071). Treat this as scoring events, not proof of a count of distinct or completed kills. |
+
+### Priority 4 — placeholders and unresolved semantics (defer if desired)
+
+The following short fields still exist, but evidence is limited to the
+observed use or storage location. They can be given neutral placeholders for
+readability, without claiming what unused bits or old options meant.
+
+| Class | Current declaration | Proposed name | Review and evidence |
+| --- | --- | --- | --- |
+| Actor | `ab: int` | `actorStatusTriggerValue` | **Unsure (placeholder only).** Initialized and reset to 1 (Actor.java:15, 394), tested against zero by `z()` (6440–6446), and indirectly by trigger condition (6378–6385). No other writer found; not a proven health or destroyed count. |
+| Actor | `z(): boolean` | — | **Unsure.** `updateActorStateTrigger()` treats a missing actor or true `z()` as a condition (Actor.java:6378–6385); base method tests `ab <= 0` (6440–6446), while Player's override has a side effect. Do not apply a narrow pure-query name to both. |
+| Player | `z(): boolean` | — | **Unsure.** Checks `P_KILLED`; sets death animation/state and detaches the player when true (Player.java:3332–3346). Needs a common contract name with Actor, not a separate override rename. |
+| Game | `ae: int` | `checkpointCameraSlot3Value` | **Agree as storage descriptor only.** Saved/restored at slot 3 (Game.java:6136–6145, 6260–6269); no other consumer identified. |
+| Game | `af: int` | `checkpointCameraSlot4Value` | **Agree as storage descriptor only.** Saved/restored at slot 4 (Game.java:6136–6145, 6260–6269); no other consumer identified. |
+| Game | `ai: boolean` | `progressRecordFlagByte6` | **Agree as storage descriptor only.** Written/read at byte 6 (Game.java:2917–2924, 2960–2967), cleared on reset (2991–2997). |
+| Game | `am: int` | `progressRecordValueByte4` | **Agree as storage descriptor only.** Saved/read at byte 4 (Game.java:2921, 2964); set alongside `an` in the sound prompt (1250–1260), but no behavior establishes a volume/setting meaning. |
+| Game | `an: int` | `progressRecordValueByte3` | **Agree as storage descriptor only.** Saved/read at byte 3 (Game.java:2920, 2963); set alongside `am` (1250–1260), with no independent consumer found. |
+| Game | `aG: boolean` | `preservedSoftKeyLabelFlag` | **Disagree with earlier `softKeyLabelModeFlag`.** Stores the otherwise unused third argument (Game.java:2451–2455), saved/restored with soft-key labels around dialog drawing (4143–4159). No consumer establishes any actual rendering mode. Proposed name states the preservation role only. |
+| Game | `bu: boolean` | `progressRecordFlagByte0` | **Agree as storage descriptor only.** Written/read at byte 0 (Game.java:2917, 2960), no gameplay consumer identified. |
+| Game | `bv: boolean` | `progressRecordFlagByte1` | **Agree as storage descriptor only.** Written/read at byte 1 (Game.java:2918, 2961), no gameplay consumer identified. |
+
+The prior mapping hygiene issue is resolved in this pinned snapshot:
+`MAPPING.md:772` has the original `do: int` mapped to `taskDialogWaitFrames`
+with no remaining `do_` alias. No mapping change is proposed for that item.
+
+Apply selected names only after maintainer review. Follow the **current**
+[contribution process](../CONTRIBUTING.md): refactor all declarations/callers
+and inherited overrides, update `mappings/names.txt`, regenerate
+`mappings/proguard-keep.pro` and generated documentation, then check that the
+same methods still match bytecode. Do not change expressions, state values,
+input timing, or optimizer/matching aids to make a name seem more accurate.
+The recommendations above are source-read-only; this review does not claim
+that the renamed builds have been compiled, compared, or run.
