@@ -4767,8 +4767,9 @@ public final class Game extends GameLib implements Constants {
       for (int var3 = 0; var3 < rawPathSegmentCount; var3++) {
          if (rawPathSegmentRecords[var3][1] == 0) {
             int var4 = 0;
+            int var6 = 0;
 
-            for (int var6 = var3; rawPathSegmentRecords[var6][5] != -1; var6 = rawPathSegmentRecords[var6][5]) {
+            for (var6 = var3; rawPathSegmentRecords[var6][5] != -1; var6 = rawPathSegmentRecords[var6][5]) {
                var4++;
             }
 
@@ -4812,7 +4813,7 @@ public final class Game extends GameLib implements Constants {
                var21[5] = 0;
                int var22 = Actor.getPathSegmentCount(var20);
 
-               for (byte var23 = 6; var23 < (var22 << 1) + 2 + 6; var23 += 2) {
+               for (int var23 = 6; var23 < (var22 << 1) + 2 + 6; var23 += 2) {
                   int var24 = var21[var23];
                   int var25 = var21[var23 + 1];
                   if (var24 < var21[2]) {
