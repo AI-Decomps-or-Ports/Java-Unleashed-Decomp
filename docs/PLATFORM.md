@@ -53,8 +53,8 @@ reimplement the calls listed here. Everything else is plain Java game logic.
 | `drawRoundedPanel` | `lcdui.Graphics.drawLine`, `lcdui.Graphics.getColor`, `lcdui.Graphics.setColor` |
 | `drawStageGroupTab` | `lcdui.Graphics.fillRect`, `lcdui.Graphics.setColor` |
 | `loadProgressRecord` | `rms.RecordStore.addRecord`, `rms.RecordStore.closeRecordStore`, `rms.RecordStore.getNumRecords`, `rms.RecordStore.getRecord`, `rms.RecordStore.openRecordStore` |
-| `onFrame` | `lcdui.Graphics.setColor` |
 | `runCreditsPhase` | `midlet.MIDlet.getAppProperty` |
+| `runFrame` | `lcdui.Graphics.setColor` |
 | `runStatePhase` | `lcdui.Graphics.setColor` |
 | `saveProgressRecord` | `rms.RecordStore.openRecordStore`, `rms.RecordStore.setRecord` |
 | `setRgbColor` | `lcdui.Graphics.setColor` |

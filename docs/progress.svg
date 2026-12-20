@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="608" viewBox="0 0 720 608" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="425 of 451 methods match the original (94.24%)">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="608" viewBox="0 0 720 608" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="435 of 451 methods match the original (96.45%)">
 <style>
 .t1{fill:#191919}.t2{fill:#666666}.grid{stroke:#e5e5e5}.track{fill:#efefef}.line{stroke:#257de0;fill:none;stroke-width:2}.bar{fill:#257de0}.point{fill:#257de0;stroke:#ffffff;stroke-width:2}
 @media (prefers-color-scheme: dark){.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#30363d}.track{fill:#383838}.line{stroke:#338ced}.bar{fill:#338ced}.point{fill:#338ced;stroke:#0d1117}}
 </style>
-<text class="t1" x="24" y="52" font-size="40" font-weight="700" text-anchor="start">94.24%</text>
-<text class="t2" x="24" y="78" font-size="15" font-weight="400" text-anchor="start">425 of 451 methods match the original</text>
+<text class="t1" x="24" y="52" font-size="40" font-weight="700" text-anchor="start">96.45%</text>
+<text class="t2" x="24" y="78" font-size="15" font-weight="400" text-anchor="start">435 of 451 methods match the original</text>
 <text class="t2" x="696" y="78" font-size="12" font-weight="400" text-anchor="end">Updated 2026-12-20</text>
 <text class="t1" x="24" y="104" font-size="13" font-weight="600" text-anchor="start">Methods matched over time</text>
 <line class="grid" x1="64" x2="696" y1="280" y2="280" stroke-width="1"/>
@@ -17,9 +17,9 @@
 <text class="t2" x="56" y="164" font-size="11" font-weight="400" text-anchor="end">75%</text>
 <line class="grid" x1="64" x2="696" y1="120" y2="120" stroke-width="1"/>
 <text class="t2" x="56" y="124" font-size="11" font-weight="400" text-anchor="end">100%</text>
-<path class="line" d="M64 180L696 129" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="line" d="M64 180L696 126" stroke-linejoin="round" stroke-linecap="round"/>
 <circle class="point" cx="64" cy="180" r="4"><title>2026-12-19: 62.31% (281 of 451)</title></circle>
-<circle class="point" cx="696" cy="129" r="4"><title>2026-12-20: 94.24% (425 of 451)</title></circle>
+<circle class="point" cx="696" cy="126" r="4"><title>2026-12-20: 96.45% (435 of 451)</title></circle>
 <text class="t2" x="64" y="298" font-size="11" font-weight="400" text-anchor="start">2026-12-19</text>
 <text class="t2" x="696" y="298" font-size="11" font-weight="400" text-anchor="end">2026-12-20</text>
 <text class="t1" x="24" y="344" font-size="13" font-weight="600" text-anchor="start">Methods matched by class</text>
@@ -45,8 +45,8 @@
 <text class="t2" x="592" y="489" font-size="12" font-weight="400" text-anchor="start">122 / 127</text>
 <text class="t1" x="128" y="517" font-size="12" font-weight="400" text-anchor="end">Game</text>
 <rect class="track" x="140" y="506" width="440" height="14" rx="4"/>
-<rect class="bar" x="140" y="506" width="377" height="14" rx="4"><title>Game: 96 of 112</title></rect>
-<text class="t2" x="592" y="517" font-size="12" font-weight="400" text-anchor="start">96 / 112</text>
+<rect class="bar" x="140" y="506" width="416" height="14" rx="4"><title>Game: 106 of 112</title></rect>
+<text class="t2" x="592" y="517" font-size="12" font-weight="400" text-anchor="start">106 / 112</text>
 <text class="t1" x="128" y="545" font-size="12" font-weight="400" text-anchor="end">Player</text>
 <rect class="track" x="140" y="534" width="440" height="14" rx="4"/>
 <rect class="bar" x="140" y="534" width="423" height="14" rx="4"><title>Player: 49 of 51</title></rect>
