@@ -1904,11 +1904,11 @@ public class Actor extends Entity {
    /** Type 65539: runs the laser boss's state machine. Inlined by the original's optimizer. */
    private void updateLaserBoss() {
       switch (this.state) {
-      case BOSS_STATE_GOTO_PENDING:
+      case BOSS_STATE_GOTO_PENDING: // enter the pending state params[10]
          this.state = this.params[10];
          this.prepareBossState();
          break;
-      case 14:
+      case 14: // sweep attack (second phase): fly across the arena
       case 15:
       case 16:
          this.updateBossSweep();
@@ -1917,7 +1917,7 @@ public class Actor extends Entity {
             this.params[10] = 1;
          }
          break;
-      case 0:
+      case 0: // entry animation
          this.setAnim(4, ANIM_ONCE);
          if (this.getAnim() == 4 && this.hasAnimationCompleted()) {
             this.params[1] = 8;
@@ -1929,33 +1929,33 @@ public class Actor extends Entity {
             super.drawFlags |= DRAW_ALWAYS_DRAW;
          }
          break;
-      case 1:
+      case 1: // fly back and forth
          this.updateBossFlyBy();
          break;
-      case 2:
+      case 2: // laser attack
       case 3:
       case 4:
       case 5:
          this.updateBossLaser();
          break;
-      case 6:
+      case 6: // chase the player
          this.updateBossChase();
          break;
-      case 7:
+      case 7: // drop to the ground, stay open to attacks, rise again
       case 8:
       case 9:
       case 10:
       case 11:
          this.updateBossDrop();
          break;
-      case 35:
+      case 35: // beam attack: follow the player, then vertical beams
       case 36:
       case 37:
       case 38:
       case 39:
          this.updateBossBeams();
          break;
-      case 12:
+      case 12: // defeated: level complete after the animation
          if (this.getAnim() == 13 && this.hasAnimationCompleted()) {
             Game.onLevelCompleted();
          }
@@ -2467,18 +2467,18 @@ public class Actor extends Entity {
          }
 
          switch(this.state) {
-          case BOSS_STATE_GOTO_PENDING:
+          case BOSS_STATE_GOTO_PENDING: // enter the pending state params[10]
               this.state = this.params[10];
               this.L();
               break;
-          case 0:
+          case 0: // entry animation
               this.setAnim(0, ANIM_ONCE);
               if (this.getAnim() == 0 && this.hasAnimationCompleted()) {
                   this.state = BOSS_STATE_GOTO_PENDING;
                   this.params[10] = 19;
               }
               break;
-          case 19:
+          case 19: // stomp forward across the stage, shaking the camera
               if (this.getClampedAFrame() == 1 || this.getClampedAFrame() == 2 || this.getClampedAFrame() == 3 || this.getClampedAFrame() == 4) {
                   this.velX = 0;
               } else {
@@ -2510,7 +2510,7 @@ public class Actor extends Entity {
                   }
               }
               break;
-          case 28:
+          case 28: // last phase: falling hazards rain down
               // Drop a falling hazard every 5 frames, moving the drop point to the right.
               this.xFixed = (this.params[21] + this.params[22]) / 2;
               this.yFixed = 35840;
@@ -2531,22 +2531,22 @@ public class Actor extends Entity {
                   this.params[10] = 1;
               }
               break;
-          case 12:
+          case 12: // defeated: level complete after the companion's animation
               if (bossAuxiliaryActor.getAnim() == 57 && bossAuxiliaryActor.hasAnimationCompleted()) {
                   Game.onLevelCompleted();
               }
               break;
-         case 1:
+         case 1: // rise in the middle of the arena
             this.updateBossRiseState();
             break;
-         case 2:
+         case 2: // grab attack, then falling hazards on the marked spots
          case 3:
          case 4:
          case 5:
          case 17:
             this.updateBossGrabStates();
             break;
-          case 20:
+          case 20: // charge, stomp, hazards and exit; 32 to 34: final stages
           case 21:
           case 22:
           case 23:
@@ -7355,6 +7355,7 @@ public class Actor extends Entity {
               if (this.state == ENEMY_STATE_KNOCKED_OUT || this.state == ENEMY_STATE_DYING || this.state == ENEMY_STATE_HIT || this.getAnim() == 72) {
                   return;
               }
+              // A plain hit or a rolling hazard defeats an ordinary enemy at once.
               if (hitKind == HIT_CONTACT && !ag() && this.params[21] <= 0 || hitKind == HIT_REGION_HAZARD) {
                   this.params[18] = 0;
                   if (other.type == TYPE_PLAYER && other.getAnim() == 6 || hitKind == HIT_REGION_HAZARD) {
@@ -7367,6 +7368,7 @@ public class Actor extends Entity {
                       this.setAnim(this.params[14], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                   }
               } else {
+                  // Tether or power attack: knock back; a strong enough power attack defeats it.
                   if (hitKind == HIT_TETHER || ag() || this.params[8] == 33) {
                       if (this.xFixed > other.xFixed) {
                           this.velX = 2048;
@@ -7395,6 +7397,8 @@ public class Actor extends Entity {
                       }
                       this.setAnim(this.params[15], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                   } else {
+                      // Spin / combo attack: each combo animation costs one hit; push the enemy
+                      // out of the player's way without entering a wall.
                       if (hitKind == HIT_SPIN_ATTACK) {
                           this.setFacingFlipped((player.drawFlags & DRAW_FLIP_X) == 0);
                           if ((this.tileCollisionFlags & 128) != 0 && this.params[18] >= 1) {
@@ -7699,6 +7703,7 @@ public class Actor extends Entity {
          player.updateBoundingBox();
       }
 
+      // Crush check: the free space between the platform and the ends of its rectangle.
       Actor platform = this;
       int[] gapBefore = new int[4];
       int[] gapAfter = new int[4];
