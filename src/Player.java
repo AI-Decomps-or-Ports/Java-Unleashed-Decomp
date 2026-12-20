@@ -2014,55 +2014,54 @@ final class Player extends Actor {
 
             super.yFixed = ((super.yFixed + super.bbox[3] + var5 >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
             if (hasAbilityFlag(2) && (this.getAnim() == 2 || this.getAnim() == 0)) {
-               Player var6;
-               byte[] var7;
-               int var9 = (var7 = (var6 = this).tileCollisionResults[2])[0] & 15;
-               if (var6.isPressingBackward(false)) {
-                  var9 = 0;
-               }
-
-               if (var9 >= 2) {
-                  boolean var10000;
-                  label61: {
-                     byte[] var10 = var7;
-                     byte var12;
-                     int var13;
-                     if ((var13 = (var12 = var10[0]) & 15) >= 2) {
-                        byte var14;
-                        byte var15;
-                        if ((var6.drawFlags & 1) == 0) {
-                           var14 = var10[var13];
-                           var15 = var10[var13 - 1];
-                        } else {
-                           var14 = var10[1];
-                           var15 = var10[2];
-                        }
-
-                        if (Actor.isCollisionCodeZero(var14) && Actor.isCollisionCodeOne(var15)) {
-                           if (var6.type == 196608) {
-                              var6.setAnim(10, 0);
-                           }
-
-                           var10000 = true;
-                           break label61;
-                        }
-                     }
-
-                     var10000 = false;
-                  }
-
-                  if (var10000) {
-                     var6.setAnim(10, 0);
-                     var10000 = true;
-                     return var1;
-                  }
-               }
-
+               this.tryLedgeBalance();
             }
          }
 
          return var1;
       }
+   }
+
+   /** Plays the ledge-balance animation when standing on a ledge edge. Inlined by the original's optimizer. */
+   private boolean tryLedgeBalance() {
+      byte[] results = super.tileCollisionResults[2];
+      int count = results[0] & 15;
+      if (this.isPressingBackward(false)) {
+         count = 0;
+      }
+
+      if (count >= 2 && this.isOnLedgeEdge(results)) {
+         this.setAnim(10, 0);
+         return true;
+      }
+
+      return false;
+   }
+
+   /** Whether the ground samples in {@code results} end at a ledge in front of this actor. Inlined by the original's optimizer. */
+   private boolean isOnLedgeEdge(byte[] results) {
+      int count;
+      if ((count = results[0] & 15) >= 2) {
+         byte ahead;
+         byte behind;
+         if ((super.drawFlags & 1) == 0) {
+            ahead = results[count];
+            behind = results[count - 1];
+         } else {
+            ahead = results[1];
+            behind = results[2];
+         }
+
+         if (Actor.isCollisionCodeZero(ahead) && Actor.isCollisionCodeOne(behind)) {
+            if (super.type == 196608) {
+               this.setAnim(10, 0);
+            }
+
+            return true;
+         }
+      }
+
+      return false;
    }
 
    public final int selectPathAnimation(int var1) {
