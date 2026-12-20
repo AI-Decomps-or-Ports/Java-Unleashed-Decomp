@@ -226,55 +226,60 @@ public abstract class GameLib extends Canvas implements Runnable {
    }
 
    public void paint(Graphics var1) {
-      Graphics var2 = var1;
-      GameLib var3 = this;
+      this.paintFrame(var1);
+   }
+
+   /** Runs one frame of the game loop, drawing into {@code g}. Inlined by the original's optimizer. */
+   private void paintFrame(Graphics g) {
+      int pauseThresholdMs = 4000;
       long var4 = System.currentTimeMillis() - lastPaintTime;
       lastPaintTime = System.currentTimeMillis();
-      if (var4 > 4000 && lastPaintTime != 0L) {
+      if (var4 > pauseThresholdMs && lastPaintTime != 0L) {
          paused = true;
          this.resume();
       }
 
-      if (!paused && !frameInProgress) {
-         frameInProgress = true;
+      if (paused || frameInProgress) {
+         return;
+      }
 
-         for (int var6 = 0; var6 < 20; var6++) {
-            keysThisFrame[var6] = keysLive[var6];
-            if (keysLive[var6] != 0) {
-               if (keysLive[var6] < 0) {
-                  keysLive[var6] = 0;
-               } else if (keysLive[var6] < 126) {
-                  keysLive[var6]++;
-                  if (var6 >= 18) {
-                     keysLive[var6] = (byte)(-keysLive[var6]);
-                  }
+      frameInProgress = true;
+
+      for (int var6 = 0; var6 < 20; var6++) {
+         keysThisFrame[var6] = keysLive[var6];
+         if (keysLive[var6] != 0) {
+            if (keysLive[var6] < 0) {
+               keysLive[var6] = 0;
+            } else if (keysLive[var6] < 126) {
+               keysLive[var6]++;
+               if (var6 >= 18) {
+                  keysLive[var6] *= -1;
                }
             }
          }
-
-         if ((frameDeltaMs = (int)((frameStartTime = System.currentTimeMillis()) - lastUpdateTime)) < 0) {
-            frameDeltaMs = 0;
-         }
-
-         if (frameDeltaMs > 1000) {
-            frameDeltaMs = 1000;
-         }
-
-         lastUpdateTime = frameStartTime;
-         totalElapsedMs = totalElapsedMs + frameDeltaMs;
-         frameCount++;
-
-         try {
-            paintGraphics = var2;
-            graphics = var2;
-            var3.onFrame();
-         } catch (Exception var7) {
-            runState = -1;
-         }
-
-         justResumed = false;
-         frameInProgress = false;
       }
+
+      if ((frameDeltaMs = (int)((frameStartTime = System.currentTimeMillis()) - lastUpdateTime)) < 0) {
+         frameDeltaMs = 0;
+      }
+
+      if (frameDeltaMs > 1000) {
+         frameDeltaMs = 1000;
+      }
+
+      lastUpdateTime = frameStartTime;
+      totalElapsedMs = totalElapsedMs + frameDeltaMs;
+      frameCount++;
+
+      try {
+         graphics = paintGraphics = g;
+         this.onFrame();
+      } catch (Exception var7) {
+         runState = -1;
+      }
+
+      justResumed = false;
+      frameInProgress = false;
    }
 
    protected void keyPressed(int var1) {
