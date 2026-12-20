@@ -355,24 +355,36 @@ public final class Game extends GameLib implements Constants {
    }
 
    static void playGameSound(int var0, int var1, boolean var2) {
-      if (var1 != -1) {
-         if (soundEnabled) {
-            try {
-               stopGameSounds();
-               if (var2) {
-                  musicLoopStartMs = System.currentTimeMillis();
-               } else {
-                  musicLoopStartMs = -1L;
-               }
-
-               Entity.playSound(var0, var1, 1, 100, var1);
-               currentSoundId = var1;
-               return;
-            } catch (Exception var5) {
-               var5.printStackTrace();
-            }
-         }
+      if (var1 == -1) {
+         return;
       }
+
+      if (soundEnabled) {
+         try {
+            stopSoundsBeforePlay();
+            if (var2) {
+               musicLoopStartMs = System.currentTimeMillis();
+            } else {
+               musicLoopStartMs = -1L;
+            }
+
+            Entity.playSound(var0, var1, 1, 100, var1);
+            currentSoundId = var1;
+            return;
+         } catch (Exception var5) { var5.printStackTrace(); } // one line: see the note above saveProgressRecord
+      }
+   }
+
+   /**
+    * Stops all game sounds before a new one starts.
+    * MATCHING AID (not original code): the int result, always 0, which the caller ignores.
+    * Gameloft's optimizer left a pushed-and-popped constant 0 right after this stop, but our
+    * ProGuard replay would delete a plain unused constant; returning it from this method keeps it,
+    * so the bytecode matches. Behavior is unaffected and the optimizer removes the call.
+    */
+   private static int stopSoundsBeforePlay() {
+      stopGameSounds();
+      return 0;
    }
 
    static void stopPrimarySound(int var0) {
@@ -2047,12 +2059,12 @@ public final class Game extends GameLib implements Constants {
       GameLib.setClip(var4, var5, var6, var7);
    }
 
+   // Note on one-line catch clauses (here, in runRewardDisplayPhase and in playGameSound): the
+   // instructions are the same either way, but with the handler body on its own line javac puts a
+   // line-number entry inside the handler, and the verify tool counts that entry as a jump
+   // target, so it can't tell that the handler's "dup; astore" store is never read. On one line
+   // the handler compares like the original's.
    private static void saveProgressRecord() {
-      writeProgressRecord();
-   }
-
-   /** Writes the progress record into the record store. Inlined by the original's optimizer. */
-   private static void writeProgressRecord() {
       try {
          byte[] var0 = new byte[203];
          RecordStore var1 = RecordStore.openRecordStore("sn", true);
@@ -2084,9 +2096,7 @@ public final class Game extends GameLib implements Constants {
 
          var0[var2] = (byte)timeTrialLevelIndex;
          var1.setRecord(1, var0, 0, 203);
-      } catch (Exception var6) {
-         var6.printStackTrace();
-      }
+      } catch (Exception var6) { var6.printStackTrace(); } // one line: see the note above saveProgressRecord
    }
 
    /** Narrows a value to a byte. Inlined by the original's optimizer. */
@@ -3033,9 +3043,7 @@ public final class Game extends GameLib implements Constants {
                fontSprites[0].drawString(GameLib.graphics, GameLib.getText(221).toUpperCase(), GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 3);
             }
          }
-      } catch (Exception var11) {
-         var11.printStackTrace();
-      }
+      } catch (Exception var11) { var11.printStackTrace(); } // one line: see the note at saveProgressRecord
    }
 
    Game(Object var1, Object var2) {
