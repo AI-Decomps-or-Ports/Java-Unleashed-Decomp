@@ -2810,6 +2810,7 @@ final class Player extends Actor {
       Actor var3 = null;
       int var4 = 32768;
       Actor.scratchInts[0] = 32768;
+      int var9 = 0;
       boolean var6 = (super.drawFlags & 1) == 0;
       if (!var1) {
          var6 = !var6;
@@ -2817,24 +2818,40 @@ final class Player extends Actor {
 
       for (int var7 = 0; var7 < Game.activeActorCount; var7++) {
          Actor var8;
-         if (((var8 = Game.activeActors[var7]).flags & 262144) != 0
-            && (var2 ? var8.yFixed - super.yFixed >= 512 : var8.yFixed - super.yFixed <= 512)
-            && (var6 ? var8.xFixed >= super.xFixed : var8.xFixed <= super.xFixed)) {
-            int var9 = Actor.approxDistance(super.xFixed - var8.xFixed, super.yFixed - var8.yFixed);
-            int var10 = -9999;
-            if (Game.activeCameraRegionActor != null) {
-               if (var6) {
-                  var10 = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[2], 0);
-               } else {
-                  var10 = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[0], 0);
-               }
-            }
+         if (((var8 = Game.activeActors[var7]).flags & 262144) == 0) {
+            continue;
+         }
 
-            if (var9 <= 32768 && (var10 == -9999 || var9 <= var10) && (var3 == null || var3 != null && var9 < var4)) {
-               var4 = var9;
-               var3 = var8;
-               Actor.scratchInts[0] = var9;
+         if (var2) {
+            if (var8.yFixed - super.yFixed < 512) {
+               continue;
             }
+         } else if (var8.yFixed - super.yFixed > 512) {
+            continue;
+         }
+
+         if (var6) {
+            if (var8.xFixed < super.xFixed) {
+               continue;
+            }
+         } else if (var8.xFixed > super.xFixed) {
+            continue;
+         }
+
+         var9 = Actor.approxDistance(super.xFixed - var8.xFixed, super.yFixed - var8.yFixed);
+         int var10 = -9999;
+         if (Game.activeCameraRegionActor != null) {
+            if (var6) {
+               var10 = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[2], 0);
+            } else {
+               var10 = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[0], 0);
+            }
+         }
+
+         if (var9 <= 32768 && (var10 == -9999 || var9 <= var10) && (var3 == null || var3 != null && var9 < var4)) {
+            var4 = var9;
+            var3 = var8;
+            Actor.scratchInts[0] = var9;
          }
       }
 
