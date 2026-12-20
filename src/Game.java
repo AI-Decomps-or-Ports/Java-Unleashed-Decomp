@@ -283,45 +283,54 @@ public final class Game extends GameLib implements Constants {
    }
 
    static void ensureLevelMusic() {
+      tryStartLevelMusic();
+   }
+
+   /** Starts the level music if needed, printing any error. Inlined by the original's optimizer. */
+   private static void tryStartLevelMusic() {
       try {
-         if (!Entity.isChannelPlaying(0)) {
-            if (isBaseTilesetStageZero(levelIndex)) {
-               playGameSound(0, 7, true);
-               return;
-            }
-
-            if (isAlternateModeStage(levelIndex)) {
-               playGameSound(0, 8, true);
-               return;
-            }
-
-            if (hasStageFlag1And512(levelIndex)) {
-               playGameSound(0, 4, true);
-               return;
-            }
-
-            if (hasStageFlag2And512(levelIndex)) {
-               playGameSound(0, 9, true);
-               return;
-            }
-
-            if (isTilesetStageOne(levelIndex)) {
-               playGameSound(0, 6, true);
-               return;
-            }
-
-            if (isTilesetStageTwo(levelIndex)) {
-               playGameSound(0, 5, true);
-               return;
-            }
-
-            int var0 = levelIndex;
-            if ((stageTypeFlags[var0] & 0xFF) == 3) {
-               playGameSound(0, -1, true);
-            }
-         }
+         startLevelMusicIfIdle();
       } catch (Exception var2) {
          var2.printStackTrace();
+      }
+   }
+
+   /** Starts the stage's music track when the music channel is idle. Inlined by the original's optimizer. */
+   private static void startLevelMusicIfIdle() {
+      if (!Entity.isChannelPlaying(0)) {
+         if (isBaseTilesetStageZero(levelIndex)) {
+            playGameSound(0, 7, true);
+            return;
+         }
+
+         if (isAlternateModeStage(levelIndex)) {
+            playGameSound(0, 8, true);
+            return;
+         }
+
+         if (hasStageFlag1And512(levelIndex)) {
+            playGameSound(0, 4, true);
+            return;
+         }
+
+         if (hasStageFlag2And512(levelIndex)) {
+            playGameSound(0, 9, true);
+            return;
+         }
+
+         if (isTilesetStageOne(levelIndex)) {
+            playGameSound(0, 6, true);
+            return;
+         }
+
+         if (isTilesetStageTwo(levelIndex)) {
+            playGameSound(0, 5, true);
+            return;
+         }
+
+         if (isTilesetStageThree(levelIndex)) {
+            playGameSound(0, -1, true);
+         }
       }
    }
 
@@ -3330,6 +3339,15 @@ public final class Game extends GameLib implements Constants {
 
    private static boolean isTilesetStageTwo(int var0) {
       if ((stageTypeFlags[var0] & 0xFF) == 2) {
+          return true;
+      } else {
+          return false;
+      }
+   }
+
+   /** Tells whether a stage uses tileset 3. Inlined by the original's optimizer. */
+   private static boolean isTilesetStageThree(int stage) {
+      if ((stageTypeFlags[stage] & 0xFF) == 3) {
           return true;
       } else {
           return false;
