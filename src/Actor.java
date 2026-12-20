@@ -5778,6 +5778,72 @@ public class Actor extends Entity {
       }
    }
 
+   /**
+    * Returns the even chain link {@code target} can grab, or -1 when it is out of reach.
+    * Inlined by the original's optimizer.
+    */
+   private int getGrabbedLinkIndex(Actor target) {
+      if (target.yFixed < this.yFixed) {
+         return -1;
+      }
+
+      int reach = 2304 * this.params[3];
+      if (target.xFixed > this.xFixed + reach) {
+         return -1;
+      }
+
+      if (target.xFixed < this.xFixed - reach) {
+         return -1;
+      }
+
+      if (target.yFixed > this.yFixed + reach + 10240) {
+         return -1;
+      }
+
+      target.writeWorldBoundsToScratch(0);
+      if ((super.drawFlags & 1) != 0) {
+         scratchInts[0] = target.xFixed - 4096;
+         scratchInts[2] = target.xFixed;
+      } else {
+         scratchInts[0] = target.xFixed;
+         scratchInts[2] = target.xFixed + 4096;
+      }
+
+      int length = 2304 * this.params[7];
+      int angle = this.params[6] >> 8;
+      int dx = length * GameLib.cos(angle) >> 8;
+      int dy = length * GameLib.sin(angle) >> 8;
+      if (dx > 0) {
+         this.bbox[0] = this.xFixed - 1024;
+         this.bbox[2] = this.xFixed + dx + 1024;
+      } else {
+         this.bbox[0] = this.xFixed + dx - 1024;
+         this.bbox[2] = this.xFixed + 1024;
+      }
+
+      this.bbox[1] = this.yFixed;
+      this.bbox[3] = this.yFixed + dy + reach - length;
+      if (!rectsOverlap(scratchInts, this.bbox)) {
+         return -1;
+      }
+
+      int linkHeight = 2304 * GameLib.sin(angle) >> 8;
+      int link;
+      if ((link = (target.yFixed - this.yFixed) / linkHeight) < 0) {
+         link = 0;
+      }
+
+      if (link > this.params[3] - 2) {
+         link = this.params[3] - 2;
+      }
+
+      if (link < 0) {
+         return -1;
+      }
+
+      return link & 65534;
+   }
+
    private void updateSwingingActor() {
       int var1 = player.sprite.getAFrameCount(81);
       if (this.params[9] == 0) {
@@ -5786,7 +5852,7 @@ public class Actor extends Entity {
          this.params[8] = -2275;
       }
 
-      this.params[6] = this.params[6] + this.params[8];
+      this.params[6] += this.params[8];
       if (this.params[6] < -2275 * (var1 / 2)) {
          this.params[9] = 0;
          this.params[6] = -2275 * (var1 / 2);
@@ -5795,64 +5861,14 @@ public class Actor extends Entity {
          this.params[6] = 2275 * (var1 / 2);
       }
 
-      if (this.state == 0 && player.attachedActor != this && player.state != 7 && Player.hasAbilityFlag(2) && player.state != 20) {
-         this.params[7] = this.params[3] - 1;
-         Player var2 = player;
-         int var10000;
-         if (var2.yFixed < this.yFixed) {
-            var10000 = -1;
-         } else {
-            int var4 = 2304 * this.params[3];
-            if (var2.xFixed > this.xFixed + var4) {
-               var10000 = -1;
-            } else if (var2.xFixed < this.xFixed - var4) {
-               var10000 = -1;
-            } else if (var2.yFixed > this.yFixed + var4 + 10240) {
-               var10000 = -1;
-            } else {
-               ((Actor)var2).writeWorldBoundsToScratch(0);
-               if ((super.drawFlags & 1) != 0) {
-                  scratchInts[0] = var2.xFixed - 4096;
-                  scratchInts[2] = var2.xFixed;
-               } else {
-                  scratchInts[0] = var2.xFixed;
-                  scratchInts[2] = var2.xFixed + 4096;
-               }
-
-               int var5 = 2304 * this.params[7];
-               int var6 = this.params[6] >> 8;
-               int var7 = var5 * GameLib.cos(var6) >> 8;
-               int var8 = var5 * GameLib.sin(var6) >> 8;
-               if (var7 > 0) {
-                  this.bbox[0] = this.xFixed - 1024;
-                  this.bbox[2] = this.xFixed + var7 + 1024;
-               } else {
-                  this.bbox[0] = this.xFixed + var7 - 1024;
-                  this.bbox[2] = this.xFixed + 1024;
-               }
-
-               this.bbox[1] = this.yFixed;
-               this.bbox[3] = this.yFixed + var8 + var4 - var5;
-               if (!rectsOverlap(scratchInts, this.bbox)) {
-                  var10000 = -1;
-               } else {
-                  int var9 = 2304 * GameLib.sin(var6) >> 8;
-                  int var10;
-                  if ((var10 = (var2.yFixed - this.yFixed) / var9) < 0) {
-                     var10 = 0;
-                  }
-
-                  if (var10 > this.params[3] - 2) {
-                     var10 = this.params[3] - 2;
-                  }
-
-                  var10000 = var10 < 0 ? -1 : var10 & 65534;
-               }
+      grab: {
+         if (this.state == 0 && player.attachedActor != this && player.state != 7 && Player.hasAbilityFlag(2) && player.state != 20) {
+            this.params[7] = this.params[3] - 1;
+            int var11;
+            if ((var11 = this.getGrabbedLinkIndex(player)) < 0) {
+               break grab;
             }
-         }
 
-         int var11 = var10000;
-         if (var10000 >= 0) {
             this.params[7] = var11;
             player.attachedActor = this;
             this.state = 1;
@@ -5861,23 +5877,23 @@ public class Actor extends Entity {
             player.setAnim(81, 0);
             this.updateAttachedPlayerFrame();
             return;
-         }
-      } else {
-         if (this.state == 1) {
-            if (this.params[7] < this.params[3] - 1) {
-               this.params[7]++;
+         } else {
+            if (this.state == 1) {
+               if (this.params[7] < this.params[3] - 1) {
+                  this.params[7]++;
+               }
+
+               this.positionActorAtAngle(player);
+               this.updateAttachedPlayerFrame();
+               return;
             }
 
-            this.positionActorAtAngle(player);
-            this.updateAttachedPlayerFrame();
-            return;
-         }
-
-         if (this.state == 2) {
-            this.params[10]++;
-            if (this.params[10] > 5) {
-               this.params[10] = 0;
-               this.state = 0;
+            if (this.state == 2) {
+               this.params[10]++;
+               if (this.params[10] > 5) {
+                  this.params[10] = 0;
+                  this.state = 0;
+               }
             }
          }
       }
@@ -6278,6 +6294,27 @@ public class Actor extends Entity {
       }
    }
 
+   /**
+    * The path direction that keeps this actor moving the way it faces on segment
+    * {@code segment} of path {@code path}. Inlined by the original's optimizer.
+    */
+   private boolean getForwardForFacing(int path, int segment) {
+      int orientation = getSegmentOrientationCode(path, segment);
+      boolean facingRight = (super.drawFlags & 1) == 0;
+      switch (orientation) {
+         case 2:
+         case 4:
+            return this.pathForward ? !facingRight : facingRight;
+         case 1:
+         case 3:
+            if (!this.pathForward) {
+               return !facingRight;
+            }
+         default:
+            return facingRight;
+      }
+   }
+
    private void updateRegionHazard() {
       switch (this.state) {
          case 0:
@@ -6341,34 +6378,14 @@ public class Actor extends Entity {
 
             this.tryAttachToPath();
             if (this.pathIndex >= 0 && this.pathSegmentIndex >= 0) {
-               short var2 = this.pathSegmentIndex;
-               short var3 = this.pathIndex;
-               int var5 = getSegmentOrientationCode(var3, var2);
-               boolean var6 = (super.drawFlags & 1) == 0;
-               boolean var10001;
-               switch (var5) {
-                  case 1:
-                  case 3:
-                     if (!this.pathForward) {
-                        var10001 = !var6;
-                        break;
-                     }
-                  default:
-                     var10001 = var6;
-                     break;
-                  case 2:
-                  case 4:
-                     var10001 = this.pathForward ? !var6 : var6;
-               }
-
-               this.pathForward = var10001;
+               this.pathForward = this.getForwardForFacing(this.pathIndex, this.pathSegmentIndex);
             }
 
             this.setFacingFlipped(!this.pathForward);
             this.advanceAlongPath(this.pathSpeedFixed, 0);
             if (this.pathIndex == -1) {
-               this.xFixed = this.xFixed + this.velX;
-               this.yFixed = this.yFixed + this.velY;
+               this.xFixed += this.velX;
+               this.yFixed += this.velY;
             }
 
             this.sampleTileCollisions();
