@@ -4484,21 +4484,6 @@ public class Actor extends Entity {
 
    private void L() {
       switch (this.state) {
-         case 1:
-            int var1 = this.params[1] > 1 ? 30 : 48;
-            this.setAnim(var1, 0);
-            this.velY = 0;
-            this.velX = 0;
-            this.params[2] = 0;
-            this.yFixed = 35840;
-            this.xFixed = (this.params[21] + this.params[22]) / 2;
-            bossAuxiliaryActor.state = 1;
-            bossAuxiliaryActor.params[1] = -1;
-            this.params[23] = 1;
-            return;
-         case 2:
-            this.params[23] = 1;
-            return;
          case 19:
             this.setAnim(23, 0);
             this.velX = 1024;
@@ -4511,13 +4496,18 @@ public class Actor extends Entity {
             bossAuxiliaryActor.velX = 2560;
             bossAuxiliaryActor.velY = 0;
             return;
-         case 20:
-            this.params[23] = 2;
-            int var3 = this.params[1] > 1 ? 7 : 45;
-            this.setAnim(var3, 128);
+         case 1:
+            int var1 = this.params[1] > 1 ? 30 : 48;
+            this.setAnim(var1, 0);
+            this.velY = 0;
+            this.velX = 0;
+            this.params[2] = 0;
             this.yFixed = 35840;
             this.xFixed = (this.params[21] + this.params[22]) / 2;
-            break;
+            bossAuxiliaryActor.state = 1;
+            bossAuxiliaryActor.params[1] = -1;
+            this.params[23] = 1;
+            return;
          case 27:
             if (this.params[25] == 0 && this.params[1] == 1) {
                this.state = 28;
@@ -4553,6 +4543,16 @@ public class Actor extends Entity {
                super.drawFlags ^= 1;
                return;
             }
+            break;
+         case 2:
+            this.params[23] = 1;
+            return;
+         case 20:
+            this.params[23] = 2;
+            int var3 = this.params[1] > 1 ? 7 : 45;
+            this.setAnim(var3, 128);
+            this.yFixed = 35840;
+            this.xFixed = (this.params[21] + this.params[22]) / 2;
       }
    }
 
