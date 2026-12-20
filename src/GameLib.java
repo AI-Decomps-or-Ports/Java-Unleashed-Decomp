@@ -792,12 +792,14 @@ public abstract class GameLib extends Canvas implements Runnable {
                break;
             case 1:
                short[] var8 = new short[var5];
+               int var9;
+               int var10;
                if (var3 == 0) {
-                  for (int var9 = 0; var9 < var5; var9++) {
+                  for (var9 = 0; var9 < var5; var9++) {
                      var8[var9] = (byte)readByteCounted(var0);
                   }
                } else {
-                  for (int var10 = 0; var10 < var5; var10++) {
+                  for (var10 = 0; var10 < var5; var10++) {
                      var8[var10] = (short)readShortCounted(var0);
                   }
                }
@@ -806,16 +808,19 @@ public abstract class GameLib extends Canvas implements Runnable {
                break;
             case 2:
                int[] var11 = new int[var5];
+               int var12;
+               int var13;
+               int var14;
                if (var3 == 0) {
-                  for (int var12 = 0; var12 < var5; var12++) {
+                  for (var12 = 0; var12 < var5; var12++) {
                      var11[var12] = (byte)readByteCounted(var0);
                   }
                } else if (var3 == 1) {
-                  for (int var13 = 0; var13 < var5; var13++) {
+                  for (var13 = 0; var13 < var5; var13++) {
                      var11[var13] = (short)readShortCounted(var0);
                   }
                } else {
-                  for (int var14 = 0; var14 < var5; var14++) {
+                  for (var14 = 0; var14 < var5; var14++) {
                      var11[var14] = readIntCounted(var0);
                   }
                }
