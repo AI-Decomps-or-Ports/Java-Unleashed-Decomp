@@ -124,6 +124,11 @@ final class Player extends Actor {
        }
    }
 
+   /** Whether the player follows a path with flag 4096. Inlined by the original's optimizer. */
+   private boolean isOnPathFlag4096() {
+      return this.isFollowingPath() && (Actor.getPathFlags(super.pathIndex) & 4096) != 0;
+   }
+
    private boolean isOnPathFlag2048() {
       if (this.isFollowingPath() && (Actor.getPathFlags(super.pathIndex) & 2048) != 0) {
           return true;
@@ -1023,10 +1028,7 @@ final class Player extends Actor {
       super.state = var1;
       super.stateArg = var2;
       if (super.type == 196608) {
-         if (!Actor.player.isFollowingPath() && (super.state & -2147483648) == 0) {
-            super.tileCollisionFlags |= 112;
-            super.pathIndex = -1;
-         } else {
+         if (Actor.player.isFollowingPath() || (super.state & -2147483648) != 0) {
             super.tileCollisionFlags &= -113;
             if (this.isOnSegmentFlag512()) {
                if (super.pathSpeedFixed < 1344) {
@@ -1034,16 +1036,16 @@ final class Player extends Actor {
                }
 
                this.setAnim(69, 14);
-            } else {
-               Player var3;
-               if ((var3 = this).isFollowingPath() && (Actor.getPathFlags(var3.pathIndex) & 4096) != 0) {
-                  this.setAnim(68, 14);
-               } else if (this.isOnPathFlag2048()) {
-                  this.setAnim(240, 0);
-               } else if (this.previousState == 10) {
-                  this.setAnim(0, 0);
-               }
+            } else if (this.isOnPathFlag4096()) {
+               this.setAnim(68, 14);
+            } else if (this.isOnPathFlag2048()) {
+               this.setAnim(240, 0);
+            } else if (this.previousState == 10) {
+               this.setAnim(0, 0);
             }
+         } else {
+            super.tileCollisionFlags |= 112;
+            super.pathIndex = -1;
          }
 
          if (super.state == 0) {
@@ -2065,195 +2067,195 @@ final class Player extends Actor {
 
    public final int selectPathAnimation(int var1) {
       Actor.scratchInts[0] = super.drawFlags;
-      if (super.pathIndex >= 0 && super.pathSegmentIndex >= 0) {
-         int var2;
-         if ((var2 = getBaseAnimationId(var1)) != 2
-            && var2 != 3
-            && var2 != 4
-            && var2 != 6
-            && var2 != 69
-            && var2 != 10
-            && var2 != 11
-            && var2 != 82
-            && var2 != 95
-            && var2 != 108
-            && var2 != 134
-            && var2 != 121
-            && var2 != 147) {
-            return var2;
-         } else {
-            Actor.loadSegmentEndpoints(super.pathIndex, super.pathSegmentIndex);
-            boolean var3 = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 32768) != 0;
-            boolean var4 = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 256) != 0;
-            boolean var5 = (super.drawFlags & 1) == 0;
-            int var6 = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
-            int var7 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
-            int var8 = 2;
-            int var9 = Actor.getSegmentOrientationCode(super.pathIndex, super.pathSegmentIndex);
-            if (var4) {
-               Player var10;
-               boolean var11 = (Actor.getSegmentFlags((var10 = this).pathIndex, var10.pathSegmentIndex) & 15) == 1;
-               Actor.loadSegmentEndpoints(var10.pathIndex, var10.pathSegmentIndex);
-               int var12 = Actor.getSegmentOrientationCode(var10.pathIndex, var10.pathSegmentIndex);
-               boolean var13 = (var10.drawFlags & 1) == 0;
-               int var14 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed);
-               int var15 = Math.min(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
-               int var16 = Math.max(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
-               boolean var17 = var10.velY >= 0;
-               boolean var18 = var10.isOnSegmentFlag512();
-               int var19 = 0;
-               switch (var12) {
-                  case 1:
-                  case 3:
-                     if (var11) {
-                        if (var17) {
-                           if (!var13) {
-                              if (var18) {
-                                 var19 = 154 + Math.abs(var10.yFixed - var15) * 6 / var14;
-                              } else {
-                                 var19 = 128 + Math.abs(var10.yFixed - var15) * 6 / var14;
-                              }
-                           } else if (var18) {
-                              var19 = 148 + Math.abs(var10.yFixed - var15) * 5 / var14;
-                           } else {
-                              var19 = 122 + Math.abs(var10.yFixed - var15) * 5 / var14;
-                           }
-                        } else if (!var13) {
+      if (super.pathIndex < 0 || super.pathSegmentIndex < 0) {
+         return var1;
+      }
+
+      int var2;
+      if ((var2 = getBaseAnimationId(var1)) != 2
+         && var2 != 3
+         && var2 != 4
+         && var2 != 6
+         && var2 != 69
+         && var2 != 10
+         && var2 != 11
+         && var2 != 82
+         && var2 != 95
+         && var2 != 108
+         && var2 != 134
+         && var2 != 121
+         && var2 != 147) {
+         return var2;
+      } else {
+         Actor.loadSegmentEndpoints(super.pathIndex, super.pathSegmentIndex);
+         boolean var3 = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 32768) != 0;
+         boolean var4 = (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 256) != 0;
+         boolean var5 = (super.drawFlags & 1) == 0;
+         int var6 = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) >> 8;
+         int var7 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed) >> 8;
+         int var8 = 2;
+         int var9 = Actor.getSegmentOrientationCode(super.pathIndex, super.pathSegmentIndex);
+         if (var4) {
+            Player var10;
+            boolean var11 = (Actor.getSegmentFlags((var10 = this).pathIndex, var10.pathSegmentIndex) & 15) == 1;
+            Actor.loadSegmentEndpoints(var10.pathIndex, var10.pathSegmentIndex);
+            int var12 = Actor.getSegmentOrientationCode(var10.pathIndex, var10.pathSegmentIndex);
+            boolean var13 = (var10.drawFlags & 1) == 0;
+            int var14 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed);
+            int var15 = Math.min(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
+            int var16 = Math.max(Actor.segmentStartYFixed, Actor.segmentEndYFixed);
+            boolean var17 = var10.velY >= 0;
+            boolean var18 = var10.isOnSegmentFlag512();
+            int var19 = 0;
+            switch (var12) {
+               case 2:
+               case 4:
+                  if (var11) {
+                     if (var17) {
+                        if (var13) {
                            if (var18) {
-                              var19 = 135 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                              var19 = 154 + Math.abs(var10.yFixed - var15) * 6 / var14;
                            } else {
-                              var19 = 109 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                              var19 = 128 + Math.abs(var10.yFixed - var15) * 6 / var14;
                            }
                         } else if (var18) {
-                           var19 = 141 + Math.abs(var10.yFixed - var16) * 5 / var14;
+                           var19 = 148 + Math.abs(var10.yFixed - var15) * 5 / var14;
                         } else {
-                           var19 = 115 + Math.abs(var10.yFixed - var16) * 5 / var14;
-                        }
-                     } else if (!var13) {
-                        if (var18) {
-                           var19 = 83 + Math.abs(var10.yFixed - var16) * 6 / var14;
-                        } else {
-                           var19 = 96 + Math.abs(var10.yFixed - var16) * 6 / var14;
-                        }
-                     } else if (var18) {
-                        var19 = 89 + Math.abs(var10.yFixed - var15) * 5 / var14;
-                     } else {
-                        var19 = 102 + Math.abs(var10.yFixed - var15) * 5 / var14;
-                     }
-                     break;
-                  case 2:
-                  case 4:
-                     if (var11) {
-                        if (var17) {
-                           if (var13) {
-                              if (var18) {
-                                 var19 = 154 + Math.abs(var10.yFixed - var15) * 6 / var14;
-                              } else {
-                                 var19 = 128 + Math.abs(var10.yFixed - var15) * 6 / var14;
-                              }
-                           } else if (var18) {
-                              var19 = 148 + Math.abs(var10.yFixed - var15) * 5 / var14;
-                           } else {
-                              var19 = 122 + Math.abs(var10.yFixed - var15) * 5 / var14;
-                           }
-                        } else if (var13) {
-                           if (var18) {
-                              var19 = 135 + Math.abs(var10.yFixed - var16) * 6 / var14;
-                           } else {
-                              var19 = 109 + Math.abs(var10.yFixed - var16) * 6 / var14;
-                           }
-                        } else if (var18) {
-                           var19 = 141 + Math.abs(var10.yFixed - var16) * 5 / var14;
-                        } else {
-                           var19 = 115 + Math.abs(var10.yFixed - var16) * 5 / var14;
+                           var19 = 122 + Math.abs(var10.yFixed - var15) * 5 / var14;
                         }
                      } else if (var13) {
                         if (var18) {
-                           var19 = 83 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                           var19 = 135 + Math.abs(var10.yFixed - var16) * 6 / var14;
                         } else {
-                           var19 = 96 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                           var19 = 109 + Math.abs(var10.yFixed - var16) * 6 / var14;
                         }
                      } else if (var18) {
-                        var19 = 89 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                        var19 = 141 + Math.abs(var10.yFixed - var16) * 5 / var14;
                      } else {
-                        var19 = 102 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                        var19 = 115 + Math.abs(var10.yFixed - var16) * 5 / var14;
                      }
-               }
+                  } else if (var13) {
+                     if (var18) {
+                        var19 = 83 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                     } else {
+                        var19 = 96 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                     }
+                  } else if (var18) {
+                     var19 = 89 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                  } else {
+                     var19 = 102 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                  }
+                  break;
+               case 1:
+               case 3:
+                  if (var11) {
+                     if (var17) {
+                        if (!var13) {
+                           if (var18) {
+                              var19 = 154 + Math.abs(var10.yFixed - var15) * 6 / var14;
+                           } else {
+                              var19 = 128 + Math.abs(var10.yFixed - var15) * 6 / var14;
+                           }
+                        } else if (var18) {
+                           var19 = 148 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                        } else {
+                           var19 = 122 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                        }
+                     } else if (!var13) {
+                        if (var18) {
+                           var19 = 135 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                        } else {
+                           var19 = 109 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                        }
+                     } else if (var18) {
+                        var19 = 141 + Math.abs(var10.yFixed - var16) * 5 / var14;
+                     } else {
+                        var19 = 115 + Math.abs(var10.yFixed - var16) * 5 / var14;
+                     }
+                  } else if (!var13) {
+                     if (var18) {
+                        var19 = 83 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                     } else {
+                        var19 = 96 + Math.abs(var10.yFixed - var16) * 6 / var14;
+                     }
+                  } else if (var18) {
+                     var19 = 89 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                  } else {
+                     var19 = 102 + Math.abs(var10.yFixed - var15) * 5 / var14;
+                  }
+            }
 
-               return var19;
+            return var19;
+         } else {
+            if (var6 == 0) {
+               var8 = 2;
+               if (var3) {
+                  var8 = 7;
+               }
             } else {
-               if (var6 == 0) {
-                  var8 = 2;
-                  if (var3) {
-                     var8 = 7;
-                  }
-               } else {
-                  if (var7 <= var6) {
-                     var8 = 0;
-                  } else if (var7 <= var6 << 1) {
-                     var8 = 1;
-                  }
-
-                  if (var8 < 0) {
-                     var8 = 1 / 0;
-                  }
-
-                  switch (var9) {
-                     case 1:
-                     case 3:
-                        if (var3) {
-                           var8 += 5;
-                        }
-
-                        var8 = 9 - var8;
-                        break;
-                     case 2:
-                     case 4:
-                        if (var3) {
-                           var8 += 5;
-                        }
-                  }
+               if (var7 <= var6) {
+                  var8 = 0;
+               } else if (var7 <= var6 << 1) {
+                  var8 = 1;
                }
 
-               if (var2 != 10 && var2 != 11) {
-                  if (var8 != 0 && var8 != 9) {
-                     if (!var5) {
-                        var8 = 9 - var8;
+               if (var8 < 0) {
+                  var8 = 1 / 0;
+               }
+
+               switch (var9) {
+                  case 1:
+                  case 3:
+                     if (var3) {
+                        var8 += 5;
                      }
 
-                     switch (var2) {
-                        case 2:
-                           return var8 + 17 - 1;
-                        case 3:
-                           return var8 + 26 - 1;
-                        case 4:
-                        case 6:
-                           return var8 + 35 - 1;
-                        case 69:
-                           return var8 + 70 - 1;
-                        default:
-                           return var2;
+                     var8 = 9 - var8;
+                     break;
+                  case 2:
+                  case 4:
+                     if (var3) {
+                        var8 += 5;
                      }
-                  } else {
-                     return var2;
+               }
+            }
+
+            if (var2 != 10 && var2 != 11) {
+               if (var8 != 0 && var8 != 9) {
+                  if (!var5) {
+                     var8 = 9 - var8;
                   }
-               } else if (var5) {
-                  if (var9 != 2 && var9 != 4) {
-                      return 10;
-                  } else {
-                      return 11;
+
+                  switch (var2) {
+                     case 2:
+                        return var8 + 17 - 1;
+                     case 3:
+                        return var8 + 26 - 1;
+                     case 4:
+                     case 6:
+                        return var8 + 35 - 1;
+                     case 69:
+                        return var8 + 70 - 1;
+                     default:
+                        return var2;
                   }
                } else {
-                  if (var9 != 2 && var9 != 4) {
-                      return 11;
-                  } else {
-                      return 10;
-                  }
+                  return var2;
+               }
+            } else if (var5) {
+               if (var9 != 2 && var9 != 4) {
+                   return 10;
+               } else {
+                   return 11;
+               }
+            } else {
+               if (var9 != 2 && var9 != 4) {
+                   return 11;
+               } else {
+                   return 10;
                }
             }
          }
-      } else {
-         return var1;
       }
    }
 
@@ -2458,81 +2460,90 @@ final class Player extends Actor {
 
          this.selectMoveAnimationBySpeed(var1, false);
          return;
-      } else if (!hasAbilityFlag(2) || this.getAnim() != 9 && this.getAnim() != 8) {
-         if (this.getAnim() != 8
-               && this.getAnim() != 3
-               && this.getAnim() != 4
-               && this.getAnim() != 2
-               && this.getAnim() != 69
-               && this.getAnim() != 10
-               && this.getAnim() != 11
-            || !this.selectMoveAnimationBySpeed(var1, false)) {
-            if (this.getAnim() != 9 && this.getAnim() != 8 && this.getAnim() != 6) {
-               if (this.getAnim() == 181) {
-                  this.setAnim(182, 128);
-                  Game.startCameraShake(3, 3, 7);
-                  return;
-               } else {
-                  if (this.getAnim() == 9) {
-                     this.setAnim(0, 0);
-                  }
+      }
 
-                  if (this.getAnim() == 173) {
-                     this.setAnim(174, 128);
-                     return;
-                  }
-               }
-            } else if (hasAbilityFlag(1)) {
-               this.setAnim(174, 128);
-               return;
-            } else {
-               this.setAnim(0, 128);
-               return;
-            }
-         }
-      } else {
+      if (hasAbilityFlag(2) && (this.getAnim() == 9 || this.getAnim() == 8)) {
          this.setAnim(4, 14);
          this.selectMoveAnimationBySpeed(var1, true);
+         return;
+      }
+
+      if ((this.getAnim() == 8
+            || this.getAnim() == 3
+            || this.getAnim() == 4
+            || this.getAnim() == 2
+            || this.getAnim() == 69
+            || this.getAnim() == 10
+            || this.getAnim() == 11)
+         && this.selectMoveAnimationBySpeed(var1, false)) {
+         return;
+      }
+
+      if (this.getAnim() == 9 || this.getAnim() == 8 || this.getAnim() == 6) {
+         if (hasAbilityFlag(1)) {
+            this.setAnim(174, 128);
+            return;
+         }
+
+         this.setAnim(0, 128);
+         return;
+      }
+
+      if (this.getAnim() == 181) {
+         this.setAnim(182, 128);
+         Game.startCameraShake(3, 3, 7);
+         return;
+      }
+
+      if (this.getAnim() == 9) {
+         this.setAnim(0, 0);
+      }
+
+      if (this.getAnim() == 173) {
+         this.setAnim(174, 128);
       }
    }
 
    private void applyMeteredSpeedBoost(int var1) {
-      if (hasAbilityFlag(2)) {
-         if (var1 > this.maxMoveSpeedFixed) {
-            this.maxMoveSpeedFixed = var1;
-         }
+      if (!hasAbilityFlag(2)) {
+         return;
+      }
 
-         super.params[15]--;
-         if (super.params[15] <= 0 && var1 == 7168) {
-            Game.cameraCatchupLatched = false;
-            super.params[15] = 0;
+      if (var1 > this.maxMoveSpeedFixed) {
+         this.maxMoveSpeedFixed = var1;
+      }
+
+      super.params[15]--;
+      if (super.params[15] <= 0 && var1 == 7168) {
+         Game.cameraCatchupLatched = false;
+         super.params[15] = 0;
+         return;
+      }
+
+      int var2 = this.isFollowingPath() ? super.pathSpeedFixed : super.velX;
+      if (Game.cameraCatchupXFixed8 == 0 && !Game.cameraCatchupLatched) {
+         Game.cameraCatchupElapsedMs = 0;
+         Game.cameraCatchupXFixed8 = super.xFixed;
+         Game.cameraCatchupLatched = true;
+      }
+
+      if (Math.abs(var2) < var1) {
+         if ((super.drawFlags & 1) == 0) {
+            var2 = var1;
          } else {
-            int var2 = this.isFollowingPath() ? super.pathSpeedFixed : super.velX;
-            if (Game.cameraCatchupXFixed8 == 0 && !Game.cameraCatchupLatched) {
-               Game.cameraCatchupElapsedMs = 0;
-               Game.cameraCatchupXFixed8 = super.xFixed;
-               Game.cameraCatchupLatched = true;
-            }
-
-            if (Math.abs(var2) < var1) {
-               if ((super.drawFlags & 1) == 0) {
-                  var2 = var1;
-               } else {
-                  var2 = -var1;
-               }
-            }
-
-            if (this.isFollowingPath()) {
-               super.pathSpeedFixed = Math.abs(var2);
-            } else {
-               super.velX = var2;
-            }
-
-            if (Game.isKeyMaskActive(16416, false)) {
-               Actor.spawnAnimatedActor(1073741824, 3, 0, super.xFixed >> 8, super.yFixed >> 8, 30, super.drawFlags);
-               Game.playGameSound(1, -1, false);
-            }
+            var2 = -var1;
          }
+      }
+
+      if (this.isFollowingPath()) {
+         super.pathSpeedFixed = Math.abs(var2);
+      } else {
+         super.velX = var2;
+      }
+
+      if (Game.isKeyMaskActive(16416, false)) {
+         Actor.spawnAnimatedActor(1073741824, 3, 0, super.xFixed >> 8, super.yFixed >> 8, 30, super.drawFlags);
+         Game.playGameSound(1, -1, false);
       }
    }
 
@@ -2566,42 +2577,54 @@ final class Player extends Actor {
    }
 
    final void onActorInteraction(Actor var1, int var2) {
-      if (!Game.isDebugFlagSet(4)) {
-         if (super.attachedActor != null && super.attachedActor.type == 45) {
-            super.attachedActor.setAnim(2, 0);
-            super.attachedActor.state = 8;
-            clearInputBlock();
-            Actor.player.attachedActor = null;
-         }
+      if (Game.isDebugFlagSet(4)) {
+         return;
+      }
 
-         if (super.params[25] > 0 && var1.type == 65542) {
-            var1.onActorInteraction(Actor.player, 0);
-         } else if (super.state != 20) {
-            if (var2 == 5) {
-               this.startDeathSequence();
-            } else if (super.params[17] <= 0) {
-               super.params[17] = 25;
-               if (!this.scatterRingsOrUseProtection(super.xFixed, super.yFixed, 0)) {
-                  super.params[18] = 1;
-                  super.params[17] = 0;
-                  if (this.z()) {
-                     return;
-                  }
-               }
+      if (super.attachedActor != null && super.attachedActor.type == 45) {
+         super.attachedActor.setAnim(2, 0);
+         super.attachedActor.state = 8;
+         clearInputBlock();
+         Actor.player.attachedActor = null;
+      }
 
-               super.params[22] = super.params[22] - (super.params[22] - 2000 >> 2);
-               if (Math.abs(this.getSignedSpeed()) < 2688) {
-                  this.setFacingRelativeSpeed(2688, false);
-               } else {
-                  this.setFacingRelativeSpeed(2688, true);
-               }
+      if (super.params[25] > 0 && var1.type == 65542) {
+         var1.onActorInteraction(Actor.player, 0);
+         return;
+      }
 
-               this.setAnim(79, 142);
-               super.velY = -2688;
-               this.setPlayerState(19, 0);
-            }
+      if (super.state == 20) {
+         return;
+      }
+
+      if (var2 == 5) {
+         this.startDeathSequence();
+         return;
+      }
+
+      if (super.params[17] > 0) {
+         return;
+      }
+
+      super.params[17] = 25;
+      if (!this.scatterRingsOrUseProtection(super.xFixed, super.yFixed, 0)) {
+         super.params[18] = 1;
+         super.params[17] = 0;
+         if (this.z()) {
+            return;
          }
       }
+
+      super.params[22] -= super.params[22] - 2000 >> 2;
+      if (Math.abs(this.getSignedSpeed()) < 2688) {
+         this.setFacingRelativeSpeed(2688, false);
+      } else {
+         this.setFacingRelativeSpeed(2688, true);
+      }
+
+      this.setAnim(79, 142);
+      super.velY = -2688;
+      this.setPlayerState(19, 0);
    }
 
    final boolean z() {
