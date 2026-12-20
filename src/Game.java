@@ -3754,9 +3754,11 @@ public final class Game extends GameLib implements Constants {
          rawPathSegmentRecords = null;
          rawPathSegmentCount = 0;
 
+         int var3;
+         short[] var4;
+         short var7;
          while (var2 < var0.length) {
-            int var3;
-            short[] var4 = new short[(var3 = var0[var2++] & 255) + 2];
+            var4 = new short[(var3 = var0[var2++] & 255) + 2];
 
             for (int var5 = 2; var5 < var3 + 2; var5++) {
                var4[var5] = (short)(var0[var2++] & 255 | (var0[var2++] & 255) << 8);
@@ -3768,7 +3770,6 @@ public final class Game extends GameLib implements Constants {
                levelActorParams[levelActorParamCount++] = var4;
             }
 
-            short var7;
             if ((var7 = var4[2]) == 19 || var7 == 0) {
                spawnLevelActor(var4);
             } else if (var7 == 17) {
