@@ -3786,41 +3786,37 @@ public class Actor extends Entity {
    }
 
    public static void writeSegmentNormalVelocity(int var0, int var1, int var2) {
-      int var6;
-      int var7;
-      label33: {
-         loadSegmentEndpoints(var1, var2);
-         int var3 = Math.abs(segmentStartXFixed - segmentEndXFixed);
-         int var4 = Math.abs(segmentStartYFixed - segmentEndYFixed);
-         int var5 = approxDistance(var3, var4);
-         var6 = var0 * var4 / var5;
-         var7 = var0 * var3 / var5;
-         if (var3 != 0 && var4 != 0) {
-            switch(getSegmentOrientationCode(var1, var2)) {
-                case 3:
-                    var6 = -var6;
-                case 4:
-                default:
-                    break label33;
-                case 2:
-                    var6 = -var6;
-                    break;
-                }
+      loadSegmentEndpoints(var1, var2);
+      int var3 = Math.abs(segmentStartXFixed - segmentEndXFixed);
+      int var4 = Math.abs(segmentStartYFixed - segmentEndYFixed);
+      int var5 = approxDistance(var3, var4);
+      int var6 = var0 * var4 / var5;
+      int var7 = var0 * var3 / var5;
+      if (var3 == 0 || var4 == 0) {
+         if (var3 == 0) {
+            var6 = var0;
          } else {
-            if (var3 == 0) {
-               var6 = var0;
-            } else {
-               var7 = var0;
-            }
-
-            if ((getSegmentFlags(var1, var2) & 32768) != 0) {
-               break label33;
-            }
-
-            var6 = -var6;
+            var7 = var0;
          }
 
-         var7 = -var7;
+         if ((getSegmentFlags(var1, var2) & 32768) == 0) {
+            var6 = -var6;
+            var7 = -var7;
+         }
+      } else {
+         switch(getSegmentOrientationCode(var1, var2)) {
+         case 4:
+            break;
+         case 2:
+            var6 = -var6;
+            var7 = -var7;
+            break;
+         case 3:
+            var6 = -var6;
+            break;
+         case 1:
+            var7 = -var7;
+         }
       }
 
       scratchInts[0] = var6;
