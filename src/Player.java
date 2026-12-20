@@ -143,7 +143,7 @@ final class Player extends Actor {
    // ---- Animation ids (player sprite) ----
    /** Animation: standing. */
    private static final int ANIM_IDLE = 0;
-   /** Animation: walking (speed from WALK_SPEED). */
+   /** Animation: walking (see WALK_SELECTION_SPEED and updateSpeedAnimation). */
    private static final int ANIM_WALK = 2;
    /** Animation: running (speed from RUN_SPEED). */
    private static final int ANIM_RUN = 3;
@@ -255,19 +255,39 @@ final class Player extends Actor {
    private static final int P_KILLED = 18;
    /** params index: 1 to keep the player inside Game.updateRect. */
    private static final int P_KEEP_IN_UPDATE_RECT = 19;
-   /** params index: air left while in a region (probably under water); the player dies at 0. */
+   /**
+    * params index: air left while in a region (probably under water), starting at AIR_FULL. The
+    * player dies when updateTimedRegionCountdown takes it below 0 (it is then set to 0); exactly
+    * 0 is not yet fatal.
+    */
    private static final int P_AIR_LEFT = 20;
-   /** params index: probably the range at which rings are attracted. */
+   /**
+    * params index: ring-magnet range (8.8 fixed point, 7680 = 30 pixels): a ring is pulled in once
+    * both |dx| and |dy| to the player are below it (Actor's collectible update).
+    */
    private static final int P_RING_ATTRACT_RANGE = 21;
-   /** params index: probably how long scattered rings last; each hit shortens it. */
+   /**
+    * params index: lifetime of scattered rings in milliseconds (starts at 5000): a scattered ring is
+    * removed once its age reaches it and blinks from 3/5 of it. Each hit shortens it.
+    */
    private static final int P_SCATTERED_RING_LIFETIME = 22;
    /** params index: launch angle used by the grab launch. */
    private static final int P_LAUNCH_ANGLE = 23;
    /** params index: 1 while a one-hit shield is held. */
    private static final int P_SHIELD = 24;
-   /** params index: frames of invincibility left (other palette). */
-   private static final int P_INVINCIBLE = 25;
-   /** params index: action-chain input: 1 when a follow-up is queued; frame counter after an arm throw. */
+   /**
+    * params index: frames left of the timed protection given by Actor's REWARD_TIMED_PROTECTION
+    * pickup (200); the player is drawn with palette 1 meanwhile. It is not full invincibility:
+    * onActorInteraction only turns contact with a TYPE_PATROL_ENEMY into a hit on that enemy;
+    * every other hit is handled as usual.
+    */
+   private static final int P_TIMED_PROTECTION_FRAMES = 25;
+   /**
+    * params index: action-chain input. In ANIM_CHAIN_A / ANIM_CHAIN_B, 1 when a follow-up is queued.
+    * In animations 197 / 198 (a charge released with the target too close to throw at, so no throw)
+    * it counts updates; fire within 8 starts the chain. The real arm throws (ANIM_ARM_THROW + angle)
+    * do not use it; they check the link actor's state instead.
+    */
    private static final int P_CHAIN_INPUT = 26;
    /** params index: target x of the homing attack. */
    private static final int P_HOMING_TARGET_X = 28;
@@ -303,7 +323,11 @@ final class Player extends Actor {
    private static final int SLOPE_GRAVITY_STRONG = 2560;
    /** Gravity in the hurt state. */
    private static final int GRAVITY_HURT = 672;
-   /** Highest falling speed. */
+   /**
+    * Falling-speed cap of the ordinary airborne update. Not a universal limit: it is skipped when
+    * both AIR_NO_CONTROL_RISING and AIR_NO_CONTROL_FALLING are set and after plain gravity with
+    * AIR_GRAB_LAUNCHED, and dropUntilGroundContact starts faster than it.
+    */
    private static final int MAX_FALL_SPEED = 4608;
    /** Falling speed when the ground pound starts its fall. */
    private static final int GROUND_POUND_FALL_SPEED = 4032;
@@ -369,8 +393,13 @@ final class Player extends Actor {
    private static final int MIN_LOOP_ATTACH_SPEED = 3017;
    /** Rising slower than this (horizontally, not spinning), the player does not attach to paths. */
    private static final int MIN_RISING_ATTACH_SPEED_X = 896;
-   /** Least speed for ANIM_WALK. */
-   private static final int WALK_SPEED = 448;
+   /**
+    * Walk threshold of selectMoveAnimationBySpeed (idle below it), and the least speed that
+    * updateLandingAnimation gives a player landing with a direction held. Not a general minimum:
+    * updateSpeedAnimation switches from idle to ANIM_WALK at any nonzero speed and keeps walking
+    * at any speed below RUN_SPEED.
+    */
+   private static final int WALK_SELECTION_SPEED = 448;
    /** Least speed for ANIM_RUN. */
    private static final int RUN_SPEED = 1792;
    /** Least speed for ANIM_DASH. */
@@ -421,7 +450,11 @@ final class Player extends Actor {
    private static final int TYPE_PATROL_ENEMY = 65542;
    /** Actor type of rings and other collectibles. */
    private static final int TYPE_COLLECTIBLE = 65543;
-   /** onActorInteraction hit kind that kills at once, whatever the rings or protection. */
+   /**
+    * onActorInteraction hit kind that kills at once, skipping the shield, rings and hurt
+    * cooldown. It is still ignored with debug flag 4, when already dead, and for a patrolling
+    * enemy during the timed protection (those checks come first).
+    */
    private static final int HIT_LETHAL = 5;
    /** Actor type of the swinging attachment. */
    private static final int TYPE_SWING = 42;
@@ -1078,7 +1111,7 @@ final class Player extends Actor {
                      }
                   }
 
-                  // Cap the falling speed
+                  // Cap the falling speed (only on this path; see MAX_FALL_SPEED)
                   if (self.velY >= MAX_FALL_SPEED) {
                      self.velY = MAX_FALL_SPEED;
                   }
@@ -1426,13 +1459,13 @@ final class Player extends Actor {
     */
    final void updateActor() {
       this.handleActorCollisions();
-      // Count down the hurt, invincibility and forced-input timers, and remember this frame's motion
+      // Count down the hurt, timed-protection and forced-input timers, and remember this frame's motion
       if (super.params[P_HURT_COOLDOWN] > 0) {
          super.params[P_HURT_COOLDOWN]--;
       }
 
-      if (super.params[P_INVINCIBLE] > 0) {
-         super.params[P_INVINCIBLE]--;
+      if (super.params[P_TIMED_PROTECTION_FRAMES] > 0) {
+         super.params[P_TIMED_PROTECTION_FRAMES]--;
       }
 
       if (super.params[P_FORCED_INPUT_FRAMES] > 0) {
@@ -1490,7 +1523,7 @@ final class Player extends Actor {
          // Dying: when the death animation ends, restart with one life less or fail the level
          if (super.state == STATE_DEAD) {
             super.drawFlags &= -33554433;
-            super.params[P_INVINCIBLE] = 0;
+            super.params[P_TIMED_PROTECTION_FRAMES] = 0;
             super.params[P_SHIELD] = 0;
             if (this.hasAnimationCompleted()) {
                if (super.params[P_LIVES] > 0) {
@@ -1849,15 +1882,18 @@ final class Player extends Actor {
    }
 
    /**
-    * Makes isPressingTowardFacing report true for the next {@code frames} updates (pushes the player along
-    * its facing).
+    * Sets the forced-input counter params[P_FORCED_INPUT_FRAMES] to {@code frames} (a scripted task's
+    * operand, Game.java); while it is positive, isPressingTowardFacing returns true (pushes the player
+    * along its facing). updateActor counts it down before running the controls, so the controls see
+    * the forced input on about {@code frames - 1} updates; a value of 1 only affects calls made before
+    * the next update.
     */
    public final void forceTowardFacingInputForFrames(int frames) {
       super.params[P_FORCED_INPUT_FRAMES] = frames;
    }
 
    /**
-    * Despite its name (shared with Actor), true when the direction key AGAINST the facing is pressed: on
+    * True when the direction key AGAINST the facing is pressed (overrides Actor's): on
     * a path, against the path's travel direction (always tested on held keys); otherwise Actor's test
     * ({@code held}: held keys, else newly pressed keys).
     */
@@ -1874,7 +1910,7 @@ final class Player extends Actor {
    }
 
    /**
-    * Despite its name (shared with Actor), true when the direction key TOWARD the facing is pressed, or
+    * True when the direction key TOWARD the facing is pressed (overrides Actor's), or
     * while params[P_FORCED_INPUT_FRAMES] runs: on a path, along the path's travel direction; otherwise
     * Actor's test.
     */
@@ -2965,8 +3001,11 @@ final class Player extends Actor {
                               break;
                            }
                         } else {
-                           // Loop segment: only from the right side and fast, mostly horizontal motion. ORIGINAL BEHAVIOR:
-                           // the segment's endpoints are not loaded here, so the test uses the last segment loaded.
+                           // Loop segment (flag 256): getSegmentOrientationCode loads this segment's endpoints. Skip it
+                           // when, measured against the endpoint farther from the player, the player is left of it while
+                           // facing left (codes 2/4, rising to the right) or right of it while facing right (codes 1/3,
+                           // falling to the right), or when the motion is not fast (MIN_LOOP_ATTACH_SPEED) and mostly
+                           // horizontal.
                            if ((segmentFlags & 256) != 0) {
                               switch (Actor.getSegmentOrientationCode(path, segment)) {
                                  case 2:
@@ -3088,7 +3127,7 @@ final class Player extends Actor {
    }
 
    /**
-    * Picks the dash, run or walk animation for {@code speed} (either sign), or idle below WALK_SPEED
+    * Picks the dash, run or walk animation for {@code speed} (either sign), or idle below WALK_SELECTION_SPEED
     * when {@code allowIdle}; does nothing while spinning. Returns whether it set an animation.
     */
    private boolean selectMoveAnimationBySpeed(int speed, boolean allowIdle) {
@@ -3103,7 +3142,7 @@ final class Player extends Actor {
             this.setAnim(ANIM_DASH, ANIM_KEEP_MOTION);
          } else if (speed >= RUN_SPEED) {
             this.setAnim(ANIM_RUN, ANIM_KEEP_MOTION);
-         } else if (speed >= WALK_SPEED) {
+         } else if (speed >= WALK_SELECTION_SPEED) {
             this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
          } else {
             if (allowIdle) {
@@ -3130,9 +3169,9 @@ final class Player extends Actor {
       this.updateBoundingBox();
       if (this.isPressingTowardFacing(true) && this.getAnim() != ANIM_GROUND_POUND_LAND && this.getAnim() != ANIM_GROUND_POUND_FALL) {
          this.setAnim(ANIM_WALK, ANIM_KEEP_MOTION);
-         if (Math.abs(speed) < WALK_SPEED) {
-            this.setFacingRelativeSpeed(WALK_SPEED, true);
-            speed = WALK_SPEED;
+         if (Math.abs(speed) < WALK_SELECTION_SPEED) {
+            this.setFacingRelativeSpeed(WALK_SELECTION_SPEED, true);
+            speed = WALK_SELECTION_SPEED;
          }
 
          this.selectMoveAnimationBySpeed(speed, false);
@@ -3231,9 +3270,12 @@ final class Player extends Actor {
    }
 
    /**
-    * Unless already on the ground or a path, moves the player straight down, running whole updates,
-    * until it lands; then restores its animation. The argument is not used. Called by Actor's launcher
-    * contact code before it repositions the player.
+    * Unless already on the ground or a path: lifts the player one tile, makes it airborne with
+    * ANIM_FALL (which clears velX unless that animation was already playing) and velY 16384, then runs
+    * moveWithCollisionChecks and whole updates (which may change its motion or state) for as long as it
+    * stays airborne and falling (velY > 0). Then it asks for the animation it had before. It does not
+    * steer velX itself, and the loop also ends when velY stops being positive, not only on landing.
+    * The argument is not used. Called by Actor's launcher contact code before it repositions the player.
     */
    public final void dropUntilGroundContact(int unusedDistance) {
       if (!(super.state != STATE_GROUND && !this.isFollowingPath())) {
@@ -3271,10 +3313,11 @@ final class Player extends Actor {
    }
 
    /**
-    * Called when another actor hurts the player (overrides Actor's). While invincible, touching a
-    * patrolling enemy hits the enemy instead; hit kind 5 kills at once; otherwise, unless still
-    * protected after a previous hit, the player loses its shield or rings (dying with none) and is
-    * knocked back into the hurt state.
+    * Called when another actor hurts the player (overrides Actor's). Ignored with debug flag 4.
+    * During the timed protection (P_TIMED_PROTECTION_FRAMES), a patrolling enemy's hit is turned
+    * into a hit on that enemy; other sources go on as usual. Then, unless already dead: hit kind
+    * HIT_LETHAL kills at once; otherwise, unless still protected after a previous hit, the player
+    * loses its shield or rings (dying with none) and is knocked back into the hurt state.
     */
    final void onActorInteraction(Actor source, int hitKind) {
       if (Game.isDebugFlagSet(4)) {
@@ -3289,7 +3332,7 @@ final class Player extends Actor {
          Actor.player.attachedActor = null;
       }
 
-      if (super.params[P_INVINCIBLE] > 0 && source.type == TYPE_PATROL_ENEMY) {
+      if (super.params[P_TIMED_PROTECTION_FRAMES] > 0 && source.type == TYPE_PATROL_ENEMY) {
          source.onActorInteraction(Actor.player, 0);
          return;
       }
@@ -3445,14 +3488,15 @@ final class Player extends Actor {
    }
 
    /**
-    * Draws the player (overrides Actor's): hidden with DRAW_HIDDEN, second palette while invincible,
-    * blinking during the hurt cooldown, and the boost effect (sprite 3) while boosting.
+    * Draws the player (overrides Actor's): hidden with DRAW_HIDDEN, second palette during the
+    * timed protection, blinking during the hurt cooldown, and the boost effect (sprite 3) while
+    * boosting.
     */
    final void drawActor() {
       if ((super.drawFlags & DRAW_HIDDEN) != 0) {
           return;
       }
-      if (super.params[P_INVINCIBLE] > 0) {
+      if (super.params[P_TIMED_PROTECTION_FRAMES] > 0) {
             super.sprite.setPalette(1);
          } else {
             super.sprite.setPalette(0);
@@ -3523,7 +3567,8 @@ final class Player extends Actor {
 
    /**
     * Inside a region (probably water): runs the air meter params[P_AIR_LEFT] down by two thirds of the
-    * frame time, and starts the death when it runs out. Paused while Game.pausePlayerMeterDrain.
+    * frame time (integer division), and starts the death when it goes below 0 (clamping it to 0).
+    * Paused while Game.pausePlayerMeterDrain.
     */
    private void updateTimedRegionCountdown() {
        if (Game.pausePlayerMeterDrain) {
@@ -3581,9 +3626,13 @@ final class Player extends Actor {
    }
 
    /**
-    * The nearest targetable actor (ACTOR_TARGETABLE) within TARGET_RANGE, in front of the player ({@code
-    * ahead}) or behind it, and below it ({@code below}, for the homing attack) or not below it; also not
-    * beyond the active camera region's edge. Leaves its distance in Actor.scratchInts[0]. Null if none.
+    * The nearest targetable actor (ACTOR_TARGETABLE) by approximate distance within TARGET_RANGE, on
+    * the side the player faces ({@code ahead}) or the other side (an actor at the same x counts for
+    * both). With {@code below} (homing attack) its y must be at least 2 pixels (512) greater than the
+    * player's; without, at most 2 pixels greater (anything higher qualifies). With an active camera
+    * region, its distance must also not exceed the horizontal distance from the player to that
+    * region's bbox[2] (searching right) or bbox[0] (searching left); the target's own position is
+    * not checked against the region. Leaves its distance in Actor.scratchInts[0]. Null if none.
     */
    private Actor findNearestDirectionalTarget(boolean ahead, boolean below) {
       Actor nearest = null;

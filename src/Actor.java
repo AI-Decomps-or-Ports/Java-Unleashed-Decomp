@@ -192,7 +192,10 @@ public class Actor extends Entity {
    private static final int DRAW_FLIP_Y = 2;
    /** drawFlags bit: actor is disabled: neither updated nor drawn (Game.shouldUpdateActor). */
    private static final int DRAW_DISABLED = 262144;
-   /** drawFlags bit: actor is activated (updated and drawn when near the camera). */
+   /**
+    * drawFlags bit: actor is activated: Game.shouldUpdateActor updates it when VISIBLE_NEAR and
+    * Game.shouldDrawActor draws it when VISIBLE_ON_SCREEN (see DRAW_ACTIVE_IF_VISIBLE).
+    */
    private static final int DRAW_ACTIVE = 2097152;
    /** drawFlags bit: actor is not drawn (scripted tasks use it to hide the player). */
    private static final int DRAW_HIDDEN = 8388608;
@@ -202,21 +205,37 @@ public class Actor extends Entity {
    private static final int DRAW_PLAY_BACKWARD = 8192;
    /** drawFlags bit: a non-player actor moves along its path (pathIndex) instead of freely. */
    private static final int DRAW_FOLLOWS_PATH = 2048;
-   /** drawFlags bit: the actor moves (moveWithCollisionChecks) on each animation frame step. */
+   /**
+    * drawFlags bit: advanceAnimation moves the actor (moveWithCollisionChecks): once if no frame
+    * step is due this call, otherwise once after each frame step it processes. So it moves at
+    * least once per call while its animation runs.
+    */
    private static final int DRAW_MOVE_WITH_ANIM = 33554432;
    /** drawFlags bit: the animation clock is stopped. */
    private static final int DRAW_ANIM_PAUSED = 536870912;
-   /** drawFlags bit: actor is updated and drawn even when not near the camera. */
-   private static final int DRAW_ACTIVE_ANYWHERE = 4194304;
-   /** drawFlags bit: actor is updated whenever it is visible, even when not activated. */
+   /**
+    * drawFlags bit: together with DRAW_ACTIVE, the actor is updated and drawn whenever
+    * visibilityFlags is nonzero (either visibility bit), instead of needing VISIBLE_NEAR to be
+    * updated and VISIBLE_ON_SCREEN to be drawn. It does not reach actors whose visibilityFlags is
+    * 0 (for example more than a screen width from the player); Game's checks reject those first.
+    */
+   private static final int DRAW_ACTIVE_IF_VISIBLE = 4194304;
+   /**
+    * drawFlags bit: actor is updated whenever visibilityFlags is nonzero, even when not
+    * activated (Game.shouldUpdateActor).
+    */
    private static final int DRAW_ALWAYS_UPDATE = 1073741824;
-   /** drawFlags bit: actor is drawn whenever it is visible, even when not activated. */
+   /**
+    * drawFlags bit: actor is drawn whenever visibilityFlags is nonzero, even when not activated
+    * (Game.shouldDrawActor).
+    */
    private static final int DRAW_ALWAYS_DRAW = Integer.MIN_VALUE;
 
    /**
-    * flags bits 0..4 are the sides on which the player touches this actor (CONTACT_* bits; the
-    * touch makes the player stand on it or get hurt), bits 5..9 the sides on which it is solid
-    * (the same bits shifted left by this amount).
+    * flags bits 0..3 are the sides on which the player touches this actor (CONTACT_* bits; the
+    * touch makes the player stand on it or get hurt) and bit 4 their CONTACT_ALWAYS_TEST option;
+    * bits 5..8 are the sides on which it is solid and bit 9 their CONTACT_ALWAYS_TEST option (the
+    * same bits shifted left by this amount). getActorContactMask ignores any higher bits.
     */
    private static final int FLAG_SOLID_SIDES_SHIFT = 5;
    /** flags mask: any touch side (bits 0..3) or solid side (bits 5..8) is set. */
@@ -358,8 +377,13 @@ public class Actor extends Entity {
    private static final int TILE_ROW_GROUND = 2;
    /** tileCollisionResults summary bit: a solid tile (code 1) was found. */
    private static final int TILE_HIT_SOLID = 16;
-   /** tileCollisionResults summary bit: a platform tile (code 2, solid from above) was found. */
-   private static final int TILE_HIT_PLATFORM = 32;
+   /**
+    * tileCollisionResults summary bit: a code-2 tile was found below the actor (set only by the
+    * downward and ground samples). Code 2 is not solid: resolveTileCollisions neither snaps nor
+    * stops on it. The player dies when its ground row reports it (Player.checkLethalTileContact),
+    * so it probably marks pits and other deadly ground. Other actors ignore it.
+    */
+   private static final int TILE_HIT_LETHAL = 32;
 
    /** Contact side bit (getActorContactMask, low bits of flags): other is on top. */
    private static final int CONTACT_TOP = 1;
@@ -1347,14 +1371,15 @@ public class Actor extends Entity {
 
 
    /**
-    * Sets DRAW_ACTIVE from bit 0 of mode, and DRAW_ACTIVE_ANYWHERE when mode is 10 or more.
-    * Probably called by scripted tasks to enable or disable actors.
+    * Sets DRAW_ACTIVE from bit 0 of mode, and DRAW_ACTIVE_IF_VISIBLE when mode is 10 or more.
+    * Called by Game.instantiateLevelActor (also for the copies it makes) with the activation
+    * word stored in the actor's level record.
     */
    final void setActivationFlags(int mode) {
       if (mode >= 10) {
-         super.drawFlags |= DRAW_ACTIVE_ANYWHERE;
+         super.drawFlags |= DRAW_ACTIVE_IF_VISIBLE;
       } else {
-         super.drawFlags &= ~DRAW_ACTIVE_ANYWHERE;
+         super.drawFlags &= ~DRAW_ACTIVE_IF_VISIBLE;
       }
 
       if ((mode & 1) == 0) {
@@ -1551,34 +1576,35 @@ public class Actor extends Entity {
 
    /**
     * Changes velX by amount relative to the facing direction: accelerate=true speeds up the way
-    * the actor faces, false slows down / pushes backward. With stopAtZero velX does not cross
-    * zero. With a maxSpeed other than NO_SPEED_LIMIT, nothing happens if |velX| is already
+    * the actor faces, false slows down / pushes backward. With clampBackwardToZero, a result
+    * pointing against the facing direction becomes 0 (whatever velX was before, so a backward
+    * velX can be clamped or pushed forward, but never left backward). With a maxSpeed other than NO_SPEED_LIMIT, nothing happens if |velX| is already
     * above maxSpeed, and the result is clamped to it.
     */
-   public final void adjustFacingRelativeVelocityX(int amount, boolean accelerate, boolean stopAtZero, int maxSpeed) {
+   public final void adjustFacingRelativeVelocityX(int amount, boolean accelerate, boolean clampBackwardToZero, int maxSpeed) {
       if (!(maxSpeed == NO_SPEED_LIMIT || Math.abs(this.velX) <= maxSpeed)) {
           return;
       }
       if (accelerate) {
             if ((super.drawFlags & DRAW_FLIP_X) == 0) {
                this.velX += amount;
-               if (stopAtZero && this.velX < 0) {
+               if (clampBackwardToZero && this.velX < 0) {
                   this.velX = 0;
                }
             } else {
                this.velX -= amount;
-               if (stopAtZero && this.velX > 0) {
+               if (clampBackwardToZero && this.velX > 0) {
                   this.velX = 0;
                }
             }
          } else if ((super.drawFlags & DRAW_FLIP_X) == 0) {
             this.velX -= amount;
-            if (stopAtZero && this.velX < 0) {
+            if (clampBackwardToZero && this.velX < 0) {
                this.velX = 0;
             }
          } else {
             this.velX += amount;
-            if (stopAtZero && this.velX > 0) {
+            if (clampBackwardToZero && this.velX > 0) {
                this.velX = 0;
             }
          }
@@ -3093,7 +3119,9 @@ public class Actor extends Entity {
     * Advances the animation clock by elapsedMs and steps frames (forward, or backward with
     * DRAW_PLAY_BACKWARD). At the end the animation loops, or holds its last frame with
     * DRAW_PLAY_ONCE, and animationCompleted is set. Actors with DRAW_MOVE_WITH_ANIM move
-    * (moveWithCollisionChecks) once per frame step. Called every game frame.
+    * (moveWithCollisionChecks) once if the current frame's duration has not run out, otherwise
+    * once after each frame step processed (all steps use the duration read before the loop).
+    * Called every game frame.
     */
    final void advanceAnimation(int elapsedMs) {
       this.animationCompleted = false;
@@ -3308,8 +3336,9 @@ public class Actor extends Entity {
 
    /**
     * Resolves contact between this solid actor and {@code other} (the player): first the touch
-    * sides in the low bits of {@code flags} (the player lands on platforms, lifts and the boss's
-    * back, or is hurt), then the solid sides in bits 5..9, which push the player out.
+    * sides in bits 0..3 of {@code flags} (the player lands on platforms, lifts and the boss's
+    * back, or is hurt), then the solid sides in bits 5..8, which push the player out. Bits 4 and
+    * 9 are the CONTACT_ALWAYS_TEST option of each set (see FLAG_SOLID_SIDES_SHIFT).
     * Inlined by the original's optimizer.
     */
    private boolean collideWithActor(Actor other, int flags) {
@@ -3361,7 +3390,9 @@ public class Actor extends Entity {
                }
             }
 
-            // Bits 5..13 of flags are the solid sides: push the player out of them.
+            // Bits 5..8 of flags are the solid sides (bit 9 their CONTACT_ALWAYS_TEST option);
+            // the 511 mask keeps bits 5..13, but getActorContactMask only reads the low 5.
+            // Push the player out of them.
             flags = (flags >>= FLAG_SOLID_SIDES_SHIFT) & 511;
             if (collisionProbeActor.velX * other.velX < 0) {
                collisionProbeActor.velX = other.velX;
@@ -3474,7 +3505,7 @@ public class Actor extends Entity {
 
          byte[] verticalResults;
          byte verticalHit;
-         if (((verticalHit = (verticalResults = this.tileCollisionResults[TILE_ROW_VERTICAL])[0]) & 16) != 0) {
+         if (((verticalHit = (verticalResults = this.tileCollisionResults[TILE_ROW_VERTICAL])[0]) & TILE_HIT_SOLID) != 0) {
             if ((this.tileCollisionFlags & TILE_SNAP_TO_FLOOR) != 0) {
                if (this.velY > 0) {
                   this.yFixed = ((this.yFixed + this.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[3];
@@ -3498,7 +3529,8 @@ public class Actor extends Entity {
             } else {
                collided = this.handleTileCollisionCallback(false);
             }
-         } else if ((verticalHit & 32) != 0) {
+         } else if ((verticalHit & TILE_HIT_LETHAL) != 0) {
+            // Only code-2 tiles below: not solid, nothing to resolve.
             return false;
          }
 
@@ -3709,8 +3741,12 @@ public class Actor extends Entity {
    }
 
    /**
-    * Moves the actor straight toward (targetX, targetY) by at most speed (8.8 fixed point)
-    * without overshooting. Returns true once it is there (to the pixel).
+    * Moves the actor toward (targetX, targetY) (8.8 fixed point). The step is |speed| capped at
+    * the approximate distance (approxDistance), split into X and Y parts by whole-pixel ratios.
+    * An axis whose part rounds to 0 snaps straight to its target coordinate (which can move it
+    * by more than speed); neither axis is moved past its target. Returns true without moving if
+    * the approximate distance is under one pixel; with a speed of 0, returns whether it is exactly
+    * there; otherwise returns true when both coordinates reach the target's pixel.
     */
    public final boolean moveTowardPosition(int targetX, int targetY, int speed) {
       int distance = approxDistance(targetX - this.xFixed, targetY - this.yFixed);
@@ -3808,8 +3844,9 @@ public class Actor extends Entity {
     * tileCollisionResults: row TILE_ROW_WALL (the leading side when velX != 0),
     * TILE_ROW_VERTICAL (below when falling, above when rising) and TILE_ROW_GROUND (below the
     * feet, always with TILE_TEST_GROUND). Element 0 of a row is a summary: the number of tiles
-    * read, plus TILE_HIT_SOLID / TILE_HIT_PLATFORM, or 0 if every tile was empty; elements 1..
-    * hold the tile codes (0 empty, 1 solid, 2 platform that is solid only from above).
+    * read, plus TILE_HIT_SOLID (code 1) and, for the downward and ground rows only,
+    * TILE_HIT_LETHAL (code 2), or 0 if every tile was empty; elements 1.. hold the tile codes
+    * (0 empty, 1 solid, 2 not solid but deadly to the player, see TILE_HIT_LETHAL).
     */
    public final void sampleTileCollisions() {
       byte downRow = -1;
@@ -3873,7 +3910,7 @@ public class Actor extends Entity {
                if (code == 1) {
                   hitBits |= TILE_HIT_SOLID;
                } else if (code == 2) {
-                  hitBits |= TILE_HIT_PLATFORM;
+                  hitBits |= TILE_HIT_LETHAL;
                }
             }
          }
@@ -4281,8 +4318,9 @@ public class Actor extends Entity {
    }
 
    /**
-    * Sets the speed in the facing direction (forward=true) or against it: path speed on a path,
-    * otherwise velX.
+    * Off a path, sets velX to speed in the facing direction (forward=true) or against it. On a
+    * path, stores speed in pathSpeedFixed as given: forward and the facing are ignored and the
+    * path direction (pathForward) is left unchanged.
     */
    public final void setFacingRelativeSpeed(int speed, boolean forward) {
       if (this.pathIndex < 0) {
@@ -6861,9 +6899,12 @@ public class Actor extends Entity {
    }
 
    /**
-    * Type TYPE_LIFT: when the player touches it, locks the controls and carries the player
-    * upward (state 4) for params[0] steps or until an up key is pressed, then disappears and
-    * returns to its start position (states 8 and 16). The countdown is drawn by drawActor.
+    * Type TYPE_LIFT: when the player touches it, locks the controls and holds the player on it
+    * (state 4). Each state-4 update moves both up by 8 pixels (only while there is no
+    * bossActor), refills the player's air (params[20]) and counts params[3] up; it ends when
+    * params[3] / 2 reaches params[0] (about 2 * params[0] updates) or an up key is pressed.
+    * Then it disappears and returns to its start position (states 8 and 16). The countdown is
+    * drawn by drawActor.
     */
    private void updateLiftingActor() {
       switch (this.state) {

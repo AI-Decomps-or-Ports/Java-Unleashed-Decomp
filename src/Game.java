@@ -259,17 +259,33 @@ public final class Game extends GameLib implements Constants {
 
    // ---- Level actor records (levelActorParams entries: [0] flags, [1] unique id, [2] kind, [4] x, [5] y, ...) ----
 
-   /** Record flag: an actor was created from this record and is in the level. */
+   /**
+    * Record flag: the record has been processed by instantiateLevelActor (set on entry, also for
+    * path and region records that create no actor) and is skipped by the spawn scans. Cleared
+    * when the actor is taken out of the level (removeLevelActor), so it can be spawned again.
+    */
    private static final int RECORD_SPAWNED = 2;
-   /** Record flag: the actor was removed for good and must not be created again. */
+   /**
+    * Record flag: excluded from spawning (the spawn scans skip it, instantiateLevelActor creates no
+    * actor). Set by removeActorPermanently, and at load for path and level-region records, which
+    * never become actors. A checkpoint restart clears it again on records that did not have it
+    * when the checkpoint was saved.
+    */
    private static final int RECORD_REMOVED = 4;
    /** Record kind of the player (Sonic). */
    private static final int RECORD_KIND_PLAYER = 0;
    /** Record kind of the player in Werehog stages. Probably; both kinds create the Player. */
    private static final int RECORD_KIND_PLAYER_ALT = 19;
-   /** Record kind of the first point of a path. */
-   private static final int RECORD_KIND_PATH_START = 100;
-   /** Record kind of a further point of a path. */
+   /**
+    * Record kind of a path header: its activation word becomes the path's flags (pathData[path][0],
+    * Actor.getPathFlags) and its next-record id points to the first vertex. Its own x and y are
+    * not used.
+    */
+   private static final int RECORD_KIND_PATH_HEADER = 100;
+   /**
+    * Record kind of a path vertex: x, y, next-record id, and an activation word that becomes the
+    * flags of the segment starting here (Actor.getSegmentFlags), except on the last vertex.
+    */
    private static final int RECORD_KIND_PATH_POINT = 101;
    /** Record kind of a level region rectangle (levelRegionRects). */
    private static final int RECORD_KIND_LEVEL_REGION = 105;
@@ -317,19 +333,31 @@ public final class Game extends GameLib implements Constants {
    private static final int TASK_OP_ADD_FLAGS = 23;
    /** Clear a mask from a task actor's draw flags: slot, mask (s32). */
    private static final int TASK_OP_REMOVE_FLAGS = 24;
-   /** Set a task actor's animation and frame, or let it animate again: slot, animation, frame. */
-   private static final int TASK_OP_SET_MODULE = 25;
+   /**
+    * Logged as "SetModule", but selects no sprite module: slot, animation, frame (255 = -1). Sets
+    * the task actor's animation and frame and freezes its animation clock (aframeTimer = -1); if
+    * both are -1, restarts the clock instead (aframeTimer = 0), so it animates again.
+    */
+   private static final int TASK_OP_SET_ANIM_FRAME = 25;
    /** Set a task actor's animation: slot, animation. */
    private static final int TASK_OP_SET_ANIM = 26;
    /** Set a task actor's animation relative to an animation base: slot, offset, base slot. */
    private static final int TASK_OP_SET_ANIM_EX = 27;
-   /** Apply a task actor's animation offset to its position: slot. */
+   /**
+    * Logged as "ApplyAnimOff": slot. Calls the task actor's moveWithCollisionChecks, which moves
+    * it by velX / velY (with tile collisions, or along its path); it does not add the animation
+    * frame offset itself. How this relates to the logged name is unverified.
+    */
    private static final int TASK_OP_APPLY_ANIM_OFFSET = 29;
    /** Set a task actor's position: slot, x, y (s16). */
    private static final int TASK_OP_SET_POS = 30;
    /** Set a task actor's two parameters (pixels, stored as fixed point): slot, a, b (s16). */
    private static final int TASK_OP_SET_PARAMS = 31;
-   /** Set a task actor's palette: slot, palette. */
+   /**
+    * Logged as "SetPalette": slot, palette. Only stores the value in the task actor's stateArg;
+    * nothing found reads it as a palette (no Sprite.setPalette call follows), so its visible
+    * effect is unverified.
+    */
    private static final int TASK_OP_SET_PALETTE = 33;
    /** Wait until a task actor's animation ends: slot. */
    private static final int TASK_OP_WAIT_END_ANIM = 41;
@@ -374,8 +402,11 @@ public final class Game extends GameLib implements Constants {
    private static final int TASK_EVENT_BOSS_TO_MARKER = 21;
    /** Shake the camera for the argument's number of frames. */
    private static final int TASK_EVENT_CAMERA_SHAKE = 22;
-   /** Force backward input on the player for the argument's number of frames. */
-   private static final int TASK_EVENT_FORCE_BACKWARD = 23;
+   /**
+    * Force input toward the player's facing (Player.isPressingTowardFacing) for about the
+    * argument's number of frames (Player.forceTowardFacingInputForFrames).
+    */
+   private static final int TASK_EVENT_FORCE_TOWARD_FACING = 23;
    /** Dialog spoken by Sonic (or the Werehog); the argument is the text id. */
    private static final int TASK_EVENT_SONIC_SAYS = 24;
    /** Dialog spoken by Eggman; the argument is the text id. */
@@ -2443,15 +2474,15 @@ public final class Game extends GameLib implements Constants {
 
    /**
     * Sets the soft key labels drawn by drawSoftKeyLabels. Note the order: the right key's text
-    * id comes
-    * first. -1 means no label; -2 on the left key draws a small triangle instead of a text. The
-    * flag
-    * is stored but never read.
+    * id comes first. -1 means no label; -2 on the left key draws a small triangle instead of a
+    * text. The flag is stored in preservedSoftKeyLabelFlag, which runFrame saves and restores
+    * with the labels around a dialog's soft keys; nothing else reads it, and no effect on drawing
+    * has been found.
     */
-   private static void setSoftKeyLabels(int rightTextId, int leftTextId, boolean unusedFlag) {
+   private static void setSoftKeyLabels(int rightTextId, int leftTextId, boolean softKeyFlag) {
       leftSoftKeyTextId = leftTextId;
       rightSoftKeyTextId = rightTextId;
-      preservedSoftKeyLabelFlag = unusedFlag;
+      preservedSoftKeyLabelFlag = softKeyFlag;
    }
 
    /** Draws the soft key labels at the bottom corners (not during the first frames of a level). */
@@ -3038,8 +3069,9 @@ public final class Game extends GameLib implements Constants {
          return;
       }
 
-      // Level: the back tile layer, then actors in draw order with the front layer drawn before the first
-      // actor above layer -10.
+      // Level: actors in draw order; tile layers 0 and 1 are both drawn just before the first actor
+      // whose layer is above -10 (actors before it are drawn under both). If there is no such
+      // actor, only layer 1 is drawn, after all actors, and layer 0 not at all.
       levelDrawWarmupCounter = -1;
       GameLib.setClip(0, viewOffsetY, viewWidth, viewHeight);
 
@@ -4332,7 +4364,10 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Tells whether a stage uses tileset 1 (and is not a Werehog stage). */
+   /**
+    * Tells whether a stage uses tileset 1 (low byte of its stageTypeFlags is 1). Werehog and boss
+    * stages are not excluded; loadLevelMusic tests those first.
+    */
    private static boolean isTilesetStageOne(int stage) {
       if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 1) {
           return true;
@@ -4341,7 +4376,11 @@ public final class Game extends GameLib implements Constants {
       }
    }
 
-   /** Tells whether a stage uses tileset 2 (and is not a Werehog stage). */
+   /**
+    * Tells whether a stage uses tileset 2 (low byte of its stageTypeFlags is 2). Werehog and boss
+    * stages are not excluded (the Werehog stage STAGE_FLAG_WEREHOG | 2 matches); loadLevelMusic
+    * tests those first.
+    */
    private static boolean isTilesetStageTwo(int stage) {
       if ((stageTypeFlags[stage] & STAGE_TILESET_MASK) == 2) {
           return true;
@@ -4822,7 +4861,7 @@ public final class Game extends GameLib implements Constants {
             } else if (kind == 17) {
                spawnLevelActor(record);
                record[1] = -1;
-            } else if (kind == RECORD_KIND_PATH_START || kind == RECORD_KIND_PATH_POINT || kind == RECORD_KIND_LEVEL_REGION) {
+            } else if (kind == RECORD_KIND_PATH_HEADER || kind == RECORD_KIND_PATH_POINT || kind == RECORD_KIND_LEVEL_REGION) {
                record[0] |= RECORD_REMOVED;
                spawnLevelActor(record);
                record[1] = -1;
@@ -4944,8 +4983,8 @@ public final class Game extends GameLib implements Constants {
             case RECORD_KIND_PLAYER_ALT:
                (Actor.player = (Player)actor).initPlayer(196608, x, y, actorParams[0] != 0, kind);
                break;
-            // Path points: the activation flags field holds the point's speed.
-            case RECORD_KIND_PATH_START:
+            // Path records: the activation word holds the path flags (header) or segment flags (vertex).
+            case RECORD_KIND_PATH_HEADER:
                addRawPathSegment(new int[]{actorId, 0, activationFlags & '\uffff', x, y, actorParams[0]});
                return null;
             case RECORD_KIND_PATH_POINT:
@@ -5165,13 +5204,14 @@ public final class Game extends GameLib implements Constants {
    }
 
    /**
-    * Gives the actor the sprite of its type and marks that sprite as needed. Inlined by the
-    * original's optimizer.
+    * Gives the actor the sprite slot of its level record's kind (not its runtime Actor.type,
+    * which differs for many kinds) and marks that sprite as needed; does nothing if recordKind is
+    * not below sprites.length. Inlined by the original's optimizer.
     */
-   private static void assignActorSprite(int type, Actor actor) {
-      if (type < sprites.length) {
-         actor.sprite = sprites[type];
-         requiredSpriteMask |= 1L << type;
+   private static void assignActorSprite(int recordKind, Actor actor) {
+      if (recordKind < sprites.length) {
+         actor.sprite = sprites[recordKind];
+         requiredSpriteMask |= 1L << recordKind;
       }
    }
 
@@ -5941,7 +5981,7 @@ public final class Game extends GameLib implements Constants {
    }
 
    /**
-    * Stores one path point record ({id, 0 = first point / 1 = next, speed, x, y, next id}) for
+    * Stores one path record ({id, 0 = header / 1 = vertex, flags word, x, y, next id}) for
     * buildPathSegments.
     */
    private static void addRawPathSegment(int[] segment) {
@@ -5959,9 +5999,10 @@ public final class Game extends GameLib implements Constants {
    }
 
    /**
-    * Links the path point records into paths and builds Actor.pathData: for each path, its speed,
-    * segment count, bounding box (padded by 48 pixels), the points, the segment lengths and each
-    * point's speed.
+    * Links the path records into paths and builds Actor.pathData, one path per header record: the
+    * header's flags word (path flags), the segment count, the bounding box (padded by 48 pixels),
+    * the vertices from the header's next record on (the header's own x, y are not used), the
+    * segment lengths and each segment's flags word (from its first vertex).
     */
    private static void buildPathSegments() {
       for (int i = 0; i < rawPathSegmentCount; i++) {
@@ -6495,7 +6536,7 @@ public final class Game extends GameLib implements Constants {
          }
       } else if (group == TASK_EVENT_CAMERA_SHAKE) {
          startCameraShake(0, 3, event);
-      } else if (group == TASK_EVENT_FORCE_BACKWARD) {
+      } else if (group == TASK_EVENT_FORCE_TOWARD_FACING) {
          Actor.player.forceTowardFacingInputForFrames(event);
       } else if (group == TASK_EVENT_SONIC_SAYS) {
          showTaskDialog(1, event);
@@ -6627,8 +6668,8 @@ public final class Game extends GameLib implements Constants {
                      System.out.println(log5);
                      taskActors[removeSlot].drawFlags &= ~removeFlags;
                      break;
-                  case TASK_OP_SET_MODULE:
-                     int moduleSlot = levelTaskData[taskInstructionOffset++] & 255;
+                  case TASK_OP_SET_ANIM_FRAME:
+                     int frameSlot = levelTaskData[taskInstructionOffset++] & 255;
                      int animIndex;
                      if ((animIndex = levelTaskData[taskInstructionOffset++] & 255) == 255) {
                         animIndex = -1;
@@ -6639,14 +6680,14 @@ public final class Game extends GameLib implements Constants {
                         aframeIndex = -1;
                      }
 
-                     String log6 = "Sprite[" + moduleSlot + "].SetModule(" + animIndex + ", " + aframeIndex + ");";
+                     String log6 = "Sprite[" + frameSlot + "].SetModule(" + animIndex + ", " + aframeIndex + ");";
                      System.out.println(log6);
                      if (animIndex >= 0 || aframeIndex >= 0) {
-                        ((Entity)taskActors[moduleSlot]).setAnim(animIndex, 0);
-                        taskActors[moduleSlot].setAFrame(aframeIndex);
-                        taskActors[moduleSlot].aframeTimer = -1;
+                        ((Entity)taskActors[frameSlot]).setAnim(animIndex, 0);
+                        taskActors[frameSlot].setAFrame(aframeIndex);
+                        taskActors[frameSlot].aframeTimer = -1;
                      } else {
-                        taskActors[moduleSlot].aframeTimer = 0;
+                        taskActors[frameSlot].aframeTimer = 0;
                      }
                      break;
                   case TASK_OP_SET_ANIM:
@@ -6665,10 +6706,10 @@ public final class Game extends GameLib implements Constants {
                      taskActors[animExSlot].setAnim(animOffset + taskAnimationBases[baseSlot], 0);
                      break;
                   case TASK_OP_APPLY_ANIM_OFFSET:
-                     int offsetSlot = levelTaskData[taskInstructionOffset++] & 255;
-                     String log9 = "Sprite[" + offsetSlot + "].ApplyAnimOff();";
+                     int moveSlot = levelTaskData[taskInstructionOffset++] & 255;
+                     String log9 = "Sprite[" + moveSlot + "].ApplyAnimOff();";
                      System.out.println(log9);
-                     taskActors[offsetSlot].moveWithCollisionChecks();
+                     taskActors[moveSlot].moveWithCollisionChecks();
                      break;
                   case TASK_OP_SET_POS:
                      int posSlot = levelTaskData[taskInstructionOffset++] & 255;
