@@ -1566,10 +1566,7 @@ public final class Sprite {
       substringEnd = -1;
    }
 
-   /**
-    * Stores {@code start - 1}, the index of each {@code separator} in {@code text[start, end)} and
-    * {@code end} in {@code bounds}; returns the number of segments. Inlined by the original's optimizer.
-    */
+   /** Records the segment bounds of {@code text[start, end)} split at {@code separator}; returns the segment count. Inlined by the original's optimizer. */
    private static int findSeparators(String text, int start, int end, char separator, int[] bounds) {
       int count = 0;
       bounds[0] = start - 1;
