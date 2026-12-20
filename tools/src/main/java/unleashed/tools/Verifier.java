@@ -43,7 +43,11 @@ public final class Verifier {
                 String owner = mapping.mapClass(r.owner());
                 String name = mapping.mapMethod(r.owner(), r.name(), r.desc());
                 String desc = Mapping.mapMethodDesc(r.desc(), mapping::mapClass);
-                String reason = r.status() == MethodResult.Status.MATCH ? null : reasons.get(owner + "\t" + name + "\t" + desc);
+                String reason = null;
+                if (r.status() != MethodResult.Status.MATCH) {
+                    reason = reasons.get(r.owner() + "\t" + r.name() + "\t" + r.desc()); // original names
+                    if (reason == null) reason = reasons.get(owner + "\t" + name + "\t" + desc); // readable names
+                }
                 entries.add(new Report.Entry(owner, name, desc, r.status(), r.detail(), reason));
             }
             return new Report(entries);

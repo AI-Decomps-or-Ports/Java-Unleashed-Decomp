@@ -117,4 +117,28 @@ class PermuterTest {
         assertTrue(Permuter.apply(m, "compoundall", 0));
         assertTrue(norm(m.toString()).contains("this.x += v; a[v] -= 1; this.x = v + this.x;"), m.toString());
     }
+
+    @Test
+    void arraycastsAllGoThroughObject() {
+        MethodDeclaration m = method("class T { static int[] s; void f() { s = (int[])r(); } static Object r() { return null; } }");
+        assertEquals(1, Permuter.count(m, "arraycasts"));
+        assertTrue(Permuter.apply(m, "arraycasts", 0));
+        assertTrue(norm(m.toString()).contains("s = (int[]) (Object) r();"), m.toString());
+    }
+
+    @Test
+    void brkEndsACaseThatFallsIntoABreakOnlyCase() {
+        MethodDeclaration m = method("class T { void f(int a) { switch (a) { case 1: g(1); case 2: break; case 3: g(3); case 4: g(4); } } void g(int x) {} }");
+        assertEquals(1, Permuter.count(m, "brk"));
+        assertTrue(Permuter.apply(m, "brk", 0));
+        assertTrue(norm(m.toString()).contains("case 1: g(1); break; case 2: break; case 3: g(3); case 4:"), m.toString());
+    }
+
+    @Test
+    void nestMovesAnAssignmentIntoTheNextUseOfItsValue() {
+        MethodDeclaration m = method("class T { static String n; static Object o; void f(String v) { n = v; o = g(v); } static Object g(String s) { return s; } }");
+        assertEquals(1, Permuter.count(m, "nest"));
+        assertTrue(Permuter.apply(m, "nest", 0));
+        assertTrue(norm(m.toString()).contains("{ o = g(n = v); }"), m.toString());
+    }
 }

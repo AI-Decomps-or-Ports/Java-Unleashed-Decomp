@@ -68,17 +68,29 @@ final class Fixtures {
         return n;
     }
 
+    private static final long FIXED_TIME = 946684800000L; // 2000-01-01
+
     static Path jar(Path file, Map<String, byte[]> classes, String midletClass) throws IOException {
         Manifest mf = new Manifest();
         mf.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
         if (midletClass != null) mf.getMainAttributes().putValue("MIDlet-1", "Game, /icon.png, " + midletClass);
-        try (JarOutputStream jo = new JarOutputStream(Files.newOutputStream(file), mf)) {
-            for (var e : classes.entrySet()) {
-                jo.putNextEntry(new JarEntry(e.getKey() + ".class"));
+        // Fixed entry times, so building the same jar twice gives the same bytes (and SHA-1).
+        try (JarOutputStream jo = new JarOutputStream(Files.newOutputStream(file))) {
+            JarEntry me = new JarEntry("META-INF/MANIFEST.MF");
+            me.setTime(FIXED_TIME);
+            jo.putNextEntry(me);
+            mf.write(jo);
+            jo.closeEntry();
+            for (var e : new java.util.TreeMap<>(classes).entrySet()) {
+                JarEntry je = new JarEntry(e.getKey() + ".class");
+                je.setTime(FIXED_TIME);
+                jo.putNextEntry(je);
                 jo.write(e.getValue());
                 jo.closeEntry();
             }
-            jo.putNextEntry(new JarEntry("data/1"));
+            JarEntry data = new JarEntry("data/1");
+            data.setTime(FIXED_TIME);
+            jo.putNextEntry(data);
             jo.write(new byte[] {1, 2, 3});
             jo.closeEntry();
         }

@@ -42,7 +42,7 @@ import org.objectweb.asm.tree.MethodNode;
 public final class Permuter {
     private Permuter() {}
 
-    static final List<String> KINDS = List.of("swap", "invert", "guard", "tryret", "widen", "compoundall", "compound", "flip");
+    static final List<String> KINDS = List.of("swap", "invert", "guard", "tryret", "widen", "compoundall", "compound", "arraycasts", "brk", "nest", "flip");
 
     static ParserConfiguration cfg() {
         return new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
@@ -63,6 +63,10 @@ public final class Permuter {
             case "compound" -> m.findAll(com.github.javaparser.ast.expr.AssignExpr.class, Permuter::compoundable);
             case "compoundall" -> m.findAll(com.github.javaparser.ast.expr.AssignExpr.class, Permuter::compoundable).isEmpty()
                     ? List.of() : List.of(m);
+            case "nest" -> m.findAll(com.github.javaparser.ast.stmt.ExpressionStmt.class, st -> nestTarget(st) != null);
+            case "brk" -> m.findAll(com.github.javaparser.ast.stmt.SwitchEntry.class, Permuter::fallsIntoBreak);
+            case "arraycasts" -> m.findAll(com.github.javaparser.ast.expr.CastExpr.class, c -> c.getType().isArrayType()
+                    && !(c.getExpression() instanceof com.github.javaparser.ast.expr.CastExpr)).isEmpty() ? List.of() : List.of(m);
             case "widen" -> m.findAll(com.github.javaparser.ast.body.VariableDeclarator.class, v ->
                     v.getParentNode().orElse(null) instanceof com.github.javaparser.ast.expr.VariableDeclarationExpr
                             && v.getType().isPrimitiveType()
@@ -82,6 +86,40 @@ public final class Permuter {
             }
             default -> List.of();
         };
+    }
+
+    /**
+     * For "x = v;" followed by a statement that uses the local v, the first such use (which
+     * "nest" replaces by "(x = v)"), else null.
+     */
+    private static NameExpr nestTarget(com.github.javaparser.ast.stmt.ExpressionStmt st) {
+        if (!(st.getExpression() instanceof com.github.javaparser.ast.expr.AssignExpr a)
+                || a.getOperator() != com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN
+                || !(a.getValue() instanceof NameExpr v)) return null;
+        if (!(st.getParentNode().orElse(null) instanceof com.github.javaparser.ast.nodeTypes.NodeWithStatements<?> parent)) return null;
+        var list = parent.getStatements();
+        int i = list.indexOf(st);
+        if (i < 0 || i + 1 >= list.size()) return null;
+        Statement next = list.get(i + 1);
+        if (!(next instanceof com.github.javaparser.ast.stmt.ExpressionStmt || next instanceof ReturnStmt
+                || next instanceof IfStmt || next instanceof com.github.javaparser.ast.stmt.SwitchStmt)) return null;
+        var head = next instanceof IfStmt is ? is.getCondition() : next instanceof com.github.javaparser.ast.stmt.SwitchStmt sw
+                ? sw.getSelector() : next;
+        return head.findFirst(NameExpr.class, n -> n.getNameAsString().equals(v.getNameAsString())
+                && !(n.getParentNode().orElse(null) instanceof com.github.javaparser.ast.expr.AssignExpr pa && pa.getTarget() == n))
+                .orElse(null);
+    }
+
+    private static boolean fallsIntoBreak(com.github.javaparser.ast.stmt.SwitchEntry e) {
+        if (e.getStatements().isEmpty()) return false;
+        Statement last = e.getStatements().getLast().get();
+        if (last instanceof ReturnStmt || last instanceof ThrowStmt || last instanceof com.github.javaparser.ast.stmt.BreakStmt
+                || last instanceof com.github.javaparser.ast.stmt.ContinueStmt) return false;
+        if (!(e.getParentNode().orElse(null) instanceof com.github.javaparser.ast.stmt.SwitchStmt sw)) return false;
+        int i = sw.getEntries().indexOf(e);
+        if (i + 1 >= sw.getEntries().size()) return false;
+        var next = sw.getEntries().get(i + 1).getStatements();
+        return next.size() == 1 && next.get(0) instanceof com.github.javaparser.ast.stmt.BreakStmt b && b.getLabel().isEmpty();
     }
 
     private static boolean compoundable(com.github.javaparser.ast.expr.AssignExpr a) {
@@ -157,6 +195,28 @@ public final class Permuter {
             case "compound" -> compound((com.github.javaparser.ast.expr.AssignExpr) node);
             case "compoundall" -> m.findAll(com.github.javaparser.ast.expr.AssignExpr.class, Permuter::compoundable)
                     .forEach(Permuter::compound);
+            case "nest" -> {
+                var st = (com.github.javaparser.ast.stmt.ExpressionStmt) node;
+                var use = nestTarget(st);
+                var assign = st.getExpression().asAssignExpr();
+                var parentNode = use.getParentNode().orElse(null);
+                boolean bare = parentNode instanceof com.github.javaparser.ast.expr.MethodCallExpr mc && mc.getArguments().contains(use)
+                        || parentNode instanceof com.github.javaparser.ast.expr.ObjectCreationExpr oc && oc.getArguments().contains(use)
+                        || parentNode instanceof com.github.javaparser.ast.expr.ArrayAccessExpr aa && aa.getIndex() == use
+                        || parentNode instanceof com.github.javaparser.ast.expr.AssignExpr pa && pa.getValue() == use;
+                use.replace(bare ? assign.clone() : new com.github.javaparser.ast.expr.EnclosedExpr(assign.clone()));
+                st.remove();
+            }
+            case "brk" -> ((com.github.javaparser.ast.stmt.SwitchEntry) node).getStatements()
+                    .add(new com.github.javaparser.ast.stmt.BreakStmt().removeLabel());
+            case "arraycasts" -> {
+                for (var c : m.findAll(com.github.javaparser.ast.expr.CastExpr.class)) {
+                    if (c.getType().isArrayType() && !(c.getExpression() instanceof com.github.javaparser.ast.expr.CastExpr)) {
+                        c.setExpression(new com.github.javaparser.ast.expr.CastExpr(
+                                new com.github.javaparser.ast.type.ClassOrInterfaceType(null, "Object"), c.getExpression().clone()));
+                    }
+                }
+            }
             case "widen" -> ((com.github.javaparser.ast.body.VariableDeclarator) node)
                     .setType(com.github.javaparser.ast.type.PrimitiveType.intType());
             case "tryret" -> ((com.github.javaparser.ast.stmt.TryStmt) node).getTryBlock().addStatement(new ReturnStmt());
@@ -317,8 +377,15 @@ public final class Permuter {
             List<String> steps = new ArrayList<>();
             for (String kind : KINDS) for (int i = 0, n = count(pm, kind); i < n; i++) steps.add(kind + ":" + i);
             if (steps.size() > maxSites) {
-                log.accept("  " + steps.size() + " sites, skipped");
-                return null;
+                // Too many sites to try them all: keep the structural edits, drop per-comparison ones.
+                List<String> cheap = new ArrayList<>();
+                for (String st : steps) if (!st.startsWith("flip:") && !st.startsWith("swap:") && !st.startsWith("compound:")) cheap.add(st);
+                if (cheap.isEmpty() || cheap.size() > maxSites) {
+                    log.accept("  " + steps.size() + " sites, skipped");
+                    return null;
+                }
+                log.accept("  " + steps.size() + " sites, trying " + cheap.size() + " structural ones");
+                steps = cheap;
             }
             String prefix = seq.isEmpty() ? "" : seq + ",";
             List<String> singles = new ArrayList<>();

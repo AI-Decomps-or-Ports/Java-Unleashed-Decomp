@@ -107,6 +107,19 @@ class VerifierTest {
     }
 
     @Test
+    void reasonsMayAlsoUseOriginalNamesSoTheySurviveRenames() throws Exception {
+        Map<String, String> readable = Map.of(
+                "game.Player", "package game; public class Player { int health; int heal() { return health + 1; } int twice() { return health * 5; } int seven() { return 7; } }",
+                "game.Ring", "package game; public class Ring { int value() { return 3; } }");
+        Path names = Files.writeString(tmp.resolve("names.txt"), String.join("\n",
+                "game.Player -> a:", "    int health -> b", "    int heal() -> c", "    int twice() -> d", "    int seven() -> e",
+                "game.Ring -> b:", "    int value() -> f", ""));
+        Path tsv = Files.writeString(tmp.resolve("reasons.tsv"), "a\td\t()I\tknown difference\n");
+        Report r = Verifier.run(originalJar(), rebuiltDir(readable), Mapping.parse(names), tsv);
+        assertTrue(r.unexplained().isEmpty(), r.unexplained().toString());
+    }
+
+    @Test
     void cliRejectsWrongBuild() throws Exception {
         Path root = Files.createDirectories(tmp.resolve("repo"));
         Files.createDirectories(root.resolve("docs"));

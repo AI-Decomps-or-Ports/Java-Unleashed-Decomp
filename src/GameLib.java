@@ -329,7 +329,7 @@ public abstract class GameLib extends Canvas implements Runnable {
 
    static void loadMathTables(String var0, int var1, int var2) {
       openPack(var0);
-      sinTable = (int[])readPackArray(0);
+      sinTable = (int[])(Object) readPackArray(0);
       readPackArray(1);
       closePack();
    }

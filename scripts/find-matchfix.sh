@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: scripts/find-matchfix.sh <your-game.jar> <rule>    (rules: guard, invert)
+# Usage: scripts/find-matchfix.sh <your-game.jar> <rule>    (rules: guard, guards, invert, arraycast)
 # Tries a selective source rewrite on every method, keeps it (in mappings/matchfix-<rule>.txt,
 # by original name) only for methods that newly match the original, then regenerates src/.
 source "$(dirname "$0")/common.sh"

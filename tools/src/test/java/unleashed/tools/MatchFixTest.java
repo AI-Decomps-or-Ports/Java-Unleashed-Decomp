@@ -198,4 +198,11 @@ class MatchFixTest {
         String arr = "class T { static final int[] A = new int[]{1}; }";
         assertEquals(arr, MatchFix.blankFinals(arr, classes(arr).get("T")));
     }
+
+    @Test
+    void arrayCastsGoThroughObjectSoJavac8EmitsOneCheckcast() {
+        String out = MatchFix.arrayCasts("class T { static int[] s; static Object r() { return null; } void f() { s = (int[])r(); String t = (String)r(); s = (int[])(Object)r(); } }", m -> true);
+        String n = norm(out);
+        assertTrue(n.contains("s = (int[])(Object) r(); String t = (String)r(); s = (int[])(Object)r();"), out);
+    }
 }

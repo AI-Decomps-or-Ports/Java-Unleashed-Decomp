@@ -312,7 +312,7 @@ public final class MatchFix {
     }
 
     /** Selective rules: applied only to listed methods because they help some and not others. */
-    public static final List<String> RULES = List.of("guard", "guards", "invert");
+    public static final List<String> RULES = List.of("guard", "guards", "invert", "arraycast");
 
     /**
      * Rewrites every .java file under {@code srcDir}: {@link #rewrite} everywhere, plus each
@@ -340,6 +340,7 @@ public final class MatchFix {
             after = guardClauses(after, selector(cls, rules.get("guard")), false);
             after = guardClauses(after, selector(cls, rules.get("guards")), true);
             after = invertEarlyReturns(after, selector(cls, rules.get("invert")));
+            after = arrayCasts(after, selector(cls, rules.get("arraycast")));
             after = replayPermutations(after, cls, permutations);
             if (!after.equals(before)) {
                 Files.writeString(p, after, StandardCharsets.UTF_8);
@@ -383,6 +384,31 @@ public final class MatchFix {
                                 init, com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN))));
                 members.add(i + 1, new com.github.javaparser.ast.body.InitializerDeclaration(true, block));
                 i++;
+                changed = true;
+            }
+        }
+        return changed ? LexicalPreservingPrinter.print(cu) : source;
+    }
+
+    /**
+     * javac 8 emits two identical checkcasts for a cast to an array type; the original compiler
+     * emitted one. Casting through Object first, {@code (int[]) (Object) x}, makes javac 8 emit one.
+     * Selective: only kept for methods where it makes them match.
+     */
+    public static String arrayCasts(String source, java.util.function.Predicate<MethodDeclaration> select) {
+        ParserConfiguration cfg = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_8);
+        CompilationUnit cu = new JavaParser(cfg).parse(source).getResult()
+                .orElseThrow(() -> new IllegalArgumentException("cannot parse source"));
+        LexicalPreservingPrinter.setup(cu);
+        boolean changed = false;
+        for (MethodDeclaration m : cu.findAll(MethodDeclaration.class)) {
+            if (m.getBody().isEmpty() || !select.test(m)) continue;
+            for (var cast : m.findAll(com.github.javaparser.ast.expr.CastExpr.class)) {
+                if (!cast.getType().isArrayType()) continue;
+                Expression inner = cast.getExpression();
+                if (inner instanceof com.github.javaparser.ast.expr.CastExpr c && c.getType().asString().equals("Object")) continue;
+                cast.setExpression(new com.github.javaparser.ast.expr.CastExpr(
+                        new com.github.javaparser.ast.type.ClassOrInterfaceType(null, "Object"), inner.clone()));
                 changed = true;
             }
         }

@@ -212,6 +212,15 @@ public final class Cli {
         Path java8 = Path.of(System.getenv().getOrDefault("JAVA8_HOME", "/usr/lib/jvm/java-8-openjdk-amd64"));
         Map<String, org.objectweb.asm.tree.ClassNode> original = Verifier.readJar(Path.of(args[0]));
         Map<String, String> saved = readPermutations(root);
+        java.util.Set<String> explained = new java.util.HashSet<>();
+        Path tsv = root.resolve("mappings/nonmatching.tsv");
+        if (Files.exists(tsv)) {
+            for (String line : Files.readAllLines(tsv)) {
+                String[] f = line.split("\t");
+                if (line.startsWith("#") || f.length < 3) continue;
+                explained.add(f[0] + "." + f[1] + f[2]);
+            }
+        }
         int found = 0, tried = 0;
         for (var on : original.values()) {
             Path srcFile = srcDir.resolve(on.name + ".java");
@@ -223,6 +232,7 @@ public final class Cli {
                 if (om.instructions.size() == 0) continue;
                 String key = on.name + "." + om.name + om.desc;
                 if (only != null && !only.equals(key)) continue;
+                if (explained.contains(readableKey(inv, key))) continue; // listed as unmatchable
                 var rm = rn.methods.stream().filter(x -> x.name.equals(om.name) && x.desc.equals(om.desc)).findFirst();
                 if (rm.isEmpty() || MethodComparator.normalize(om).equals(MethodComparator.normalize(rm.get()))) continue;
                 tried++;

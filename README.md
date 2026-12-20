@@ -3,7 +3,7 @@
 ![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
 
 > **🚧 Work in progress.** The code decompiles, compiles back to Java 1.1 bytecode, and the
-> rebuilt game boots in an emulator. **312 of 451 methods (69.18%) currently match the
+> rebuilt game boots in an emulator. **313 of 451 methods (69.4%) currently match the
 > original bytecode exactly**; the rest differ mainly because of how Gameloft's optimizer
 > rearranged the original. Matching the remaining methods, renaming variables and methods,
 > extracting constants, and writing Javadoc comments are actively underway. Live numbers are
@@ -16,7 +16,7 @@
 | ✅ | Decompile, then recompile to Java 1.1 bytecode | Done: all 8 classes compile |
 | ✅ | Emulator boot test (rebuild vs. original) | Done: same screen, pixel for pixel |
 | ✅ | Automated bytecode verifier, progress chart, `MAPPING.md`, `PLATFORM.md` | Done |
-| 🚧 | Bytecode matching | 312 of 451 methods (69.18%) |
+| 🚧 | Bytecode matching | 313 of 451 methods (69.4%) |
 | ✅ | Class names | 8 of 8 |
 | 🚧 | Field and method names | 386 of 927 (`GameLib`, `Sprite`, `Entity`, `GloftSOUN` done; `Actor`, `Game` started) |
 | ⬜ | Magic numbers to named constants, `switch` state labels | Not started |
@@ -148,6 +148,9 @@ method**, against the bytecode of the original game. A method only counts as mat
 instructions are identical to the original's. Only two things about local variables may
 differ, because neither can change what the code does: which slot number each variable uses,
 and stores into local variables that are never read (Gameloft's optimizer left some behind). Any method that cannot match is listed in `mappings/nonmatching.tsv` with the reason.
+For example, Gameloft's optimizer inlined small methods in a way that leaves values on the
+operand stack while it stores a local variable; no Java compiler produces that from source, so
+those methods (45 so far) can only ever be equivalent, not byte-identical.
 
 To get there, `scripts/decompile.sh` reshapes the decompiler's output with edits that never
 change behavior: swapping an if/else with the condition negated, turning a trailing `if` into an
