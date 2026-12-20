@@ -2218,6 +2218,11 @@ final class Player extends Actor {
       }
    }
 
+   /** Whether path {@code path} has flag 4096 set. Inlined by the original's optimizer. */
+   private static boolean pathHasFlag4096(int path) {
+      return (Actor.getPathFlags(path) & 4096) != 0;
+   }
+
    public final boolean tryAttachToPath() {
       if (super.velY == 0 && super.velX == 0) {
          return false;
@@ -2236,7 +2241,7 @@ final class Player extends Actor {
             if (((var8 = Actor.getPathFlags(var7)) & 16384) != 16384
                && Actor.pointInRect(var4, var5, Actor.pathData[var7][2], Actor.pathData[var7][3], Actor.pathData[var7][4], Actor.pathData[var7][5])) {
                boolean var9 = (Actor.getPathFlags(var7) & 2048) != 0;
-               if ((Actor.getPathFlags(var7) & 4096) == 0 || Math.abs(super.velX / 3) >= Math.abs(super.velY) && Math.abs(super.velX) >= 3449) {
+               if (!pathHasFlag4096(var7) || Math.abs(super.velX / 3) >= Math.abs(super.velY) && Math.abs(super.velX) >= 3449) {
                   boolean var11 = (var8 & 15) == 1;
 
                   for (int var12 = 0; var12 < Actor.pathData[var7][1]; var12++) {
@@ -2264,6 +2269,18 @@ final class Player extends Actor {
                         } else {
                            if ((var13 & 256) != 0) {
                               switch (Actor.getSegmentOrientationCode(var7, var12)) {
+                                 case 2:
+                                 case 4:
+                                    int var15;
+                                    if (!var3) {
+                                       var15 = Math.abs(super.xFixed - Actor.segmentStartXFixed) > Math.abs(super.xFixed - Actor.segmentEndXFixed)
+                                          ? Actor.segmentStartXFixed
+                                          : Actor.segmentEndXFixed;
+                                       if (super.xFixed < var15) {
+                                          continue;
+                                       }
+                                    }
+                                    break;
                                  case 1:
                                  case 3:
                                     int var16 = Math.abs(super.xFixed - Actor.segmentStartXFixed) > Math.abs(super.xFixed - Actor.segmentEndXFixed)
@@ -2271,17 +2288,6 @@ final class Player extends Actor {
                                        : Actor.segmentEndXFixed;
                                     if (var3 && super.xFixed > var16) {
                                        continue;
-                                    }
-                                    break;
-                                 case 2:
-                                 case 4:
-                                    if (!var3) {
-                                       int var15 = Math.abs(super.xFixed - Actor.segmentStartXFixed) > Math.abs(super.xFixed - Actor.segmentEndXFixed)
-                                          ? Actor.segmentStartXFixed
-                                          : Actor.segmentEndXFixed;
-                                       if (super.xFixed < var15) {
-                                          continue;
-                                       }
                                     }
                               }
 
