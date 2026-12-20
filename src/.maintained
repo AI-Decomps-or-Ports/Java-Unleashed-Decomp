@@ -1,0 +1,3 @@
+src/ is now maintained by hand. It was generated from the retail jar by scripts/decompile.sh
+(Vineflower + the recorded rewrites in mappings/) until all classes were named; from here on it
+is edited directly, and scripts/decompile.sh refuses to overwrite it. See CONTRIBUTING.md.

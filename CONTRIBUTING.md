@@ -39,27 +39,26 @@ These rules apply to everyone, including AI assistants.
 - Fixed-point values: say so in the name or a comment when it is not obvious
   (`speedFixed8` for a value with 8 fractional bits).
 
-## Renaming with the automated renamer
+## Editing the source
 
-Never rename by hand-editing `src/` during the naming phase. Names live in
-`mappings/names.txt` (ProGuard mapping format, `clean name -> original name`):
+`src/` is maintained by hand (see `src/.maintained`). Until all classes had names it was
+regenerated from the retail jar by `scripts/decompile.sh`, which now refuses to overwrite it.
 
-```
-GameLib -> d:
-    int screenWidth -> o
-    int sin(int) -> c
-    void openPack(java.lang.String) -> a
-```
-
-Types use the clean class names. Then regenerate the source:
-
-```sh
-scripts/decompile.sh game/game.jar
-```
-
-The renamer updates every caller and field reference automatically, follows overrides
-through the class hierarchy, and refuses clashing names. Compile fixes the decompiler can't
-produce itself are re-applied automatically (`mappings/throws.txt`, `scripts/fixups.py`).
+- **Renaming:** rename with your IDE's refactoring (it updates every caller), and record the
+  name in `mappings/names.txt` (ProGuard mapping format, `clean name -> original name`) so
+  `MAPPING.md` stays correct. A rename never changes the bytecode, so `verify` must report the
+  same count before and after.
+  ```
+  GameLib -> d:
+      int screenWidth -> o
+      void openPack(java.lang.String) -> a
+  ```
+- **Matching:** change a method's source until `verify` reports it as matching. Where the
+  original's optimizer inlined a small method, write that method back as its own (private or
+  static) method and call it; the ProGuard pass in `scripts/rebuild.sh` inlines it again.
+  `scripts/permute.sh` can search for small edits automatically.
+- **Readability:** local variable names, constants, `switch` labels and Javadoc are all
+  welcome; they don't change the bytecode either.
 
 ## Before submitting a change
 
