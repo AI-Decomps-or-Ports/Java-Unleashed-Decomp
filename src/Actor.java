@@ -213,6 +213,37 @@ public class Actor extends Entity {
    /** drawFlags bit: actor is drawn whenever it is visible, even when not activated. */
    private static final int DRAW_ALWAYS_DRAW = Integer.MIN_VALUE;
 
+   /**
+    * flags bits 0..4 are the sides on which the player touches this actor (CONTACT_* bits; the
+    * touch makes the player stand on it or get hurt), bits 5..9 the sides on which it is solid
+    * (the same bits shifted left by this amount).
+    */
+   private static final int FLAG_SOLID_SIDES_SHIFT = 5;
+   /** flags mask: any touch side (bits 0..3) or solid side (bits 5..8) is set. */
+   private static final int FLAG_ANY_CONTACT_SIDE = 495;
+   /** flags value: the scrolling boss's back can be stood on (touch top, solid front and back). */
+   private static final int FLAG_BOSS_STANDABLE = 385;
+   /** flags bit: an attached player is moved along with this actor. */
+   private static final int FLAG_CARRIES_PLAYER = 1024;
+   /** flags bit: the player's tether can latch onto this actor (hook point, swing chain). */
+   private static final int FLAG_HOOK_POINT = 8192;
+   /** flags bit: a player riding this actor is kept on its top when its animation changes. */
+   private static final int FLAG_KEEPS_RIDER_ON_TOP = 16384;
+   /** flags bit: bumping into its side only slows the player down instead of stopping it. */
+   private static final int FLAG_SOFT_SIDES = 32768;
+   /** flags bit: landing on or bumping under it does not zero the player's velY. */
+   private static final int FLAG_KEEPS_PLAYER_VEL_Y = 65536;
+   /** flags bit: can be hit by the tether and targeted by the player's attacks. */
+   private static final int FLAG_ATTACK_TARGET = 262144;
+   /** flags bit: hurts the player when touched. */
+   private static final int FLAG_HURTS_ON_CONTACT = 524288;
+   /** flags bit: is hit by TYPE_HAZARD_EFFECT actors. */
+   private static final int FLAG_HIT_BY_HAZARD_EFFECTS = 1048576;
+   /** flags bit: is hit by TYPE_REGION_HAZARD actors. */
+   private static final int FLAG_HIT_BY_REGION_HAZARDS = 2097152;
+   /** flags bit: the actor removes itself when its animation completes. */
+   private static final int FLAG_REMOVE_WHEN_ANIM_DONE = 1073741824;
+
    /** visibilityFlags bit: the actor's bounds overlap the on-screen update rectangle. */
    private static final int VISIBLE_ON_SCREEN = 1;
    /** visibilityFlags bit: the actor is inside the larger near-camera rectangle. */
@@ -1043,7 +1074,7 @@ public class Actor extends Entity {
                }
 
                this.layer = (byte)levelParams[6];
-               this.flags |= 2359296;
+               this.flags |= FLAG_ATTACK_TARGET | FLAG_HIT_BY_REGION_HAZARDS;
                this.type = TYPE_ENEMY;
                return;
          }
@@ -1090,7 +1121,7 @@ public class Actor extends Entity {
                }
 
                this.layer = (byte)levelParams[6];
-               this.flags |= 2359296;
+               this.flags |= FLAG_ATTACK_TARGET | FLAG_HIT_BY_REGION_HAZARDS;
                return;
          }
       case TYPE_COLLECTIBLE:
@@ -1118,7 +1149,7 @@ public class Actor extends Entity {
          System.arraycopy(levelParams, 0, this.params, 0, levelParams.length);
          this.state = 0;
          super.drawFlags |= DRAW_ALWAYS_UPDATE;
-         this.flags |= 262144;
+         this.flags |= FLAG_ATTACK_TARGET;
          return;
       case TYPE_INERT:
          this.setFacingFlag(levelParams[0]);
@@ -1167,7 +1198,7 @@ public class Actor extends Entity {
          return;
       case TYPE_SWING_CHAIN:
          this.initChainParams(levelParams);
-         this.flags |= 270336;
+         this.flags |= FLAG_ATTACK_TARGET | FLAG_HOOK_POINT;
          return;
       case TYPE_MOVING_PLATFORM:
          this.params = new int[10];
@@ -1181,7 +1212,7 @@ public class Actor extends Entity {
          this.params[7] = this.xFixed;
          this.params[8] = this.yFixed;
          this.layer = 9;
-         this.flags |= 1;
+         this.flags |= CONTACT_TOP;
          if (this.params[0] == 15) {
             this.drawFlags |= DRAW_ALWAYS_UPDATE;
          }
@@ -1195,7 +1226,7 @@ public class Actor extends Entity {
          this.params[2] = this.yFixed;
          this.params[3] = 0;
          this.layer = (byte)levelParams[2];
-         this.flags |= 1;
+         this.flags |= CONTACT_TOP;
          return;
       case TYPE_LASER_BOSS:
          this.state = 0;
@@ -1435,7 +1466,7 @@ public class Actor extends Entity {
            this.bbox[3] = this.params[3];
        } else if (super.sprite != null) {
            this.updateAFrameOffsets();
-           if (!(this.type != TYPE_PLAYER && this.type != TYPE_MOVING_PLATFORM && this.type != TYPE_LIFT && this.type != TYPE_COLLECTIBLE && this.type != TYPE_BREAKABLE && this.type != TYPE_LASER_BOSS && this.type != TYPE_CRUSHING_PLATFORM && this.type != TYPE_TOUCH_HAZARD && this.type != TYPE_ENEMY && this.type != TYPE_SCROLLING_BOSS && this.type != TYPE_BOSS_COMPANION && (this.flags & 524288) == 0)) {
+           if (!(this.type != TYPE_PLAYER && this.type != TYPE_MOVING_PLATFORM && this.type != TYPE_LIFT && this.type != TYPE_COLLECTIBLE && this.type != TYPE_BREAKABLE && this.type != TYPE_LASER_BOSS && this.type != TYPE_CRUSHING_PLATFORM && this.type != TYPE_TOUCH_HAZARD && this.type != TYPE_ENEMY && this.type != TYPE_SCROLLING_BOSS && this.type != TYPE_BOSS_COMPANION && (this.flags & FLAG_HURTS_ON_CONTACT) == 0)) {
                super.sprite.getAFrameRect(GameLib.atLeastZero(this.getAnim(), 0), GameLib.atLeastZero(this.getClampedAFrame(), 0), 0, this.bbox, super.drawFlags);
                this.bbox[2] += this.bbox[0];
                this.bbox[3] += this.bbox[1];
@@ -3124,7 +3155,7 @@ public class Actor extends Entity {
          }
       }
 
-      if ((this.flags & 16384) != 0 && player.attachedActor == this && player.state == 3) {
+      if ((this.flags & FLAG_KEEPS_RIDER_ON_TOP) != 0 && player.attachedActor == this && player.state == 3) {
          player.yFixed = this.yFixed + this.bbox[1] - 256;
       }
    }
@@ -3196,7 +3227,7 @@ public class Actor extends Entity {
                this.yFixed += this.bbox[3];
             }
 
-            if ((this.flags & 16384) != 0 && player.attachedActor == this && player.state == 3) {
+            if ((this.flags & FLAG_KEEPS_RIDER_ON_TOP) != 0 && player.attachedActor == this && player.state == 3) {
                player.yFixed = this.yFixed + this.bbox[1] - 256;
             }
       }
@@ -3209,15 +3240,15 @@ public class Actor extends Entity {
     * true if the actor was removed or its update should be skipped.
     */
    public final boolean handleActorCollisions() {
-      if ((this.flags & 1073741824) != 0 && this.animationCompleted) {
+      if ((this.flags & FLAG_REMOVE_WHEN_ANIM_DONE) != 0 && this.animationCompleted) {
          Game.removeActorPermanently(this);
          return true;
       } else {
-         if (((this.flags & 262144) != 0 || (this.flags & 1048576) != 0 || (this.flags & 2097152) != 0) && this.collideWithLinkedActors()) {
+         if (((this.flags & FLAG_ATTACK_TARGET) != 0 || (this.flags & FLAG_HIT_BY_HAZARD_EFFECTS) != 0 || (this.flags & FLAG_HIT_BY_REGION_HAZARDS) != 0) && this.collideWithLinkedActors()) {
             return true;
          }
 
-         if ((this.flags & 495) != 0) {
+         if ((this.flags & FLAG_ANY_CONTACT_SIDE) != 0) {
             Player thePlayer = player;
             if (this.collideWithActor(thePlayer, this.flags)) {
                return true;
@@ -3229,13 +3260,14 @@ public class Actor extends Entity {
    }
 
    /**
-    * Checks the active actors this actor reacts to through flags 262144, 1048576 and 2097152.
+    * Checks the active actors this actor reacts to through its flags: the tether
+    * (FLAG_ATTACK_TARGET), hazard effects and region hazards. Returns true if one hit it.
     * Inlined by the original's optimizer.
     */
    private boolean collideWithLinkedActors() {
       for (int i = 0; i < Game.activeActorCount; i++) {
          Actor other = Game.activeActors[i];
-         if ((this.flags & 262144) != 0 && other.type == TYPE_PLAYER_LINK) {
+         if ((this.flags & FLAG_ATTACK_TARGET) != 0 && other.type == TYPE_PLAYER_LINK) {
             if (other.state == 0 || other.state == 3) {
                continue;
             }
@@ -3247,7 +3279,7 @@ public class Actor extends Entity {
             }
          }
 
-         if ((this.flags & 1048576) != 0 && other.type == TYPE_HAZARD_EFFECT) {
+         if ((this.flags & FLAG_HIT_BY_HAZARD_EFFECTS) != 0 && other.type == TYPE_HAZARD_EFFECT) {
             if (this.overlapsActorBounds(other, false)) {
                this.onActorInteraction(other, HIT_HAZARD_EFFECT);
                return true;
@@ -3259,7 +3291,7 @@ public class Actor extends Entity {
             }
          }
 
-         if ((this.flags & 2097152) != 0 && other.type == TYPE_REGION_HAZARD && this.overlapsActorBounds(other, false)) {
+         if ((this.flags & FLAG_HIT_BY_REGION_HAZARDS) != 0 && other.type == TYPE_REGION_HAZARD && this.overlapsActorBounds(other, false)) {
             this.onActorInteraction(other, HIT_REGION_HAZARD);
             return true;
          }
@@ -3269,7 +3301,9 @@ public class Actor extends Entity {
    }
 
    /**
-    * Resolves contact between this solid actor and {@code other} (the player).
+    * Resolves contact between this solid actor and {@code other} (the player): first the touch
+    * sides in the low bits of {@code flags} (the player lands on platforms, lifts and the boss's
+    * back, or is hurt), then the solid sides in bits 5..9, which push the player out.
     * Inlined by the original's optimizer.
     */
    private boolean collideWithActor(Actor other, int flags) {
@@ -3286,7 +3320,7 @@ public class Actor extends Entity {
             collisionProbeActor.copyCollisionStateFrom(other);
             int mask = this.getActorContactMask(other, flags);
             if (player.state == 3 && player.attachedActor == this || mask != 0) {
-               if ((this.flags & 524288) != 0) {
+               if ((this.flags & FLAG_HURTS_ON_CONTACT) != 0) {
                   player.onActorInteraction(this, HIT_CONTACT);
                   Game.playGameSound(1, -1, false);
                }
@@ -3322,7 +3356,7 @@ public class Actor extends Entity {
             }
 
             // Bits 5..13 of flags are the solid sides: push the player out of them.
-            flags = (flags >>= 5) & 511;
+            flags = (flags >>= FLAG_SOLID_SIDES_SHIFT) & 511;
             if (collisionProbeActor.velX * other.velX < 0) {
                collisionProbeActor.velX = other.velX;
             }
@@ -3339,7 +3373,7 @@ public class Actor extends Entity {
 
                boolean facingRight = (super.drawFlags & DRAW_FLIP_X) == 0;
                if ((mask & (CONTACT_FRONT | CONTACT_BACK)) != 0 && other.attachedActor != this) {
-                  if ((this.flags & 32768) == 0) {
+                  if ((this.flags & FLAG_SOFT_SIDES) == 0) {
                      player.setFacingRelativeSpeed(0, true);
                   } else if (Math.abs(player.getSignedSpeed()) > 1792) {
                      player.setFacingRelativeSpeed(1792, true);
@@ -3377,14 +3411,14 @@ public class Actor extends Entity {
                   int overlapY = player.yFixed + player.bbox[3] - (this.yFixed + this.bbox[1]);
                   if ((mask & CONTACT_TOP) != 0 && player.attachedActor != this && (overlapY <= 0 || overlapY < this.velY + player.velY)) {
                      player.handleActorContactMode(this, 1, 0);
-                     if ((this.flags & 65536) == 0) {
+                     if ((this.flags & FLAG_KEEPS_PLAYER_VEL_Y) == 0) {
                         player.velY = 0;
                      }
                   }
 
                   if ((mask & CONTACT_BOTTOM) != 0) {
                      player.yFixed = this.yFixed + this.bbox[3] - player.bbox[1];
-                     if ((this.flags & 65536) == 0) {
+                     if ((this.flags & FLAG_KEEPS_PLAYER_VEL_Y) == 0) {
                         player.velY = 0;
                      }
                   }
@@ -4027,7 +4061,7 @@ public class Actor extends Entity {
             }
 
             this.resolveTileCollisions();
-            if ((this.flags & 1024) != 0 && player.attachedActor == this) {
+            if ((this.flags & FLAG_CARRIES_PLAYER) != 0 && player.attachedActor == this) {
                player.xFixed += (this.xFixed - lastX);
                player.yFixed += (this.yFixed - lastY);
             }
@@ -4178,7 +4212,7 @@ public class Actor extends Entity {
                   this.xFixed = this.pathXFixed;
                   this.yFixed = this.pathYFixed;
                   int leftover = distance - approxDistance(startPathX - this.pathXFixed, startPathY - this.pathYFixed) + this.pathSlopeAccelerationFixed;
-                  if ((this.flags & 1024) != 0 && player.attachedActor == this) {
+                  if ((this.flags & FLAG_CARRIES_PLAYER) != 0 && player.attachedActor == this) {
                      player.xFixed += (this.xFixed - startX);
                      player.yFixed += (this.yFixed - startY);
                   }
@@ -4228,7 +4262,7 @@ public class Actor extends Entity {
                }
             }
 
-            if ((this.flags & 1024) != 0 && player.attachedActor == this) {
+            if ((this.flags & FLAG_CARRIES_PLAYER) != 0 && player.attachedActor == this) {
                player.xFixed += (this.xFixed - startX);
                player.yFixed += (this.yFixed - startY);
             }
@@ -4894,7 +4928,7 @@ public class Actor extends Entity {
           case 0:
               this.setAnim(this.params[1], 0);
               this.state = 1;
-              this.flags |= 262144;
+              this.flags |= FLAG_ATTACK_TARGET;
               return;
           case 1:
               ((Actor) player).getWorldAFrameBounds(scratchInts);
@@ -4947,7 +4981,7 @@ public class Actor extends Entity {
                         bossActor.velX = (this.xFixed - bossActor.xFixed) * bossActor.velY / (this.yFixed - bossActor.yFixed);
                      }
 
-                     bossActor.flags &= -386;
+                     bossActor.flags &= ~FLAG_BOSS_STANDABLE;
                      break outer;
                   }
                   break;
@@ -5197,7 +5231,7 @@ public class Actor extends Entity {
                   spawnedType58Actors = null;
                }
 
-               this.flags &= -386;
+               this.flags &= ~FLAG_BOSS_STANDABLE;
                this.params[25] = 1;
                this.params[26] = 0;
                return;
@@ -5317,7 +5351,7 @@ public class Actor extends Entity {
                   this.state = 24;
                   this.velX = 0;
                   this.velY = 3481;
-                  this.flags |= 385;
+                  this.flags |= FLAG_BOSS_STANDABLE;
                   return;
               }
               break;
@@ -5377,7 +5411,7 @@ public class Actor extends Entity {
                   bossAuxiliaryActor.setAnim(companionAnimToo, 0);
                   bossAuxiliaryActor.velX = 2560;
                   bossAuxiliaryActor.velY = 0;
-                  this.flags &= -386;
+                  this.flags &= ~FLAG_BOSS_STANDABLE;
                   player.attachedActor = null;
                   return;
               }
@@ -5720,7 +5754,7 @@ public class Actor extends Entity {
                               this.setAnim(attackAnim, 0);
                               bossActor.setAnim(10, 0);
                               bossActor.state = 26;
-                              bossActor.flags &= -386;
+                              bossActor.flags &= ~FLAG_BOSS_STANDABLE;
                               player.attachedActor = null;
                               this.velX = 2560;
                               this.velY = 0;
@@ -5832,7 +5866,7 @@ public class Actor extends Entity {
    /** Whether the player is close enough, and in front, to hit this actor. Inlined by the original's optimizer. */
    private boolean isInSpinAttackRange() {
       boolean facingRight = (player.drawFlags & DRAW_FLIP_X) == 0;
-      if ((this.flags & 262144) != 0) {
+      if ((this.flags & FLAG_ATTACK_TARGET) != 0) {
          if (GameLib.abs(this.yFixed - player.yFixed) > 12288) {
             return false;
          }
@@ -5886,7 +5920,7 @@ public class Actor extends Entity {
               break;
           case ENEMY_STATE_PATROL:
               this.setAnim(this.params[8], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
-              this.flags |= 262144;
+              this.flags |= FLAG_ATTACK_TARGET;
               if (facingRight) {
                   this.velX = 512;
               } else {
@@ -6004,7 +6038,7 @@ public class Actor extends Entity {
                       this.setAnim(this.params[15], ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y);
                       return;
                   }
-                  this.flags |= 262144;
+                  this.flags |= FLAG_ATTACK_TARGET;
                   if (this.params[18] < 1) {
                       this.setAnim(this.params[13], 0);
                       this.state = ENEMY_STATE_DYING;
@@ -6032,7 +6066,7 @@ public class Actor extends Entity {
                   this.xFixed += this.velX;
                   Game.startCameraShake(3, 2, 5);
               }
-              this.flags |= 262144;
+              this.flags |= FLAG_ATTACK_TARGET;
               if (this.animationCompleted) {
                   if (this.params[21] <= 0 && pushingBack || this.params[18] < 1) {
                       this.params[18] = 0;
@@ -6919,7 +6953,7 @@ public class Actor extends Entity {
             return;
          case 1:
             if (hitActor != null) {
-               if ((hitActor.flags & 8192) != 0) {
+               if ((hitActor.flags & FLAG_HOOK_POINT) != 0) {
                   this.d(hitActor);
                   return;
                }
@@ -6967,7 +7001,7 @@ public class Actor extends Entity {
                return;
             }
          case 2:
-            if (hitActor != null && (hitActor.flags & 8192) != 0) {
+            if (hitActor != null && (hitActor.flags & FLAG_HOOK_POINT) != 0) {
                this.d(hitActor);
                return;
             } else {
@@ -7451,7 +7485,7 @@ public class Actor extends Entity {
                   this.setAnim(this.params[1] + 1, ANIM_ONCE);
                   Game.startCameraShake(3, 3, 7);
                   Game.m(300);
-                  this.flags &= -262145;
+                  this.flags &= ~FLAG_ATTACK_TARGET;
               } else {
                   Game.startCameraShake(3, 3, 7);
                   Game.m(300);
