@@ -217,12 +217,21 @@ public abstract class GameLib extends Canvas implements Runnable {
          runState = -1;
       }
 
-      GameLib var3 = this;
+      this.shutdown();
+   }
+
+   /** Releases the input and text buffers and ends the MIDlet. Inlined by the original's optimizer. */
+   private void shutdown() {
+      ignoreArgument(this);
       keysThisFrame = null;
       keysLive = null;
       stringTable = null;
       System.gc();
       midlet.notifyDestroyed();
+   }
+
+   /** Does nothing: the original passed this argument along but never read it. Inlined by the original's optimizer. */
+   private static void ignoreArgument(Object argument) {
    }
 
    public void paint(Graphics var1) {
