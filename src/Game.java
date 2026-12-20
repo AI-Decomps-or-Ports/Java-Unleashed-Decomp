@@ -4981,6 +4981,26 @@ public final class Game extends GameLib implements Constants {
       regionActorParams = null;
    }
 
+   /** Removes the level actors after the player (keeping the player's linked actor). Inlined by the original's optimizer. */
+   private static void removeActorsAbovePlayer() {
+      int index = levelActorCount;
+
+      while (levelActors[index - 1] != Actor.player) {
+         try {
+            if (levelActors[index - 1] == Actor.playerLinkActor) {
+               index--;
+               continue;
+            }
+
+            removeLevelActor(levelActors[index - 1]);
+            index--;
+         } catch (Exception e) {
+            e.printStackTrace();
+            break;
+         }
+      }
+   }
+
    static void restartLevelState(int var0) {
       hudBackgroundDirty = true;
       hudValuesDirty = true;
@@ -4997,21 +5017,7 @@ public final class Game extends GameLib implements Constants {
          saveCheckpointState();
          levelDrawWarmupCounter = 0;
       } else if (var0 == 1) {
-         int var1 = levelActorCount;
-
-         while (levelActors[var1 - 1] != Actor.player) {
-            try {
-               if (levelActors[var1 - 1] == Actor.playerLinkActor) {
-                  var1--;
-               } else {
-                  removeLevelActor(levelActors[var1 - 1]);
-                  var1--;
-               }
-            } catch (Exception var7) {
-               var7.printStackTrace();
-               break;
-            }
-         }
+         removeActorsAbovePlayer();
 
          activeCameraRegionActor = null;
          Actor.encounterZoneActor = null;
@@ -5032,7 +5038,7 @@ public final class Game extends GameLib implements Constants {
             for (int var3 = 0; var3 < 360; var3++) {
                short[] var4;
                if (levelActorParams[var3] != null && ((var4 = levelActorParams[var3])[0] & 4) != 0 && savedActorRemovedFlags[var3] == 0) {
-                  var4[0] = (short)(var4[0] & -5);
+                  var4[0] &= -5;
                }
             }
 
