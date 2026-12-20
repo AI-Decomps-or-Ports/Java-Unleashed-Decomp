@@ -1,0 +1,34 @@
+plugins {
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+application {
+    mainClass = 'extract.Main'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('selfTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'extract.SelfTest'
+    systemProperty 'java.awt.headless', 'true'
+}
+
+// The synthetic suite has its own main method, so no JUnit dependency is needed.
+tasks.named('test') {
+    dependsOn tasks.named('selfTest')
+    enabled = false
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('selfTest')
+}
