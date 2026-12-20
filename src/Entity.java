@@ -189,15 +189,23 @@ class Entity implements Runnable {
    }
 
    static void loadSound(String var0, int var1) {
-      if (soundEnabled && var1 >= 0) {
-         GameLib.openPack(var0);
-         byte[] var10000 = GameLib.readPackEntry(var1);
-         int var8 = GameLib.packEntryFlags;
-         byte[] var9 = var10000;
-         if (soundEnabled) {
-            soundData[var1] = var9;
-            soundFormat[var1] = var8;
-         }
+      loadSoundFromPack(var0, var1, true);
+   }
+
+   /** Loads sound {@code index} from pack {@code packName}. Inlined by the original's optimizer. */
+   private static void loadSoundFromPack(String packName, int index, boolean unused) {
+      if (soundEnabled && index >= 0) {
+         GameLib.openPack(packName);
+         byte[] data = GameLib.readPackEntry(index);
+         setSoundData(data, GameLib.packEntryFlags, index, true);
+      }
+   }
+
+   /** Stores a loaded sound and its format in slot {@code index}. Inlined by the original's optimizer. */
+   private static void setSoundData(byte[] data, int format, int index, boolean unused) {
+      if (soundEnabled) {
+         soundData[index] = data;
+         soundFormat[index] = format;
       }
    }
 
@@ -296,54 +304,81 @@ class Entity implements Runnable {
                         releasePlayer(var0);
                         break;
                      case 3:
-                        prepareChannel(var0);
-                        if (channelState[var0] == 1 && channelPlayer[var0] != null) {
-                           int var4 = soundQueueValue(var0, 1);
-                           int var5 = soundQueueValue(var0, 2);
-                           int var6 = soundQueueValue(var0, 4);
-                           int var7 = soundQueueValue(var0, 3);
-                           if (var6 == 0) {
-                              channelPlayer[var0].setLoopCount(-1);
-                           } else {
-                              channelPlayer[var0].setLoopCount(var6);
-                           }
-
-                           ((VolumeControl)channelPlayer[var0].getControl("VolumeControl")).setLevel(var7 * soundVolume * 100 / 10000);
-                           channelPlayer[var0].start();
-                           channelState[var0] = 2;
-                           channelVolume[var0] = var7;
-                           channelLoops[var0] = var6;
-                           channelPriority[var0] = var5;
-                           channelSound[var0] = var4;
-                        }
+                        startQueuedSound(var0);
                         break;
                      case 4:
-                        if (channelPlayer[var0] != null) {
-                           channelPlayer[var0].stop();
-                           channelState[var0] = 1;
-                           releasePlayer(var0);
-                        }
+                        stopQueuedSound(var0);
                         break;
                      case 5:
-                        if (channelState[var0] == 2 && channelPlayer[var0] != null) {
-                           channelPlayer[var0].stop();
-                           channelState[var0] = 3;
-                        }
+                        pauseQueuedSound(var0);
                         break;
                      case 6:
-                        if (channelState[var0] == 3 && channelPlayer[var0] != null) {
-                           channelPlayer[var0].start();
-                           channelState[var0] = 2;
-                        }
+                        resumeQueuedSound(var0);
                   }
                } catch (Exception var12) {
                }
 
-               soundQueueHead[var0] = wrapQueueIndex(soundQueueHead[var0] + 1);
-               soundQueueLength[var0]--;
+               popSoundQueue(var0);
             }
          }
       }
+   }
+
+   /** Starts the sound at the head of {@code channel}'s queue. Inlined by the original's optimizer. */
+   private static void startQueuedSound(int channel) throws Exception {
+      prepareChannel(channel);
+      if (channelState[channel] != 1 || channelPlayer[channel] == null) {
+         return;
+      }
+
+      int sound = soundQueueValue(channel, 1);
+      int priority = soundQueueValue(channel, 2);
+      int loops = soundQueueValue(channel, 4);
+      int volume = soundQueueValue(channel, 3);
+      if (loops == 0) {
+         channelPlayer[channel].setLoopCount(-1);
+      } else {
+         channelPlayer[channel].setLoopCount(loops);
+      }
+
+      ((VolumeControl)channelPlayer[channel].getControl("VolumeControl")).setLevel(volume * soundVolume * 100 / 10000);
+      channelPlayer[channel].start();
+      channelState[channel] = 2;
+      channelVolume[channel] = volume;
+      channelLoops[channel] = loops;
+      channelPriority[channel] = priority;
+      channelSound[channel] = sound;
+   }
+
+   /** Stops {@code channel} and releases its player. Inlined by the original's optimizer. */
+   private static void stopQueuedSound(int channel) throws Exception {
+      if (channelPlayer[channel] != null) {
+         channelPlayer[channel].stop();
+         channelState[channel] = 1;
+         releasePlayer(channel);
+      }
+   }
+
+   /** Pauses {@code channel} if it is playing. Inlined by the original's optimizer. */
+   private static void pauseQueuedSound(int channel) throws Exception {
+      if (channelState[channel] == 2 && channelPlayer[channel] != null) {
+         channelPlayer[channel].stop();
+         channelState[channel] = 3;
+      }
+   }
+
+   /** Resumes {@code channel} if it is paused. Inlined by the original's optimizer. */
+   private static void resumeQueuedSound(int channel) throws Exception {
+      if (channelState[channel] == 3 && channelPlayer[channel] != null) {
+         channelPlayer[channel].start();
+         channelState[channel] = 2;
+      }
+   }
+
+   /** Drops the command at the head of {@code channel}'s queue. Inlined by the original's optimizer. */
+   private static void popSoundQueue(int channel) {
+      soundQueueHead[channel] = wrapQueueIndex(soundQueueHead[channel] + 1);
+      soundQueueLength[channel]--;
    }
 
    public void run() {

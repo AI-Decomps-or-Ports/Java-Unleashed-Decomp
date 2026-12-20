@@ -647,23 +647,29 @@ public final class Sprite {
       int var11 = this.aframeFrame[var9] & 255 | (this.aframeFlags[var9] & 192) << 2;
       int var14;
       if ((var6 & 1) != 0) {
-         int var12 = var9;
-         var14 = 0 + this.aframeX[var12];
+         var14 = 0 + this.getAFrameX(var9);
       } else {
-         int var15 = var9;
-         var14 = 0 - this.aframeX[var15];
+         var14 = 0 - this.getAFrameX(var9);
       }
 
       int var19;
       if ((var6 & 2) != 0) {
-         int var17 = var9;
-         var19 = 0 + this.aframeY[var17];
+         var19 = 0 + this.getAFrameY(var9);
       } else {
-         int var20 = var9;
-         var19 = 0 - this.aframeY[var20];
+         var19 = 0 - this.getAFrameY(var9);
       }
 
       this.paintFrameAt(var1, var11, var4 - var14, var5 - var19, var6 ^ this.aframeFlags[var9] & 15, var14, var19);
+   }
+
+   /** X offset of animation frame {@code index}. Inlined by the original's optimizer. */
+   private int getAFrameX(int index) {
+      return this.aframeX[index];
+   }
+
+   /** Y offset of animation frame {@code index}. Inlined by the original's optimizer. */
+   private int getAFrameY(int index) {
+      return this.aframeY[index];
    }
 
    final void paintFrame(Graphics var1, int var2, int var3, int var4, int var5) {
