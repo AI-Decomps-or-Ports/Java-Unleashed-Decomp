@@ -1324,46 +1324,49 @@ final class Player extends Actor {
          var1 = 0;
       }
 
-      boolean var2 = super.pathForward;
-      int var3 = var1;
-      short var4 = super.pathSegmentIndex;
-      short var5 = super.pathIndex;
-      Actor.loadSegmentEndpoints(super.pathIndex, var4);
-      int var10001;
-      if (Actor.segmentStartYFixed == Actor.segmentEndYFixed) {
-         var10001 = 0;
-      } else if (Actor.segmentStartXFixed == Actor.segmentEndXFixed) {
-         if (Actor.segmentStartYFixed < Actor.segmentEndYFixed ^ var2) {
-            var3 = -var1;
-         }
+      super.pathSlopeAccelerationFixed = computeSlopeAcceleration(super.pathIndex, super.pathSegmentIndex, var1, super.pathForward);
+   }
 
-         var10001 = var3;
-      } else {
-         int var6 = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed);
-         int var7 = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed);
-         int var8 = Actor.approxDistance(var6, var7);
-         int var9 = var1 * (var7 >> 8) / (var8 >> 8);
-         switch(Actor.getSegmentOrientationCode(var5, var4)) {
-             case 2:
-             case 4:
-                 if (Actor.segmentStartXFixed > Actor.segmentEndXFixed ^ var2) {
-                     var9 = -var9;
-                 }
-                 var10001 = var9;
-                 break;
-             case 1:
-             case 3:
-                 if (Actor.segmentStartXFixed < Actor.segmentEndXFixed ^ var2) {
-                     var9 = -var9;
-                 }
-                 var10001 = var9;
-                 break;
-             default:
-                 var10001 = var9;
-             }
+   /**
+    * The part of {@code acceleration} that pulls along segment {@code segment} of path
+    * {@code path}, signed for the travel direction. Inlined by the original's optimizer.
+    */
+   private static int computeSlopeAcceleration(int path, int segment, int acceleration, boolean forward) {
+      Actor.loadSegmentEndpoints(path, segment);
+      if (Actor.segmentStartYFixed == Actor.segmentEndYFixed) {
+         return 0;
       }
 
-      super.pathSlopeAccelerationFixed = var10001;
+      if (Actor.segmentStartXFixed == Actor.segmentEndXFixed) {
+         if (Actor.segmentStartYFixed < Actor.segmentEndYFixed ^ forward) {
+            acceleration = -acceleration;
+         }
+
+         return acceleration;
+      }
+
+      int dx = Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed);
+      int dy = Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed);
+      int length = Actor.approxDistance(dx, dy);
+      acceleration = acceleration * (dy >> 8) / (length >> 8);
+      switch (Actor.getSegmentOrientationCode(path, segment)) {
+         case 2:
+         case 4:
+            if (Actor.segmentStartXFixed > Actor.segmentEndXFixed ^ forward) {
+               acceleration = -acceleration;
+            }
+
+            return acceleration;
+         case 1:
+         case 3:
+            if (Actor.segmentStartXFixed < Actor.segmentEndXFixed ^ forward) {
+               acceleration = -acceleration;
+            }
+
+            return acceleration;
+         default:
+            return acceleration;
+      }
    }
 
    public static int getBaseAnimationId(int var0) {
