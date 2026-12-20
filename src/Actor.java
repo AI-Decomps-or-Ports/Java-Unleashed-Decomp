@@ -33,6 +33,8 @@ public class Actor extends Entity {
    public static Actor collisionProbeActor;
    Actor attachedActor;
    private static Actor encounterTargetActor;
+   /** A table no code reads; the original's optimizer removed the field but kept its initializer. */
+   private static final int[] unusedPattern = new int[]{1, 2, 1, 2, 1, 1, 2, 2};
    static int[] scratchInts = new int[32];
    public byte[][] tileCollisionResults;
    public int tileCollisionFlags;
@@ -6959,7 +6961,4 @@ public class Actor extends Entity {
           }
    }
 
-   static {
-      int[] var10000 = new int[]{1, 2, 1, 2, 1, 1, 2, 2};
-   }
 }
