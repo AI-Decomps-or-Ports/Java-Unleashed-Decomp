@@ -1,6 +1,7 @@
 # Sonic Unleashed (Java Edition) Decompilation
 
 ![methods matched](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AI-Decomps-or-Ports/Java-Unleashed-Decomp/main/docs/progress.json)
+[![Android port](https://img.shields.io/github/v/release/AI-Decomps-or-Ports/Java-Unleashed-Port?label=Android%20port&color=03A1FB&logo=android&logoColor=white)](https://github.com/AI-Decomps-or-Ports/Java-Unleashed-Port)
 
 > **✅ Done (v1.0 candidate).** The code decompiles, compiles back to Java 1.1 bytecode, and the rebuilt
 > game boots in an emulator. **447 of 451 methods (99.11%) compile to the same instructions as
@@ -146,6 +147,16 @@ The chart counts the game's methods matched by the verifier (see
   been verified end to end; see the status there.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules every change must follow.
 
+## Ports
+
+Ports built on this decompilation:
+
+- **[Java-Unleashed-Port](https://github.com/AI-Decomps-or-Ports/Java-Unleashed-Port)**: Android (7.0 or newer). Runs this decomp's code on a
+  reimplementation of the phone APIs, with touch and controller support, widescreen and 60 fps;
+  loads the game's files from your own copy. Made with AI assistance, like this decomp.
+
+Made a port of your own? Open an issue or a pull request to add it here.
+
 ## AI disclosure
 
 **This decompilation was made with heavy AI assistance.** Please read this before using or
@@ -154,7 +165,7 @@ contributing to it.
 ### Why AI was used
 
 I wanted a Sonic Unleashed (Java) port, but I didn't see that anyone had made
-one or even started one. So I decided to make my own with ai but then I thought maybe people would like it if it’s here so I'm sharing the decompilation publicly so anyone can port the game themselves, while keeping a port to myself
+one or even started one. So I decided to make my own with ai but then I thought maybe people would like it if it’s here so I'm sharing the decompilation publicly so anyone can port the game themselves, and later made my port public too, so people can see the decomp working
 
 ### What the AI did
 
