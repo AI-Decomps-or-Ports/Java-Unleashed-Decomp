@@ -11,5 +11,7 @@
 # GameLib.java
 
 # Player.java
+Player.java	params	16	written 0 at spawn (initPlayer), never read
+Player.java	params	27	2 for combo hits 1 and 2, 5 for the finishers (updateComboAnimation); never read
 
 # Sprite.java
