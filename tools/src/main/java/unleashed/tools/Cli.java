@@ -26,6 +26,7 @@ public final class Cli {
             case "guard" -> guard(rest, root);
             case "remap" -> remap(rest, root);
             case "verify" -> verify(rest, root);
+            case "method-hashes" -> methodHashes(rest, root);
             case "progress" -> progress(rest, root);
             case "matchfix" -> matchfix(rest, root);
             case "dump" -> dump(rest, root);
@@ -439,6 +440,28 @@ public final class Cli {
         return args.length == 3 && !r.unexplained().isEmpty() ? 1 : 0;
     }
 
+    // method-hashes <jar> <rebuiltDir> <out.tsv>: per-method bytecode fingerprints of the three
+    // builds with each method's match status (see MethodHashes; scripts/check-bytecode.sh)
+    private static int methodHashes(String[] args, Path root) throws Exception {
+        if (args.length != 3) return usage();
+        if (!targetOk(Path.of(args[0]), root)) return 1;
+        Path rebuilt = Path.of(args[1]);
+        List<Path> variants = optimizedNextTo(rebuilt);
+        if (variants.contains(null)) {
+            System.err.println("method-hashes: the optimized builds are missing or stale; run scripts/rebuild.sh");
+            return 1;
+        }
+        Report r = Verifier.run(Path.of(args[0]), rebuilt, variants, VARIANT_LABELS, loadMapping(root),
+                root.resolve("mappings/nonmatching.tsv"));
+        List<String> lines = MethodHashes.lines(rebuilt, r);
+        Path out = Path.of(args[2]);
+        if (out.toAbsolutePath().getParent() != null) Files.createDirectories(out.toAbsolutePath().getParent());
+        Files.write(out, lines);
+        System.out.println("method-hashes: " + lines.stream().filter(l -> l.startsWith("M\t")).count() + " methods, "
+                + r.matched() + " of " + r.total() + " matching; written to " + out);
+        return 0;
+    }
+
     /** ProGuard runs made by scripts/rebuild.sh, as sibling folders of build/rebuilt, and their labels. */
     static final List<String> VARIANTS = List.of("optimized", "optimized-1pass");
     static final List<String> VARIANT_LABELS = List.of("3-pass ProGuard replay", "1-pass ProGuard replay");
@@ -471,6 +494,7 @@ public final class Cli {
                 "  check-target <jar>                         is this the supported retail build?",
                 "  guard [<jar>]                              no game files committed (with the jar: none copied in)",
                 "  verify <jar> <rebuiltDir> [--require-explained]   compare the rebuild with the original",
+                "  method-hashes <jar> <rebuiltDir> <out.tsv>  per-method bytecode fingerprints (scripts/check-bytecode.sh)",
                 "  progress <jar> <rebuiltDir>                update docs/PROGRESS.md and the chart",
                 "  nonmatching-doc <jar> <rebuiltDir>         write docs/NONMATCHING.md",
                 "  annotate-unmatched <jar> <rebuiltDir> <srcDir>   add ORIGINAL BEHAVIOR comments",
