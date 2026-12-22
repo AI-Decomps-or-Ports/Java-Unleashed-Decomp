@@ -445,7 +445,7 @@ final class Player extends Actor {
    /** Frames of damage protection after a hit. */
    private static final int HURT_COOLDOWN_FRAMES = 25;
    /** Full air meter (params[P_AIR_LEFT]). */
-   private static final int AIR_FULL = 20000;
+   static final int AIR_FULL = 20000;
    /** Energy used by a ground pound. */
    private static final int GROUND_POUND_COST = 20;
    /** Energy used by an action-chain follow-up. */

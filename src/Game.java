@@ -1325,7 +1325,7 @@ public final class Game extends GameLib implements Constants {
             this.bootLoadStep = 0;
 
             try {
-               GameLib.loadText("/" + GameLib.getLanguageCode(0), 0);
+               GameLib.loadText("/" + GameLib.getLanguageCode(GameLib.LANGUAGE_EN), 0);
                startupTextLines = splitTextLines(GameLib.getText(TEXT_COPYRIGHT).toUpperCase());
                GameLib.openPack("/2");
                fontSprites[0] = loadSpriteFromPack(0, 7, false, false);
@@ -3334,9 +3334,9 @@ public final class Game extends GameLib implements Constants {
 
          // Boss fight: boss health and player boost meters; otherwise the long boost meter (Player.P_ENERGY).
          if (Actor.bossActor != null) {
-            hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 8;
+            hudBarWidthScratch = 37 * Actor.bossActor.params[Actor.BOSS_HEALTH] / 8;
             if (levelIndex == LAST_LEVEL_INDEX && isBossStage(levelIndex)) {
-               hudBarWidthScratch = 37 * Actor.bossActor.params[1] / 6;
+               hudBarWidthScratch = 37 * Actor.bossActor.params[Actor.BOSS_HEALTH] / 6;
             }
 
             if (hudBarWidthScratch != lastOtherActorMeterWidth || hudValuesDirty == true) {
@@ -3364,9 +3364,9 @@ public final class Game extends GameLib implements Constants {
             hudValuesDirty = false;
          }
 
-         // Air gauge (Player.P_AIR_LEFT, 20000 = full), shown while it runs down in a water region.
-         int airBarWidth = 53 * Actor.player.params[Player.P_AIR_LEFT] / 20000;
-         if (Actor.player.params[Player.P_AIR_LEFT] < 20000) {
+         // Air gauge (Player.P_AIR_LEFT, Player.AIR_FULL = full), shown while it runs down in a water region.
+         int airBarWidth = 53 * Actor.player.params[Player.P_AIR_LEFT] / Player.AIR_FULL;
+         if (Actor.player.params[Player.P_AIR_LEFT] < Player.AIR_FULL) {
             GameLib.graphics.setClip(0, 18, 55, 31);
             hudSprites.paintAFrame(GameLib.graphics, 3, 0, GameLib.getScreenWidth() >> 1, GameLib.getScreenHeight() >> 1, 0, 0, 0);
             GameLib.graphics.setClip(0, 18, airBarWidth, 31);
@@ -4945,7 +4945,7 @@ public final class Game extends GameLib implements Constants {
                && actor.type != 59
                && actor.type != 1073741824
                && actor.type != 49
-               && (actor.type != 37 || actor.params[2] != 3)
+               && (actor.type != 37 || actor.params[Actor.TRIGGER_ACTION] != 3)
                && (actor.type != 65543 || actor.params[Actor.COLLECTIBLE_SCATTERED] != 1)
                && (actor.type != 45 || actor.stateFrameCounter <= 0)) {
                if (Actor.bossSpawnedHazards != null) {
@@ -5201,15 +5201,15 @@ public final class Game extends GameLib implements Constants {
                break;
             case RECORD_KIND_ITEM:
                Actor.initActor(actor, 65543, kind, x, y, actorParams);
-               if (actor.params[7] > 0) {
-                  for (int copy = 0; copy < actor.params[7]; copy++) {
+               if (actor.params[Actor.COLLECTIBLE_COPY_COUNT] > 0) {
+                  for (int copy = 0; copy < actor.params[Actor.COLLECTIBLE_COPY_COUNT]; copy++) {
                      short[] copyParams;
                      (copyParams = new short[6])[Actor.LP_FACING] = (short)(actor.drawFlags & 1);
-                     copyParams[Actor.LP_VARIANT] = (short)actor.params[0];
+                     copyParams[Actor.LP_VARIANT] = (short)actor.params[Actor.COLLECTIBLE_VARIANT];
                      copyParams[Actor.LP_LAYER] = actor.layer;
                      Actor copyActor;
                      (copyActor = Actor.createDynamicActor(
-                           65543, 6, (actor.xFixed >> 8) + (copy + 1) * actor.params[8], (actor.yFixed >> 8) + (copy + 1) * actor.params[9], copyParams
+                           65543, 6, (actor.xFixed >> 8) + (copy + 1) * actor.params[Actor.COLLECTIBLE_COPY_STEP_X], (actor.yFixed >> 8) + (copy + 1) * actor.params[Actor.COLLECTIBLE_COPY_STEP_Y], copyParams
                         ))
                         .drawFlags = actor.drawFlags;
                      copyActor.setActivationFlags(activationFlags);
@@ -5707,7 +5707,7 @@ public final class Game extends GameLib implements Constants {
                Actor actor;
                if ((actor = levelActors[i2]) != null && actor != Actor.player) {
                   actor.updateVisibility();
-                  if (actor.type == 1073741824 || actor.type == 49 || actor.type == 58 || actor.type == 37 && actor.params[2] == 3) {
+                  if (actor.type == 1073741824 || actor.type == 49 || actor.type == 58 || actor.type == 37 && actor.params[Actor.TRIGGER_ACTION] == 3) {
                      actor.visibilityFlags |= 1;
                      actor.visibilityFlags |= 2;
                   }
@@ -6441,7 +6441,7 @@ public final class Game extends GameLib implements Constants {
          if (savedLevelIndex == levelIndex) {
             if (Actor.player != null && savedPlayerState != null) {
                Actor.player.loadState(savedPlayerState);
-               Actor.player.params[Player.P_AIR_LEFT] = 20000;
+               Actor.player.params[Player.P_AIR_LEFT] = Player.AIR_FULL;
                Actor.player.state = 0;
                Actor.player.stateArg = 0;
                Actor.player.setAnim(0, 0);
@@ -6940,8 +6940,8 @@ public final class Game extends GameLib implements Constants {
                         taskActors[paramSlot].params = new int[2];
                      }
 
-                     taskActors[paramSlot].params[0] = param0 << 8;
-                     taskActors[paramSlot].params[1] = param1 << 8;
+                     taskActors[paramSlot].params[Actor.TASK_STEP_X] = param0 << 8;
+                     taskActors[paramSlot].params[Actor.TASK_STEP_Y] = param1 << 8;
                      break;
                   case 12:
                   case 13:

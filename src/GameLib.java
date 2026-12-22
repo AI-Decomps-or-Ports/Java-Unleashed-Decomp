@@ -87,7 +87,7 @@ public abstract class GameLib extends Canvas implements Runnable {
    /** Packed array of arrays size code: two-dimensional (any other code: three-dimensional). */
    private static final int ARRAY_NESTED_2D = 2;
    /** Language index (getLanguageCode): EN. */
-   private static final int LANGUAGE_EN = 0;
+   static final int LANGUAGE_EN = 0;
    /** Language index (getLanguageCode): DE. */
    private static final int LANGUAGE_DE = 1;
    /** Language index (getLanguageCode): FR. */
