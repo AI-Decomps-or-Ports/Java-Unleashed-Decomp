@@ -13,7 +13,10 @@ import javax.microedition.media.control.VolumeControl;
 class Entity implements Runnable {
    // ---- Shared array layouts (see CONTRIBUTING.md, "Naming array slots"). Package-private: Actor
    // and Player inherit them; other classes write Entity.BOX_LEFT and so on. ----
-   /** Box layout (bbox, updateRect, bounds out-arrays...): left edge. */
+   /**
+    * Box layout (bbox, updateRect, bounds out-arrays...): left edge. Sprite.getAFrameBounds and
+    * getFrameBounds fill this layout (smallest x and y, largest x + width and y + height).
+    */
    static final int BOX_LEFT = 0;
    /** Box layout: top edge. */
    static final int BOX_TOP = 1;
@@ -31,14 +34,22 @@ class Entity implements Runnable {
    static final int RECT_HEIGHT = 3;
    /** Tile-map layer 0: background (tileset 0, wraps in x and y). */
    static final int MAP_LAYER_BACKGROUND = 0;
-   /** Tile-map layer 1: the level layer (no wrap; gives the map size and camera limits). */
+   /**
+    * Tile-map layer 1: the level layer (no wrap; gives the map size and camera limits). getScrollX,
+    * getScrollY, getLayerWidth and getLayerHeight always read this layer.
+    */
    static final int MAP_LAYER_MAIN = 1;
 
    /** Commands per channel queue (a ring buffer). */
    private static final int SOUND_QUEUE_LENGTH = 7;
    /** Ints per queued sound command: type, sound, priority, volume, loops. */
    private static final int SOUND_COMMAND_INTS = 5;
-   /** Offset in a queued command: the sound slot. (The type is at offset 0.) */
+   /**
+    * Offset in a queued command: the command type (a SOUND_* value; 0 = cancelled). Offset 0, so
+    * code that reads it straight from {@code soundQueue} writes {@code soundQueue[slot]}.
+    */
+   private static final int COMMAND_TYPE = 0;
+   /** Offset in a queued command: the sound slot. */
    private static final int COMMAND_SOUND = 1;
    /** Offset in a queued command: the priority. */
    private static final int COMMAND_PRIORITY = 2;
@@ -67,6 +78,8 @@ class Entity implements Runnable {
    /** Channel state: paused. */
    private static final int CHANNEL_PAUSED = 3;
 
+   /** Ints in {@code tilemapParams} (slots 3, 4, 6 and 7 hold nothing the code reads). */
+   private static final int TILEMAP_PARAMS_SIZE = 8;
    /** Index in {@code tilemapParams}: view width in pixels. */
    private static final int TILEMAP_VIEW_WIDTH = 0;
    /** Index in {@code tilemapParams}: view height in pixels. */
@@ -75,6 +88,12 @@ class Entity implements Runnable {
    private static final int TILEMAP_TILE_WIDTH = 2;
    /** Index in {@code tilemapParams}: tile height in pixels. */
    private static final int TILEMAP_TILE_HEIGHT = 5;
+   /** Entries in {@code layerData[layer]}: the tile array and the flip-flag array. */
+   private static final int LAYER_DATA_SIZE = 2;
+   /** Index in {@code layerData[layer]}: the tiles, one byte per tile (a tileset frame or module; 255 = empty). */
+   private static final int LAYER_DATA_TILES = 0;
+   /** Index in {@code layerData[layer]}: per-tile TILE_FLIP_* bits, one byte per tile (may be null). */
+   private static final int LAYER_DATA_FLIPS = 1;
    /** Ints in a {@code layerInfo} entry. */
    private static final int LAYER_INFO_SIZE = 15;
    /** Index in {@code layerInfo[layer]}: layer width in tiles. */
@@ -288,12 +307,13 @@ class Entity implements Runnable {
       for (int i = 0; i < length; i++) {
             int index = wrapQueueIndex(tail - i - 1);
             int slot = soundQueueSlot(channel, index);
+            // soundQueue[slot] is the command's COMMAND_TYPE (offset 0)
             if (soundQueue[slot] == command && (command != SOUND_PLAY && command != SOUND_PREPARE || soundQueue[slot + COMMAND_PRIORITY] >= priority)) {
-               soundQueue[slot] = 0;
+               soundQueue[slot] = 0; // cancel: COMMAND_TYPE 0
             }
          }
       int newSlot = soundQueueSlot(channel, tail);
-      soundQueue[newSlot] = command;
+      soundQueue[newSlot] = command; // COMMAND_TYPE (offset 0)
       soundQueue[newSlot + COMMAND_SOUND] = sound;
       soundQueue[newSlot + COMMAND_PRIORITY] = priority;
       soundQueue[newSlot + COMMAND_VOLUME] = volume;
@@ -467,7 +487,7 @@ class Entity implements Runnable {
             // Run the queued commands (cancelled ones have type 0 and do nothing)
             while (soundQueueLength[channel] > 0) {
                try {
-                  switch (soundQueueValue(channel, 0)) {
+                  switch (soundQueueValue(channel, COMMAND_TYPE)) {
                      case SOUND_PREPARE:
                         prepareChannel(channel);
                         break;
@@ -603,18 +623,18 @@ class Entity implements Runnable {
     * passes 16, 16).
     */
    static void initTilemap(int viewWidth, int viewHeight, int tileWidth, int tileHeight) {
-      tilemapParams = new int[8];
+      tilemapParams = new int[TILEMAP_PARAMS_SIZE];
       layerInfo = new int[LAYER_COUNT][LAYER_INFO_SIZE];
-      layerData = new byte[LAYER_COUNT][2][];
+      layerData = new byte[LAYER_COUNT][LAYER_DATA_SIZE][];
       layerBuffer = new Image[LAYER_COUNT][1];
       layerBufferGraphics = new Graphics[LAYER_COUNT][1];
       layerTileset = new Sprite[LAYER_COUNT];
       tilemapParams[TILEMAP_VIEW_WIDTH] = viewWidth;
       tilemapParams[TILEMAP_VIEW_HEIGHT] = viewHeight;
       tilemapParams[TILEMAP_TILE_WIDTH] = 16;
-      tilemapParams[4] = 0;
+      tilemapParams[4] = 0; // TODO-SLOT: written 0 here, never read (slots 2..4 and 5..7 may be x and y triplets)
       tilemapParams[TILEMAP_TILE_HEIGHT] = 16;
-      tilemapParams[7] = 0;
+      tilemapParams[7] = 0; // TODO-SLOT: written 0 here, never read (slots 2..4 and 5..7 may be x and y triplets)
       tilemapReady = true;
    }
 
@@ -649,8 +669,8 @@ class Entity implements Runnable {
           return;
       }
       resetLayer(layer, false);
-      layerData[layer][0] = tiles;
-      layerData[layer][1] = tileFlags;
+      layerData[layer][LAYER_DATA_TILES] = tiles;
+      layerData[layer][LAYER_DATA_FLIPS] = tileFlags;
       layerInfo[layer][LAYER_COLS] = GameLib.readShortLE(header, 0);
       layerInfo[layer][LAYER_ROWS] = GameLib.readShortLE(header, 2);
       layerInfo[layer][LAYER_WIDTH] = layerInfo[layer][LAYER_COLS] * tilemapParams[TILEMAP_TILE_WIDTH];
@@ -664,7 +684,8 @@ class Entity implements Runnable {
             int extraY = tilemapParams[TILEMAP_VIEW_HEIGHT] % tilemapParams[TILEMAP_TILE_HEIGHT];
             int spareRows = 1 + (extraY != 0 ? 1 : 0);
             layerInfo[layer][LAYER_BUFFER_HEIGHT] = tilemapParams[TILEMAP_VIEW_HEIGHT] - extraY + spareRows * tilemapParams[TILEMAP_TILE_HEIGHT];
-            if (0 == layer) {
+            // The first layer (the background) makes the buffer; the other layers share it
+            if (MAP_LAYER_BACKGROUND == layer) {
                if (layerBuffer[layer][0] == null
                   || layerBuffer[layer][0].getWidth() != layerInfo[layer][LAYER_BUFFER_WIDTH]
                   || layerBuffer[layer][0].getHeight() != layerInfo[layer][LAYER_BUFFER_HEIGHT]) {
@@ -672,8 +693,8 @@ class Entity implements Runnable {
                   layerBufferGraphics[layer][0] = layerBuffer[layer][0].getGraphics();
                }
             } else {
-               layerBuffer[layer][0] = layerBuffer[0][0];
-               layerBufferGraphics[layer][0] = layerBufferGraphics[0][0];
+               layerBuffer[layer][0] = layerBuffer[MAP_LAYER_BACKGROUND][0];
+               layerBufferGraphics[layer][0] = layerBufferGraphics[MAP_LAYER_BACKGROUND][0];
             }
 
             setLayerFlag(layer, LAYER_BUFFERED, true);
@@ -683,9 +704,10 @@ class Entity implements Runnable {
       layerInfo[layer][LAYER_BUFFERED_FIRST_ROW] = -1;
       layerInfo[layer][LAYER_BUFFERED_LAST_COL] = -1;
       layerInfo[layer][LAYER_BUFFERED_LAST_ROW] = -1;
-      // Entries 0 and 1 must both be 1 for drawLayer to draw the layer (probably "enabled" and "visible")
-      layerInfo[layer][0] = 1;
-      layerInfo[layer][1] = 1;
+      // Entries 0 and 1 must both be 1 for drawLayer to draw the layer. Nothing sets one without
+      // the other, so which is which (perhaps "enabled" and "visible") cannot be told.
+      layerInfo[layer][0] = 1; // TODO-SLOT: draw gate; 1 here, 0 after resetLayer; drawLayer needs slots 0 and 1 both 1
+      layerInfo[layer][1] = 1; // TODO-SLOT: draw gate; 1 here, 0 after resetLayer; drawLayer needs slots 0 and 1 both 1
       layerInfo[layer][LAYER_SCROLL_X] = 0;
       layerInfo[layer][LAYER_SCROLL_Y] = 0;
       setLayerFlag(layer, LAYER_WRAP_X, wrapX == 1);
@@ -708,7 +730,7 @@ class Entity implements Runnable {
             layerBuffer[layer] = new Image[1];
             layerBufferGraphics[layer] = new Graphics[1];
          }
-      layerData[layer] = new byte[2][];
+      layerData[layer] = new byte[LAYER_DATA_SIZE][];
       layerTileset[layer] = null;
    }
 
@@ -741,7 +763,7 @@ class Entity implements Runnable {
             for (int i = 0; i < LAYER_COUNT; i++) {
                drawLayer(g, 0, 0, i);
             }
-         } else if (layerInfo[layer][0] == 1 && layerInfo[layer][1] == 1) {
+         } else if (layerInfo[layer][0] == 1 && layerInfo[layer][1] == 1) { // TODO-SLOT: draw gate slots 0 and 1, set together by loadLayer
             int scrollX = layerInfo[layer][LAYER_SCROLL_X];
             int scrollY = layerInfo[layer][LAYER_SCROLL_Y];
             if (hasLayerFlag(layer, LAYER_BUFFERED)) {
@@ -903,8 +925,8 @@ class Entity implements Runnable {
       boolean wrapY = hasLayerFlag(layer, LAYER_WRAP_Y);
       int layerCols = layerInfo[layer][LAYER_COLS];
       int layerRows = layerInfo[layer][LAYER_ROWS];
-      byte[] tiles = layerData[layer][0];
-      byte[] tileFlags = layerData[layer][1];
+      byte[] tiles = layerData[layer][LAYER_DATA_TILES];
+      byte[] tileFlags = layerData[layer][LAYER_DATA_FLIPS];
       int tileWidth = tilemapParams[TILEMAP_TILE_WIDTH];
       int tileHeight = tilemapParams[TILEMAP_TILE_HEIGHT];
       int rowStartX;
@@ -1028,7 +1050,7 @@ class Entity implements Runnable {
       }
    }
 
-   /** Returns the vertical scroll to store for {@code y}, mirrored when {@code layer} has flag 8. Inlined by the original's optimizer. */
+   /** Returns the vertical scroll to store for {@code y}, mirrored when {@code layer} has {@code LAYER_FLIP_Y}. Inlined by the original's optimizer. */
    private static int toLayerScrollY(int layer, int y) {
       return hasLayerFlag(layer, LAYER_FLIP_Y) ? layerInfo[layer][LAYER_HEIGHT] - tilemapParams[TILEMAP_VIEW_HEIGHT] - y : y;
    }
@@ -1060,27 +1082,27 @@ class Entity implements Runnable {
       }
    }
 
-   /** Returns layer 1's horizontal scroll; {@code layer} is ignored. */
+   /** Returns the main layer's ({@link #MAP_LAYER_MAIN}) horizontal scroll; {@code layer} is ignored. */
    static final int getScrollX(int layer) {
-      return layerInfo[1][LAYER_SCROLL_X];
+      return layerInfo[MAP_LAYER_MAIN][LAYER_SCROLL_X];
    }
 
-   /** Returns layer 1's vertical scroll (un-mirrored); {@code layer} is ignored. */
+   /** Returns the main layer's vertical scroll (un-mirrored); {@code layer} is ignored. */
    static final int getScrollY(int layer) {
-      if (hasLayerFlag(1, LAYER_FLIP_Y)) {
-          return layerInfo[1][LAYER_HEIGHT] - tilemapParams[TILEMAP_VIEW_HEIGHT] - layerInfo[1][LAYER_SCROLL_Y];
+      if (hasLayerFlag(MAP_LAYER_MAIN, LAYER_FLIP_Y)) {
+          return layerInfo[MAP_LAYER_MAIN][LAYER_HEIGHT] - tilemapParams[TILEMAP_VIEW_HEIGHT] - layerInfo[MAP_LAYER_MAIN][LAYER_SCROLL_Y];
       } else {
-          return layerInfo[1][LAYER_SCROLL_Y];
+          return layerInfo[MAP_LAYER_MAIN][LAYER_SCROLL_Y];
       }
    }
 
-   /** Returns layer 1's width in pixels; {@code layer} is ignored. */
+   /** Returns the main layer's width in pixels; {@code layer} is ignored. */
    static final int getLayerWidth(int layer) {
-      return layerInfo[1][LAYER_WIDTH];
+      return layerInfo[MAP_LAYER_MAIN][LAYER_WIDTH];
    }
 
-   /** Returns layer 1's height in pixels; {@code layer} is ignored. */
+   /** Returns the main layer's height in pixels; {@code layer} is ignored. */
    static final int getLayerHeight(int layer) {
-      return layerInfo[1][LAYER_HEIGHT];
+      return layerInfo[MAP_LAYER_MAIN][LAYER_HEIGHT];
    }
 }
