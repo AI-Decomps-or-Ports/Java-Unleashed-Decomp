@@ -5,6 +5,10 @@
 # Actor.java
 
 # Entity.java
+Entity.java	tilemapParams	4	written 0 by initTilemap, never read (slots 2..4 and 5..7 may be x and y triplets; 3 and 6 never touched)
+Entity.java	tilemapParams	7	written 0 by initTilemap, never read
+Entity.java	layerInfo	0	draw gate: 1 after loadLayer, 0 after resetLayer; drawLayer draws only when slots 0 and 1 are both 1; never set apart from slot 1
+Entity.java	layerInfo	1	draw gate: set and tested together with slot 0 (see slot 0)
 
 # Game.java
 
