@@ -370,20 +370,97 @@ public class Actor extends Entity {
          | TILE_STOP_AT_FLOOR | TILE_SNAP_TO_WALL | TILE_SNAP_TO_FLOOR;
 
    /** tileCollisionResults row: tiles at the leading side (walls). */
-   private static final int TILE_ROW_WALL = 0;
+   static final int TILE_ROW_WALL = 0;
    /** tileCollisionResults row: tiles below (falling) or above (rising). */
-   private static final int TILE_ROW_VERTICAL = 1;
+   static final int TILE_ROW_VERTICAL = 1;
    /** tileCollisionResults row: tiles under the feet. */
-   private static final int TILE_ROW_GROUND = 2;
+   static final int TILE_ROW_GROUND = 2;
    /** tileCollisionResults summary bit: a solid tile (code 1) was found. */
-   private static final int TILE_HIT_SOLID = 16;
+   static final int TILE_HIT_SOLID = 16;
    /**
     * tileCollisionResults summary bit: a code-2 tile was found below the actor (set only by the
     * downward and ground samples). Code 2 is not solid: resolveTileCollisions neither snaps nor
     * stops on it. The player dies when its ground row reports it (Player.checkLethalTileContact),
     * so it probably marks pits and other deadly ground. Other actors ignore it.
     */
-   private static final int TILE_HIT_LETHAL = 32;
+   static final int TILE_HIT_LETHAL = 32;
+
+   /** tileCollisionResults[row] index of the row's summary byte: sample count (TILE_COUNT_MASK) and TILE_HIT_* bits. */
+   static final int TILE_SUMMARY = 0;
+   /** tileCollisionResults[row] index of the first sample; the samples follow in order. */
+   static final int TILE_FIRST_SAMPLE = 1;
+   /** Mask of the sample count in a row's TILE_SUMMARY byte (Player reads count = summary {@code & 15}). */
+   static final int TILE_COUNT_MASK = 15;
+
+   // ---------------------------------------------------------------------------------------
+   // Array slot names used by more than one class (see CONTRIBUTING.md, "Naming array slots").
+   // Package-private so Player and Game can use them; javac inlines them like the numbers.
+   // ---------------------------------------------------------------------------------------
+
+   /** Authored level params (levelParams, shared layout of most kinds): facing, 0 = right (setFacingFlag). */
+   static final int LP_FACING = 0;
+   /** Authored level params: variant, selects the animation (8 = REWARD_RING for a collectible). */
+   static final int LP_VARIANT = 1;
+   /** Authored level params: draw layer. */
+   static final int LP_LAYER = 2;
+
+   /** pathData[path] slot: path flags (getPathFlags). */
+   static final int PATH_FLAGS = 0;
+   /** pathData[path] slot: segment count (getPathSegmentCount). */
+   static final int PATH_SEGMENT_COUNT = 1;
+   /** pathData[path] slot: bounds, left (world 8.8, padded by 48 pixels). */
+   static final int PATH_LEFT = 2;
+   /** pathData[path] slot: bounds, top. */
+   static final int PATH_TOP = 3;
+   /** pathData[path] slot: bounds, right. */
+   static final int PATH_RIGHT = 4;
+   /** pathData[path] slot: bounds, bottom. */
+   static final int PATH_BOTTOM = 5;
+   /** pathData[path] slot: first vertex (x, y pairs; then segment lengths, then segment flags). */
+   static final int PATH_VERTICES = 6;
+
+   /** params of a collectible (type 65543): 1 for a scattered ring (bounces, ages, vanishes after Player.P_SCATTERED_RING_LIFETIME). */
+   static final int COLLECTIBLE_SCATTERED = 2;
+
+   /** params of a swing chain (TYPE_SWING_CHAIN): link count (authored segment count; the last link is this - 1). */
+   static final int SWING_LINK_COUNT = 3;
+   /** params of a swing chain: swing angle, 8.8 (angle = {@code value >> 8}; animation frame = value / 2275). */
+   static final int SWING_ANGLE = 6;
+   /** params of a swing chain: the link the player hangs from (9 pixels per link; slides to the last link). */
+   static final int SWING_PLAYER_LINK = 7;
+   /** params of a swing chain: angle step per update (+-2275). */
+   static final int SWING_ANGLE_STEP = 8;
+   /** params of a swing chain: direction, 0 = angle increasing, 1 = decreasing (also flips the player). */
+   static final int SWING_DIRECTION = 9;
+   /** params of a swing chain: delay counter before the player can grab again (state 2). */
+   static final int SWING_REGRAB_TIMER = 10;
+
+   /** params of the player's link (tether) actor: flight angle; copied to player.params[Player.P_LAUNCH_ANGLE]. */
+   static final int LINK_ANGLE = 3;
+   /** params of the player's link actor: arm-throw charge power (capped at Player's ARM_MAX_POWER). */
+   static final int LINK_POWER = 4;
+
+   // scratchInts is a shared output buffer: its slots mean what the method that last filled it says.
+   /** scratchInts after selectPathAnimation: the draw flags. */
+   static final int SCRATCH_DRAW_FLAGS = 0;
+   /** scratchInts after findNearestGrabTarget / findNearestDirectionalTarget: the distance. */
+   static final int SCRATCH_DISTANCE = 0;
+   /** scratchInts after writeSegmentNormalVelocity: velocity x. */
+   static final int SCRATCH_VEL_X = 0;
+   /** scratchInts after writeSegmentNormalVelocity: velocity y. */
+   static final int SCRATCH_VEL_Y = 1;
+   /** scratchInts after tryAdvancePathSegment: the segment. */
+   static final int SCRATCH_SEGMENT = 0;
+   /** scratchInts after tryAdvancePathSegment: x on the path. */
+   static final int SCRATCH_PATH_X = 1;
+   /** scratchInts after tryAdvancePathSegment: y on the path. */
+   static final int SCRATCH_PATH_Y = 2;
+   /** scratchInts after tryAttachToPath: x of the crossing point. */
+   static final int SCRATCH_X = 0;
+   /** scratchInts after tryAttachToPath: y of the crossing point. */
+   static final int SCRATCH_Y = 1;
+   /** scratchInts after projectVelocityOntoPath: the speed along the path. */
+   static final int SCRATCH_PATH_SPEED = 0;
 
    /** Contact side bit (getActorContactMask, low bits of flags): other is on top. */
    private static final int CONTACT_TOP = 1;

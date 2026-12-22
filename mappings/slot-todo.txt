@@ -1,0 +1,15 @@
+# Array slots whose meaning is not known yet (see CONTRIBUTING.md, "Naming array slots").
+# One per line: File.java<TAB>array<TAB>index<TAB>what is known. The source line must also end
+# with a "// TODO-SLOT: ..." comment. Keep each file's entries under its heading.
+
+# Actor.java
+
+# Entity.java
+
+# Game.java
+
+# GameLib.java
+
+# Player.java
+
+# Sprite.java

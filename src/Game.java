@@ -259,6 +259,25 @@ public final class Game extends GameLib implements Constants {
 
    // ---- Level actor records (levelActorParams entries: [0] flags, [1] unique id, [2] kind, [4] x, [5] y, ...) ----
 
+   // Record slots (short[] records in levelActorParams / dynamic and region records; written by
+   // parseLevelActorData and Actor.createDynamicActor). Package-private, shared with Actor.
+   /** Record slot: RECORD_* flags. */
+   static final int REC_FLAGS = 0;
+   /** Record slot: unique id. */
+   static final int REC_UNIQUE_ID = 1;
+   /** Record slot: record kind (RECORD_KIND_*). */
+   static final int REC_KIND = 2;
+   /** Record slot: actor id. */
+   static final int REC_ACTOR_ID = 3;
+   /** Record slot: x (pixels). */
+   static final int REC_X = 4;
+   /** Record slot: y (pixels). */
+   static final int REC_Y = 5;
+   /** Record slot: activation word. */
+   static final int REC_ACTIVATION = 6;
+   /** Record slot: first authored param; record[REC_PARAMS + i] is the actor's levelParams[i]. */
+   static final int REC_PARAMS = 7;
+
    /**
     * Record flag: the record has been processed by instantiateLevelActor (set on entry, also for
     * path and region records that create no actor) and is skipped by the spawn scans. Cleared

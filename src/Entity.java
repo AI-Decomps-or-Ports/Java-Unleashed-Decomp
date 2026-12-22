@@ -11,6 +11,29 @@ import javax.microedition.media.control.VolumeControl;
  * scrolling tile layers ({@link #loadLayer}, {@link #drawLayer}).
  */
 class Entity implements Runnable {
+   // ---- Shared array layouts (see CONTRIBUTING.md, "Naming array slots"). Package-private: Actor
+   // and Player inherit them; other classes write Entity.BOX_LEFT and so on. ----
+   /** Box layout (bbox, updateRect, bounds out-arrays...): left edge. */
+   static final int BOX_LEFT = 0;
+   /** Box layout: top edge. */
+   static final int BOX_TOP = 1;
+   /** Box layout: right edge. */
+   static final int BOX_RIGHT = 2;
+   /** Box layout: bottom edge. */
+   static final int BOX_BOTTOM = 3;
+   /** Rect layout (Sprite.getAFrameRect / getFrameRect out-arrays, frame rects): x. */
+   static final int RECT_X = 0;
+   /** Rect layout: y. */
+   static final int RECT_Y = 1;
+   /** Rect layout: width. */
+   static final int RECT_WIDTH = 2;
+   /** Rect layout: height. */
+   static final int RECT_HEIGHT = 3;
+   /** Tile-map layer 0: background (tileset 0, wraps in x and y). */
+   static final int MAP_LAYER_BACKGROUND = 0;
+   /** Tile-map layer 1: the level layer (no wrap; gives the map size and camera limits). */
+   static final int MAP_LAYER_MAIN = 1;
+
    /** Commands per channel queue (a ring buffer). */
    private static final int SOUND_QUEUE_LENGTH = 7;
    /** Ints per queued sound command: type, sound, priority, volume, loops. */

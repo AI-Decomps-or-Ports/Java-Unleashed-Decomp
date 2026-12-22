@@ -9,6 +9,11 @@ import javax.microedition.lcdui.Image;
  * text measuring, wrapping and drawing.
  */
 public final class Sprite {
+   /** Image cache pool 0: the font (Game creates it with 40 slots). Package-private, shared with Game. */
+   static final int CACHE_POOL_FONT = 0;
+   /** Image cache pool 1: sprites loaded without a prebuilt cache (50 slots; 25 on Werehog stages). */
+   static final int CACHE_POOL_SPRITES = 1;
+
    /** Sprite flag: the module table stores image x, y positions. */
    private static final int FLAG_MODULE_POSITIONS = 32;
    /** Sprite flag: module widths and heights are shorts, not bytes. */

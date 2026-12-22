@@ -226,77 +226,77 @@ final class Player extends Actor {
 
    // ---- Player params[] indices ----
    /** params index: velX of the previous update. */
-   private static final int P_PREV_VEL_X = 0;
+   static final int P_PREV_VEL_X = 0;
    /** params index: velY of the previous update. */
-   private static final int P_PREV_VEL_Y = 1;
+   static final int P_PREV_VEL_Y = 1;
    /** params index: the (base) animation the current jump started from; 0 when not jumping from a pose. */
-   private static final int P_JUMP_START_ANIM = 4;
+   static final int P_JUMP_START_ANIM = 4;
    /** params index: the key mask that started the jump (held for a higher jump). */
-   private static final int P_JUMP_KEYS = 5;
+   static final int P_JUMP_KEYS = 5;
    /** params index: the key mask that started the crouch (released to end it). */
-   private static final int P_CROUCH_KEYS = 8;
+   static final int P_CROUCH_KEYS = 8;
    /** params index: 1 if the crouch began while standing, so releasing the spin dash gives a speed boost. */
-   private static final int P_SPIN_DASH_PENDING = 9;
+   static final int P_SPIN_DASH_PENDING = 9;
    /** params index: 1 while the player is frozen (freezeControlUpdate). */
-   private static final int P_FROZEN = 10;
+   static final int P_FROZEN = 10;
    /** params index: xFixed of the previous update. */
-   private static final int P_PREV_X = 11;
+   static final int P_PREV_X = 11;
    /** params index: yFixed of the previous update. */
-   private static final int P_PREV_Y = 12;
+   static final int P_PREV_Y = 12;
    /** params index: ring count. */
-   private static final int P_RINGS = 13;
+   static final int P_RINGS = 13;
    /** params index: lives left. */
-   private static final int P_LIVES = 14;
+   static final int P_LIVES = 14;
    /** params index: boost / energy meter. */
-   private static final int P_ENERGY = 15;
+   static final int P_ENERGY = 15;
    /** params index: frames of damage protection left after a hit (the sprite blinks). */
-   private static final int P_HURT_COOLDOWN = 17;
+   static final int P_HURT_COOLDOWN = 17;
    /** params index: 1 once a hit with no rings must kill the player (see z()). */
-   private static final int P_KILLED = 18;
+   static final int P_KILLED = 18;
    /** params index: 1 to keep the player inside Game.updateRect. */
-   private static final int P_KEEP_IN_UPDATE_RECT = 19;
+   static final int P_KEEP_IN_UPDATE_RECT = 19;
    /**
     * params index: air left while in a region (probably under water), starting at AIR_FULL. The
     * player dies when updateTimedRegionCountdown takes it below 0 (it is then set to 0); exactly
     * 0 is not yet fatal.
     */
-   private static final int P_AIR_LEFT = 20;
+   static final int P_AIR_LEFT = 20;
    /**
     * params index: ring-magnet range (8.8 fixed point, 7680 = 30 pixels): a ring is pulled in once
     * both |dx| and |dy| to the player are below it (Actor's collectible update).
     */
-   private static final int P_RING_ATTRACT_RANGE = 21;
+   static final int P_RING_ATTRACT_RANGE = 21;
    /**
     * params index: lifetime of scattered rings in milliseconds (starts at 5000): a scattered ring is
     * removed once its age reaches it and blinks from 3/5 of it. Each hit shortens it.
     */
-   private static final int P_SCATTERED_RING_LIFETIME = 22;
+   static final int P_SCATTERED_RING_LIFETIME = 22;
    /** params index: launch angle used by the grab launch. */
-   private static final int P_LAUNCH_ANGLE = 23;
+   static final int P_LAUNCH_ANGLE = 23;
    /** params index: 1 while a one-hit shield is held. */
-   private static final int P_SHIELD = 24;
+   static final int P_SHIELD = 24;
    /**
     * params index: frames left of the timed protection given by Actor's REWARD_TIMED_PROTECTION
     * pickup (200); the player is drawn with palette 1 meanwhile. It is not full invincibility:
     * onActorInteraction only turns contact with a TYPE_PATROL_ENEMY into a hit on that enemy;
     * every other hit is handled as usual.
     */
-   private static final int P_TIMED_PROTECTION_FRAMES = 25;
+   static final int P_TIMED_PROTECTION_FRAMES = 25;
    /**
     * params index: action-chain input. In ANIM_CHAIN_A / ANIM_CHAIN_B, 1 when a follow-up is queued.
     * In animations 197 / 198 (a charge released with the target too close to throw at, so no throw)
     * it counts updates; fire within 8 starts the chain. The real arm throws (ANIM_ARM_THROW + angle)
     * do not use it; they check the link actor's state instead.
     */
-   private static final int P_CHAIN_INPUT = 26;
+   static final int P_CHAIN_INPUT = 26;
    /** params index: target x of the homing attack. */
-   private static final int P_HOMING_TARGET_X = 28;
+   static final int P_HOMING_TARGET_X = 28;
    /** params index: target y of the homing attack. */
-   private static final int P_HOMING_TARGET_Y = 29;
+   static final int P_HOMING_TARGET_Y = 29;
    /** params index: frames left during which isPressingTowardFacing is forced true. */
-   private static final int P_FORCED_INPUT_FRAMES = 30;
+   static final int P_FORCED_INPUT_FRAMES = 30;
    /** Size of the player's params array. */
-   private static final int PARAM_COUNT = 31;
+   static final int PARAM_COUNT = 31;
 
    // ---- Physics (fixed point, per update) ----
    /** One tile (16 pixels) in fixed point. */
