@@ -49,7 +49,13 @@ final class Player extends Actor {
    private static final int AIR_HOMING = 2048;
    /** Airborne stateArg bit: weak air control while moving up. Not set in this class. */
    private static final int AIR_WEAK_RISE_CONTROL = 16384;
-   /** Airborne stateArg bit: inside a level region; probably water (lower gravity, splash, air timer). */
+   /**
+    * Airborne stateArg bit: inside a level region, which is water (lower gravity, splash, air meter
+    * P_AIR_LEFT). Seen in Java-Unleashed-Port, which runs this code: its DrownWarningRunTest drops
+    * the player into level region 0 of Apotos act 1 (the act's water) and reads the air meter, which
+    * runs down from AIR_FULL to under 1500 within 30 seconds; its docs/ADVANCE.md describes the
+    * splash (animation 165) at the region's top and the water of Apotos act 2.
+    */
    private static final int AIR_IN_WATER = 32768;
 
    // ---- Path flags (Actor.getPathFlags) ----
@@ -133,7 +139,7 @@ final class Player extends Actor {
    private static final int ANIM_KEEP_PATH_SPEED = 8;
    /** setAnim options: keep all speeds. */
    private static final int ANIM_KEEP_MOTION = ANIM_KEEP_VEL_X | ANIM_KEEP_VEL_Y | ANIM_KEEP_PATH_SPEED;
-   /** setAnim option: add bbox[3] to yFixed before and after the change. */
+   /** setAnim option: add bbox[BOX_BOTTOM] to yFixed before and after the change. */
    private static final int ANIM_SHIFT_BY_BBOX_BOTTOM = 32;
    /** setAnim option: play once and hold the last frame (sets DRAW_HOLD_LAST_FRAME). */
    private static final int ANIM_PLAY_ONCE = 128;
@@ -187,7 +193,7 @@ final class Player extends Actor {
    private static final int ANIM_GRAB_LAUNCH = 176;
    /** Animation: start of the arm-throw charge (fire held). */
    private static final int ANIM_ARM_CHARGE_START = 178;
-   /** Animation: arm-throw charge; the power (playerLinkActor.params[4]) grows each frame. */
+   /** Animation: arm-throw charge; the power (playerLinkActor.params[LINK_POWER]) grows each frame. */
    private static final int ANIM_ARM_CHARGE = 179;
    /** Animation: ground pound start (in the air). */
    private static final int ANIM_GROUND_POUND_START = 180;
@@ -256,7 +262,7 @@ final class Player extends Actor {
    /** params index: 1 to keep the player inside Game.updateRect. */
    static final int P_KEEP_IN_UPDATE_RECT = 19;
    /**
-    * params index: air left while in a region (probably under water), starting at AIR_FULL. The
+    * params index: air left while in a level region (under water, see AIR_IN_WATER), starting at AIR_FULL. The
     * player dies when updateTimedRegionCountdown takes it below 0 (it is then set to 0); exactly
     * 0 is not yet fatal.
     */
@@ -387,7 +393,7 @@ final class Player extends Actor {
    private static final int PATH_FALL_OFF_SPEED = 2240;
    /** Speed given when starting to walk from standing. */
    private static final int START_WALK_SPEED = 896;
-   /** Inside a region (probably water) ground speeds below this are cut by 10% each update. */
+   /** Inside a level region (water, see AIR_IN_WATER) ground speeds below this are cut by 10% each update. */
    private static final int WATER_SLOW_SPEED_LIMIT = 3360;
    /** Least horizontal speed, mostly horizontal, to attach to a flag-256 (loop) segment. */
    private static final int MIN_LOOP_ATTACH_SPEED = 3017;
@@ -490,8 +496,8 @@ final class Player extends Actor {
    }
 
    /**
-    * Clears the player's static state (path exclusion, key block, aim target, abilities); probably
-    * called when a level is (re)loaded.
+    * Clears the player's static state (path exclusion, key block, aim target, abilities). Called only by
+    * Game.releaseLevelResources, when a level is freed (unloading it, or leaving the results screen).
     */
    static void resetPlayerStatics() {
       excludedPathSegmentKey = -1;
@@ -535,7 +541,7 @@ final class Player extends Actor {
          super.params[P_ENERGY] = 60;
       }
 
-      super.params[16] = 0;
+      super.params[16] = 0; // TODO-SLOT: written 0 at spawn, never read
       super.params[P_AIR_LEFT] = AIR_FULL;
       super.params[P_RING_ATTRACT_RANGE] = 7680;
       super.params[P_SCATTERED_RING_LIFETIME] = 5000;
@@ -636,7 +642,7 @@ final class Player extends Actor {
       this.advanceAlongPath(super.pathSpeedFixed, 0);
       if (segmentKeyBefore == (super.pathIndex << 16) + super.pathSegmentIndex) {
          this.setAnim(this.selectPathAnimation(this.getAnim()), ANIM_KEEP_MOTION);
-         super.drawFlags = Actor.scratchInts[0];
+         super.drawFlags = Actor.scratchInts[SCRATCH_DRAW_FLAGS];
       }
    }
 
@@ -660,7 +666,7 @@ final class Player extends Actor {
    private Actor findNearestGrabTarget() {
       Actor nearest = null;
       int nearestDistance = CLOSE_RANGE;
-      Actor.scratchInts[0] = CLOSE_RANGE;
+      Actor.scratchInts[SCRATCH_DISTANCE] = CLOSE_RANGE;
       int distance = 0;
       boolean facingRight = (super.drawFlags & DRAW_FLIP_X) == 0;
 
@@ -682,7 +688,7 @@ final class Player extends Actor {
             && (nearest == null || nearest != null && distance < nearestDistance)) {
             nearestDistance = distance;
             nearest = actor;
-            Actor.scratchInts[0] = distance;
+            Actor.scratchInts[SCRATCH_DISTANCE] = distance;
          }
       }
 
@@ -735,9 +741,9 @@ final class Player extends Actor {
          return;
       } else {
          int regionIndex;
-         // Entering a level region (probably water): spawn a splash (animation 165) at its top edge
+         // Entering a level region (water): spawn a splash (animation 165) at its top edge
          if ((regionIndex = Game.findContainingLevelRegion(this)) >= 0 && (this.stateArg & AIR_IN_WATER) == 0) {
-            Actor.spawnAnimatedActor(1073741824, 0, 165, this.xFixed >> 8, Game.levelRegionRects[regionIndex][1] >> 8, 30, 0);
+            Actor.spawnAnimatedActor(1073741824, 0, 165, this.xFixed >> 8, Game.levelRegionRects[regionIndex][BOX_TOP] >> 8, 30, 0);
          }
 
          // Inside the region the air meter runs down; outside it is refilled
@@ -783,16 +789,16 @@ final class Player extends Actor {
                   this.params[P_ENERGY] -= GROUND_POUND_COST;
                   this.setAnim(ANIM_GROUND_POUND_START, ANIM_PLAY_ONCE);
                   this.velY = this.velX = 0;
-               // Landed (stopped falling on a ground probe with bit 16): snap to the tile grid
-               } else if (this.velY == 0 && (this.tileCollisionResults[2][0] & 16) != 0) {
-                  this.yFixed += this.bbox[3];
+               // Landed (stopped falling on a ground probe with TILE_HIT_SOLID): snap to the tile grid
+               } else if (this.velY == 0 && (this.tileCollisionResults[TILE_ROW_GROUND][TILE_SUMMARY] & TILE_HIT_SOLID) != 0) {
+                  this.yFixed += this.bbox[BOX_BOTTOM];
                   if (this.state == STATE_AIRBORNE) {
                      this.setPlayerState(STATE_GROUND, 0);
                      this.updateLandingAnimation();
                      this.velY = 0;
                   }
 
-                  this.yFixed = ((this.yFixed + this.bbox[3] + 256) / 4096 << 12) - 256 - this.bbox[3];
+                  this.yFixed = ((this.yFixed + this.bbox[BOX_BOTTOM] + 256) / 4096 << 12) - 256 - this.bbox[BOX_BOTTOM];
                   if (Game.isKeyMaskActive(KEYS_DOWN, true)) {
                      this.setAnim(ANIM_CROUCH, ANIM_PLAY_ONCE);
                   }
@@ -892,9 +898,9 @@ final class Player extends Actor {
    /** State 19 (hurt): falls with GRAVITY_HURT until it lands, then returns to the ground state (or dies if marked). Inlined by the original's optimizer. */
    private void updateHurt() {
       this.handleGroundControls();
-      if (this.velY == 0 && (this.tileCollisionResults[2][0] & 16) != 0) {
-         this.yFixed += this.bbox[3];
-         this.yFixed = ((this.yFixed + this.bbox[3] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[3];
+      if (this.velY == 0 && (this.tileCollisionResults[TILE_ROW_GROUND][TILE_SUMMARY] & TILE_HIT_SOLID) != 0) {
+         this.yFixed += this.bbox[BOX_BOTTOM];
+         this.yFixed = ((this.yFixed + this.bbox[BOX_BOTTOM] + 256 >> 8) / 16 << 8 << 4) - 256 - this.bbox[BOX_BOTTOM];
          this.setPlayerState(STATE_GROUND, 0);
          this.setAnim(ANIM_IDLE, 0);
          if (this.checkDestroyed()) {
@@ -930,7 +936,7 @@ final class Player extends Actor {
 
          this.params[P_JUMP_KEYS] = jumpUp ? KEYS_UP : (jumpLeft ? KEY_NUM1 : KEY_NUM3);
          int swingFrameCount = Actor.player.sprite.getAFrameCount(ANIM_SWING);
-         int swingFrame = this.attachedActor.params[6] / 2275;
+         int swingFrame = this.attachedActor.params[SWING_ANGLE] / 2275;
          int lastSwingFrame = swingFrameCount / 2 - 1;
          if (Math.abs(swingFrame) >= lastSwingFrame) {
             this.drawFlags &= ~DRAW_FLIP_X;
@@ -973,11 +979,11 @@ final class Player extends Actor {
             if (this.hasAnimationCompleted()) {
                if (pendingInteractionActor.type == TYPE_SWING) {
                   this.attachedActor = pendingInteractionActor;
-                  this.attachedActor.params[7] = 0;
+                  this.attachedActor.params[SWING_PLAYER_LINK] = 0;
                   this.attachedActor.state = 1;
                   this.attachedActor.positionActorAtAngle(this);
-                  this.attachedActor.params[9] = (this.drawFlags & DRAW_FLIP_X) == 0 ? 0 : 1;
-                  this.attachedActor.params[6] = ((this.drawFlags & DRAW_FLIP_X) == 0 ? -1 : 1)
+                  this.attachedActor.params[SWING_DIRECTION] = (this.drawFlags & DRAW_FLIP_X) == 0 ? 0 : 1;
+                  this.attachedActor.params[SWING_ANGLE] = ((this.drawFlags & DRAW_FLIP_X) == 0 ? -1 : 1)
                      * (
                         GameLib.ANGLE_90
                            - GameLib.atan2(
@@ -985,7 +991,7 @@ final class Player extends Actor {
                               )
                               % GameLib.ANGLE_90
                      );
-                  this.attachedActor.params[6] <<= 8;
+                  this.attachedActor.params[SWING_ANGLE] <<= 8;
                   this.state = STATE_SWINGING;
                   this.setAnim(ANIM_SWING, 0);
                   this.attachedActor.updateAttachedPlayerFrame();
@@ -1021,17 +1027,17 @@ final class Player extends Actor {
                this.xFixed -= this.velX;
                targetX = pendingInteractionActor.xFixed;
                if (this.velX > 0) {
-                  contactX = targetX + pendingInteractionActor.bbox[0];
+                  contactX = targetX + pendingInteractionActor.bbox[BOX_LEFT];
                } else {
-                  contactX = targetX + pendingInteractionActor.bbox[2];
+                  contactX = targetX + pendingInteractionActor.bbox[BOX_RIGHT];
                }
 
                if (this.moveTowardPosition(contactX, pendingInteractionActor.yFixed, APPROACH_SPEED)) {
                   this.xFixed = contactX;
                   if (this.velX > 0) {
-                     this.xFixed -= this.bbox[2];
+                     this.xFixed -= this.bbox[BOX_RIGHT];
                   } else {
-                     this.xFixed -= this.bbox[0];
+                     this.xFixed -= this.bbox[BOX_LEFT];
                   }
 
                   pendingInteractionActor = null;
@@ -1370,20 +1376,20 @@ final class Player extends Actor {
                   if (Math.abs(Actor.segmentStartXFixed - Actor.segmentEndXFixed) << 2
                      > Math.abs(Actor.segmentStartYFixed - Actor.segmentEndYFixed)) {
                      Actor.writeSegmentNormalVelocity(PATH_FALL_OFF_SPEED, this.pathIndex, this.pathSegmentIndex);
-                     this.velX = Actor.scratchInts[0] * 3 / 4;
+                     this.velX = Actor.scratchInts[SCRATCH_VEL_X] * 3 / 4;
                      if (Math.abs(this.velX) < 768) {
-                        this.velX = Actor.scratchInts[0];
+                        this.velX = Actor.scratchInts[SCRATCH_VEL_X];
                      }
 
                      if (this.hasCurrentSegmentFlag256()) {
                         this.velX = 0;
                      }
 
-                     this.velY = Actor.scratchInts[1];
+                     this.velY = Actor.scratchInts[SCRATCH_VEL_Y];
                      this.setPlayerState(STATE_AIRBORNE, AIR_NO_CONTROL_RISING | AIR_NO_CONTROL_FALLING);
                      this.params[P_JUMP_START_ANIM] = 0;
-                     this.xFixed += (this.bbox[0] + this.bbox[2]) / 2;
-                     this.yFixed += this.bbox[3];
+                     this.xFixed += (this.bbox[BOX_LEFT] + this.bbox[BOX_RIGHT]) / 2;
+                     this.yFixed += this.bbox[BOX_BOTTOM];
                      this.setAnim(ANIM_FALL, ANIM_KEEP_MOTION);
                      this.pathIndex = -1;
                      break label827;
@@ -1618,16 +1624,16 @@ final class Player extends Actor {
    /** Keeps this player inside the update area when params[P_KEEP_IN_UPDATE_RECT] asks for it, then applies the camera region's bounds. Inlined by the original's optimizer. */
    private void keepInsideUpdateRect() {
       if (super.params[P_KEEP_IN_UPDATE_RECT] == 1) {
-         if (super.xFixed < Game.updateRect[0] + TILE_SIZE_FIXED) {
-            super.xFixed = Game.updateRect[0] + TILE_SIZE_FIXED;
-         } else if (super.xFixed > Game.updateRect[2] - TILE_SIZE_FIXED) {
-            super.xFixed = Game.updateRect[2] - TILE_SIZE_FIXED;
+         if (super.xFixed < Game.updateRect[BOX_LEFT] + TILE_SIZE_FIXED) {
+            super.xFixed = Game.updateRect[BOX_LEFT] + TILE_SIZE_FIXED;
+         } else if (super.xFixed > Game.updateRect[BOX_RIGHT] - TILE_SIZE_FIXED) {
+            super.xFixed = Game.updateRect[BOX_RIGHT] - TILE_SIZE_FIXED;
          }
 
-         if (super.bbox[1] < Game.updateRect[1]) {
-            super.yFixed += (Game.updateRect[1] - super.bbox[1]);
-         } else if (super.bbox[3] > Game.updateRect[3]) {
-            super.yFixed -= (super.bbox[3] - Game.updateRect[3]);
+         if (super.bbox[BOX_TOP] < Game.updateRect[BOX_TOP]) {
+            super.yFixed += (Game.updateRect[BOX_TOP] - super.bbox[BOX_TOP]);
+         } else if (super.bbox[BOX_BOTTOM] > Game.updateRect[BOX_BOTTOM]) {
+            super.yFixed -= (super.bbox[BOX_BOTTOM] - Game.updateRect[BOX_BOTTOM]);
          }
       }
 
@@ -2085,8 +2091,8 @@ final class Player extends Actor {
 
                if (!this.isOnPathFlag2048()) {
                   Actor.writeSegmentNormalVelocity(PATH_JUMP_SPEED, jumpPath, jumpSegment);
-                  super.velX = Actor.scratchInts[0];
-                  super.velY = Actor.scratchInts[1];
+                  super.velX = Actor.scratchInts[SCRATCH_VEL_X];
+                  super.velY = Actor.scratchInts[SCRATCH_VEL_Y];
                }
 
                super.params[P_JUMP_KEYS] = jumpUp ? KEYS_UP : (jumpLeft ? KEY_NUM1 : KEY_NUM3);
@@ -2185,15 +2191,15 @@ final class Player extends Actor {
 
          // "== false" (not "!") because the original computes this test as a 0/1 value first (probably an
          // inlined boolean helper; written back as one, our ProGuard replay keeps extra parameter stores).
-         if (((anim == ANIM_IDLE || anim == ANIM_WALK || anim == 10 || anim == 11) && (super.tileCollisionResults[2][0] != 0 || super.attachedActor != null)) == false
+         if (((anim == ANIM_IDLE || anim == ANIM_WALK || anim == 10 || anim == 11) && (super.tileCollisionResults[TILE_ROW_GROUND][TILE_SUMMARY] != 0 || super.attachedActor != null)) == false
             || Actor.playerLinkActor.state != 0 && Actor.playerLinkActor.state != 3) {
             return false;
          }
 
          // A patrolling enemy in range: hit it now, or first move to it
          Actor target = this.findNearestDirectionalTarget(true, false);
-         if (!this.isFollowingPath() && target != null && target.type == TYPE_PATROL_ENEMY && Actor.scratchInts[0] <= COMBO_APPROACH_RANGE) {
-            if (Actor.scratchInts[0] <= CLOSE_RANGE) {
+         if (!this.isFollowingPath() && target != null && target.type == TYPE_PATROL_ENEMY && Actor.scratchInts[SCRATCH_DISTANCE] <= COMBO_APPROACH_RANGE) {
+            if (Actor.scratchInts[SCRATCH_DISTANCE] <= CLOSE_RANGE) {
                this.updateComboAnimation(true);
                this.setPlayerState(STATE_COMBO, COMBO_ATTACKING);
                this.setAnim(ANIM_COMBO_1, 0);
@@ -2360,7 +2366,7 @@ final class Player extends Actor {
                   this.setAFrame(savedFrame);
                   this.updateBoundingBox();
                   super.velY = savedVelY;
-                  if (super.tileCollisionResults[1][0] == 0) {
+                  if (super.tileCollisionResults[TILE_ROW_VERTICAL][TILE_SUMMARY] == 0) {
                      this.setAnim(ANIM_IDLE, 0);
                      if (this.isFollowingPath() && super.stateArg == PATH_SLIDING_BACK) {
                         super.stateArg = 0;
@@ -2440,7 +2446,7 @@ final class Player extends Actor {
                }
                break;
             case ANIM_ARM_CHARGE_START:
-               Actor.playerLinkActor.params[4] = 0;
+               Actor.playerLinkActor.params[LINK_POWER] = 0;
                if (!Game.isKeyMaskActive(KEYS_FIRE, true)) {
                   int throwAngle;
                   if ((throwAngle = this.launchAimedActor()) == -1) {
@@ -2453,7 +2459,7 @@ final class Player extends Actor {
                }
                break;
             case ANIM_ARM_CHARGE:
-               Actor.playerLinkActor.params[4]++;
+               Actor.playerLinkActor.params[LINK_POWER]++;
                if (!Game.isKeyMaskActive(KEYS_FIRE, true)) {
                   int throwAngle;
                   if ((throwAngle = this.launchAimedActor()) == -1) {
@@ -2534,7 +2540,7 @@ final class Player extends Actor {
             default:
          }
 
-         // Inside a region (probably water): slow down and use up air
+         // Inside a level region (water): slow down and use up air
          if (Game.findContainingLevelRegion(this) >= 0) {
             if (Math.abs(this.getSignedSpeed()) < WATER_SLOW_SPEED_LIMIT) {
                int slowedSpeed = this.getSignedSpeed() * 90 / 100;
@@ -2599,7 +2605,7 @@ final class Player extends Actor {
                super.pathSpeedFixed = -super.pathSpeedFixed;
             }
 
-            super.pathSegmentIndex = (short)Actor.scratchInts[0];
+            super.pathSegmentIndex = (short)Actor.scratchInts[SCRATCH_SEGMENT];
             if ((super.state & -2147483648) == 0) {
                if ((Actor.getPathFlags(super.pathIndex) & PATH_KIND_MASK) == 1 && (Actor.getSegmentFlags(super.pathIndex, super.pathSegmentIndex) & 4096) == 0) {
                   this.setPlayerState(STATE_ON_KIND1_PATH, super.stateArg);
@@ -2609,8 +2615,8 @@ final class Player extends Actor {
             }
 
             this.updatePathSlopeAcceleration();
-            super.pathXFixed = Actor.scratchInts[1];
-            super.pathYFixed = Actor.scratchInts[2];
+            super.pathXFixed = Actor.scratchInts[SCRATCH_PATH_X];
+            super.pathYFixed = Actor.scratchInts[SCRATCH_PATH_Y];
             super.xFixed = super.pathXFixed;
             super.yFixed = super.pathYFixed;
             return false;
@@ -2668,7 +2674,7 @@ final class Player extends Actor {
          boolean collided = this.resolveTileCollisions();
          if (super.state == STATE_GROUND) {
             byte[] groundProbe;
-            if ((groundProbe = super.tileCollisionResults[2])[0] == 0) {
+            if ((groundProbe = super.tileCollisionResults[TILE_ROW_GROUND])[TILE_SUMMARY] == 0) {
                if (Game.isWerehogStage(Game.levelIndex) && getBaseAnimationId(this.getAnim()) == ANIM_GROUND_POUND_LAND) {
                   return false;
                }
@@ -2687,7 +2693,7 @@ final class Player extends Actor {
                snapReach = 1024;
             }
 
-            super.yFixed = ((super.yFixed + super.bbox[3] + snapReach >> 8) / 16 << 8 << 4) - 256 - super.bbox[3];
+            super.yFixed = ((super.yFixed + super.bbox[BOX_BOTTOM] + snapReach >> 8) / 16 << 8 << 4) - 256 - super.bbox[BOX_BOTTOM];
             if (hasAbilityFlag(ABILITY_BOOST) && (this.getAnim() == ANIM_WALK || this.getAnim() == ANIM_IDLE)) {
                this.tryLedgeBalance();
             }
@@ -2699,8 +2705,8 @@ final class Player extends Actor {
 
    /** Plays the ledge-balance animation when standing on a ledge edge. Inlined by the original's optimizer. */
    private boolean tryLedgeBalance() {
-      byte[] results = super.tileCollisionResults[2];
-      int count = results[0] & 15;
+      byte[] results = super.tileCollisionResults[TILE_ROW_GROUND];
+      int count = results[TILE_SUMMARY] & TILE_COUNT_MASK;
       if (this.isPressingTowardFacing(false)) {
          count = 0;
       }
@@ -2716,15 +2722,15 @@ final class Player extends Actor {
    /** Whether the ground samples in {@code results} end at a ledge in front of this actor. Inlined by the original's optimizer. */
    private boolean isOnLedgeEdge(byte[] results) {
       int count;
-      if ((count = results[0] & 15) >= 2) {
+      if ((count = results[TILE_SUMMARY] & TILE_COUNT_MASK) >= 2) {
          byte ahead;
          byte behind;
          if ((super.drawFlags & DRAW_FLIP_X) == 0) {
             ahead = results[count];
             behind = results[count - 1];
          } else {
-            ahead = results[1];
-            behind = results[2];
+            ahead = results[TILE_FIRST_SAMPLE];
+            behind = results[TILE_FIRST_SAMPLE + 1];
          }
 
          if (Actor.isEmptyCollisionCode(ahead) && Actor.isSolidCollisionCode(behind)) {
@@ -2742,10 +2748,10 @@ final class Player extends Actor {
    /**
     * The variant of {@code anim} that fits the current path segment's slope (or the loop animation on a
     * flag-256 segment); animations without variants come back as their base id. Also leaves the
-    * drawFlags to use in Actor.scratchInts[0]. Called by Actor.setAnim for the player on a path.
+    * drawFlags to use in Actor.scratchInts[SCRATCH_DRAW_FLAGS]. Called by Actor.setAnim for the player on a path.
     */
    public final int selectPathAnimation(int anim) {
-      Actor.scratchInts[0] = super.drawFlags;
+      Actor.scratchInts[SCRATCH_DRAW_FLAGS] = super.drawFlags;
       if (super.pathIndex < 0 || super.pathSegmentIndex < 0) {
          return anim;
       }
@@ -2972,12 +2978,12 @@ final class Player extends Actor {
          for (int path = 0; path < Actor.pathCount; path++) {
             int pathFlags;
             if (((pathFlags = Actor.getPathFlags(path)) & PATH_FLAG_NO_ATTACH) != PATH_FLAG_NO_ATTACH
-               && Actor.pointInRect(x, y, Actor.pathData[path][2], Actor.pathData[path][3], Actor.pathData[path][4], Actor.pathData[path][5])) {
+               && Actor.pointInRect(x, y, Actor.pathData[path][PATH_LEFT], Actor.pathData[path][PATH_TOP], Actor.pathData[path][PATH_RIGHT], Actor.pathData[path][PATH_BOTTOM])) {
                boolean hangingPath = (Actor.getPathFlags(path) & PATH_FLAG_HANGING) != 0;
                if (!pathHasFlag4096(path) || Math.abs(super.velX / 3) >= Math.abs(super.velY) && Math.abs(super.velX) >= MIN_FLAG4096_PATH_SPEED) {
                   boolean kind1Path = (pathFlags & PATH_KIND_MASK) == 1;
 
-                  for (int segment = 0; segment < Actor.pathData[path][1]; segment++) {
+                  for (int segment = 0; segment < Actor.pathData[path][PATH_SEGMENT_COUNT]; segment++) {
                      int segmentFlags;
                      if (((segmentFlags = Actor.getSegmentFlags(path, segment)) & 32768) == 0) {
                         // Hanging path: catch it while falling through it
@@ -2986,16 +2992,16 @@ final class Player extends Actor {
                            if (super.velY > 0
                               && Actor.rectsOverlap(
                                  super.xFixed,
-                                 super.yFixed + super.bbox[1],
+                                 super.yFixed + super.bbox[BOX_TOP],
                                  super.xFixed,
-                                 super.yFixed + super.bbox[3],
+                                 super.yFixed + super.bbox[BOX_BOTTOM],
                                  Actor.segmentStartXFixed < Actor.segmentEndXFixed ? Actor.segmentStartXFixed : Actor.segmentEndXFixed,
                                  Actor.segmentStartYFixed < Actor.segmentEndYFixed ? Actor.segmentStartYFixed : Actor.segmentEndYFixed,
                                  Actor.segmentStartXFixed > Actor.segmentEndXFixed ? Actor.segmentStartXFixed : Actor.segmentEndXFixed,
                                  Actor.segmentStartYFixed > Actor.segmentEndYFixed ? Actor.segmentStartYFixed : Actor.segmentEndYFixed
                               )) {
-                              Actor.scratchInts[0] = super.xFixed;
-                              Actor.scratchInts[1] = Actor.segmentStartYFixed;
+                              Actor.scratchInts[SCRATCH_X] = super.xFixed;
+                              Actor.scratchInts[SCRATCH_Y] = Actor.segmentStartYFixed;
                               foundPath = path;
                               foundSegment = segment;
                               break;
@@ -3067,11 +3073,11 @@ final class Player extends Actor {
             Actor.pathSegmentTagFilter = -1;
             super.pathIndex = (short)foundPath;
             super.pathSegmentIndex = (short)foundSegment;
-            super.xFixed = Actor.scratchInts[0];
-            super.yFixed = Actor.scratchInts[1];
+            super.xFixed = Actor.scratchInts[SCRATCH_X];
+            super.yFixed = Actor.scratchInts[SCRATCH_Y];
             super.pathForward = (super.drawFlags & DRAW_FLIP_X) == 0;
             this.projectVelocityOntoPath(super.pathIndex, super.pathSegmentIndex, super.velX, super.velY, (super.drawFlags & DRAW_FLIP_X) == 0);
-            super.pathSpeedFixed = Actor.scratchInts[0];
+            super.pathSpeedFixed = Actor.scratchInts[SCRATCH_PATH_SPEED];
             this.updatePathSlopeAcceleration();
             Actor.loadSegmentEndpoints(foundPath, 0);
             if (Actor.segmentStartXFixed > Actor.segmentEndXFixed) {
@@ -3388,9 +3394,9 @@ final class Player extends Actor {
       }
    }
 
-   /** Starts the death if the ground probe reports a lethal tile (bit 32); returns whether it did. */
+   /** Starts the death if the ground probe reports a lethal tile (TILE_HIT_LETHAL); returns whether it did. */
    private boolean checkLethalTileContact() {
-      if ((super.tileCollisionResults[2][0] & 32) != 0) {
+      if ((super.tileCollisionResults[TILE_ROW_GROUND][TILE_SUMMARY] & TILE_HIT_LETHAL) != 0) {
          this.startDeathSequence();
          return true;
       } else {
@@ -3411,6 +3417,9 @@ final class Player extends Actor {
     * With {@code rewardRings} == 0 (a hit): uses up the shield if there is one, otherwise drops the held
     * rings as one bouncing ring actor at ({@code x}, {@code y}) (collecting it gives back
     * scatteredRingRecoveryCount) and sets the count to 0; returns false if there was nothing to lose.
+    * Checked on the original jar by Java-Unleashed-Port (docs/GAME-CHANGES.md, "Ring loss and drown warning"): a hit
+    * holding 20 rings on Chun-Nan act 1 threw one ring (unique id 29999), and collecting it gave the
+    * 20 rings back. Reward rings get unique id 29998.
     * With {@code rewardRings} > 0 (a ring-reward object): spawns 1 to 3 ring actors (one per 5 rings)
     * without taking any. Returns true when rings were spawned or the shield was used.
     */
@@ -3449,9 +3458,9 @@ final class Player extends Actor {
            int angleDegrees = 0;
            for (int i = 0; i < ringActorCount; i++) {
                short[] ringParams;
-               (ringParams = new short[3])[0] = 0;
-               ringParams[1] = 8;
-               ringParams[2] = 10;
+               (ringParams = new short[3])[LP_FACING] = 0;
+               ringParams[LP_VARIANT] = 8;
+               ringParams[LP_LAYER] = 10;
                int ringVelX = 10 * GameLib.sin((angleDegrees << 8) / 360);
                int ringVelY = 10 * GameLib.cos((angleDegrees << 8) / 360);
                int spawnY;
@@ -3468,7 +3477,7 @@ final class Player extends Actor {
                    ring.uniqueId = 29999;
                }
                scatteredRingRecoveryCount = super.params[P_RINGS];
-               ring.params[2] = 1;
+               ring.params[COLLECTIBLE_SCATTERED] = 1;
                ring.tileCollisionFlags = 123;
                ring.drawFlags |= 1073741824;
                ring.velX = ringVelX;
@@ -3530,9 +3539,9 @@ final class Player extends Actor {
             Actor.player.updateLandingAnimation();
             super.attachedActor = actor;
             if (actor.type == 47) {
-               super.yFixed = actor.bbox[1] - 256;
+               super.yFixed = actor.bbox[BOX_TOP] - 256;
             } else {
-               super.yFixed = actor.yFixed + actor.bbox[1] - 256;
+               super.yFixed = actor.yFixed + actor.bbox[BOX_TOP] - 256;
             }
 
             if (super.state == STATE_HURT) {
@@ -3566,7 +3575,7 @@ final class Player extends Actor {
    }
 
    /**
-    * Inside a region (probably water): runs the air meter params[P_AIR_LEFT] down by two thirds of the
+    * Inside a level region (water, see AIR_IN_WATER): runs the air meter params[P_AIR_LEFT] down by two thirds of the
     * frame time (integer division), and starts the death when it goes below 0 (clamping it to 0).
     * Paused while Game.pausePlayerMeterDrain.
     */
@@ -3600,7 +3609,7 @@ final class Player extends Actor {
          angle = GameLib.atan2(aimTarget.xFixed - super.xFixed, super.yFixed - aimTarget.yFixed);
       }
 
-      this.launchLinkActor(Actor.playerLinkActor.params[4], 0, angle);
+      this.launchLinkActor(Actor.playerLinkActor.params[LINK_POWER], 0, angle);
       return angle;
    }
 
@@ -3616,9 +3625,9 @@ final class Player extends Actor {
       Actor.playerLinkActor.drawFlags |= super.drawFlags & DRAW_FLIP_X;
       Actor.playerLinkActor.velX = speed * GameLib.sin(angle) >> 8;
       Actor.playerLinkActor.velY = -speed * GameLib.cos(angle) >> 8;
-      Actor.playerLinkActor.params[3] = angle;
+      Actor.playerLinkActor.params[LINK_ANGLE] = angle;
       Actor.playerLinkActor.xFixed = super.xFixed;
-      Actor.playerLinkActor.yFixed = super.yFixed + super.bbox[3];
+      Actor.playerLinkActor.yFixed = super.yFixed + super.bbox[BOX_BOTTOM];
       Actor.playerLinkActor.state = 1;
       Actor.playerLinkActor.drawFlags &= -8388609;
       Actor.playerLinkActor.drawFlags |= 33554432;
@@ -3631,13 +3640,13 @@ final class Player extends Actor {
     * both). With {@code below} (homing attack) its y must be at least 2 pixels (512) greater than the
     * player's; without, at most 2 pixels greater (anything higher qualifies). With an active camera
     * region, its distance must also not exceed the horizontal distance from the player to that
-    * region's bbox[2] (searching right) or bbox[0] (searching left); the target's own position is
-    * not checked against the region. Leaves its distance in Actor.scratchInts[0]. Null if none.
+    * region's bbox[BOX_RIGHT] (searching right) or bbox[BOX_LEFT] (searching left); the target's own position is
+    * not checked against the region. Leaves its distance in Actor.scratchInts[SCRATCH_DISTANCE]. Null if none.
     */
    private Actor findNearestDirectionalTarget(boolean ahead, boolean below) {
       Actor nearest = null;
       int nearestDistance = TARGET_RANGE;
-      Actor.scratchInts[0] = TARGET_RANGE;
+      Actor.scratchInts[SCRATCH_DISTANCE] = TARGET_RANGE;
       int distance = 0;
       boolean searchRight = (super.drawFlags & DRAW_FLIP_X) == 0;
       if (!ahead) {
@@ -3670,16 +3679,16 @@ final class Player extends Actor {
          int cameraBoundDistance = -9999;
          if (Game.activeCameraRegionActor != null) {
             if (searchRight) {
-               cameraBoundDistance = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[2], 0);
+               cameraBoundDistance = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[BOX_RIGHT], 0);
             } else {
-               cameraBoundDistance = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[0], 0);
+               cameraBoundDistance = Actor.approxDistance(super.xFixed - Game.activeCameraRegionActor.bbox[BOX_LEFT], 0);
             }
          }
 
          if (distance <= TARGET_RANGE && (cameraBoundDistance == -9999 || distance <= cameraBoundDistance) && (nearest == null || nearest != null && distance < nearestDistance)) {
             nearestDistance = distance;
             nearest = actor;
-            Actor.scratchInts[0] = distance;
+            Actor.scratchInts[SCRATCH_DISTANCE] = distance;
          }
       }
 
@@ -3719,7 +3728,7 @@ final class Player extends Actor {
          switch (this.getAnim()) {
             case ANIM_COMBO_1:
                this.setFacingRelativeSpeed(512, true);
-               super.params[27] = 2;
+               super.params[27] = 2; // TODO-SLOT: 2 for combo hits 1 and 2, 5 for the finishers; never read
                if (this.hasAnimationCompleted()) {
                   if (nextHitQueued) {
                      this.setAnim(ANIM_COMBO_2, 0);
@@ -3730,7 +3739,7 @@ final class Player extends Actor {
                break;
             case ANIM_COMBO_2:
                this.setFacingRelativeSpeed(512, true);
-               super.params[27] = 2;
+               super.params[27] = 2; // TODO-SLOT: 2 for combo hits 1 and 2, 5 for the finishers; never read
                if (this.hasAnimationCompleted()) {
                   if (nextHitQueued) {
                      if (this.findNearestDirectionalTarget(true, false) != null && GameLib.randomInt() % 2 == 0) {
@@ -3746,7 +3755,7 @@ final class Player extends Actor {
             case ANIM_COMBO_FINISH_A:
             case ANIM_COMBO_FINISH_B:
                this.setFacingRelativeSpeed(512, true);
-               super.params[27] = 5;
+               super.params[27] = 5; // TODO-SLOT: 2 for combo hits 1 and 2, 5 for the finishers; never read
                if (this.hasAnimationCompleted()) {
                   comboEnded = true;
                }
