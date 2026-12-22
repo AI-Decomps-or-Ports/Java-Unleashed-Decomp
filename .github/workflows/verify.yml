@@ -44,6 +44,10 @@ jobs:
           JAVA8_HOME: ${{ steps.java8.outputs.path }}
         run: scripts/rebuild.sh
 
+      # Needs no game file: every numbered index into a state array is named or marked TODO-SLOT.
+      - name: Check array slots are named (slot-lint)
+        run: tools/build/install/unleashed-tools/bin/unleashed-tools slot-lint
+
       # The game file lives in a private repository. Secrets are not available to pull
       # requests from forks, so those runs stop after the checks above.
       - name: Fetch the game file

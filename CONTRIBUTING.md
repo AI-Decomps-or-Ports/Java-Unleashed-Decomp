@@ -142,6 +142,7 @@ and include the match count and test results in your pull request:
 gradle -p tools test installDist deps
 gradle -p extract check                      # synthetic tests; no retail JAR required
 tools/build/install/unleashed-tools/bin/unleashed-tools guard
+tools/build/install/unleashed-tools/bin/unleashed-tools slot-lint  # numbered array slots named or TODO-SLOT
 tools/build/install/unleashed-tools/bin/unleashed-tools check-target game/game.jar
 scripts/rebuild.sh                           # javac + both ProGuard runs
 tools/build/install/unleashed-tools/bin/unleashed-tools verify game/game.jar build/rebuilt

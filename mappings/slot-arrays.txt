@@ -31,3 +31,10 @@ region
 pathData
 tileCollisionResults
 results
+tilemapParams
+layerInfo
+layerData
+lineBreaks
+charMap
+triangle
+arc
