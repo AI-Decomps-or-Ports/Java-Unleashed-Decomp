@@ -5,7 +5,7 @@
 </style>
 <text class="t1" x="24" y="52" font-size="40" font-weight="700" text-anchor="start">99.11%</text>
 <text class="t2" x="24" y="78" font-size="15" font-weight="400" text-anchor="start">447 of 451 methods match the original</text>
-<text class="t2" x="696" y="78" font-size="12" font-weight="400" text-anchor="end">Updated 2026-12-20</text>
+<text class="t2" x="696" y="78" font-size="12" font-weight="400" text-anchor="end">Updated 2026-12-22</text>
 <text class="t1" x="24" y="104" font-size="13" font-weight="600" text-anchor="start">Methods matched over time</text>
 <line class="grid" x1="64" x2="696" y1="280" y2="280" stroke-width="1"/>
 <text class="t2" x="56" y="284" font-size="11" font-weight="400" text-anchor="end">0%</text>
@@ -17,11 +17,12 @@
 <text class="t2" x="56" y="164" font-size="11" font-weight="400" text-anchor="end">75%</text>
 <line class="grid" x1="64" x2="696" y1="120" y2="120" stroke-width="1"/>
 <text class="t2" x="56" y="124" font-size="11" font-weight="400" text-anchor="end">100%</text>
-<path class="line" d="M64 180L696 121" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="line" d="M64 180L275 121L696 121" stroke-linejoin="round" stroke-linecap="round"/>
 <circle class="point" cx="64" cy="180" r="4"><title>2026-12-19: 62.31% (281 of 451)</title></circle>
-<circle class="point" cx="696" cy="121" r="4"><title>2026-12-20: 99.11% (447 of 451)</title></circle>
+<circle class="point" cx="275" cy="121" r="4"><title>2026-12-20: 99.11% (447 of 451)</title></circle>
+<circle class="point" cx="696" cy="121" r="4"><title>2026-12-22: 99.11% (447 of 451)</title></circle>
 <text class="t2" x="64" y="298" font-size="11" font-weight="400" text-anchor="start">2026-12-19</text>
-<text class="t2" x="696" y="298" font-size="11" font-weight="400" text-anchor="end">2026-12-20</text>
+<text class="t2" x="696" y="298" font-size="11" font-weight="400" text-anchor="end">2026-12-22</text>
 <text class="t1" x="24" y="344" font-size="13" font-weight="600" text-anchor="start">Methods matched by class</text>
 <text class="t1" x="128" y="377" font-size="12" font-weight="400" text-anchor="end">Entity</text>
 <rect class="track" x="140" y="366" width="440" height="14" rx="4"/>

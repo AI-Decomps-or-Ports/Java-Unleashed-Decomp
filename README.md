@@ -21,6 +21,7 @@
 | ✅ | Bytecode matching | 447 of 451 methods (99.11%); the other 4 can't be reproduced with the tools available |
 | ✅ | Class names | 8 of 8 |
 | ✅ | Field and method names | 927 of 927 (names are worked out from what the code does; ones marked "probably" in their Javadoc are less certain) |
+| ✅ | Numbered array slots (`params[20]` and the like) | 1,788 of 1,802 named; 14 uses of 9 slots whose meaning is unknown are marked `TODO-SLOT` (checked by `slot-lint` in CI) |
 | ✅ | Local variable names, named constants, `switch` state labels | Done for every class (a few values whose meaning is unsure stay as numbers) |
 | ✅ | Javadoc comments | Every method |
 | ✅ | CI on GitHub | Every push and pull request: tool tests, game-file guard, compile, full verification against the retail game, and the emulator boot test (pull requests from forks get compile and tests only, since they can't access the private game file) |
@@ -283,9 +284,10 @@ Decompilations made with AI help draw some recurring criticisms. Short answers f
 - **"The code is full of magic numbers."** Gameloft kept much of the game's state in plain
   `int` arrays (`params[20]` is the player's air meter). These slots are named with constants
   (`params[P_AIR_LEFT]`), which compile to exactly the same instructions as the numbers.
-  `unleashed-tools slot-lint` fails CI on a numbered slot that is neither named nor marked
-  `TODO-SLOT` and listed in `mappings/slot-todo.txt` (the slots whose meaning is still
-  unknown). `scripts/check-bytecode.sh` proves that a naming change left every method's
+  1,788 of the 1,802 numbered slot uses are named; the other 14 (9 slots) are marked
+  `TODO-SLOT` and listed in `mappings/slot-todo.txt` with what is known about them, because
+  nothing yet shows what they mean. `unleashed-tools slot-lint` fails CI on a numbered slot
+  that is neither named nor listed. `scripts/check-bytecode.sh` proves that a naming change left every method's
   bytecode as it was.
 - **"Is it open?"** The source, the tools, the verifier, the progress reports and the full commit
   history are public, and so is the Android port built on it.
