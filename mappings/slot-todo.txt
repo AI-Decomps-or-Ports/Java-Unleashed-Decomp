@@ -3,6 +3,9 @@
 # with a "// TODO-SLOT: ..." comment. Keep each file's entries under its heading.
 
 # Actor.java
+Actor.java	params	2	scrolling boss: written 0 in its state-1 setup (prepareScrollingBossState), never read
+Actor.java	params	4	two kinds share this site (onActorInteraction, enemy hit): LINK_POWER on the link actor, Player.P_JUMP_START_ANIM on the player
+Actor.java	params	26	scrolling boss: written 0 when its last phase starts, never read
 
 # Entity.java
 
