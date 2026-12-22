@@ -27,6 +27,7 @@ public final class Cli {
             case "remap" -> remap(rest, root);
             case "verify" -> verify(rest, root);
             case "method-hashes" -> methodHashes(rest, root);
+            case "slot-lint" -> slotLint(rest, root);
             case "progress" -> progress(rest, root);
             case "matchfix" -> matchfix(rest, root);
             case "dump" -> dump(rest, root);
@@ -440,6 +441,34 @@ public final class Cli {
         return args.length == 3 && !r.unexplained().isEmpty() ? 1 : 0;
     }
 
+    // slot-lint [--all]: numbered indexes into the slot arrays must be named or marked TODO-SLOT (see SlotLint)
+    private static int slotLint(String[] args, Path root) throws Exception {
+        boolean all = args.length == 1 && args[0].equals("--all");
+        if (args.length > 1 || (args.length == 1 && !all)) return usage();
+        SlotLint.Result r = SlotLint.run(root.resolve("src"), root.resolve("mappings/slot-arrays.txt"),
+                root.resolve("mappings/slot-todo.txt"));
+        int shown = 0;
+        for (String pr : r.problems()) {
+            if (!all && shown++ >= 40) {
+                System.err.println("  ... " + (r.problems().size() - 40) + " more (slot-lint --all lists them)");
+                break;
+            }
+            System.err.println(pr);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (var e : r.perFile().entrySet()) {
+            if (e.getValue()[0] + e.getValue()[1] == 0) continue;
+            sb.append(sb.length() == 0 ? "" : ", ").append(e.getKey()).append(" ").append(e.getValue()[0])
+                    .append(" unnamed/").append(e.getValue()[1]).append(" TODO-SLOT");
+        }
+        if (r.problems().isEmpty()) {
+            System.out.println("slot-lint: OK" + (sb.length() == 0 ? "" : " (" + sb + ")"));
+            return 0;
+        }
+        System.err.println("slot-lint: FAIL, " + r.problems().size() + " problem(s)" + (sb.length() == 0 ? "" : " (" + sb + ")"));
+        return 1;
+    }
+
     // method-hashes <jar> <rebuiltDir> <out.tsv>: per-method bytecode fingerprints of the three
     // builds with each method's match status (see MethodHashes; scripts/check-bytecode.sh)
     private static int methodHashes(String[] args, Path root) throws Exception {
@@ -494,6 +523,7 @@ public final class Cli {
                 "  check-target <jar>                         is this the supported retail build?",
                 "  guard [<jar>]                              no game files committed (with the jar: none copied in)",
                 "  verify <jar> <rebuiltDir> [--require-explained]   compare the rebuild with the original",
+                "  slot-lint [--all]                          numbered slots in src/ named or marked TODO-SLOT (CONTRIBUTING.md)",
                 "  method-hashes <jar> <rebuiltDir> <out.tsv>  per-method bytecode fingerprints (scripts/check-bytecode.sh)",
                 "  progress <jar> <rebuiltDir>                update docs/PROGRESS.md and the chart",
                 "  nonmatching-doc <jar> <rebuiltDir>         write docs/NONMATCHING.md",
